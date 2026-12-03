@@ -50,3 +50,8 @@ Private vehicle data and generated artifacts remain in ignored `var/`, `dist/`,
 Storage, transaction/recovery and driving policies are specified in
 [STORAGE-RECOVERY.md](docs/STORAGE-RECOVERY.md). Radio Enhancements and Storage
 Manager execute shared policy in host fixtures; physical controls remain gated.
+
+Release 0.5.0 adds native APIM Digital Twin and Knowledge Explorer workflows,
+a shared inert package cache, bounded reconstruction inventory and APIM-only
+shared-engine tests. See [workflow and fidelity](docs/DIGITAL-TWIN.md) and
+[Ford Knowledge Base](docs/SFKB.md). Genuine QNX/factory execution remains blocked.

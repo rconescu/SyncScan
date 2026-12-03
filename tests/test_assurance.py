@@ -20,7 +20,7 @@ class AssuranceTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup);self.root=Path(self.temp.name).resolve()
         self.app=Application();self.addCleanup(self.app.close)
-    def row(self,ledger):return ledger.create(target='fixture',module='module',firmware='f1',operation='test-change',before={'x':0},intended={'x':1})
+    def row(self,ledger):return ledger.create(target='fixture',module='module',firmware='f1',operation='fixture-multimodule',before={'x':0},intended={'x':1})
     def test_partition_budget_and_extraction_peak(self):
         policy=Policies();self.assertTrue(policy.storage(P,B)['allowed'])
         for partition in ({**P,'available':1024},{**P,'policy_qualified':0},{**P,'writable':0},{**P,'available':128000001}):self.assertFalse(policy.storage(partition,B)['allowed'])

@@ -1,89 +1,89 @@
 # Current development status — 2026-12-03
 
-Release **0.4.0** extends the preserved three products with storage protection,
-durable history/recovery, driving policy and Radio Enhancements. Baseline
-`aa2de8c64a67535570e7867c79c118a7e2292b29` independently matched origin before work.
-Implementation `ef11518` is committed/pushed and passed [Linux/macOS CI](https://github.com/rconescu/SyncScan/actions/runs/47128772016).
-No vehicle operation or Owner USB erase was performed. Original FORScan parity,
-iPhone Hotspot and original OBDLink MX objectives remain unchanged.
+Release **0.5.0** adds APIM Digital Twin planning, inert package acquisition,
+APIM-only shared-code simulation and SyncScan Ford Knowledge Base. The starting
+0.4.0 implementation `ef11518` and checkpoint `a4365b4` independently matched
+origin before this campaign. Previous history/functionality is preserved.
 
-## Products and architecture
+## Products
 
-- Manager: native SwiftUI/AppKit, Disk Arbitration and typed bundled Python
-  utilities; ordinary operation has no HTTP server. Storage & Recovery adds
-  measured inventory, policy/budgets, optimization plans, history filters,
-  audio reports and Rescue media workflow.
-- Independent Simulator: native SwiftUI/WebKit shell with JavaScript rendering,
-  Python persistence and the same production C99 engine; GUI/headless targets.
-- SyncScan: buildable portable C99 target with six primary areas including Radio
-  Enhancements. Native QNX renderer, physical storage/transport adapters and ABI
-  qualification remain pending measured hardware and lawful matching SDK.
+- **Manager:** native Apple Silicon SwiftUI/AppKit lifecycle, Disk Arbitration,
+  bundled CPython utilities and shared C99 engine. Ordinary Manager operation has
+  no HTTP dependency. Native Twin/Knowledge screens orchestrate the lifecycle.
+- **Simulator:** independently built SwiftUI/WebKit application, local simulator
+  server/rendering and the production C99 engine. Full-vehicle and APIM-only scopes
+  retain headless tests. APIM-only runs no external ECU or virtual CAN requests.
+- **SyncScan target:** portable native C99 application in `apps/syncscan`, six main
+  areas and shared core. Host build is functional. QNX ABI, renderer, physical
+  adapters and target execution remain unqualified.
 
-Source/build ownership is in ARCHITECTURE.md. Shared `assurance.c` implements
-partition budget arithmetic, vehicle-state guards, transition/Undo policy,
-warning bounds and audio limits. Native configuration/audio/synthetic-service
-execution requires durable pre-change journal acknowledgement. Host adapters use
-bounded HMAC/fsync records and isolated version-pointer recovery fixtures.
+Source locations/build instructions remain in ARCHITECTURE.md. DIGITAL-TWIN.md
+and SFKB.md document the new lifecycle, policy, schemas and source/license records.
+All original FORScan-parity, iPhone Hotspot, storage/recovery/driving and original
+OBDLink MX objectives remain in effect.
 
-## Implemented host/simulation behavior
+## Implemented evidence and limits
 
-Per-partition install planning accounts for extraction/replacement/rollback,
-journal, filesystem/runtime overhead and reserves. Unknown physical profiles deny
-modifications. Logs/recordings/presets/journals are bounded; unresolved recovery
-is preserved and blocks new mutations. Undo restores previous scoped state,
-checks dependencies/intervening changes and creates its own transaction.
+Associated discovery imports build versioned stock replication plans automatically.
+Homebrew plans are separate; each carries ten explicit fidelity levels. Logical
+partition maps and bounded copy-on-write virtual file overlays share immutable
+cache objects; no bootable QNX/APIM image is constructed. Only application-level
+simulation and shared host-code contracts execute. No target ABI, factory SYNC,
+QNX, actual FMods or physical behavior is qualified.
 
-Fresh coherent Park plus stationary speed is required at native dispatch, with
-ignition, factory priority and operation-specific guards. Unknown/stale/contradictory
-gear locks controls. Drive selects Gauges; Reverse and factory priorities yield
-the display. Warnings remain observed states, separate from DTCs; a driving tap
-only dismisses the SyncScan notice. No physical signals are qualified.
+Package providers have independent exact-version, entitlement and provenance
+boundaries. SHA-256/size checks, origin-bound resumed downloads, offline reuse,
+shared references, quotas, protected recovery refs and safe GC are implemented.
+Two pinned MIT source artifacts totaling 2,075 bytes were acquired/verified in the
+private Mac cache without execution. No proprietary package was acquired.
+Ford/CyanLabs API entitlement and QNX license/runtime remain explicit blockers.
+No credentials were extracted or license terms accepted. Issuer signatures remain
+unverified absent a reviewed provider trust store; the independent pinned RSA
+verification primitive is tested.
 
-Radio fixtures provide three graphic or five parametric USB-only bands, bounded
-headroom/gain/frequency/Q, custom presets and conditional previous-setting Undo.
-APIM/ACM/DSP/amplifier interfaces and AM/FM/Bluetooth/CarPlay/Android Auto routes
-are unqualified. This is not an all-source factory audio implementation.
+SFKB has **17 sources, 6 unique normalized PID definitions, 6 separate research
+notes, zero real configuration recipes, zero conflicts and zero simulator-,
+hardware- or production-qualified real definitions**. A separate authored synthetic
+combination fixture tests masked multi-module planning. Imported candidates cannot
+promote themselves or register executors. Offline research SQLite is 57,344 bytes;
+compact qualified-only deployment SQLite is 32,768 bytes with zero definitions.
+CC-BY-SA attribution/license notices accompany permitted OBDb adaptations.
+Unlicensed spreadsheets/forums remain referenced research, not copied databases.
 
-## Discovery and recovery limits
+The immutable shared security registry and host journal binding reject prohibited,
+unknown or relabeled execution, including import/combination/Undo/recovery paths.
+Fresh coherent Park and stationary status remain mandatory at native dispatch.
+Physical execution remains unavailable even if imported data claims qualification.
 
-Manager package **0.4.0/schema 2** adds storage preflight, bounded USB-first output,
-per-partition before/after reports and reduced collection when storage/RAM facts
-cannot be established. It pins USB source/mount and all three session IDs. Output
-is capped at 1 MiB, each probe at 32 KiB, duration at 180 seconds; private RAM
-staging must fit 64 KiB. No internal cleanup is qualified or performed. Previous
-0.2.0/schema 2 and legacy imports remain supported.
+## Discovery and emulation
 
-Rescue audit media uses guarded prepare/verify/flush/eject and automatic receipt
-archival independently of the SyncScan GUI. It exports restoration-unavailable
-evidence only. Actual startup repair, APIM file/config restoration and automatic
-physical rollback are disabled pending exact compatibility, authenticated baseline
-and independent executor qualification. USB cannot repair failed eMMC or run if
-QNX/USB/FMods cannot start. See STORAGE-RECOVERY.md and STORAGE-RESEARCH.md.
+Manager discovery **0.5.0/schema 2** adds installed marker names, allowlisted image
+names and a 20-byte ELF header. Limits remain **24 probes, 18 work stages, 1 MiB
+output, 32 KiB/probe, 180 seconds and 64 KiB private RAM**. No persistent APIM writes,
+cleanup, private databases, log contents, credentials or complete binary dumps.
+Old packages remain importable; Manager offers a bounded metadata follow-up where
+new reconstruction inventory is absent. Official interrogator import sanitizes
+metadata and never archives raw VIN/ESN/serial/certificate-bearing XML.
 
-CyanLabs documents RWData cleaning, Gracenote/voice utilities and regional maps;
-none is silently installed or removed. Download size is not measured reclaimed
-space. Exact New England/NY coverage, smallest licensed regional package set and
-safe non-reformat replacement remain unqualified. No proprietary payload acquired.
+QEMU 10.1.2 instantiated a paused generic SabreLite/i.MX6 model with four Cortex-A9
+cores, USB, SDHC, I2C and interrupt devices. No guest CPU ran. Generic board models
+are not Ford APIM emulation. No licensed matching QNX runtime/compiler is available;
+local FlexCAN and APIM VIP/CIP, graphics/audio/Bluetooth models are missing.
+The authorized QNX acquisition/toolchain-host strategy is documented, not executed.
 
-## Qualification and next action
+## Qualification and continuation
 
-Current source-bound host receipt passes **173 Python tests, 7 CTest targets,
-7 sanitizer targets and 18 browser checks**. Eight Swift tests passed including
-bounded native logs and disposable Disk Arbitration images. Both native apps were rebuilt, installed, signature/component checked and
-visually validated. Native audio confirmation, cancellation, separate Undo,
-Drive dashboard, Reverse priority and simulator restart passed. Manager was left
-on Home; optional login importing remains disabled. No vehicle was modified.
+Actual source-bound results, resource measurements and installed component hashes
+are recorded in `verification.json` and `manager-verification.json`; the structured
+checkpoint records current counts, Git synchronization and native visual checks.
+A simulated success never establishes physical qualification. No Owner drive was
+formatted, vehicle changed or arbitrary downloaded program executed.
 
-Measured Mac bundles: Manager 64,772,023 bytes; Simulator 62,057,935 bytes. Native
-state is 5,824 bytes; dynamic portable target plus core is 88,672 bytes. The
-accelerated 43,200-tick engine probe used 0.021887 CPU seconds and 1,687,552-byte
-child peak RSS on this Mac. These exclude QNX graphics/drivers and do not establish
-embedded suitability. Release ceilings, actual package metrics and source hashes
-are recorded in qualification receipts; physical installation is still blocked.
-
-When home, open Manager, insert a spare USB and choose **Prepare Discovery USB**.
-Authorize only the defined own-scratch housekeeping and, if necessary, exact-drive
-erasure. Follow USB-GUIDE.md outdoors in the parked vehicle; original MX remains
-unplugged for the metadata pass. Return the USB with Manager running for automatic
-import. This first pass must qualify FMods touchscreen/progress/final removal and
-storage behavior before any deeper physical procedure is considered.
+**Next Owner action:** open SyncScan Manager, select the F-150 profile and insert a
+spare USB; choose **Prepare Discovery USB**. Keep the original OBDLink MX unplugged
+for the first parked-truck metadata pass. Observe the SYNC progress and explicit
+safe-removal message, then return the USB to the Mac for automatic verification,
+archival, Twin planning and durable development handoff. The FMods notification
+path still requires first physical validation. Explorer discovery is independent;
+F-150 qualification never qualifies Explorer hardware. No installation/update,
+advanced audio, vehicle configuration or physical recovery is yet enabled.

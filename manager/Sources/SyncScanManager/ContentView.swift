@@ -10,7 +10,12 @@ struct ContentView: View {
     @State private var changeModule = "All modules"
     @State private var changeOperation = "All operations"
     @State private var changeState = "All outcomes"
-    private let sections = [("Home", "house"), ("USB Preparation", "externaldrive"), ("Vehicles", "car.2"), ("Emulator", "display"), ("Installation", "square.and.arrow.down"), ("Updates", "arrow.triangle.2.circlepath"), ("Backups", "externaldrive.badge.timemachine"), ("Storage & Recovery", "internaldrive"), ("Reports", "doc.text.magnifyingglass"), ("Activity", "clock"), ("Settings", "gearshape")]
+    @State private var knowledgeQuery = ""
+    @State private var knowledgePlatform = ""
+    @State private var knowledgeModule = ""
+    @State private var knowledgeHardware = ""
+    @State private var knowledgeFirmware = ""
+    private let sections = [("Home", "house"), ("USB Preparation", "externaldrive"), ("Vehicles", "car.2"), ("Emulator", "display"), ("APIM Digital Twin", "square.stack.3d.up"), ("Knowledge Explorer", "books.vertical"), ("Installation", "square.and.arrow.down"), ("Updates", "arrow.triangle.2.circlepath"), ("Backups", "externaldrive.badge.timemachine"), ("Storage & Recovery", "internaldrive"), ("Reports", "doc.text.magnifyingglass"), ("Activity", "clock"), ("Settings", "gearshape")]
     var body: some View {
         NavigationSplitView {
             VStack(alignment: .leading, spacing: 22) {
@@ -18,7 +23,7 @@ struct ContentView: View {
                 List(selection: Binding<String?>(get: { model.section }, set: { if let value = $0 { model.section = value } })) {
                     ForEach(sections, id: \.0) { item in Label { Text(item.0) } icon: { if item.0 == "Vehicles" { truckMark.resizable().scaledToFit().frame(width: 20, height: 20) } else { Image(systemName: item.1) } }.tag(item.0).padding(.vertical, 4) }
                 }.listStyle(.sidebar)
-                VStack(alignment: .leading, spacing: 5) { Label("Your data stays on this Mac", systemImage: "lock.shield").font(.caption); Text("Discovery and simulation · v0.4.0").font(.caption2).foregroundStyle(.secondary) }.padding(18)
+                VStack(alignment: .leading, spacing: 5) { Label("Your data stays on this Mac", systemImage: "lock.shield").font(.caption); Text("Discovery and simulation · v0.5.0").font(.caption2).foregroundStyle(.secondary) }.padding(18)
             }.navigationSplitViewColumnWidth(min: 200, ideal: 218, max: 260)
         } detail: {
             VStack(spacing: 0) {
@@ -55,6 +60,8 @@ struct ContentView: View {
         case "USB Preparation": usb
         case "Vehicles": vehicles
         case "Emulator": emulator
+        case "APIM Digital Twin": digitalTwin
+        case "Knowledge Explorer": knowledgeExplorer
         case "Installation": installation
         case "Updates": updates
         case "Backups": backups
@@ -78,6 +85,10 @@ struct ContentView: View {
             }
             card("At a glance", symbol: "checkmark.shield") { HStack { small("Vehicles", "\(model.profiles.count) profiles"); small("USB drives", "\(model.drives.count) connected"); small("Discovery", "\(model.imports.count) archived") }; Divider(); Label(model.components, systemImage: "shippingbox").font(.caption).foregroundStyle(.secondary) }
             card("Change History and Recovery", symbol: "clock.arrow.circlepath") { Text("Review storage evidence, previous changes, recovery eligibility and radio capabilities in one place.").foregroundStyle(.secondary); Button("Open Storage & Recovery") { model.section = "Storage & Recovery" } }
+            HStack(alignment: .top, spacing: 20) {
+                card("APIM Digital Twin", symbol: "square.stack.3d.up") { Text("Turn returned metadata into a versioned replication plan, resolve exact authorized packages and inspect fidelity limits.").foregroundStyle(.secondary); Button("Open APIM Digital Twin") { model.section = "APIM Digital Twin" } }
+                card("Ford Knowledge Base", symbol: "books.vertical") { Text("Explore source-attributed configuration and diagnostic research, conflicts and qualification without applying unverified changes.").foregroundStyle(.secondary); Button("Open Knowledge Explorer") { model.section = "Knowledge Explorer" } }
+            }
             if let latest = model.imports.first { importCard(latest) }
             card("Qualification stays visible", symbol: "info.circle") { Text("The Mac workflow and simulator are locally tested. Native APIM access, original OBDLink MX communication and the SYNC notification path still need physical qualification. Simulator success never enables a vehicle operation.").font(.callout).foregroundStyle(.secondary) }
         }
@@ -129,6 +140,7 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 22) {
             heading("Develop without the driveway.", "Application simulation, QNX runtime compatibility and APIM hardware emulation are separate environments.")
             card("Application simulator", symbol: "display") { Text("Bundled and ready. Vehicle profiles, deterministic failure scenarios, configuration backups, recorded replay and the six touchscreen menus."); Button("Launch Simulator") { model.launchSimulator() }.buttonStyle(.borderedProminent).tint(.teal); Button("Open Standalone Simulator") { model.openStandaloneSimulator() }; Button("Replay Sensor Recording…") { model.chooseReplay() }; Text(model.simulatorStatus).font(.caption).foregroundStyle(.secondary) }
+            card("APIM-only testing", symbol: "macwindow") { Text("Radio-specific storage, lifecycle and integration tests can run without simulated PCM, BCM or other external vehicle modules. Synthetic adapters stay distinct from actual QNX, FMods or factory application execution.").foregroundStyle(.secondary); Button("Manage APIM Environments") { model.section = "APIM Digital Twin" } }
             card("Matching QNX runtime", symbol: "cpu") { Text("Manager records the discovered QNX version and architecture in the development handoff. A lawful matching compiler/runtime image is required before target binaries can run. No proprietary image is downloaded.").foregroundStyle(.secondary) }
             card("APIM hardware emulation", symbol: "memorychip") { Text("No Ford APIM board model is implemented. QEMU availability does not establish CIP/VIP, graphics, CAN or Bluetooth hardware fidelity.").foregroundStyle(.secondary); Button("Inspect Emulator Environments") { model.inspectEmulation() }.disabled(model.busy) }
         }
@@ -147,7 +159,7 @@ struct ContentView: View {
     private var updates: some View {
         VStack(alignment: .leading, spacing: 22) {
             heading("Maintain with confidence.", "Application maintenance never runs vehicle coding, module programming or service routines.")
-            card("SyncScan Manager 0.4.0", symbol: "shippingbox") { Text(model.components).foregroundStyle(.secondary); Button("Verify Bundled Components") { model.verifyComponents() }; Button("Repair / Apply Validated Local Build") { model.repairApplication() }; Text("Local builds are signature-checked before replacement. Vehicle application and definition updates remain gated by discovered target compatibility.").font(.caption).foregroundStyle(.secondary) }
+            card("SyncScan Manager 0.5.0", symbol: "shippingbox") { Text(model.components).foregroundStyle(.secondary); Button("Verify Bundled Components") { model.verifyComponents() }; Button("Repair / Apply Validated Local Build") { model.repairApplication() }; Text("Local builds are signature-checked before replacement. Vehicle application and definition updates remain gated by discovered target compatibility.").font(.caption).foregroundStyle(.secondary) }
             card("Deployment history", symbol: "clock.arrow.circlepath") { if model.preparations.isEmpty { Text("No USB preparations yet").foregroundStyle(.secondary) }; ForEach(model.preparations.indices, id: \.self) { i in let p = model.preparations[i]; HStack { Text("Discovery"); Spacer(); Text(p["state"] as? String ?? "Unknown").foregroundStyle(.secondary); Text(p["created"] as? String ?? "").font(.caption2) } } }
         }
     }
@@ -306,6 +318,187 @@ struct ContentView: View {
             return number.stringValue
         }
         return value as? String ?? "Unavailable"
+    }
+
+
+    private var digitalTwin: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            heading("Your APIM. Evidence, assembled.", "Exact package identity, lawful acquisition and measured execution fidelity guide every environment.")
+            HStack {
+                Button("Inspect Digital Twin") { model.inspectDigitalTwin() }.buttonStyle(.borderedProminent).tint(.teal).disabled(model.busy)
+                if !model.twinReport.isEmpty { Button("Advanced Twin Report") { model.showAssuranceDetail(model.twinReport) } }
+            }
+            twinEnvironmentControls
+            if model.twinProfiles.isEmpty {
+                card("Awaiting APIM evidence", symbol: "doc.text.magnifyingglass") { Text("Return a discovery USB or inspect existing profiles. Unknown hardware, packages and runtime facts stay unknown; reference vehicles are not hardcoded APIM specifications.").foregroundStyle(.secondary) }
+            }
+            ForEach(model.twinProfiles.indices, id: \.self) { i in twinProfileCard(model.twinProfiles[i]) }
+            card("Shared package storage", symbol: "externaldrive") {
+                Text("Content-addressed immutable packages are shared across profiles. Overlays and profile references avoid unnecessary full-image copies. Recovery and reproducibility references protect required objects from garbage collection.").foregroundStyle(.secondary)
+                reportFacts(model.twinReport["cache"] as? [String: Any] ?? [:])
+                if model.twinReport["cache"] == nil { Text("Inspect Digital Twin to load the measured cache inventory.").font(.caption).foregroundStyle(.secondary) }
+            }
+            twinProviders
+            card("Fidelity is subsystem-specific", symbol: "checkmark.shield") {
+                Text("Application simulation, shared production code, target ABI, genuine QNX, partial APIM hardware, factory applications, homebrew execution and physical qualification are separate levels. A downloaded update package is not a bootable OS or evidence of execution.").foregroundStyle(.secondary)
+                fidelityEvidence(model.twinReport["fidelity_levels"])
+            }
+        }
+    }
+    private var twinEnvironmentControls: some View {
+        card("Environment plan", symbol: "square.stack.3d.up") {
+            Picker("Vehicle profile", selection: $model.selectedProfile) { ForEach(model.profiles.indices, id: \.self) { i in Text(model.profiles[i]["model"] as? String ?? "Vehicle").tag(model.profiles[i]["id"] as? String ?? "") } }.frame(maxWidth: 420)
+            Picker("Environment", selection: $model.twinEnvironment) { Text("Stock").tag("stock"); Text("Homebrew-enabled").tag("homebrew") }.pickerStyle(.segmented).frame(maxWidth: 420)
+            Text(model.twinEnvironment == "stock" ? "Stock plans preserve factory installation and signing restrictions. No signature bypass is introduced." : "Homebrew plans model explicitly authorized documented behavior. They do not reproduce a jailbreak exploit or establish physical FMods compatibility.").font(.callout).foregroundStyle(.secondary)
+            HStack {
+                Button("Build Replication Plan") { model.buildDigitalTwin() }
+                Button("Acquire Authorized Packages") { model.buildDigitalTwin(acquire: true) }
+            }.disabled(model.busy || model.selectedProfile.isEmpty)
+            HStack {
+                Button("Import Official Interrogator Log…") { model.importInterrogatorLog() }.disabled(model.busy || model.selectedProfile.isEmpty)
+                Button("Import Local Package…") { model.importLocalPackage() }.disabled(model.busy)
+            }
+            Text("Interrogator import keeps only allowlisted metadata. Original logs may contain VIN or ESN; raw logs and excluded private fields are not archived or uploaded.").font(.caption).foregroundStyle(.secondary)
+            Text("Exact matches are never silently replaced. Missing entitlement, provider authorization or runtime components remain explicit. Downloaded installers never run on the Mac.").font(.caption).foregroundStyle(.secondary)
+        }
+    }
+    private func twinProfileCard(_ profile: [String: Any]) -> some View {
+        card(profile["vehicle"] as? String ?? profile["name"] as? String ?? "APIM profile", symbol: "car") {
+            reportFacts(profile.filter { ["apim", "apim_model", "sync_version", "qnx_version", "environment", "status", "deployment_ready"].contains($0.key) })
+            if let apim = profile["apim"] as? [String: Any] { reportFacts(apim) }
+            if let system = profile["system"] as? [String: Any] { reportFacts(system) }
+            if let storage = profile["storage"] as? [String: Any] { reportFacts(storage) }
+            fidelityEvidence(profile["fidelity"])
+            if let missing = profile["missing_components"] as? [String], !missing.isEmpty { Text("Missing: " + missing.joined(separator: "; ")).font(.callout).foregroundStyle(.secondary) }
+            if let packages = profile["packages"] as? [[String: Any]] { Text("\(packages.count) package identity record(s). Matching and provenance details are retained in the manifest.").font(.caption) }
+            Button("Review Profile and Fidelity") { model.showAssuranceDetail(profile) }
+        }
+    }
+    @ViewBuilder private func fidelityEvidence(_ value: Any?) -> some View {
+        if let levels = value as? [[String: Any]] {
+            ForEach(levels.indices, id: \.self) { i in
+                let level = levels[i]
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(level["level"] as? String ?? level["name"] as? String ?? "Subsystem evidence").font(.subheadline.bold())
+                    Text(level["status"] as? String ?? "Unqualified").font(.callout)
+                    if let limitation = level["limitation"] as? String, !limitation.isEmpty { Text(limitation).font(.caption).foregroundStyle(.secondary) }
+                }
+            }
+        } else if let levels = value as? [String] { Text(levels.joined(separator: " · ")).font(.caption) }
+        else if let levels = value as? [String: Any] {
+            reportFacts(levels)
+            ForEach(levels.keys.sorted(), id: \.self) { key in
+                if let detail = levels[key] as? [String: Any] { VStack(alignment: .leading, spacing: 5) { Text(key.replacingOccurrences(of: "_", with: " ").capitalized).font(.subheadline.bold()); reportFacts(detail) } }
+            }
+        }
+    }
+
+    private var twinProviders: some View {
+        let providers = model.twinReport["providers"] as? [[String: Any]] ?? []
+        return card("Package providers", symbol: "shippingbox") {
+            Text("Provider access, package license and vehicle entitlement are independent checks. GPL source licensing does not grant hosted API credentials or rights to Ford payloads.").foregroundStyle(.secondary)
+            ForEach(providers.indices, id: \.self) { i in
+                let provider = providers[i]
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(provider["name"] as? String ?? provider["id"] as? String ?? "Provider").font(.subheadline.bold())
+                    Text(provider["status"] as? String ?? "Authorization unknown").font(.caption)
+                    Text(provider["reason"] as? String ?? "").font(.callout).foregroundStyle(.secondary)
+                    Button("Review Provider Requirements") { model.showAssuranceDetail(provider) }
+                }
+            }
+            if providers.isEmpty { Text("Inspect Digital Twin to load provider availability and authorization requirements.").font(.caption).foregroundStyle(.secondary) }
+        }
+    }
+    private var knowledgeExplorer: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            heading("Understand the definition. Keep the evidence.", "SyncScan Ford Knowledge Base keeps source attribution, applicability, conflicts and qualification together.")
+            knowledgeSearchControls
+            knowledgeStatistics
+            knowledgeDatabaseControls
+            knowledgeDefinitionList
+            knowledgeSourceList
+        }
+    }
+    private var knowledgeSearchControls: some View {
+        card("Search Ford knowledge", symbol: "magnifyingglass") {
+            TextField("Feature, module address or keyword", text: $knowledgeQuery).onSubmit { performKnowledgeSearch() }
+            HStack { TextField("Platform", text: $knowledgePlatform); TextField("Module", text: $knowledgeModule) }
+            HStack { TextField("Module hardware", text: $knowledgeHardware); TextField("Firmware", text: $knowledgeFirmware) }
+            Button("Search Knowledge") { performKnowledgeSearch() }.buttonStyle(.borderedProminent).tint(.teal).disabled(model.busy)
+            Text("Model year alone does not establish compatibility. Unknown hardware or firmware cannot qualify an operation. Read-only research results never enable a physical write.").font(.caption).foregroundStyle(.secondary)
+        }
+    }
+    private func performKnowledgeSearch() { model.searchKnowledge(query: knowledgeQuery, platform: knowledgePlatform, module: knowledgeModule, hardware: knowledgeHardware, firmware: knowledgeFirmware) }
+    private var knowledgeStatistics: some View {
+        let statistics = model.knowledgeReport["statistics"] as? [String: Any] ?? [:]
+        return card("Coverage and qualification", symbol: "chart.bar") {
+            if statistics.isEmpty { Text("Search Knowledge to load current coverage. No definition count or hardware qualification is assumed.").foregroundStyle(.secondary) }
+            else {
+                HStack(alignment: .top) {
+                    small("Normalized", knowledgeCount(statistics, "unique_definitions"))
+                    small("Conflicted", knowledgeCount(statistics, "conflicted"))
+                    small("Simulator validated", knowledgeCount(statistics, "simulator_validated"))
+                    small("Hardware qualified", knowledgeCount(statistics, "hardware_qualified"))
+                    small("Production qualified", knowledgeCount(statistics, "production_qualified"))
+                }
+                reportFacts(statistics.filter { !["unique_definitions", "unique_normalized_definitions", "conflicted", "simulator_validated", "hardware_qualified", "production_qualified"].contains($0.key) })
+            }
+            Text("Discovered, normalized, conflicting, simulator-validated, hardware-validated and production-qualified records remain distinct. Prohibited operations cannot be enabled by a community entry.").font(.caption).foregroundStyle(.secondary)
+        }
+    }
+    private func knowledgeCount(_ statistics: [String: Any], _ key: String) -> String {
+        if let number = statistics[key] as? NSNumber { return number.stringValue }
+        return statistics[key] as? String ?? "Unavailable"
+    }
+    private var knowledgeDatabaseControls: some View {
+        card("Local data and compact deployment", symbol: "externaldrive") {
+            Picker("Vehicle profile", selection: $model.selectedProfile) { ForEach(model.profiles.indices, id: \.self) { i in Text(model.profiles[i]["model"] as? String ?? "Vehicle").tag(model.profiles[i]["id"] as? String ?? "") } }.frame(maxWidth: 420)
+            HStack { Button("Build Research Index") { model.buildKnowledgeDatabase(deployment: false) }; Button("Build Qualified Vehicle Database") { model.buildKnowledgeDatabase(deployment: true) } }.disabled(model.busy || model.selectedProfile.isEmpty)
+            Button("Compare VIN-Matched As-Built Files…") { model.compareAsBuilt() }.disabled(model.busy)
+            Text("Snapshot comparison is read-only and checks VIN association. A raw difference is not proof of feature behavior or permission to restore it.").font(.caption).foregroundStyle(.secondary)
+            Text("The radio receives only compatible, rights-cleared, production-qualified definitions. Raw research, spreadsheets and unrelated vehicle data stay on the Mac. An empty qualified bundle is preferable to an unsupported claim.").font(.caption).foregroundStyle(.secondary)
+            Picker("Import source", selection: $model.knowledgeSource) { Text("Select registered source").tag(""); ForEach(model.knowledgeSources.indices, id: \.self) { i in let source = model.knowledgeSources[i]; Text(source["name"] as? String ?? source["id"] as? String ?? "Source").tag(source["id"] as? String ?? "") } }.frame(maxWidth: 540)
+            Button("Import Authorized Dataset for Review…") { model.importKnowledge() }.disabled(model.busy || model.knowledgeSource.isEmpty)
+            Text("CSV, XLSX, JSON, XML and supported ABT data are validated locally. Imports produce review reports and cannot execute instructions or promote operations automatically.").font(.caption).foregroundStyle(.secondary)
+        }
+    }
+    private var knowledgeDefinitionList: some View {
+        LazyVStack(alignment: .leading, spacing: 16) {
+            if model.knowledgeDefinitions.isEmpty { Text("No matching definitions are loaded. Search the local index, or review the registered sources and their licensing.").foregroundStyle(.secondary) }
+            ForEach(model.knowledgeDefinitions.indices, id: \.self) { i in knowledgeDefinitionCard(model.knowledgeDefinitions[i]) }
+        }
+    }
+    private func knowledgeDefinitionCard(_ definition: [String: Any]) -> some View {
+        card(definition["title"] as? String ?? definition["name"] as? String ?? definition["id"] as? String ?? "Definition", symbol: "doc.text.magnifyingglass") {
+            reportFacts(definition.filter { ["id", "module", "validation", "state", "security", "confidence", "address", "description"].contains($0.key) })
+            if let modules = definition["modules"] as? [String] { Text("Modules: " + modules.joined(separator: ", ")).font(.callout) }
+            if let validation = definition["validation"] as? [String: Any] { reportFacts(validation) }
+            if let security = definition["security"] as? [String: Any] { reportFacts(security) }
+            if let applicability = definition["applicability"] as? [String: Any] {
+                reportFacts(applicability)
+                ForEach(applicability.keys.sorted(), id: \.self) { key in if let items = applicability[key] as? [String], !items.isEmpty { Text(key.capitalized + ": " + items.joined(separator: ", ")).font(.caption).foregroundStyle(.secondary) } }
+            }
+            if let dependencies = definition["dependencies"] as? [String], !dependencies.isEmpty { Text("Dependencies: " + dependencies.joined(separator: ", ")).font(.caption) }
+            if let conflicts = definition["conflicts"] as? [String], !conflicts.isEmpty { Text("Conflicts: " + conflicts.joined(separator: ", ")).font(.caption).foregroundStyle(.orange) }
+            Text("Dependencies, affected masks, multi-module ordering, sources and recovery requirements are retained in the advanced definition. Comparison candidates are correlations, not confirmed feature behavior.").font(.caption).foregroundStyle(.secondary)
+            Button("Review Definition, Dependencies and Sources") { model.showAssuranceDetail(definition) }
+        }
+    }
+    private var knowledgeSourceList: some View {
+        card("Source registry and rights", symbol: "books.vertical") {
+            ForEach(model.knowledgeSources.indices, id: \.self) { i in
+                let source = model.knowledgeSources[i]
+                VStack(alignment: .leading, spacing: 7) {
+                    Text(source["name"] as? String ?? source["id"] as? String ?? "Source").font(.subheadline.bold())
+                    reportFacts(source.filter { ["license", "status", "redistribution", "access", "attribution"].contains($0.key) })
+                    HStack {
+                        Button("Review Source and License") { model.showAssuranceDetail(source) }
+                        if let address = source["url"] as? String, let url = URL(string: address), url.scheme == "https", url.user == nil, url.password == nil { Link("Open Source Reference", destination: url) }
+                    }
+                }
+            }
+            if model.knowledgeSources.isEmpty { Text("Search Knowledge to load the canonical source registry. Public visibility alone does not establish redistribution permission.").font(.caption).foregroundStyle(.secondary) }
+        }
     }
 
     private var settings: some View {

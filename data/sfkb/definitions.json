@@ -1,0 +1,500 @@
+{
+  "schema_version": 1,
+  "kind": "syncscan-ford-knowledge",
+  "definitions": [
+    {
+      "id": "obdb.f150_tp_fl",
+      "title": "Tire pressure, front left",
+      "kind": "pid",
+      "applicability": {
+        "manufacturers": [
+          "Ford"
+        ],
+        "models": [
+          "F-150"
+        ],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "BCM"
+      ],
+      "fields": [],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [],
+      "security": {
+        "classification": "read-only",
+        "operation": "unregistered-research-pid"
+      },
+      "recovery": {
+        "classification": "not-applicable",
+        "qualified": false,
+        "method": "No physical request is enabled"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single licensed community source; hardware/firmware applicability unqualified",
+        "evidence": [
+          "Pinned upstream data; no physical vehicle evidence"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "obdb-ford-f-150",
+          "revision": "de9a3142ade0280101e6137307f3eba7f03ef28b",
+          "locator": "signalsets/v3/default.json#F150_TP_FL",
+          "attribution": "OBDb contributors",
+          "license": "CC-BY-SA-4.0",
+          "changes": "Selected signal metadata independently normalized to SFKB; descriptions adapted; no applicability or transport qualification implied"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "CC-BY-SA-4.0"
+      },
+      "read": {
+        "module": "BCM",
+        "request_id": "726",
+        "response_id": "72E",
+        "service": "22",
+        "identifier": "2813",
+        "network": "unqualified",
+        "protocol": "UDS read-data identifier (research only)",
+        "format": {
+          "bits": 16,
+          "bit_offset": 0,
+          "scale_numerator": 1,
+          "scale_denominator": 20,
+          "add": 0,
+          "minimum": 0,
+          "maximum": 150,
+          "unit": "psi"
+        }
+      },
+      "notes": [
+        "Source debug filters are not hardware qualification. Do not transmit from this metadata.",
+        "Upstream nullmax 150 psi: values at or above the null boundary must not be presented as trustworthy telemetry; decoding is not enabled here."
+      ]
+    },
+    {
+      "id": "obdb.f150_tp_fr",
+      "title": "Tire pressure, front right",
+      "kind": "pid",
+      "applicability": {
+        "manufacturers": [
+          "Ford"
+        ],
+        "models": [
+          "F-150"
+        ],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "BCM"
+      ],
+      "fields": [],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [],
+      "security": {
+        "classification": "read-only",
+        "operation": "unregistered-research-pid"
+      },
+      "recovery": {
+        "classification": "not-applicable",
+        "qualified": false,
+        "method": "No physical request is enabled"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single licensed community source; hardware/firmware applicability unqualified",
+        "evidence": [
+          "Pinned upstream data; no physical vehicle evidence"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "obdb-ford-f-150",
+          "revision": "de9a3142ade0280101e6137307f3eba7f03ef28b",
+          "locator": "signalsets/v3/default.json#F150_TP_FR",
+          "attribution": "OBDb contributors",
+          "license": "CC-BY-SA-4.0",
+          "changes": "Selected signal metadata independently normalized to SFKB; descriptions adapted; no applicability or transport qualification implied"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "CC-BY-SA-4.0"
+      },
+      "read": {
+        "module": "BCM",
+        "request_id": "726",
+        "response_id": "72E",
+        "service": "22",
+        "identifier": "2814",
+        "network": "unqualified",
+        "protocol": "UDS read-data identifier (research only)",
+        "format": {
+          "bits": 16,
+          "bit_offset": 0,
+          "scale_numerator": 1,
+          "scale_denominator": 20,
+          "add": 0,
+          "minimum": 0,
+          "maximum": 150,
+          "unit": "psi"
+        }
+      },
+      "notes": [
+        "Source debug filters are not hardware qualification. Do not transmit from this metadata.",
+        "Upstream nullmax 150 psi: values at or above the null boundary must not be presented as trustworthy telemetry; decoding is not enabled here."
+      ]
+    },
+    {
+      "id": "obdb.f150_batt_soc",
+      "title": "Battery charge",
+      "kind": "pid",
+      "applicability": {
+        "manufacturers": [
+          "Ford"
+        ],
+        "models": [
+          "F-150"
+        ],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "BCM"
+      ],
+      "fields": [],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [],
+      "security": {
+        "classification": "read-only",
+        "operation": "unregistered-research-pid"
+      },
+      "recovery": {
+        "classification": "not-applicable",
+        "qualified": false,
+        "method": "No physical request is enabled"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single licensed community source; hardware/firmware applicability unqualified",
+        "evidence": [
+          "Pinned upstream data; no physical vehicle evidence"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "obdb-ford-f-150",
+          "revision": "de9a3142ade0280101e6137307f3eba7f03ef28b",
+          "locator": "signalsets/v3/default.json#F150_BATT_SOC",
+          "attribution": "OBDb contributors",
+          "license": "CC-BY-SA-4.0",
+          "changes": "Selected signal metadata independently normalized to SFKB; descriptions adapted; no applicability or transport qualification implied"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "CC-BY-SA-4.0"
+      },
+      "read": {
+        "module": "BCM",
+        "request_id": "726",
+        "response_id": "72E",
+        "service": "22",
+        "identifier": "4028",
+        "network": "unqualified",
+        "protocol": "UDS read-data identifier (research only)",
+        "format": {
+          "bits": 8,
+          "bit_offset": 0,
+          "scale_numerator": 1,
+          "scale_denominator": 1,
+          "add": 0,
+          "minimum": 0,
+          "maximum": 100,
+          "unit": "percent"
+        }
+      },
+      "notes": [
+        "Source debug filters are not hardware qualification. Do not transmit from this metadata."
+      ]
+    },
+    {
+      "id": "obdb.explorer_tp_fl",
+      "title": "Front left tire pressure",
+      "kind": "pid",
+      "applicability": {
+        "manufacturers": [
+          "Ford"
+        ],
+        "models": [
+          "Explorer"
+        ],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "BCM"
+      ],
+      "fields": [],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [],
+      "security": {
+        "classification": "read-only",
+        "operation": "unregistered-research-pid"
+      },
+      "recovery": {
+        "classification": "not-applicable",
+        "qualified": false,
+        "method": "No physical request is enabled"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single licensed community source; hardware/firmware applicability unqualified",
+        "evidence": [
+          "Pinned upstream data; no physical vehicle evidence"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "obdb-ford-explorer",
+          "revision": "bdd4b81b2990d938ff89c851472d2fa1b1fc709b",
+          "locator": "signalsets/v3/default.json#EXPLORER_TP_FL",
+          "attribution": "OBDb contributors",
+          "license": "CC-BY-SA-4.0",
+          "changes": "Selected signal metadata independently normalized to SFKB; descriptions adapted; no applicability or transport qualification implied"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "CC-BY-SA-4.0"
+      },
+      "read": {
+        "module": "BCM",
+        "request_id": "726",
+        "response_id": "72E",
+        "service": "22",
+        "identifier": "2813",
+        "network": "unqualified",
+        "protocol": "UDS read-data identifier (research only)",
+        "format": {
+          "bits": 16,
+          "bit_offset": 0,
+          "scale_numerator": 1,
+          "scale_denominator": 20,
+          "add": 0,
+          "minimum": 0,
+          "maximum": 3276,
+          "unit": "psi"
+        }
+      },
+      "notes": [
+        "Source debug filters are not hardware qualification. Do not transmit from this metadata."
+      ]
+    },
+    {
+      "id": "obdb.explorer_tp_fr",
+      "title": "Front right tire pressure",
+      "kind": "pid",
+      "applicability": {
+        "manufacturers": [
+          "Ford"
+        ],
+        "models": [
+          "Explorer"
+        ],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "BCM"
+      ],
+      "fields": [],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [],
+      "security": {
+        "classification": "read-only",
+        "operation": "unregistered-research-pid"
+      },
+      "recovery": {
+        "classification": "not-applicable",
+        "qualified": false,
+        "method": "No physical request is enabled"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single licensed community source; hardware/firmware applicability unqualified",
+        "evidence": [
+          "Pinned upstream data; no physical vehicle evidence"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "obdb-ford-explorer",
+          "revision": "bdd4b81b2990d938ff89c851472d2fa1b1fc709b",
+          "locator": "signalsets/v3/default.json#EXPLORER_TP_FR",
+          "attribution": "OBDb contributors",
+          "license": "CC-BY-SA-4.0",
+          "changes": "Selected signal metadata independently normalized to SFKB; descriptions adapted; no applicability or transport qualification implied"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "CC-BY-SA-4.0"
+      },
+      "read": {
+        "module": "BCM",
+        "request_id": "726",
+        "response_id": "72E",
+        "service": "22",
+        "identifier": "2814",
+        "network": "unqualified",
+        "protocol": "UDS read-data identifier (research only)",
+        "format": {
+          "bits": 16,
+          "bit_offset": 0,
+          "scale_numerator": 1,
+          "scale_denominator": 20,
+          "add": 0,
+          "minimum": 0,
+          "maximum": 3276,
+          "unit": "psi"
+        }
+      },
+      "notes": [
+        "Source debug filters are not hardware qualification. Do not transmit from this metadata."
+      ]
+    },
+    {
+      "id": "obdb.explorer_fli",
+      "title": "Fuel level",
+      "kind": "pid",
+      "applicability": {
+        "manufacturers": [
+          "Ford"
+        ],
+        "models": [
+          "Explorer"
+        ],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "PCM"
+      ],
+      "fields": [],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [],
+      "security": {
+        "classification": "read-only",
+        "operation": "unregistered-research-pid"
+      },
+      "recovery": {
+        "classification": "not-applicable",
+        "qualified": false,
+        "method": "No physical request is enabled"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single licensed community source; hardware/firmware applicability unqualified",
+        "evidence": [
+          "Pinned upstream data; no physical vehicle evidence"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "obdb-ford-explorer",
+          "revision": "bdd4b81b2990d938ff89c851472d2fa1b1fc709b",
+          "locator": "signalsets/v3/default.json#EXPLORER_FLI",
+          "attribution": "OBDb contributors",
+          "license": "CC-BY-SA-4.0",
+          "changes": "Selected signal metadata independently normalized to SFKB; descriptions adapted; no applicability or transport qualification implied"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "CC-BY-SA-4.0"
+      },
+      "read": {
+        "module": "PCM",
+        "request_id": "7E0",
+        "response_id": "7E8",
+        "service": "22",
+        "identifier": "F42F",
+        "network": "unqualified",
+        "protocol": "UDS read-data identifier (research only)",
+        "format": {
+          "bits": 8,
+          "bit_offset": 0,
+          "scale_numerator": 100,
+          "scale_denominator": 255,
+          "add": 0,
+          "minimum": 0,
+          "maximum": 255,
+          "unit": "percent"
+        }
+      },
+      "notes": [
+        "Source debug filters are not hardware qualification. Do not transmit from this metadata."
+      ]
+    }
+  ]
+}

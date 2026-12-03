@@ -59,3 +59,10 @@ warning dismissal and radio capability safeguards are specified in
 [STORAGE-RECOVERY.md](STORAGE-RECOVERY.md). Discovery internal cleanup remains
 empty/unqualified. Rescue media is audit-only; no physical restoration executor
 is provided. No simulated or host receipt authorizes actual vehicle modifications.
+
+## Permanent knowledge and security boundary
+
+The immutable shared C security policy rejects unregistered/prohibited operations,
+including raw imported configuration, combinations, services, Undo and recovery.
+Unknown security fields are unavailable. Owner-authorized key programming is a
+future separate qualification path, never a bypass. See DIGITAL-TWIN.md and SFKB.md.

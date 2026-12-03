@@ -14,8 +14,8 @@ DEFINITIONS = read_json(ROOT / "data/knowledge.json")["configuration_definitions
 
 
 class Application:
-    def __init__(self, profile=None, mode=1, storage=None):
-        profile = profile or read_json(ROOT / "data/knowledge.json")["profiles"][0]["id"]
+    def __init__(self, profile=None, mode=1, storage=None, apim_only=False):
+        profile = profile or ("apim-only" if apim_only else read_json(ROOT / "data/knowledge.json")["profiles"][0]["id"])
         self.handle = None
         self.temporary = tempfile.TemporaryDirectory(prefix='syncscan-journal-') if storage is None else None
         self.ledger = Ledger(Path(self.temporary.name) if self.temporary else storage)
@@ -27,6 +27,9 @@ class Application:
         self.lib = self.native.lib
         pointer, integer, unsigned = C.c_void_p, C.c_int, C.c_uint
         signatures = {
+            "ss_app_create_apim": ([integer],pointer),
+            "ss_app_environment": ([pointer,integer],integer),
+            "ss_app_homebrew_check": ([pointer],integer),
             "ss_app_create": ([integer, C.c_char_p], pointer),
             "ss_app_destroy": ([pointer], None),
             "ss_app_snapshot": ([pointer, C.c_char_p, C.c_size_t], C.c_size_t),
@@ -52,7 +55,7 @@ class Application:
         }
         for name, (args, result) in signatures.items():
             function = getattr(self.lib, name); function.argtypes = args; function.restype = result
-        self.handle = self.lib.ss_app_create(mode, profile.encode())
+        self.handle = self.lib.ss_app_create_apim(mode) if apim_only else self.lib.ss_app_create(mode, profile.encode())
         if not self.handle:
             raise ValueError("Unknown application mode/profile or invalid definition catalog")
         callback = C.CFUNCTYPE(C.c_int,C.c_void_p,C.c_int,C.POINTER(C.c_int),C.POINTER(C.c_int),C.c_size_t,C.c_uint,C.c_uint)
@@ -146,7 +149,8 @@ class Application:
         return token
     def commit(self, token, authorized): self.check(self.lib.ss_app_commit(self.handle, token, authorized is True))
     def reconcile(self):
-        self.require('active-diagnostics')
+        self.require('passive-view' if self.snapshot().get('apim_only') else 'active-diagnostics')
+        if not self.snapshot()['vehicle_state']['fresh_park']:raise ValueError('Fresh Park required for reconciliation')
         for row in self.ledger.records:
             if row['state'] in ('executing','verifying','indeterminate','recovering'):
                 if row['operation']=='configuration':current={k:self.config()[k] for k in row['intended']}
@@ -184,3 +188,6 @@ class Application:
     def receive(self, network, source, payload, time_ms):
         raw=bytes(payload)
         self.check(self.lib.ss_app_receive(self.handle,network,source,(C.c_ubyte*len(raw)).from_buffer_copy(raw),len(raw),time_ms))
+
+    def environment(self,homebrew=False):self.check(self.lib.ss_app_environment(self.handle,homebrew is True))
+    def homebrew_permission(self):self.check(self.lib.ss_app_homebrew_check(self.handle))

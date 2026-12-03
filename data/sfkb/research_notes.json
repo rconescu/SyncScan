@@ -1,0 +1,396 @@
+{
+  "schema_version": 1,
+  "kind": "syncscan-ford-knowledge",
+  "definitions": [
+    {
+      "id": "apim.sync3-layout-applicability",
+      "title": "SYNC 3 APIM configuration requires version-specific interpretation",
+      "kind": "capability",
+      "applicability": {
+        "manufacturers": [
+          "Ford",
+          "Lincoln"
+        ],
+        "models": [],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": [
+          "SYNC 3"
+        ]
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [],
+      "security": {
+        "classification": "read-only",
+        "operation": "unregistered-research-reference"
+      },
+      "recovery": {
+        "classification": "not-applicable",
+        "qualified": false,
+        "method": "Reference only; no mutation or restoration"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Independent factual compatibility summary, no hardware evidence",
+        "evidence": [
+          "Decoder README separates SYNC 1/2/3/4 layouts"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "consp-apim",
+          "revision": "README observed 2026-12-03; no tables or code copied",
+          "locator": "https://github.com/consp/apim-asbuilt-decode#readme",
+          "attribution": "consp/apim-asbuilt-decode contributors",
+          "license": "GPL-3.0 source; factual reference only",
+          "changes": "Independent factual summary; no implementation or decoded table reused"
+        }
+      ],
+      "rights": {
+        "redistribution": "references-only",
+        "license": "independent-factual-reference"
+      },
+      "description": "Independently summarized compatibility fact: SYNC generations and APIM configuration layouts are not interchangeable. This reference defines no writable bitmask."
+    },
+    {
+      "id": "research.f150.window-control",
+      "title": "Remote window control needs equipment-specific qualification",
+      "kind": "capability",
+      "applicability": {
+        "manufacturers": [
+          "Ford"
+        ],
+        "models": [
+          "F-150"
+        ],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "BCM",
+        "DDM",
+        "PDM"
+      ],
+      "fields": [],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [],
+      "security": {
+        "classification": "read-only",
+        "operation": "unregistered-research-reference"
+      },
+      "recovery": {
+        "classification": "not-applicable",
+        "qualified": false,
+        "method": "Reference only; no mutation or restoration"
+      },
+      "validation": {
+        "state": "discovered",
+        "confidence": "Independent reference-only research note; no actionable field definition",
+        "evidence": [
+          "https://www.f150forum.com/f118/forscan-software-enable-disable-features-your-truck-348987/index238/"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "f150-forum",
+          "revision": "Livnitup, post 2374 (2016-10-18)",
+          "locator": "https://www.f150forum.com/f118/forscan-software-enable-disable-features-your-truck-348987/index238/",
+          "attribution": "Livnitup and forum contributors",
+          "license": "No redistribution license established; factual reference only",
+          "changes": "Independently written factual research summary; no source tables or bitmasks copied"
+        }
+      ],
+      "rights": {
+        "redistribution": "references-only",
+        "license": "independent-factual-reference"
+      },
+      "description": "The author reported unsuccessful attempts to transfer window settings from other Ford models to a 2016 truck. A later F-150 owner report describes working control. Treat the difference as unresolved applicability, not a universal recipe.",
+      "notes": [
+        "Power-window module assignments, exact masks, equipment, ordering and rollback are unqualified.",
+        "Missing hardware/firmware/masks and recovery qualification; physical execution unavailable."
+      ]
+    },
+    {
+      "id": "research.f150.seat-icons",
+      "title": "Display controls for installed seat heating and cooling",
+      "kind": "capability",
+      "applicability": {
+        "manufacturers": [
+          "Ford"
+        ],
+        "models": [
+          "F-150"
+        ],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [],
+      "security": {
+        "classification": "read-only",
+        "operation": "unregistered-research-reference"
+      },
+      "recovery": {
+        "classification": "not-applicable",
+        "qualified": false,
+        "method": "Reference only; no mutation or restoration"
+      },
+      "validation": {
+        "state": "discovered",
+        "confidence": "Independent reference-only research note; no actionable field definition",
+        "evidence": [
+          "https://www.f150forum.com/f118/forscan-software-enable-disable-features-your-truck-348987/index238/"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "f150-forum",
+          "revision": "DeltaNu1142, post 2373 (2016-10-18)",
+          "locator": "https://www.f150forum.com/f118/forscan-software-enable-disable-features-your-truck-348987/index238/",
+          "attribution": "DeltaNu1142 and forum contributors",
+          "license": "No redistribution license established; factual reference only",
+          "changes": "Independently written factual research summary; no source tables or bitmasks copied"
+        }
+      ],
+      "rights": {
+        "redistribution": "references-only",
+        "license": "independent-factual-reference"
+      },
+      "description": "An owner reported changing the touchscreen seat-control display and encountering a raw-data checksum warning. The report does not establish the equipment or firmware of either reference vehicle.",
+      "notes": [
+        "No address/value recipe is reproduced. The application must independently verify checksum and installed equipment.",
+        "Missing hardware/firmware/masks and recovery qualification; physical execution unavailable."
+      ]
+    },
+    {
+      "id": "research.f150.temperature-readout",
+      "title": "Numeric temperature information in the instrument cluster",
+      "kind": "capability",
+      "applicability": {
+        "manufacturers": [
+          "Ford"
+        ],
+        "models": [
+          "F-150"
+        ],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "IPC"
+      ],
+      "fields": [],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [],
+      "security": {
+        "classification": "read-only",
+        "operation": "unregistered-research-reference"
+      },
+      "recovery": {
+        "classification": "not-applicable",
+        "qualified": false,
+        "method": "Reference only; no mutation or restoration"
+      },
+      "validation": {
+        "state": "discovered",
+        "confidence": "Independent reference-only research note; no actionable field definition",
+        "evidence": [
+          "https://www.f150forum.com/f118/forscan-software-enable-disable-features-your-truck-348987/index1462/"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "f150-forum",
+          "revision": "jdkluck, post 14612 (2018-03-15)",
+          "locator": "https://www.f150forum.com/f118/forscan-software-enable-disable-features-your-truck-348987/index1462/",
+          "attribution": "jdkluck and forum contributors",
+          "license": "No redistribution license established; factual reference only",
+          "changes": "Independently written factual research summary; no source tables or bitmasks copied"
+        }
+      ],
+      "rights": {
+        "redistribution": "references-only",
+        "license": "independent-factual-reference"
+      },
+      "description": "A 2018 F-150 owner described numeric engine and transmission temperature display customization. The same report contained an unexplained behavioral issue after several changes, so causality and reference-vehicle applicability remain unproven.",
+      "notes": [
+        "Not a diagnostic signal definition or qualified configuration field.",
+        "Missing hardware/firmware/masks and recovery qualification; physical execution unavailable."
+      ]
+    },
+    {
+      "id": "research.explorer.climate-seat-display",
+      "title": "Match touchscreen climate and seat controls to installed equipment",
+      "kind": "capability",
+      "applicability": {
+        "manufacturers": [
+          "Ford"
+        ],
+        "models": [
+          "Explorer"
+        ],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "APIM",
+        "FCIM"
+      ],
+      "fields": [],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [],
+      "security": {
+        "classification": "read-only",
+        "operation": "unregistered-research-reference"
+      },
+      "recovery": {
+        "classification": "not-applicable",
+        "qualified": false,
+        "method": "Reference only; no mutation or restoration"
+      },
+      "validation": {
+        "state": "discovered",
+        "confidence": "Independent reference-only research note; no actionable field definition",
+        "evidence": [
+          "https://www.explorerforum.com/forums/threads/need-help-with-sync-3-programming.507108/"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "explorer-climate-primary",
+          "revision": "Jordynw, post 1 (2024-08-06)",
+          "locator": "https://www.explorerforum.com/forums/threads/need-help-with-sync-3-programming.507108/",
+          "attribution": "Jordynw and forum contributors",
+          "license": "No redistribution license established; factual reference only",
+          "changes": "Independently written factual research summary; no source tables or bitmasks copied"
+        }
+      ],
+      "rights": {
+        "redistribution": "references-only",
+        "license": "independent-factual-reference"
+      },
+      "description": "An owner reported missing seat controls and unavailable climate controls after a touchscreen upgrade. This is evidence of an integration problem, not evidence for a successful programming recipe.",
+      "notes": [
+        "Multi-module investigation candidate: APIM-to-climate-controller compatibility, required modules, ordering, reset, verification and rollback remain unknown. FCIM is a research target, not a verified module assignment.",
+        "Missing hardware/firmware/masks and recovery qualification; physical execution unavailable."
+      ]
+    },
+    {
+      "id": "research.explorer.digital-speed",
+      "title": "Instrument cluster numeric speed display depends on cluster variant",
+      "kind": "capability",
+      "applicability": {
+        "manufacturers": [
+          "Ford"
+        ],
+        "models": [
+          "Explorer"
+        ],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "IPC"
+      ],
+      "fields": [],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [],
+      "security": {
+        "classification": "read-only",
+        "operation": "unregistered-research-reference"
+      },
+      "recovery": {
+        "classification": "not-applicable",
+        "qualified": false,
+        "method": "Reference only; no mutation or restoration"
+      },
+      "validation": {
+        "state": "discovered",
+        "confidence": "Independent reference-only research note; no actionable field definition",
+        "evidence": [
+          "https://www.explorerforum.com/forums/threads/digital-speedometer.470035/"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "explorer-speed-primary",
+          "revision": "idesi1/peterk9 discussion (2015 onward)",
+          "locator": "https://www.explorerforum.com/forums/threads/digital-speedometer.470035/",
+          "attribution": "idesi1/peterk9 discussion (2015 onward) and forum contributors",
+          "license": "No redistribution license established; factual reference only",
+          "changes": "Independently written factual research summary; no source tables or bitmasks copied"
+        }
+      ],
+      "rights": {
+        "redistribution": "references-only",
+        "license": "independent-factual-reference"
+      },
+      "description": "The discussion distinguishes cluster variants and questions whether older clusters can provide a numeric speed presentation. It does not prove that a software setting adds this feature to every Explorer.",
+      "notes": [
+        "No cluster firmware flashing or cross-vehicle value transfer is authorized.",
+        "Missing hardware/firmware/masks and recovery qualification; physical execution unavailable."
+      ]
+    }
+  ]
+}

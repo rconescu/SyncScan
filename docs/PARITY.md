@@ -394,3 +394,19 @@ Allowed states: not researched, documented, implemented, simulator validated, ha
 | R24-018 | Capability-driven graphic and parametric EQ, presets and previous settings | simulator validated | Three/five-band USB-only fixtures; actual APIM/ACM/DSP/source routes unqualified |
 | R24-019 | All-source advanced audio and factory EQ/reset controls | blocked | No authorized matching programmable API or physical baseline established |
 | R24-020 | Bounded native/runtime logs and resource/size regressions | simulator validated | Accelerated 12-hour host native probe and bounds; physical long-duration validation pending |
+## APIM Digital Twin and Ford Knowledge Base
+
+| ID | Feature | State | Scope / limitation |
+|---|---|---|---|
+| TWIN-001 | Native APIM Digital Twin planning and stock/homebrew profiles | implemented | Logical partition overlay; no bootable runtime |
+| TWIN-002 | Exact authorized package acquisition and provenance | implemented | Pinned open-source only; vendor authorization remains blocked |
+| TWIN-003 | Content-addressed cache/quota/references/resume/GC | implemented | Host-only; no proprietary payloads |
+| TWIN-004 | Reconstruction discovery and official interrogator metadata | implemented | 24 bounded probes; physical execution pending |
+| TWIN-005 | Genuine matching QNX target execution | blocked | No matching licensed runtime/toolchain; generic paused QEMU probe only |
+| TWIN-006 | Factory SYNC and FMods execution | blocked | No actual factory/homebrew target binary executed |
+| TWIN-007 | APIM-only headless simulation without external ECUs | simulator validated | Actual shared production C engine and isolated host adapters |
+| TWIN-008 | Ford Knowledge Base schema/source registry/offline SQLite | implemented | 6 real PIDs plus6 research notes;0qualifiedconfigurationrecipes |
+| TWIN-009 | Authorized ingestion/conflicts/applicability/source diffs | implemented | Candidates quarantined; no imported promotion |
+| TWIN-010 | Masked multi-module planning and compact qualified bundles | simulator validated | Synthetic combination fixture only; production catalog empty |
+| TWIN-011 | Native Knowledge Explorer and comparison | implemented | Read-only research/index; no physical application |
+| TWIN-012 | Immutable backend security enforcement | simulator validated | Unknown/prohibited execution denied across direct/backend/import/recovery paths |

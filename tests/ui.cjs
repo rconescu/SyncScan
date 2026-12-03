@@ -11,7 +11,7 @@ const root = path.resolve(__dirname,'..');
 const port = 18765;
 // Isolated in-memory state: browser tests cannot overwrite the user's simulator.
 const server = spawn('python3',['-c',`import sys; sys.path.insert(0,'tools'); from syncscan.server import create_server; from syncscan.model import Simulator; create_server(${port},Simulator()).serve_forever()`],{cwd:root,stdio:['ignore','pipe','pipe']});
-let browser;
+let browser, apimServer;
 const checks=[];
 const check=(name)=>{checks.push(name);console.log('PASS '+name);};
 const origin=`http://127.0.0.1:${port}`;
@@ -195,8 +195,32 @@ async function ready(){for(let i=0;i<100;i++){try{const r=await fetch(origin+'/a
     await page.locator('.display').screenshot({path:path.join(root,'var/qa/gauges.png')});
     assert.deepEqual(errors,[]);
     check('No browser JavaScript errors');
+    await page.locator('nav').getByRole('button',{name:'Home',exact:true}).click();
+    await page.getByRole('button',{name:'Ford Knowledge',exact:true}).click();
+    await page.getByRole('heading',{name:'Ford Knowledge',exact:true}).waitFor();
+    assert.ok((await page.locator('#page').textContent()).includes('6 normalized definitions'));
+    check('Shared source-attributed knowledge catalog stays research-only');
+    apimServer=spawn('python3',['-c',`import sys;sys.path.insert(0,'tools');from syncscan.server import create_server;from syncscan.apim_simulation import APIMSimulator;create_server(18766,APIMSimulator(environment='stock')).serve_forever()`],{cwd:root,stdio:['ignore','pipe','pipe']});
+    for(let i=0;i<100;i++){try{if((await fetch('http://127.0.0.1:18766/api/state')).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));}
+    await page.goto('http://127.0.0.1:18766');
+    await page.getByRole('heading',{name:'Vehicle overview'}).waitFor();
+    const apim=await page.evaluate(()=>fetch('/api/state').then(r=>r.json()));
+    assert.equal(apim.apim_only,true);assert.equal(apim.modules.length,0);assert.equal(apim.production_application.provider_exchanges,0);
+    for(const name of ['Configuration','Services','Diagnostics','Gauges','Radio Enhancements','Home']){
+      await page.locator('nav').getByRole('button',{name,exact:true}).click();
+      assert.ok(await page.locator('#page h2').textContent());
+    }
+    await page.getByRole('button',{name:'Storage Manager',exact:true}).click();
+    await page.getByRole('heading',{name:'Storage Manager',exact:true}).waitFor();
+    page.once('dialog',dialog=>dialog.accept());
+    await page.getByRole('button',{name:'Test Isolated Installation'}).click();
+    await page.waitForFunction(()=>document.querySelector('#notice').textContent.length>0);
+    assert.ok((await page.locator('#notice').textContent()).toLowerCase().includes('reject') || (await page.locator('#notice').textContent()).toLowerCase().includes('unavailable'));
+    assert.deepEqual(errors,[]);
+    check('APIM-only UI excludes external ECUs and denies stock homebrew installation');
+
     fs.writeFileSync(path.join(root,'var/qa/ui-results.json'),JSON.stringify({schema_version:1,kind:'host-ui-results',browser:browser.version(),checks,hardware_validated:false},null,2)+'\n');
     console.log(`${checks.length} browser checks passed`);
   }catch(e){console.error(e);process.exitCode=1;}
-  finally{if(browser)await browser.close();server.kill('SIGTERM');}
+  finally{if(browser)await browser.close();if(apimServer)apimServer.kill('SIGTERM');server.kill('SIGTERM');}
 })();

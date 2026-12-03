@@ -3222,12 +3222,148 @@
       ],
       "scope": "Accelerated 12-hour host native probe and bounds; physical long-duration validation pending",
       "hardware_validated": false
+    },
+    {
+      "id": "TWIN-001",
+      "section": "APIM Digital Twin and Ford Knowledge Base",
+      "feature": "Native APIM Digital Twin planning and stock/homebrew profiles",
+      "state": "implemented",
+      "scope": "Logical partition overlay; no bootable runtime",
+      "evidence": [
+        "tools/syncscan/digital_twin.py"
+      ],
+      "hardware_validated": false
+    },
+    {
+      "id": "TWIN-002",
+      "section": "APIM Digital Twin and Ford Knowledge Base",
+      "feature": "Exact authorized package acquisition and provenance",
+      "state": "implemented",
+      "scope": "Pinned open-source only; vendor authorization remains blocked",
+      "evidence": [
+        "tools/syncscan/packages.py"
+      ],
+      "hardware_validated": false
+    },
+    {
+      "id": "TWIN-003",
+      "section": "APIM Digital Twin and Ford Knowledge Base",
+      "feature": "Content-addressed cache/quota/references/resume/GC",
+      "state": "implemented",
+      "scope": "Host-only; no proprietary payloads",
+      "evidence": [
+        "tools/syncscan/packages.py"
+      ],
+      "hardware_validated": false
+    },
+    {
+      "id": "TWIN-004",
+      "section": "APIM Digital Twin and Ford Knowledge Base",
+      "feature": "Reconstruction discovery and official interrogator metadata",
+      "state": "implemented",
+      "scope": "24 bounded probes; physical execution pending",
+      "evidence": [
+        "tools/syncscan/discovery.py"
+      ],
+      "hardware_validated": false
+    },
+    {
+      "id": "TWIN-005",
+      "section": "APIM Digital Twin and Ford Knowledge Base",
+      "feature": "Genuine matching QNX target execution",
+      "state": "blocked",
+      "scope": "No matching licensed runtime/toolchain; generic paused QEMU probe only",
+      "evidence": [
+        "docs/DIGITAL-TWIN-RESEARCH.md"
+      ],
+      "hardware_validated": false
+    },
+    {
+      "id": "TWIN-006",
+      "section": "APIM Digital Twin and Ford Knowledge Base",
+      "feature": "Factory SYNC and FMods execution",
+      "state": "blocked",
+      "scope": "No actual factory/homebrew target binary executed",
+      "evidence": [
+        "docs/DIGITAL-TWIN.md"
+      ],
+      "hardware_validated": false
+    },
+    {
+      "id": "TWIN-007",
+      "section": "APIM Digital Twin and Ford Knowledge Base",
+      "feature": "APIM-only headless simulation without external ECUs",
+      "state": "simulator validated",
+      "scope": "Actual shared production C engine and isolated host adapters",
+      "evidence": [
+        "tests/test_apim_simulation.py"
+      ],
+      "hardware_validated": false
+    },
+    {
+      "id": "TWIN-008",
+      "section": "APIM Digital Twin and Ford Knowledge Base",
+      "feature": "Ford Knowledge Base schema/source registry/offline SQLite",
+      "state": "implemented",
+      "scope": "6 real PIDs plus6 research notes;0qualifiedconfigurationrecipes",
+      "evidence": [
+        "tools/syncscan/knowledge.py"
+      ],
+      "hardware_validated": false
+    },
+    {
+      "id": "TWIN-009",
+      "section": "APIM Digital Twin and Ford Knowledge Base",
+      "feature": "Authorized ingestion/conflicts/applicability/source diffs",
+      "state": "implemented",
+      "scope": "Candidates quarantined; no imported promotion",
+      "evidence": [
+        "tests/test_sfkb.py"
+      ],
+      "hardware_validated": false
+    },
+    {
+      "id": "TWIN-010",
+      "section": "APIM Digital Twin and Ford Knowledge Base",
+      "feature": "Masked multi-module planning and compact qualified bundles",
+      "state": "simulator validated",
+      "scope": "Synthetic combination fixture only; production catalog empty",
+      "evidence": [
+        "tests/test_sfkb.py"
+      ],
+      "hardware_validated": false
+    },
+    {
+      "id": "TWIN-011",
+      "section": "APIM Digital Twin and Ford Knowledge Base",
+      "feature": "Native Knowledge Explorer and comparison",
+      "state": "implemented",
+      "scope": "Read-only research/index; no physical application",
+      "evidence": [
+        "manager/Sources/SyncScanManager/ContentView.swift"
+      ],
+      "hardware_validated": false
+    },
+    {
+      "id": "TWIN-012",
+      "section": "APIM Digital Twin and Ford Knowledge Base",
+      "feature": "Immutable backend security enforcement",
+      "state": "simulator validated",
+      "scope": "Unknown/prohibited execution denied across direct/backend/import/recovery paths",
+      "evidence": [
+        "tests/test_security_policy.py"
+      ],
+      "hardware_validated": false
     }
   ],
   "additional_sources": [
     {
       "path": "docs/STORAGE-RECOVERY.md",
       "sha256": "b65787083c6d7c2d2a29514d32881ffa171b5025909d9b58ad3f5549eb3da788"
+    },
+    {
+      "path": "docs/DIGITAL-TWIN.md",
+      "sha256": "96e6d0955daef2fa7ffa90d6a314bc6a0189c4f3eba7cc0d528115d3bf916dde"
     }
   ]
 }

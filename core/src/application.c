@@ -1,5 +1,6 @@
 #include "syncscan/application.h"
 #include "syncscan/protocol.h"
+#include "syncscan/security.h"
 #include "virtual_vehicle.h"
 #include <stdlib.h>
 #include <string.h>
@@ -10,7 +11,7 @@
 
 typedef struct { uint64_t ms; unsigned source; int network; uint8_t bytes[4]; size_t size; } record;
 struct ss_app {
-    int mode, scenario, menu, error, blocked, tx, service_phase, service_result, sealed, restore_used;
+    int mode, apim_only, homebrew, scenario, menu, error, blocked, tx, service_phase, service_result, sealed, restore_used;
     size_t profile;
     unsigned tick, revision, backup_revision, pending_revision, pending_mask;
     uint64_t serial, token, expires;
@@ -61,8 +62,10 @@ int ss_app_check_operation(ss_app *a, int activity) {
     if(a) a->sealed=1;
     uint64_t peak, remaining;
     if (!a || a->mode!=SS_SIMULATED) return fail(a,SS_UNQUALIFIED);
+    if (a->apim_only && (activity==SS_CONFIGURATION_EDIT || activity==SS_ACTIVE_DIAGNOSTICS || activity==SS_ROUTINE)) return fail(a,SS_UNSUPPORTED);
     if (a->blocked && activity!=SS_PASSIVE_VIEW && activity!=SS_ACTIVE_DIAGNOSTICS) return fail(a,SS_UNSTABLE);
     if (ss_motion_check(&a->motion,activity)!=0) return fail(a,SS_MOTION_LOCKED);
+    if ((activity==SS_INSTALL || activity==SS_STORAGE_EDIT || activity==SS_AUDIO_EDIT) && voltage(a)<12.0) return fail(a,SS_UNSTABLE);
     if (activity!=SS_PASSIVE_VIEW && !ss_storage_preflight(&a->storage,&a->storage_budget,&peak,&remaining)) return fail(a,SS_STORAGE_BLOCKED);
     a->error=SS_OK; return SS_COMPLETE;
 }
@@ -109,7 +112,7 @@ int ss_app_audio_hardware(ss_app *a, int bands) {
 static int centi(double v) {return (int)(v*100+(v>=0?.5:-.5));}
 int ss_app_audio_apply(ss_app *a, int source, const double *f, const double *g, const double *q, size_t n, double preamp) {
     int before[49], after[49]; size_t i;
-    if(!a || ss_app_check_operation(a,SS_AUDIO_EDIT)!=SS_COMPLETE || !ss_audio_validate(&a->audio,source,f,g,q,n,preamp)) return fail(a,SS_APPLICABILITY);
+    if(!a || !ss_security_operation("audio-adjustment",a->mode) || ss_app_check_operation(a,SS_AUDIO_EDIT)!=SS_COMPLETE || !ss_audio_validate(&a->audio,source,f,g,q,n,preamp)) return fail(a,SS_APPLICABILITY);
     for(i=0;i<n;i++) {
         if(fabs(f[i]*100-centi(f[i]))>0.000001 || fabs(g[i]*100-centi(g[i]))>0.000001 || fabs(q[i]*100-centi(q[i]))>0.000001 || (a->audio.bands==3 && (f[i]!=a->audio_frequency[i] || q[i]!=1))) return fail(a,SS_APPLICABILITY);
     }
@@ -139,6 +142,7 @@ static int config_valid(const int *values, size_t count) {
 static void poll(ss_app *a) {
     size_t i; int result;
     a->valid=0;
+    if(a->apim_only)return;
     a->vehicle.tick=a->tick; a->vehicle.scenario=a->scenario;
     a->vehicle.modules=profile(a)->modules; a->vehicle.pids=profile(a)->pids;
     if (!connected(a) || !ignition(a)) return;
@@ -151,12 +155,12 @@ static void poll(ss_app *a) {
         if (result==SS_COMPLETE) a->valid|=1u<<i;
     }
 }
-ss_app *ss_app_create(int mode, const char *profile_id) {
+static ss_app *create(int mode, const char *profile_id, int apim_only) {
     ss_app *a; size_t i;
-    if (mode<SS_DISCONNECTED || mode>SS_LIVE_QUALIFIED || !ss_definitions.profiles_count || ss_definitions.modules_count>SS_MAX_MODULES || ss_definitions.pids_count>SS_MAX_PIDS || ss_definitions.config_count>SS_MAX_CONFIG) return NULL;
+    if (mode<SS_DISCONNECTED || mode>SS_LIVE_QUALIFIED || (!apim_only && !ss_definitions.profiles_count) || ss_definitions.modules_count>SS_MAX_MODULES || ss_definitions.pids_count>SS_MAX_PIDS || ss_definitions.config_count>SS_MAX_CONFIG) return NULL;
     a=(ss_app *)calloc(1,sizeof(*a));
     if (!a) return NULL;
-    a->mode=mode; a->service_phase=-1;
+    a->mode=mode; a->apim_only=apim_only; a->service_phase=-1;
     a->storage.total=128u*1024u*1024u; a->storage.available=64u*1024u*1024u;
     a->storage.minimum_free=8u*1024u*1024u; a->storage.recovery_reserve=8u*1024u*1024u;
     a->storage.writable=1; a->storage.policy_qualified=mode==SS_SIMULATED;
@@ -164,17 +168,27 @@ ss_app *ss_app_create(int mode, const char *profile_id) {
     if(mode!=SS_SIMULATED) memset(&a->storage,0,sizeof(a->storage));
     motion_scenario(a);
     a->transport.mode=mode; a->transport.context=&a->vehicle;
-    a->transport.exchange=mode==SS_SIMULATED ? ss_virtual_exchange : NULL;
+    a->transport.exchange=mode==SS_SIMULATED && !apim_only ? ss_virtual_exchange : NULL;
     for (i=0;i<ss_definitions.config_count;i++) a->config[i]=ss_definitions.config[i].initial;
-    if (profile_id && ss_app_select_profile(a,profile_id)!=SS_COMPLETE) { free(a); return NULL; }
+    if (!apim_only && profile_id && ss_app_select_profile(a,profile_id)!=SS_COMPLETE) { free(a); return NULL; }
     if (!profile_id) poll(a);
     return a;
+}
+ss_app *ss_app_create(int mode,const char *profile_id) {return create(mode,profile_id,0);}
+ss_app *ss_app_create_apim(int mode) {return create(mode,NULL,1);}
+int ss_app_environment(ss_app *a,int homebrew) {
+    if(!a || a->mode!=SS_SIMULATED || (homebrew!=0 && homebrew!=1))return SS_ERROR;
+    a->homebrew=homebrew;return SS_COMPLETE;
+}
+int ss_app_homebrew_check(ss_app *a) {
+    if(!a || !a->apim_only || a->homebrew!=1 || ss_app_check_operation(a,SS_INSTALL)!=SS_COMPLETE)return SS_ERROR;
+    return SS_COMPLETE; /* Model permission only; no downloaded code execution. */
 }
 void ss_app_destroy(ss_app *a) { if (a) { memset(a,0,sizeof(*a)); free(a); } }
 size_t ss_app_size(void) { return sizeof(ss_app); }
 int ss_app_select_profile(ss_app *a, const char *id) {
     size_t i,j;
-    if (!a || !id) return SS_ERROR;
+    if (!a || a->apim_only || !id) return SS_ERROR;
     if (a->blocked) return fail(a,SS_UNSTABLE);
     for (i=0;i<ss_definitions.profiles_count;i++) if (strcmp(id,ss_definitions.profiles[i].id)==0) break;
     if (i==ss_definitions.profiles_count) return fail(a,SS_APPLICABILITY);
@@ -238,11 +252,12 @@ int ss_app_backup(ss_app *a) {
 }
 uint64_t ss_app_prepare(ss_app *a, unsigned mask, const int *values, size_t count, int archived_backup_verified) {
     int backup;
-    if (!a) return 0;
+    if (!a || a->apim_only) return 0;
     a->token=0;
     if (!mask || (mask & ~profile(a)->config) || !config_valid(values,count)) { fail(a,SS_APPLICABILITY); return 0; }
     backup=archived_backup_verified==1 && a->backup_valid && a->backup_revision==a->revision && memcmp(a->backup,a->config,sizeof(a->config))==0;
     if (guard(a,SS_CONFIG,1,backup)!=SS_COMPLETE) return 0;
+    {size_t field; for(field=0;field<ss_definitions.config_count;field++) if((mask & (1u<<field)) && !ss_security_feature(ss_definitions.config[field].id)) {fail(a,SS_UNSUPPORTED);return 0;}}
     a->pending_mask=mask; a->pending_revision=a->revision; a->expires=(uint64_t)a->tick+30;
     memcpy(a->pending,values,count*sizeof(int));
     a->serial++; if (a->serial==0) a->serial++;
@@ -252,7 +267,7 @@ void ss_app_journal(ss_app *a, ss_journal_sink sink, void *context) { if(a) {a->
 int ss_app_commit(ss_app *a, uint64_t token, int authorized) {
     size_t i;
     if (!a || !token || token!=a->token || (uint64_t)a->tick>a->expires) return fail(a,SS_AUTHORIZATION);
-    if (authorized!=1) return fail(a,SS_AUTHORIZATION);
+    if (authorized!=1 || !ss_security_operation("configuration",a->mode)) return fail(a,SS_AUTHORIZATION);
     a->token=0;
     if (guard(a,SS_CONFIG,authorized,a->backup_valid)!=SS_COMPLETE || a->revision!=a->pending_revision || a->revision==UINT_MAX) return SS_ERROR;
     if (!a->journal || a->journal(a->journal_context,0,a->config,a->pending,ss_definitions.config_count,a->pending_mask,a->revision)!=1) return fail(a,SS_BACKUP);
@@ -267,12 +282,12 @@ int ss_app_commit(ss_app *a, uint64_t token, int authorized) {
     return SS_COMPLETE;
 }
 int ss_app_reconcile(ss_app *a) {
-    if (!a || a->mode!=SS_SIMULATED || a->scenario!=SS_PARKED || ss_app_check_operation(a,SS_ACTIVE_DIAGNOSTICS)!=SS_COMPLETE) return fail(a,SS_UNSTABLE);
+    if (!a || a->mode!=SS_SIMULATED || a->scenario!=SS_PARKED || ss_motion_check(&a->motion,SS_LAYOUT_EDIT)!=0 || ss_app_check_operation(a,a->apim_only ? SS_PASSIVE_VIEW:SS_ACTIVE_DIAGNOSTICS)!=SS_COMPLETE) return fail(a,SS_UNSTABLE);
     a->blocked=0; a->tx=SS_TX_IDLE; a->token=0; a->events++; return SS_COMPLETE;
 }
 int ss_app_start_service(ss_app *a, const char *procedure, int authorized) {
     int before[2], after[2]={3,1};
-    if (!a || !procedure || strcmp(procedure,"virtual-indicator-check")!=0 || (a->service_phase>=0 && a->service_phase<3)) return fail(a,SS_UNSUPPORTED);
+    if (!a || a->apim_only || !ss_security_operation("synthetic-service",a->mode) || !procedure || strcmp(procedure,"virtual-indicator-check")!=0 || (a->service_phase>=0 && a->service_phase<3)) return fail(a,SS_UNSUPPORTED);
     if (guard(a,SS_SERVICE,authorized,1)!=SS_COMPLETE) return SS_ERROR;
     before[0]=a->service_phase; before[1]=a->service_result;
     if(!a->journal || a->journal(a->journal_context,20,before,after,2,0,a->revision)!=1) return fail(a,SS_BACKUP);
@@ -280,7 +295,7 @@ int ss_app_start_service(ss_app *a, const char *procedure, int authorized) {
 }
 int ss_app_receive(ss_app *a, int network, unsigned source, const uint8_t *bytes, size_t count, uint64_t ms) {
     double value; record *r;
-    if (!a || network<0 || network>4 || source>0x1fffffffu || ms>86400000u || (a->received && ms<a->last_receive_ms) || ss_pid_decode(bytes,count,&value)!=SS_COMPLETE) return SS_ERROR;
+    if (!a || a->apim_only || network<0 || network>4 || source>0x1fffffffu || ms>86400000u || (a->received && ms<a->last_receive_ms) || ss_pid_decode(bytes,count,&value)!=SS_COMPLETE) return SS_ERROR;
     r=&a->records[a->recorded%SS_RECORDS]; r->ms=ms; r->source=source; r->network=network; r->size=count;
     memcpy(r->bytes,bytes,count); a->recorded++; a->received=1; a->last_receive_ms=ms; a->events++;
     return SS_COMPLETE;
@@ -315,22 +330,23 @@ size_t ss_app_snapshot(const ss_app *a, char *out, size_t capacity) {
     else (void)snprintf(storage_json,sizeof(storage_json),"{\"total\":null,\"available\":null,\"minimum_free\":null,\"recovery_reserve\":null,\"status\":\"unmeasured; physical policy unqualified\",\"fixture_only\":false}");
     put(&w,"{\"application_abi\":2,\"engine\":\"shared-C99\",\"hardware_validated\":false,\"live_execution\":false,\"simulated\":%s,\"definition_revision\":",a->mode==SS_SIMULATED ? "true":"false");
     quoted(&w,ss_definitions.revision);
-    put(&w,",\"profile_id\":"); quoted(&w,a->mode==SS_SIMULATED ? profile(a)->id : "unidentified");
+    put(&w,",\"profile_id\":"); quoted(&w,a->mode==SS_SIMULATED && !a->apim_only ? profile(a)->id : "unidentified");
+    put(&w,",\"apim_only\":%s,\"environment\":\"%s\",\"external_ecus_simulated\":%s",a->apim_only?"true":"false",a->homebrew?"homebrew-enabled-model":"stock-restrictions-model",a->mode==SS_SIMULATED && !a->apim_only?"true":"false");
     put(&w,",\"tick\":%u,\"revision\":%u,\"scenario\":",a->tick,a->revision); quoted(&w,scenarios[a->scenario]);
     put(&w,",\"menu\":"); quoted(&w,menus[a->menu]); put(&w,",\"menus\":[");
     for (i=0;i<SS_MENU_COUNT;i++) { if(i) put(&w,","); quoted(&w,menus[i]); }
     put(&w,"],\"conditions\":{\"connected\":%s,\"voltage\":",connected(a)?"true":"false");
     if (a->mode==SS_SIMULATED) put(&w,"%.3f",voltage(a)); else put(&w,"null");
     put(&w,",\"stationary\":%s,\"ignition\":%s,\"stable\":%s},",a->mode==SS_SIMULATED && a->motion.integrity && a->motion.speed==0 ? "true":"false",a->mode==SS_SIMULATED && ignition(a)?"true":"false",a->mode==SS_SIMULATED && stable(a)?"true":"false");
-    available=connected(a) && ignition(a) && stable(a);
+    available=!a->apim_only && connected(a) && ignition(a) && stable(a);
     put(&w,"\"sensors\":{\"available\":%s,\"reason\":",available ? "true":"false");
-    quoted(&w,a->mode!=SS_SIMULATED ? "Physical transport unqualified" : a->scenario==SS_DISCONNECT ? "Disconnected" : a->scenario==SS_IGNITION_OFF ? "Ignition off" : a->scenario==SS_TIMEOUT ? "Response timeout" : a->scenario==SS_MALFORMED ? "Malformed response rejected" : "");
+    quoted(&w,a->apim_only ? "APIM-only mode; no external vehicle telemetry" : a->mode!=SS_SIMULATED ? "Physical transport unqualified" : a->scenario==SS_DISCONNECT ? "Disconnected" : a->scenario==SS_IGNITION_OFF ? "Ignition off" : a->scenario==SS_TIMEOUT ? "Response timeout" : a->scenario==SS_MALFORMED ? "Malformed response rejected" : "");
     for (i=0;i<ss_definitions.pids_count;i++) {
         put(&w,","); quoted(&w,ss_definitions.pids[i].id); put(&w,":");
         if (a->valid & (1u<<i)) put(&w,"%.6f",a->samples[i]); else put(&w,"null");
     }
     put(&w,"},\"modules\":["); first=1;
-    if (a->mode==SS_SIMULATED) for (i=0;i<ss_definitions.modules_count;i++) if (profile(a)->modules & (1u<<i)) {
+    if (a->mode==SS_SIMULATED && !a->apim_only) for (i=0;i<ss_definitions.modules_count;i++) if (profile(a)->modules & (1u<<i)) {
         if(!first) put(&w,",");
         first=0;
         put(&w,"{\"id\":"); quoted(&w,ss_definitions.modules[i].id); put(&w,",\"name\":"); quoted(&w,ss_definitions.modules[i].name);
@@ -348,7 +364,7 @@ size_t ss_app_snapshot(const ss_app *a, char *out, size_t capacity) {
         put(&w,",\"status\":\"synthetic current\",\"description\":"); quoted(&w,ss_definitions.dtcs[i].description); put(&w,",\"cause\":\"Not determined\"}");
     }
     put(&w,"],\"config_values\":[");
-    if (a->mode==SS_SIMULATED) for (i=0;i<ss_definitions.config_count;i++) { if(i) put(&w,","); put(&w,"%d",a->config[i]); }
+    if (a->mode==SS_SIMULATED && !a->apim_only) for (i=0;i<ss_definitions.config_count;i++) { if(i) put(&w,","); put(&w,"%d",a->config[i]); }
     put(&w,"],\"vehicle_state\":{\"gear\":%d,\"speed\":%s,\"fresh_park\":%s,\"surface\":%d,\"factory_priority\":%d},\"storage_policy\":%s,\"audio\":{\"bands\":%d,\"sources\":%d,\"qualified_fixture\":%s,\"preamp\":%.2f,\"gains\":[", a->motion.gear,speed_json,ss_motion_check(&a->motion,SS_LAYOUT_EDIT)==0?"true":"false",ss_motion_surface(&a->motion),a->motion.priority,storage_json,a->audio.bands,a->audio.sources,a->audio.qualified?"true":"false",a->audio_preamp);
     for(i=0;i<(size_t)a->audio.bands;i++) {if(i)put(&w,",");put(&w,"%.2f",a->audio_gain[i]);}
     put(&w,"],\"frequencies\":[");
@@ -360,7 +376,7 @@ size_t ss_app_snapshot(const ss_app *a, char *out, size_t capacity) {
         const ss_warning *v=&a->warnings.items[i]; if(!first)put(&w,","); first=0;
         put(&w,"{\"id\":%u,\"priority\":%u,\"active\":%s,\"dismissed\":%s,\"notified\":%s,\"time_ms\":%llu}",v->id,v->priority,v->active?"true":"false",v->dismissed?"true":"false",v->notified?"true":"false",(unsigned long long)v->time_ms);
     }
-    put(&w,"],\"virtual_bus_exchanges\":[%u,%u,%u,%u],\"configuration_mask\":%u,\"pid_mask\":%u,\"transaction_state\":%d,\"blocked\":%s,\"service\":{\"id\":\"virtual-indicator-check\",\"phase\":%d,\"completed\":%d,\"total\":3,\"result\":%d,\"simulated\":true},\"recorded_samples\":%lu,\"retained_samples\":%lu,\"provider_exchanges\":%u,\"events\":%u}",a->vehicle.network_exchanges[0],a->vehicle.network_exchanges[1],a->vehicle.network_exchanges[2],a->vehicle.network_exchanges[3],a->mode==SS_SIMULATED ? profile(a)->config:0,a->mode==SS_SIMULATED ? profile(a)->pids:0,a->tx,a->blocked?"true":"false",a->service_phase,a->service_phase<0 ? 0:a->service_phase,a->service_result,(unsigned long)a->recorded,(unsigned long)(a->recorded>SS_RECORDS ? SS_RECORDS:a->recorded),a->vehicle.exchanges,a->events);
+    put(&w,"],\"virtual_bus_exchanges\":[%u,%u,%u,%u],\"configuration_mask\":%u,\"pid_mask\":%u,\"transaction_state\":%d,\"blocked\":%s,\"service\":{\"id\":\"virtual-indicator-check\",\"phase\":%d,\"completed\":%d,\"total\":3,\"result\":%d,\"simulated\":true},\"recorded_samples\":%lu,\"retained_samples\":%lu,\"provider_exchanges\":%u,\"events\":%u}",a->vehicle.network_exchanges[0],a->vehicle.network_exchanges[1],a->vehicle.network_exchanges[2],a->vehicle.network_exchanges[3],a->mode==SS_SIMULATED && !a->apim_only ? profile(a)->config:0,a->mode==SS_SIMULATED && !a->apim_only ? profile(a)->pids:0,a->tx,a->blocked?"true":"false",a->service_phase,a->service_phase<0 ? 0:a->service_phase,a->service_result,(unsigned long)a->recorded,(unsigned long)(a->recorded>SS_RECORDS ? SS_RECORDS:a->recorded),a->vehicle.exchanges,a->events);
     if (w.failed) { out[0]='\0'; return 0; }
     return w.used;
 }

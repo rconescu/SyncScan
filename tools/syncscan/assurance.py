@@ -8,6 +8,7 @@ import hmac
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import stat
 import time
@@ -31,6 +32,16 @@ class Policies:
         self.lib.ss_cleanup_eligible.argtypes=[C.c_int]*7
         self.lib.ss_change_transition.argtypes=[C.c_int]*7
         self.lib.ss_undo_eligible.argtypes=[C.c_int]*7
+        self.lib.ss_security_operation.argtypes=[C.c_char_p,C.c_int]
+        self.lib.ss_security_operation.restype=C.c_int
+        self.lib.ss_security_feature.argtypes=[C.c_char_p]
+        self.lib.ss_security_feature.restype=C.c_int
+    def operation(self,operation,*,simulated=True):
+        # A definition/classification label cannot register an executor. Strict
+        # spelling also prevents C-string NUL truncation and coercion bypasses.
+        return simulated is True and isinstance(operation,str) and re.fullmatch(r'[a-z][a-z0-9-]{0,79}',operation) is not None and self.lib.ss_security_operation(operation.encode('ascii'),1)==1
+    def feature(self,feature):
+        return isinstance(feature,str) and re.fullmatch(r'[a-z][a-z0-9_]{0,79}',feature) is not None and self.lib.ss_security_feature(feature.encode('ascii'))==1
     def storage(self, partition, budget):
         for data in (partition,budget):
             if any(type(v) not in (int,bool) or v<0 or v>2**64-1 for v in data.values()):raise ValueError('Invalid storage measurement')
@@ -82,6 +93,33 @@ class Ledger:
         self.path=self.root/'transactions.json'
         if not self.path.exists():self._write([])
         self.records=self._read()
+        self._bindings={id(row):self._binding(row) for row in self.records}
+    @staticmethod
+    def _binding(row):
+        # These are immutable dispatch facts. State, observations and history
+        # may advance; relabeling an existing row must not confer new authority.
+        return sha({k:row.get(k) for k in ('id','operation','simulated','target','module','hardware','firmware','before','intended','resources','dependencies','recovery','reversibility','related')})
+    def _validate_operation(self,row):
+        if not isinstance(row,dict) or not self.policy.operation(row.get('operation'),simulated=row.get('simulated')):
+            raise ValueError('Shared security registry rejects this operation or execution mode')
+        if row['operation']=='configuration':
+            before,intended=row.get('before'),row.get('intended')
+            if not isinstance(before,dict) or not isinstance(intended,dict) or not before or set(before)!=set(intended) or not all(self.policy.feature(k) for k in before):
+                raise ValueError('Shared security registry rejects unknown or protected configuration fields')
+    def _check_record(self,row,*,detached=False):
+        self._validate_operation(row)
+        registered=next((r for r in self.records if r is row or (detached and r.get('id')==row.get('id'))),None)
+        if registered is None or self._bindings.get(id(registered))!=self._binding(registered) or self._binding(row)!=self._binding(registered):
+            raise ValueError('Transaction is foreign, altered or relabeled')
+        cursor=registered;seen={id(cursor)}
+        while cursor.get('related') is not None:
+            source=next((r for r in self.records if r.get('id')==cursor['related']),None)
+            if source is None or id(source) in seen or len(seen)>=256 or self._bindings.get(id(source))!=self._binding(source):
+                raise ValueError('Recovery or undo references an unknown or altered transaction')
+            self._validate_operation(source)
+            if any(source[k]!=cursor[k] for k in ('target','module','firmware')):raise ValueError('Recovery or undo target mismatch')
+            seen.add(id(source));cursor=source
+        return registered
     def sign(self,value):return hmac.new(self.key,canonical(value),hashlib.sha256).hexdigest()
     def _read(self):
         envelope=bounded_read(self.path,4*1024*1024)
@@ -95,13 +133,25 @@ class Ledger:
         if len(json.dumps(envelope,indent=2,sort_keys=True).encode())+1>4*1024*1024:raise ValueError('Serialized journal capacity exceeded; preserve unresolved recovery')
         atomic_json(self.path,envelope)
     def create(self, *, target, module, firmware, operation, before, intended, resources=None, dependencies=None, recovery='previous-scoped-values', reversible='reversible', simulated=True, related=None):
-        if not simulated:raise ValueError('No qualified physical journal/executor adapter')
+        if not self.policy.operation(operation,simulated=simulated):raise ValueError('Shared security registry rejects this operation or execution mode')
         if len(self.records)>=256:raise ValueError('Journal full; unresolved records are preserved')
         if any(r['state'] in ('executing','verifying','indeterminate','recovering') for r in self.records):raise ValueError('Reconciliation required before another mutation')
         row={'id':str(uuid.uuid4()),'timestamp':time.time(),'clock_confidence':'host-wall-clock-unverified','target':target,'module':module,'hardware':'authored-fixture','firmware':firmware,'operation':operation,'description':operation.replace('-',' '),'before':before,'intended':intended,'resources':resources or [],'dependencies':dependencies or {},'operating_state':{},'authorization':False,'recovery':recovery,'reversibility':reversible,'simulated':True,'state':'preparing','events':[],'related':related,'verification':{},'faults':[]}
+        self._validate_operation(row)
+        if related is not None:
+            source=next((r for r in self.records if r.get('id')==related),None)
+            if source is None:raise ValueError('Unknown recovery or undo transaction')
+            self._check_record(source)
+            if any(source[k]!=row[k] for k in ('target','module','firmware')):raise ValueError('Recovery or undo target mismatch')
+        if operation in ('application-recovery','scoped-undo') and related is None:raise ValueError('Recovery or undo requires a registered original transaction')
         if len(canonical(row))>16384:raise ValueError('Compact transaction record limit exceeded')
-        self.records.append(row);self._write(self.records);return row
+        self.records.append(row)
+        try:self._write(self.records)
+        except (ValueError,OSError):self.records.pop();raise
+        self._bindings[id(row)]=self._binding(row)
+        return row
     def move(self,row,state,**checks):
+        self._check_record(row)
         self.policy.transition(row['state'],state,**checks)
         row['events'].append({'from':row['state'],'to':state,'timestamp':time.time()})
         if len(row['events'])>32:raise ValueError('Transaction event bound exceeded')
@@ -109,15 +159,18 @@ class Ledger:
         if checks.get('authorized'):row['authorization']=True
         self._write(self.records)
     def begin(self,row,operating_state):
+        self._check_record(row)
         row['operating_state']=operating_state
         self.move(row,'validated');self.move(row,'authorized',authorized=True)
         self.move(row,'executing',durable=True,authorized=True,storage=True,motion=True)
     def finish(self,row,*,readback,communication=True,reboot=True,identity=True,faults=False,startup=True):
+        self._check_record(row)
         self.move(row,'verifying')
         health=all((readback,communication,reboot,identity,startup)) and faults is False
         row['verification']={'readback':readback,'communication':communication,'reboot':reboot,'identity':identity,'new_faults':faults,'startup':startup}
         self.move(row,'completed' if health else 'indeterminate',health=health)
     def reconcile(self,row,current):
+        self._check_record(row)
         if row['state'] not in ('executing','verifying','indeterminate','recovering'):return row
         if row['state'] in ('executing','verifying','recovering'):self.move(row,'indeterminate')
         row['verification']['reconciled_values']=current
@@ -127,11 +180,14 @@ class Ledger:
         # recovery planning decides what can happen next.
         self._write(self.records);return row
     def eligible(self,row,current,*,target,firmware,dependencies,conditional=False):
+        try:self._check_record(row,detached=True)
+        except ValueError:return False
         position=next((i for i,r in enumerate(self.records) if r['id']==row['id']),None)
         if position is None:return False
         if any(r['target']==row['target'] and r['module']==row['module'] and set(r['intended'])&set(row['intended']) for r in self.records[position+1:]):return False
         return self.policy.undo(reversible=row['reversibility']=='reversible' or (conditional and row['reversibility']=='conditionally-reversible'),identity=row['target']==target,firmware=row['firmware']==firmware,values=all(current.get(k)==v for k,v in row['intended'].items()),dependencies=row['dependencies']==dependencies,undone=any(r['related']==row['id'] and r['state']=='completed' for r in self.records),unresolved=row['state']!='completed')
     def acknowledge_reconciled(self,row):
+        self._check_record(row)
         if row['state']!='indeterminate' or 'reconciled_values' not in row['verification']:raise ValueError('Current state has not been reconciled')
         self.move(row,'reconciled',health=True)
         row['verification']['disposition']='Accepted observed applied state without writing';self._write(self.records)

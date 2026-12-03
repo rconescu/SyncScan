@@ -33,6 +33,7 @@ class AssuranceSimulation:
         self.application.require('storage' if operation=='cleanup' else 'install')
         self.deployment.target=self.application.target
         if operation=='install':
+            if self.application.snapshot().get('apim_only'):self.application.homebrew_permission()
             if not Policies().storage(self.partitions['usb'],self.budget)['allowed']:raise ValueError('External staging USB unavailable; no internal fallback')
             self.last_install=self.deployment.install(b'SyncScan isolated version fixture\n',self.partitions['images'],self.budget,authorized=True,parked=True,fault=self.fault)
         elif operation=='restore':

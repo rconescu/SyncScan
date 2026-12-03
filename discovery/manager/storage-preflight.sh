@@ -66,7 +66,16 @@ check_budget() {
 }
 
 storage_stream() {
-    if [ "$1" = storage_mounts ]; then
+    if [ "$1" = installed_packages ]; then
+        # Public package identifiers only; no filenames outside this narrow
+        # version-marker shape leave the target, and no file content is read.
+        exec awk 'length($0) <= 48 && /^[A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9]-[0-9][0-9][A-Z][0-9][0-9][0-9]-[A-Z0-9]+([.]inf|_Version[.]inf)?$/ {print}'
+    elif [ "$1" = package_images ]; then
+        exec awk '/^(apps|syncapp|voice|gracenotes|map|nav_voice|navimap|ext)[.]img$/ {print}'
+    elif [ "$1" = executable_abi ]; then
+        # od receives a fixed -N20 request. Retain hexadecimal header bytes only.
+        exec awk '/^[ \t0-9a-fA-F]+$/ {print}'
+    elif [ "$1" = storage_mounts ]; then
         # Filter before any mount output reaches USB. No network mounts, options
         # or source details outside the fixed internal-path allowlist retained.
         exec awk '

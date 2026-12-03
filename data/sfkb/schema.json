@@ -1,0 +1,651 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rconescu/SyncScan/data/sfkb/schema.json",
+  "title": "SyncScan Ford Knowledge Base schema 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "definitions"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "syncscan-ford-knowledge"
+    },
+    "definitions": {
+      "type": "array",
+      "maxItems": 4096,
+      "items": {
+        "$ref": "#/$defs/definition"
+      }
+    }
+  },
+  "$defs": {
+    "texts": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+      }
+    },
+    "hex": {
+      "type": "string",
+      "pattern": "^(?:[0-9A-Fa-f]{2}){1,8}$"
+    },
+    "applicability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manufacturers",
+        "models",
+        "platforms",
+        "hardware",
+        "firmware",
+        "equipment",
+        "model_years"
+      ],
+      "properties": {
+        "manufacturers": {
+          "$ref": "#/$defs/texts"
+        },
+        "models": {
+          "$ref": "#/$defs/texts"
+        },
+        "platforms": {
+          "$ref": "#/$defs/texts"
+        },
+        "hardware": {
+          "$ref": "#/$defs/texts"
+        },
+        "firmware": {
+          "$ref": "#/$defs/texts"
+        },
+        "equipment": {
+          "$ref": "#/$defs/texts"
+        },
+        "model_years": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "to"
+          ],
+          "properties": {
+            "from": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1900,
+              "maximum": 2100
+            },
+            "to": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1900,
+              "maximum": 2100
+            }
+          }
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "module",
+        "address",
+        "width_bytes",
+        "mask",
+        "values",
+        "type",
+        "checksum"
+      ],
+      "properties": {
+        "module": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "address": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{3}[- ][0-9A-Fa-f]{1,2}[- ][0-9A-Fa-f]{1,2}$"
+        },
+        "width_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "mask": {
+          "$ref": "#/$defs/hex"
+        },
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "value"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "value": {
+                "$ref": "#/$defs/hex"
+              }
+            }
+          }
+        },
+        "type": {
+          "enum": [
+            "enum",
+            "boolean",
+            "numeric"
+          ]
+        },
+        "checksum": {
+          "enum": [
+            "unknown",
+            "not-applicable",
+            "ford-apim-additive-8bit"
+          ]
+        },
+        "minimum": {
+          "type": "integer"
+        },
+        "maximum": {
+          "type": "integer"
+        },
+        "prerequisites": {
+          "$ref": "#/$defs/texts"
+        },
+        "postconditions": {
+          "$ref": "#/$defs/texts"
+        },
+        "reset": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "format": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bits",
+        "bit_offset",
+        "scale_numerator",
+        "add",
+        "minimum",
+        "maximum",
+        "scale_denominator",
+        "unit"
+      ],
+      "properties": {
+        "bits": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "bit_offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 512
+        },
+        "scale_numerator": {
+          "type": "number"
+        },
+        "add": {
+          "type": "number"
+        },
+        "minimum": {
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        },
+        "scale_denominator": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "maxLength": 40
+        }
+      }
+    },
+    "read": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "module",
+        "request_id",
+        "response_id",
+        "service",
+        "identifier",
+        "network",
+        "protocol",
+        "format"
+      ],
+      "properties": {
+        "module": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[0-9A-F]{3}$"
+        },
+        "response_id": {
+          "type": "string",
+          "pattern": "^[0-9A-F]{3}$"
+        },
+        "service": {
+          "enum": [
+            "01",
+            "22"
+          ]
+        },
+        "identifier": {
+          "type": "string",
+          "pattern": "^[0-9A-F]{4}$"
+        },
+        "network": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "protocol": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "format": {
+          "$ref": "#/$defs/format"
+        }
+      }
+    },
+    "definition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "kind",
+        "applicability",
+        "modules",
+        "fields",
+        "dependencies",
+        "conflicts",
+        "ordering",
+        "security",
+        "recovery",
+        "validation",
+        "provenance",
+        "rights"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{1,79}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "kind": {
+          "enum": [
+            "configuration",
+            "combination",
+            "pid",
+            "dtc",
+            "service",
+            "module",
+            "capability"
+          ]
+        },
+        "applicability": {
+          "$ref": "#/$defs/applicability"
+        },
+        "modules": {
+          "$ref": "#/$defs/texts"
+        },
+        "fields": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/field"
+          }
+        },
+        "dependencies": {
+          "$ref": "#/$defs/texts"
+        },
+        "conflicts": {
+          "$ref": "#/$defs/texts"
+        },
+        "ordering": {
+          "type": "array",
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 31
+          }
+        },
+        "security": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "classification",
+            "operation"
+          ],
+          "properties": {
+            "classification": {
+              "enum": [
+                "unknown",
+                "read-only",
+                "convenience",
+                "infotainment",
+                "storage",
+                "installation",
+                "service",
+                "authorized-key-programming",
+                "immobilizer-bypass",
+                "unauthorized-key-enrollment",
+                "authentication-bypass",
+                "anti-theft-defeat",
+                "odometer-manipulation",
+                "critical-safety-defeat",
+                "emissions-defeat",
+                "protected-security"
+              ]
+            },
+            "operation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          }
+        },
+        "recovery": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "classification",
+            "qualified",
+            "method"
+          ],
+          "properties": {
+            "classification": {
+              "enum": [
+                "not-applicable",
+                "reversible",
+                "conditionally-reversible",
+                "requires-external-recovery",
+                "irreversible",
+                "unknown"
+              ]
+            },
+            "qualified": {
+              "type": "boolean"
+            },
+            "method": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "validation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "confidence",
+            "evidence",
+            "hardware_qualified",
+            "production_qualified"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "discovered",
+                "parsed",
+                "normalized",
+                "corroborated",
+                "conflicting",
+                "simulator validated",
+                "hardware validated",
+                "production qualified",
+                "unsupported",
+                "prohibited"
+              ]
+            },
+            "confidence": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "evidence": {
+              "type": "array",
+              "maxItems": 64,
+              "items": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "hardware_qualified": {
+              "type": "boolean"
+            },
+            "production_qualified": {
+              "type": "boolean"
+            }
+          }
+        },
+        "provenance": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source_id",
+              "revision",
+              "locator",
+              "attribution",
+              "license",
+              "changes"
+            ],
+            "properties": {
+              "source_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "locator": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "attribution": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "license": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "changes": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            }
+          }
+        },
+        "rights": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "redistribution",
+            "license"
+          ],
+          "properties": {
+            "redistribution": {
+              "enum": [
+                "allowed-under-license",
+                "references-only",
+                "owner-local-only",
+                "unknown"
+              ]
+            },
+            "license": {
+              "type": "string",
+              "maxLength": 80
+            }
+          }
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "read": {
+          "$ref": "#/$defs/read"
+        },
+        "notes": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "external_claimed_state": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "dtc": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "description",
+            "module",
+            "manufacturer_specific"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "pattern": "^[PBCU][0-3][0-9A-F]{3}$"
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "module": {
+              "type": "string",
+              "maxLength": 24
+            },
+            "manufacturer_specific": {
+              "type": "boolean"
+            }
+          }
+        },
+        "service": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "procedure_id",
+            "prerequisites",
+            "verification",
+            "reversible",
+            "execution_available"
+          ],
+          "properties": {
+            "procedure_id": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "prerequisites": {
+              "$ref": "#/$defs/texts"
+            },
+            "verification": {
+              "$ref": "#/$defs/texts"
+            },
+            "reversible": {
+              "type": "boolean"
+            },
+            "execution_available": {
+              "const": false
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "pid"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "read"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "dtc"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "dtc"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "service"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "service"
+            ]
+          }
+        }
+      ],
+      "$comment": "Runtime semantic validation additionally checks exact byte widths, permitted bits, mask overlaps, applicability ranges, source references, ordering, dependencies, conflicts, bounded canonical size and immutable promotion/security policy. Schema conformance is never execution authority."
+    }
+  }
+}

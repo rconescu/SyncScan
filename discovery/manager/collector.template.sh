@@ -156,7 +156,14 @@ phase 'Checking available diagnostic interfaces'
 probe libraries ls -1 /lib /usr/lib /apps/lib
 probe homebrew_tools ls -1 /fs/rwdata/dev
 phase 'Collecting applicable vehicle information — system metadata only'
-probe firmware awk '/^[Vv][Ee][Rr][Ss][Ii][Oo][Nn][ \t]*=[ \t]*[0-9.]+[ \t]*$/ {print}' /fs/mp/Version.inf
+probe firmware awk '/^[Vv][Ee][Rr][Ss][Ii][Oo][Nn][ \t]*=[ \t]*[0-9.]+[ \t]*$/ {print} /^SYNCGen3[.]0_[0-9.]+$/ {print} /^(APIM_PART_NUMBER|APIM_MODEL)=[A-Z0-9]+-14G371-[A-Z0-9]+$/ {print} /^(CIP_VERSION|VIP_VERSION)=[0-9.]+$/ {print}' /fs/mp/Version.inf
+# Version marker names and image names only. Never read package contents, logs,
+# databases, device nodes or user configuration. Unknown paths yield limitations.
+probe installed_packages ls -1 /fs/rwdata/.Version
+probe package_images ls -1 /fs/images
+# A fixed twenty-byte executable header is metadata, not a binary image dump.
+# It establishes ELF class/endian/machine only, not complete QNX/ARM ABI parity.
+probe executable_abi od -An -t x1 -N20 /proc/boot/procnto
 probe graphics ls -1 /usr/lib/graphics /usr/photon /dev/screen
 probe integration ls -d /fs/mp/fordhmi/qml/hmicustomapps /fs/mp/fordhmi/qml/hmicustomapps/apps.json /fs/mp/scripts/startup_gf.sh
 phase 'Checking installed homebrew prerequisites'
@@ -184,10 +191,10 @@ fi
 for required in os release architecture; do
     awk -F '\t' -v name="$required" '$1 == name && $2 == 0 {ok=1} END {exit !ok}' "$OUT/index.tsv" || outcome=failed
 done
-printf '%s\n' 'Metadata presence is not a diagnostic capability qualification. No CAN or adapter requests were sent.' 'Bluetooth pairing, SPP/RFCOMM, vehicle routing, HTTPS/TLS and native graphics still need separate qualification.' 'Internal cleanup skipped: no platform-qualified disposable files. No logs, dumps or private databases copied.' 'Internal storage thresholds remain platform qualification gated; metadata is read-only.' 'Screen feedback uses documented FMods interfaces and has not been hardware validated on this APIM.' > "$OUT/limitations.txt"
+printf '%s\n' 'Metadata presence is not a diagnostic capability qualification. No CAN or adapter requests were sent.' 'Bluetooth pairing, SPP/RFCOMM, vehicle routing, HTTPS/TLS and native graphics still need separate qualification.' 'Internal cleanup skipped: no platform-qualified disposable files. No logs, dumps or private databases copied.' 'Internal storage thresholds remain platform qualification gated; metadata is read-only.' 'Package markers do not prove mounted software versions. APIM configuration remains uncollected; no private stores are read.' 'Screen feedback uses documented FMods interfaces and has not been hardware validated on this APIM.' > "$OUT/limitations.txt"
 check_budget || exit 74
 phase 'Verifying collected results'
-printf '{"schema_version":2,"package_version":"0.4.0","kind":"system-metadata","run_id":"run-001","collection_id":"%s","package_id":"%s","profile_id":"%s","vehicle_requests":0,"persistent_changes":false,"hardware_validated":false,"integrity":"posix-cksum","completion":"%s","feedback":"%s"}\n' "$collection" "$package" "$profile" "$outcome" "$method" > "$OUT/manifest.json"
+printf '{"schema_version":2,"package_version":"0.5.0","kind":"system-metadata","run_id":"run-001","collection_id":"%s","package_id":"%s","profile_id":"%s","vehicle_requests":0,"persistent_changes":false,"hardware_validated":false,"integrity":"posix-cksum","completion":"%s","feedback":"%s"}\n' "$collection" "$package" "$profile" "$outcome" "$method" > "$OUT/manifest.json"
 phase 'Finalizing collection'
 # No collector child or watchdog may remain when files are frozen.
 phase 'Stopping background collection processes'
@@ -196,7 +203,7 @@ stop_deadline
 stop_gui
 wait
 phase 'Collection finalized — notification waits for USB launcher exit'
-printf '{"schema_version":2,"collection_id":"%s","outcome":"%s","required_probes":21,"finished_probes":21,"background_collection_finished":true,"integrity_required":true,"flush_required":true,"notification_gate":"launcher-and-collector-exit","hardware_validated":false}\n' "$collection" "$outcome" > "$OUT/completion.json"
+printf '{"schema_version":2,"collection_id":"%s","outcome":"%s","required_probes":24,"finished_probes":24,"background_collection_finished":true,"integrity_required":true,"flush_required":true,"notification_gate":"launcher-and-collector-exit","hardware_validated":false}\n' "$collection" "$outcome" > "$OUT/completion.json"
 (
     cd "$OUT"
     cksum manifest.json completion.json storage-preflight.json index.tsv capabilities.tsv limitations.txt STARTED.txt status.tsv probes/*.txt > CHECKSUMS.cksum

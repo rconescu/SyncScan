@@ -94,3 +94,12 @@ receive and original-MX identity/SPP; one documented bounded read on a known
 module. Live writes/services/programming require a later separate procedure.
 Do not connect the generic QEMU buses to the truck. No bench purchase, harness
 pinout or power specification is inferred before actual APIM identification.
+
+## 0.5.0 runtime investigation
+
+The renewed SabreLite QMP probe instantiated four Cortex-A9 cores, generic i.MX6,
+USB, SDHC, I2C and interrupt models in paused QEMU 10.1.2. Guest CPU did not run.
+The local tree lacks FlexCAN support advertised by newer upstream documentation.
+No matching licensed QNX image/qcc exists. Neither a generic board nor a QNX 8
+quickstart establishes the older APIM ABI. See DIGITAL-TWIN-RESEARCH.md and
+DIGITAL-TWIN.md; no license acceptance or proprietary download occurred.

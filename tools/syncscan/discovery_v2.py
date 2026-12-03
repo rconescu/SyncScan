@@ -17,8 +17,10 @@ def validate(root, include_data=False):
         raise ValueError("Symlinked discovery root")
     root = root.resolve(strict=True)
     envelope = json.loads(_snapshot(root, {"manifest.json"})["manifest.json"], object_pairs_hook=unique_object)
-    modern = isinstance(envelope, dict) and envelope.get("package_version") == "0.4.0"
+    modern = isinstance(envelope, dict) and envelope.get("package_version") in ("0.4.0", "0.5.0")
     probes = PROBES | {"prerequisites"} | ({"storage_usb", "storage_mounts", "storage_after"} if modern else set())
+    if isinstance(envelope, dict) and envelope.get("package_version") == "0.5.0":
+        probes |= {"installed_packages", "package_images", "executable_abi"}
     files = {"manifest.json", "completion.json", "index.tsv", "capabilities.tsv", "limitations.txt", "STARTED.txt", "status.tsv"} | {f"probes/{p}.txt" for p in probes}
     if modern:
         files.add("storage-preflight.json")
@@ -58,7 +60,7 @@ def validate(root, include_data=False):
     manifest = json.loads(blobs["manifest.json"], object_pairs_hook=unique_object)
     required = {"schema_version", "package_version", "kind", "run_id", "collection_id", "package_id", "profile_id", "vehicle_requests", "persistent_changes", "hardware_validated", "integrity", "completion", "feedback"}
     if (not isinstance(manifest, dict) or set(manifest) != required or type(manifest["schema_version"]) is not int or manifest["schema_version"] != 2
-            or manifest["package_version"] not in ("0.2.0", "0.4.0") or manifest["kind"] != "system-metadata" or manifest["run_id"] != "run-001"
+            or manifest["package_version"] not in ("0.2.0", "0.4.0", "0.5.0") or manifest["kind"] != "system-metadata" or manifest["run_id"] != "run-001"
             or manifest["completion"] not in ("complete", "partial", "failed")
             or type(manifest["vehicle_requests"]) is not int or manifest["vehicle_requests"] != 0
             or manifest["persistent_changes"] is not False or manifest["hardware_validated"] is not False

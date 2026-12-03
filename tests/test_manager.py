@@ -22,14 +22,14 @@ from syncscan.manager_package import payload
 from syncscan.package import ROOT
 
 
-def fixture_v2(base, identifiers=None, graphics=True, break_integrity=False, df_script=None, expected_code=None, transform=None):
+def fixture_v2(base, identifiers=None, graphics=True, break_integrity=False, df_script=None, expected_code=None, transform=None, inventory=False):
     base = Path(base).resolve()
     usb = base / "USB/SyncMyMod"
     ram = base / "RAM"
     bins = base / "bin"
     usb.mkdir(parents=True)
     ram.mkdir(); bins.mkdir()
-    files, manifest = payload(*(identifiers or (str(uuid.uuid4()),)))
+    files, manifest = payload(*(identifiers or (str(uuid.uuid4()),)), inventory=inventory)
     (ram / "identity").write_text("\n".join(manifest[k] for k in ("collection_id","package_id","profile_id"))+"\n")
     for name, raw in files.items():
         path = usb.parent / name
@@ -258,8 +258,8 @@ class ManagerCollectionTests(unittest.TestCase):
         result = self.manager.import_run(run)
         self.assertEqual(result["profile"], profile)
         next_pass = next(p for p in self.manager.next_passes() if p["profile"] == profile)
-        self.assertEqual(next_pass["pass"], "interface-qualification")
-        self.assertFalse(next_pass["available"])
+        self.assertEqual(next_pass["pass"], "replication-inventory")
+        self.assertTrue(next_pass["available"])
         context = self.manager.simulation_context(profile)
         self.assertEqual(context["system"]["os"], "QNX")
         self.assertFalse(context["live_execution"])

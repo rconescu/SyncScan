@@ -14,6 +14,7 @@ from .native import Native
 from .package import ROOT
 from .dashboard import validate_layouts
 from .application import Application
+from .knowledge import KnowledgeBase
 from .assurance_simulation import AssuranceSimulation
 
 KNOWLEDGE = read_json(ROOT / "data/knowledge.json")
@@ -35,6 +36,7 @@ def digest(value):
 
 class Simulator:
     def __init__(self, storage=None, target_context=None):
+        self.knowledge = KnowledgeBase()
         self.native = Native()
         self.application = Application(storage=Path(str(storage)+".assurance") if storage else None)
         self.native_tokens = {}
@@ -313,6 +315,7 @@ class Simulator:
                 "revision": self.revision, "backups": copy.deepcopy(self.backups), "journal": copy.deepcopy(self.journal),
                 "services": [{**s, "available": False, "reason": "Documented procedure, applicability and hardware validation required"} for s in SERVICES],
                 "layouts": copy.deepcopy(self.layouts), "editing_allowed": production['vehicle_state']['fresh_park'],
+                "knowledge": self.knowledge.report(),
                 "change_history": history, "audio_presets": copy.deepcopy(self.audio_presets),
                 "assurance": self.assurance.report(),
                 "live_execution": False}

@@ -8,6 +8,10 @@ import ManagerShared
 @MainActor final class ManagerModel: ObservableObject {
     @Published var state: [String: Any] = [:]
     @Published var assuranceReport: [String: Any] = [:]
+    @Published var twinReport: [String: Any] = [:]
+    @Published var knowledgeReport: [String: Any] = [:]
+    @Published var twinEnvironment = "stock"
+    @Published var knowledgeSource = ""
     @Published var section = "Home"
     @Published var selectedDevice = ""
     @Published var selectedProfile = ""
@@ -57,6 +61,10 @@ import ManagerShared
     }
 
     func show(_ value: String, error: Bool = false) { message = value; failed = error }
+    private func finishManagedAction() {
+        busy = false
+        if needsScan { needsScan = false; scan() }
+    }
     func apply(_ value: [String: Any]) {
         state = value
         if let issue = value["recovery_issue"] as? String { show(issue, error: true) }
@@ -155,7 +163,7 @@ import ManagerShared
         guard let runtime, !busy else { return }
         busy = true; progressIsDeterminate = false; activity = "Building the portable SyncScan application and headless simulator"
         Task {
-            defer { busy = false }
+            defer { finishManagedAction() }
             do { let result = try await runtime.run(["action": "build-products"]); reportText = prettyJSON(result); showingReport = true; show("Portable SyncScan and simulator built and smoke-tested. This does not qualify a QNX binary.") }
             catch { show(error.localizedDescription, error: true) }
         }
@@ -164,7 +172,7 @@ import ManagerShared
         guard let runtime, !busy else { return }
         busy = true; progressIsDeterminate = false; activity = "Inspecting the isolated generic QEMU peripheral model"
         Task {
-            defer { busy = false }
+            defer { finishManagedAction() }
             do { reportText = prettyJSON(try await runtime.run(["action": "emulation-probe"])); showingReport = true }
             catch { show(error.localizedDescription, error: true) }
         }
@@ -173,7 +181,7 @@ import ManagerShared
         guard let runtime, !busy else { return }
         busy = true; progressIsDeterminate = false; activity = "Reading storage evidence, change history and recovery qualification"
         Task {
-            defer { busy = false }
+            defer { finishManagedAction() }
             do {
                 assuranceReport = dictionary(try await runtime.run(["action": "assurance-report"]))
                 show("Storage and recovery report updated. Unmeasured target data remains unavailable.")
@@ -184,7 +192,7 @@ import ManagerShared
         guard let runtime, !busy, !selectedProfile.isEmpty else { return }
         busy = true; progressIsDeterminate = false; activity = "Checking vehicle-specific rescue prerequisites"
         Task {
-            defer { busy = false }
+            defer { finishManagedAction() }
             do {
                 let result = try await runtime.run(["action": "rescue-plan", "profile": selectedProfile])
                 reportText = prettyJSON(result); showingReport = true
@@ -195,6 +203,147 @@ import ManagerShared
     func showAssuranceDetail(_ value: [String: Any]) {
         if let data = try? JSONSerialization.data(withJSONObject: value, options: [.sortedKeys]) {
             reportText = prettyJSON(data); showingReport = true
+        }
+    }
+
+
+    var twinProfiles: [[String: Any]] { twinReport["profiles"] as? [[String: Any]] ?? [] }
+    var knowledgeDefinitions: [[String: Any]] { knowledgeReport["definitions"] as? [[String: Any]] ?? [] }
+    var knowledgeSources: [[String: Any]] { knowledgeReport["sources"] as? [[String: Any]] ?? [] }
+
+    func inspectDigitalTwin() {
+        guard let runtime, !busy else { return }
+        busy = true; progressIsDeterminate = false; activity = "Reading APIM replication evidence and package cache"
+        Task {
+            defer { finishManagedAction() }
+            do {
+                twinReport = dictionary(try await runtime.run(["action": "digital-twin-report"]))
+                show("Digital Twin evidence updated. Acquired packages and execution qualification remain separate.")
+            } catch { show(error.localizedDescription, error: true) }
+        }
+    }
+    func buildDigitalTwin(acquire: Bool = false) {
+        guard let runtime, !busy, !selectedProfile.isEmpty else { return }
+        busy = true; progressIsDeterminate = false
+        activity = acquire ? "Acquiring authorized exact packages and verifying content" : "Constructing the closest evidence-based APIM environment"
+        let request: [String: Any] = ["action": acquire ? "packages-acquire" : "digital-twin-build", "profile": selectedProfile, "environment": twinEnvironment]
+        Task {
+            defer { finishManagedAction() }
+            do {
+                let job = runtime.home.appendingPathComponent("jobs/twin-\(UUID().uuidString).json")
+                let progress = Task {
+                    while !Task.isCancelled {
+                        if let data = try? Data(contentsOf: job) {
+                            let update = dictionary(data)
+                            activity = update["activity"] as? String ?? activity
+                            let done = (update["completed"] as? NSNumber)?.doubleValue ?? 0
+                            let amount = (update["total"] as? NSNumber)?.doubleValue ?? 0
+                            progressIsDeterminate = done.isFinite && amount.isFinite && amount > 0 && done >= 0 && done <= amount
+                            if progressIsDeterminate { completed = done; total = amount }
+                        }
+                        try? await Task.sleep(nanoseconds: 300_000_000)
+                    }
+                }
+                defer { progress.cancel(); try? FileManager.default.removeItem(at: job) }
+                let result = try await runtime.run(request, job: job)
+                reportText = prettyJSON(result); showingReport = true
+                twinReport = dictionary(try await runtime.run(["action": "digital-twin-report"]))
+                show(acquire ? "Acquisition report ready. Missing authorization or exact packages remain explicit; no substitutions or installers were executed." : "Replication manifest and environment report ready. QNX, factory software and homebrew execution require their own evidence.")
+            } catch { show(error.localizedDescription, error: true) }
+        }
+    }
+    func importInterrogatorLog() {
+        guard let runtime, !busy, !selectedProfile.isEmpty else { return }
+        let panel = NSOpenPanel()
+        panel.message = "Choose an official SYNC interrogator XML log for sanitized metadata import"
+        panel.allowedContentTypes = [.xml]
+        panel.canChooseDirectories = false; panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let file = panel.url else { return }
+        let alert = NSAlert()
+        alert.messageText = "Import allowlisted APIM metadata?"
+        alert.informativeText = "An original interrogator log may contain VIN, ESN, network identifiers or other private information. SyncScan will retain only allowlisted APIM, software package and storage metadata. The raw log is not archived or uploaded, and excluded private fields are not copied into the Digital Twin. This is data import only; no installer, package or vehicle command will execute."
+        alert.addButton(withTitle: "Import Sanitized Metadata"); alert.addButton(withTitle: "Cancel")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        busy = true; progressIsDeterminate = false; activity = "Validating and sanitizing official interrogator metadata"
+        Task {
+            defer { finishManagedAction() }
+            do {
+                let result = try await runtime.run(["action": "interrogator-import", "file": file.path, "profile": selectedProfile, "environment": twinEnvironment])
+                reportText = prettyJSON(result); showingReport = true
+                twinReport = dictionary(try await runtime.run(["action": "digital-twin-report"]))
+                show("Sanitized APIM metadata import report ready. Raw logs were not archived or uploaded; package and execution qualification remain separate.")
+            } catch { show(error.localizedDescription, error: true) }
+        }
+    }
+
+    func importLocalPackage() {
+        guard let runtime, !busy else { return }
+        let panel = NSOpenPanel()
+        panel.message = "Choose a locally available package to index without executing it"
+        panel.canChooseDirectories = false; panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let file = panel.url else { return }
+        let alert = NSAlert()
+        alert.messageText = "Index this local package?"
+        alert.informativeText = "File: \(file.lastPathComponent)\n\nConfirm that you are authorized to possess and use this file. SyncScan will compute its identity and index it as untrusted content in private shared storage. This does not establish publisher authenticity, a software license, vehicle compatibility or permission to execute it. No installer or package code will run on this Mac."
+        alert.addButton(withTitle: "Index Untrusted Package"); alert.addButton(withTitle: "Cancel")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        busy = true; progressIsDeterminate = false; activity = "Hashing and indexing the authorized local package"
+        Task {
+            defer { finishManagedAction() }
+            do {
+                let result = try await runtime.run(["action": "packages-import", "file": file.path])
+                reportText = prettyJSON(result); showingReport = true
+                twinReport = dictionary(try await runtime.run(["action": "digital-twin-report"]))
+                show("Local package index report ready. Content remains untrusted and was not installed or executed.")
+            } catch { show(error.localizedDescription, error: true) }
+        }
+    }
+
+    func searchKnowledge(query: String = "", platform: String = "", module: String = "", hardware: String = "", firmware: String = "") {
+        guard let runtime, !busy else { return }
+        busy = true; progressIsDeterminate = false; activity = "Searching the repository-owned Ford knowledge index"
+        Task {
+            defer { finishManagedAction() }
+            do {
+                knowledgeReport = dictionary(try await runtime.run(["action": "knowledge-report", "query": query, "platform": platform, "module": module, "hardware": hardware, "firmware": firmware]))
+                if !knowledgeSources.contains(where: { $0["id"] as? String == knowledgeSource }) { knowledgeSource = knowledgeSources.first?["id"] as? String ?? "" }
+                show("Knowledge index updated. Research, conflicts, simulation and production qualification stay distinct.")
+            } catch { show(error.localizedDescription, error: true) }
+        }
+    }
+    func buildKnowledgeDatabase(deployment: Bool) {
+        guard let runtime, !busy, !selectedProfile.isEmpty else { return }
+        busy = true; progressIsDeterminate = false
+        activity = deployment ? "Filtering licensed qualified definitions for this vehicle" : "Building the compact research index"
+        Task {
+            defer { finishManagedAction() }
+            do {
+                let result = try await runtime.run(["action": "knowledge-build", "profile": selectedProfile, "deployment": deployment])
+                reportText = prettyJSON(result); showingReport = true
+                show(deployment ? "Vehicle database report ready. Only eligible rights-cleared production-qualified definitions can enter a radio bundle." : "Research database report ready. Building an index does not promote any operation into execution.")
+            } catch { show(error.localizedDescription, error: true) }
+        }
+    }
+    func importKnowledge() {
+        guard let runtime, !busy, !knowledgeSource.isEmpty else { show("Inspect the Knowledge Explorer and select a registered source before importing."); return }
+        let panel = NSOpenPanel()
+        panel.message = "Choose an Owner-authorized knowledge or configuration dataset for local review"
+        panel.canChooseDirectories = false; panel.allowsMultipleSelection = false
+        panel.allowedContentTypes = [.json, .xml, .commaSeparatedText, UTType(filenameExtension: "xlsx") ?? .data, UTType(filenameExtension: "abt") ?? .data]
+        guard panel.runModal() == .OK, let file = panel.url else { return }
+        let alert = NSAlert()
+        alert.messageText = "Import authorized data for review?"
+        alert.informativeText = "Confirm that you have permission to use this dataset with the selected source. Content stays local and is treated as untrusted data. Imported instructions are never executed, and no definition is automatically promoted to a physical operation. Source licensing and redistribution restrictions still apply."
+        alert.addButton(withTitle: "Import for Review"); alert.addButton(withTitle: "Cancel")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        busy = true; progressIsDeterminate = false; activity = "Validating the dataset and creating a reviewable import report"
+        Task {
+            defer { finishManagedAction() }
+            do {
+                let result = try await runtime.run(["action": "knowledge-import", "file": file.path, "source": knowledgeSource])
+                reportText = prettyJSON(result); showingReport = true
+                show("Import review report ready. Imported data has no execution or production promotion authority.")
+            } catch { show(error.localizedDescription, error: true) }
         }
     }
 
@@ -285,7 +434,7 @@ import ManagerShared
         guard let runtime, !busy else { return }
         busy = true; progressIsDeterminate = false; activity = "Verifying the local application build"
         Task {
-            defer { busy = false }
+            defer { finishManagedAction() }
             do {
                 let source = runtime.repository.appendingPathComponent("dist/SyncScan Manager.app")
                 let destination = Bundle.main.bundleURL

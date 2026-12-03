@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "revision": "2026-12-03.1",
+  "providers": [
+    {"id":"local","kind":"local","status":"available for explicitly authorized import","hosts":[],"authorization":"Owner-selected local file; inert inspection only","download_enabled":false},
+    {"id":"ford","kind":"vendor","status":"authorization required","hosts":[],"authorization":"Exact vehicle/package entitlement and an authorized Ford distribution interface required","download_enabled":false},
+    {"id":"cyanlabs","kind":"api","status":"authorization required","hosts":[],"authorization":"CyanLabs-issued backend integration authorization/bearer and permitted scopes/terms; Generator Key is separate","download_enabled":false},
+    {"id":"fmods-source","kind":"https","status":"source-only research available","hosts":["raw.githubusercontent.com"],"authorization":"Explicitly pinned MIT source artifacts only; not FMods Installer/Tools or radio executable packages","download_enabled":true},
+    {"id":"qnx","kind":"vendor","status":"account and license acceptance required","hosts":[],"authorization":"myQNX/QSC entitlement; no matching licensed runtime currently supplied","download_enabled":false}
+  ],
+  "packages": [
+    {"id":"research-ecc-license","version":"f5e56a6a5dc488b05cf1366237ddac5bf644e7c4","provider":"fmods-source","part_number":null,"kind":"source","url":"https://raw.githubusercontent.com/Trist0ne/enhanced-camera-control/f5e56a6a5dc488b05cf1366237ddac5bf644e7c4/LICENSE","bytes":1065,"sha256":"0d7b5ae5f5d1382c1a8039c9ed523d70039574866b2df6a7e0a7a174854e73e5","license":"MIT","redistribution":true,"entitlement":"open-source","dependencies":[],"compatibility":{"purpose":"inert-source-research"},"provenance":"Pinned upstream MIT license; reviewed over HTTPS; no vendor signature claimed"},
+    {"id":"research-ecc-header","version":"f5e56a6a5dc488b05cf1366237ddac5bf644e7c4","provider":"fmods-source","part_number":null,"kind":"source","url":"https://raw.githubusercontent.com/Trist0ne/enhanced-camera-control/f5e56a6a5dc488b05cf1366237ddac5bf644e7c4/program/mc.h","bytes":1010,"sha256":"ed964e5f7d21b24e3048963eda246845e29ab4b7f3d1a18b1c86b707ca955dec","license":"MIT","redistribution":true,"entitlement":"open-source","dependencies":["research-ecc-license"],"compatibility":{"purpose":"inert-source-research"},"provenance":"Independent pinned source-only acquisition probe, Trist0ne 2026; never compiled or executed and not a QNX/FMods runtime"}
+  ]
+}

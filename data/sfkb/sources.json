@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "f150-sheet",
+      "title": "F-150 community configuration spreadsheet",
+      "url": "https://docs.google.com/spreadsheets/d/1uDSQ1Z5a2Wt8-kjrSiVSlDFGFHnfeuhb3RTMVz95730/htmlview",
+      "license": "unknown",
+      "status": "references-only",
+      "attribution": "Original source authors",
+      "bulk_ingestion_authorized": false,
+      "review": "References only; no source tables copied. Public access does not establish redistribution permission."
+    },
+    {
+      "id": "f150-forum",
+      "title": "F-150 configuration research thread",
+      "url": "https://www.f150forum.com/f118/forscan-software-enable-disable-features-your-truck-348987/",
+      "license": "unknown",
+      "status": "references-only",
+      "attribution": "Original source authors",
+      "bulk_ingestion_authorized": false,
+      "review": "References only; no source tables copied. Public access does not establish redistribution permission."
+    },
+    {
+      "id": "explorer-forum",
+      "title": "Explorer module programming thread",
+      "url": "https://www.explorerforum.com/forums/threads/new-forscan-update-allows-module-programming.442848/",
+      "license": "unknown",
+      "status": "references-only",
+      "attribution": "Original source authors",
+      "bulk_ingestion_authorized": false,
+      "review": "References only; no source tables copied. Public access does not establish redistribution permission."
+    },
+    {
+      "id": "explorer-numbers",
+      "title": "Explorer Numbers research sheet",
+      "url": "https://www.icloud.com/numbers/0AtiYU-yJ4Nrfyfuzp-Mi0l8A",
+      "license": "unknown",
+      "status": "references-only",
+      "attribution": "Original source authors",
+      "bulk_ingestion_authorized": false,
+      "review": "References only; no source tables copied. Public access does not establish redistribution permission."
+    },
+    {
+      "id": "explorer-sheet",
+      "title": "Explorer community spreadsheet",
+      "url": "https://docs.google.com/spreadsheets/d/1JHLK2oCBe-E5om9VNeY6e3NwboO9Em0dDBZIgUVyGxc/",
+      "license": "unknown",
+      "status": "references-only",
+      "attribution": "Original source authors",
+      "bulk_ingestion_authorized": false,
+      "review": "References only; no source tables copied. Public access does not establish redistribution permission."
+    },
+    {
+      "id": "cyanlabs-asbuilt",
+      "title": "CyanLabs As-Built database",
+      "url": "https://cyanlabs.net/asbuilt-db/",
+      "license": "unknown",
+      "status": "references-only",
+      "attribution": "Original source authors",
+      "bulk_ingestion_authorized": false,
+      "review": "References only; no source tables copied. Public access does not establish redistribution permission."
+    },
+    {
+      "id": "cyanlabs-community",
+      "title": "CyanLabs community",
+      "url": "https://community.cyanlabs.net/",
+      "license": "unknown",
+      "status": "references-only",
+      "attribution": "Original source authors",
+      "bulk_ingestion_authorized": false,
+      "review": "References only; no source tables copied. Public access does not establish redistribution permission."
+    },
+    {
+      "id": "consp-apim",
+      "title": "Independent APIM decoder research",
+      "url": "https://github.com/consp/apim-asbuilt-decode",
+      "license": "GPL-3.0",
+      "status": "references-only",
+      "attribution": "Original source authors",
+      "bulk_ingestion_authorized": false,
+      "review": "References only; no source tables copied. Public access does not establish redistribution permission."
+    },
+    {
+      "id": "altctrlwrench",
+      "title": "As-Built research browser",
+      "url": "https://asbuilt.altctrlwrench.com/",
+      "license": "unknown",
+      "status": "references-only",
+      "attribution": "Original source authors",
+      "bulk_ingestion_authorized": false,
+      "review": "References only; no source tables copied. Public access does not establish redistribution permission."
+    },
+    {
+      "id": "ohp-index",
+      "title": "OHP As-Built community source index",
+      "url": "https://ohptools.com/blogs/news/list-of-as-built-data-that-you-can-modify-with-forscan",
+      "license": "unknown",
+      "status": "references-only",
+      "attribution": "Original source authors",
+      "bulk_ingestion_authorized": false,
+      "review": "References only; no source tables copied. Public access does not establish redistribution permission."
+    },
+    {
+      "id": "motorcraft-asbuilt",
+      "title": "Ford factory VIN-specific As-Built",
+      "url": "https://www.motorcraftservice.com/AsBuilt",
+      "license": "unknown",
+      "status": "references-only",
+      "attribution": "Original source authors",
+      "bulk_ingestion_authorized": false,
+      "review": "References only; no source tables copied. Public access does not establish redistribution permission."
+    },
+    {
+      "id": "obdb",
+      "title": "OBDb source organization",
+      "url": "https://github.com/OBDb",
+      "license": "unknown",
+      "status": "references-only",
+      "attribution": "Original source authors",
+      "bulk_ingestion_authorized": false,
+      "review": "References only; no source tables copied. Public access does not establish redistribution permission."
+    },
+    {
+      "id": "syncscan-authored",
+      "title": "SyncScan independently authored fixtures",
+      "url": "https://github.com/rconescu/SyncScan",
+      "license": "SyncScan-authored",
+      "status": "synthetic-fixtures-only",
+      "attribution": "SyncScan project",
+      "bulk_ingestion_authorized": false,
+      "review": "Synthetic definitions have no physical applicability."
+    },
+    {
+      "id": "obdb-ford-f-150",
+      "title": "Ford-F-150 signal definitions",
+      "url": "https://github.com/OBDb/Ford-F-150",
+      "license": "CC-BY-SA-4.0",
+      "status": "selected-licensed-adaptations",
+      "attribution": "OBDb contributors",
+      "bulk_ingestion_authorized": false,
+      "revision": "de9a3142ade0280101e6137307f3eba7f03ef28b",
+      "content_sha256": "00b853ed70b1ce2974bb6f3e94c6f51bb6d33f7a8fa58efb6673cc0da1a843e9",
+      "review": "License verified from repository LICENSE. Keep attribution/share-alike notices. OBDb requests product-launch contact; release review required before shipping. No email sent."
+    },
+    {
+      "id": "obdb-ford-explorer",
+      "title": "Ford-Explorer signal definitions",
+      "url": "https://github.com/OBDb/Ford-Explorer",
+      "license": "CC-BY-SA-4.0",
+      "status": "selected-licensed-adaptations",
+      "attribution": "OBDb contributors",
+      "bulk_ingestion_authorized": false,
+      "revision": "bdd4b81b2990d938ff89c851472d2fa1b1fc709b",
+      "content_sha256": "6c47c9fd962573c5444c95a1ff36682cf0063ae0f70e1d9675be187946a7b91d",
+      "review": "License verified from repository LICENSE. Keep attribution/share-alike notices. OBDb requests product-launch contact; release review required before shipping. No email sent."
+    },
+    {
+      "id": "explorer-climate-primary",
+      "title": "Explorer owner-reported climate integration failure",
+      "url": "Jordynw, post 1 (2024-08-06)",
+      "license": "unknown",
+      "status": "references-only",
+      "attribution": "ExplorerForum contributors",
+      "bulk_ingestion_authorized": false,
+      "review": "Independently summarized facts only; no bulk data or bit tables copied."
+    },
+    {
+      "id": "explorer-speed-primary",
+      "title": "Explorer cluster display discussion",
+      "url": "idesi1/peterk9 discussion (2015 onward)",
+      "license": "unknown",
+      "status": "references-only",
+      "attribution": "ExplorerForum contributors",
+      "bulk_ingestion_authorized": false,
+      "review": "Independently summarized facts only; no bulk data or bit tables copied."
+    }
+  ]
+}

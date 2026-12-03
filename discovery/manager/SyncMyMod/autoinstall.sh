@@ -1,5 +1,5 @@
 #!/bin/sh
-# SyncScan Manager discovery 0.4.0. No persistent installation or vehicle TX.
+# SyncScan Manager discovery 0.5.0. No persistent installation or vehicle TX.
 set -eu
 PATH=/proc/boot:/bin:/usr/bin:/sbin:/usr/sbin:/fs/rwdata/dev
 export PATH

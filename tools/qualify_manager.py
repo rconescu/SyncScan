@@ -65,6 +65,21 @@ def main():
                 if action == "verify" and (response["result"]["architecture"] != "arm64" or response["result"]["native_decode"] != 1726):
                     raise ValueError("Bundled architecture/native decoder check failed")
                 checks.append({"check": "installed-worker-" + action, "exit_code": 0, "result": response["result"] if action == "verify" else "isolated state and JSON lifecycle passed"})
+        with tempfile.TemporaryDirectory(prefix='syncscan-twin-worker-') as temporary:
+            def request(value):
+                run=subprocess.run(worker+['--home',temporary],input=json.dumps(value),text=True,capture_output=True,check=True,timeout=60)
+                response=json.loads(run.stdout)
+                if response.get('ok') is not True:raise ValueError('Bundled Twin lifecycle failed')
+                return response['result']
+            profile=request({'action':'profile','name':'Qualification fixture','model':'Generic simulated APIM'})[0]['id']
+            for environment in ('stock','homebrew'):
+                twin=request({'action':'digital-twin-build','profile':profile,'environment':environment})
+                if twin['deployment_ready'] or twin['headless_qualification']['result']!='passed':raise ValueError('Bundled APIM-only scope/fidelity failed')
+            knowledge=request({'action':'knowledge-report','query':'','platform':'','module':'','hardware':'','firmware':''})
+            if knowledge['statistics']['unique_definitions']!=6 or knowledge['statistics']['hardware_qualified']!=0:raise ValueError('Bundled knowledge qualification counts invalid')
+            compact=request({'action':'knowledge-build','profile':profile,'deployment':True})
+            if compact['definition_count']!=0:raise ValueError('Unqualified knowledge leaked into compact deployment')
+            checks.append({'check':'installed-twin-stock-homebrew-and-knowledge','exit_code':0,'real_definitions':6,'research_notes':6,'qualified_compact_definitions':0,'external_ecu_requests':0})
         for name in ("SyncScan Manager.app","SYNC 3 Simulator.app"):
             budget=json.loads((ROOT/"dist"/(name+".budget.json")).read_text())
             if budget["apparent_installed_bytes"]>budget["ceiling_bytes"]:raise ValueError("Native bundle storage regression")

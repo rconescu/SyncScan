@@ -57,3 +57,27 @@ def inspect(output):
         receipt["machines"] = [line for line in machines.splitlines() if line.split() and line.split()[0] in ("sabrelite", "virt", "vexpress-a9", "vexpress-a15")]
     atomic_json(output, receipt)
     print(output)
+
+
+def probe_sabrelite(output):
+    """Paused generic i.MX6 board inventory; no CPU, image or host device access."""
+    qemu=find_qemu()
+    receipt={'schema_version':1,'kind':'sabrelite-board-model-probe','status':'unavailable','qemu':qemu,
+             'qnx_runtime_executed':False,'factory_sync_executed':False,'guest_cpu_executed':False,
+             'apim_emulation':False,'hardware_validated':False,
+             'limitations':['No matching licensed QNX boot image/BSP/toolchain','SabreLite board is not an APIM','No VIP/CIP or qualified graphics/audio/Bluetooth integration']}
+    if qemu:
+        args=[qemu,'-M','sabrelite','-cpu','cortex-a9','-smp','4','-m','128','-S','-nodefaults','-display','none','-serial','none','-monitor','none','-qmp','stdio','-nic','none']
+        commands=[{'execute':'qmp_capabilities'},{'execute':'query-status'},{'execute':'query-cpus-fast'},{'execute':'human-monitor-command','arguments':{'command-line':'info qtree'}},{'execute':'quit'}]
+        try:
+            process=subprocess.run(args,input='\n'.join(json.dumps(q) for q in commands)+'\n',capture_output=True,text=True,timeout=15)
+            if len(process.stdout)>262144 or len(process.stderr)>32768:raise ValueError('Board probe output exceeds bound')
+            rows=[json.loads(line) for line in process.stdout.splitlines()]
+            status=next((r['return'] for r in rows if isinstance(r.get('return'),dict) and 'running' in r['return']),{})
+            cpus=next((r['return'] for r in rows if isinstance(r.get('return'),list)),[])
+            tree=next((r['return'] for r in rows if isinstance(r.get('return'),str)),'')
+            if process.returncode or status.get('running') is not False or len(cpus)!=4 or 'imx6' not in tree.lower():raise ValueError('Paused board/CPU model inventory failed: '+process.stderr[:500])
+            receipt.update(status='paused-generic-board-instantiated',command=args,guest_state=status,cpu_count=len(cpus),qmp_version=rows[0].get('QMP',{}),peripherals={k:k in tree.lower() for k in ('imx6','usb','sdhci','i2c','fec','flexcan','uart','gic')},device_tree_sha256=__import__('hashlib').sha256(tree.encode()).hexdigest())
+        except (OSError,ValueError,subprocess.SubprocessError) as error:receipt['error']=str(error)
+    atomic_json(output,receipt)
+    return receipt

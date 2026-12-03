@@ -28,7 +28,7 @@ async function refresh(render=true) {
   if (render) renderPage();
 }
 function heading(title,subtitle,extra='') { return `<div class="page-heading"><div><h2>${title}</h2><p>${subtitle}</p></div>${extra}</div>`; }
-function secondaryLinks(){return '<div class="toolbar"><button data-view="History">Change History and Recovery</button><button data-view="Storage">Storage Manager</button></div>';}
+function secondaryLinks(){return '<div class="toolbar"><button data-view="History">Change History and Recovery</button><button data-view="Storage">Storage Manager</button><button data-view="Knowledge">Ford Knowledge</button></div>';}
 function home() {
   const sensors=state.sensors, value=(key,digits=0)=>sensors.available?(Number.isFinite(sensors[key])?Number(sensors[key]).toFixed(digits):'—'):'—';
   return secondaryLinks()+heading('Vehicle overview','Everything you need, at a glance.','<span class="status-pill">Synthetic reference vehicle</span>')+(state.target_context?`<div class="card"><p class="eyebrow">IMPORTED SYSTEM CONTEXT</p><p>${escapeHTML(state.target_context.vehicle)} · ${escapeHTML(state.target_context.system.release)} · ${escapeHTML(state.target_context.system.architecture)}</p><p class="subtle">${escapeHTML(state.target_context.scope)}</p></div>`:'')+`
@@ -37,6 +37,7 @@ function home() {
   <div class="quick-links">${[['Configuration','Explore recognized features'],['Services','Check procedure availability'],['Diagnostics','Review synthetic faults'],['Gauges','Open your dashboard']].map(([name,sub])=>`<button data-go="${name}">${name}<small>${sub}</small></button>`).join('')}</div>`;
 }
 function configuration() {
+  if(state.apim_only)return secondaryLinks()+heading('APIM configuration','No physical configuration imported. Vehicle module configuration is excluded in APIM-only mode.');
   return secondaryLinks()+ heading('Configuration','SIM-BCM · synthetic definitions · firmware SIM-1',`<span class="subtle">Revision ${state.revision}</span>`)+`
   <div class="toolbar"><input id="feature-search" placeholder="Search features or categories" aria-label="Search configuration"><button id="backup">Create backup</button><button id="reconcile">Read back / reconcile</button></div>
   <table><thead><tr><th>Feature</th><th>Fixture baseline</th><th>Current</th><th>Change</th></tr></thead><tbody>${state.definitions.map(d=>`<tr data-feature="${escapeHTML((d.title+' '+d.category).toLowerCase())}"><td><span class="feature-title">${escapeHTML(d.title)}</span><span class="feature-category">${d.category}${state.factory[d.id]!==state.config[d.id]?' · <span class="difference">Changed from fixture baseline</span>':''}</span></td><td>${escapeHTML(pretty(state.factory[d.id]))}</td><td>${escapeHTML(pretty(state.config[d.id]))}</td><td>${featureEditor(d)}</td></tr>`).join('')}</tbody></table>
@@ -49,9 +50,11 @@ function featureEditor(d) {
   return `<input type="number" min="${d.min}" max="${d.max}" value="${state.config[d.id]}" data-change="${d.id}" aria-label="${d.title}"${disabled}>`;
 }
 function services() {
+  if(state.apim_only)return heading('APIM-only contracts','External module service procedures are intentionally excluded. Use Storage Manager for isolated application lifecycle tests.');
   return heading('Services','Find the procedure. Understand the prerequisites.')+`<div class="toolbar"><input id="service-search" placeholder="Search procedures" aria-label="Search services"></div><div class="service-grid">${state.services.map(s=>`<article class="card service" data-service="${escapeHTML(s.title.toLowerCase())}"><h3>${escapeHTML(s.title)}</h3><p>${escapeHTML(s.module)}</p><span class="unavailable">Unavailable · procedure and applicability unvalidated</span></article>`).join('')}</div><p class="subtle">This is a framework inventory. No executable routine is inferred from a service name.</p><div class="card"><h3>Virtual indicator check</h3><p>Synthetic ECU procedure only. No vehicle service or CAN command is executed.</p><button id="simulate-service"${state.production_application.service.phase>=0&&state.production_application.service.phase<3?' disabled':''}>Start Synthetic Procedure</button><p>Completed ${state.production_application.service.completed} of 3 activities · ${state.production_application.service.result===1?'Verified simulation result':state.production_application.service.result===-1?'Failed simulation prerequisites':'Advance simulation ticks to progress'}</p></div>`;
 }
 function diagnostics() {
+  if(state.apim_only)return heading('APIM-only diagnostics','No PCM, BCM, ABS or transmission model is required or queried. Factory process and radio interfaces remain unqualified.')+'<p>Shared production engine is running. No QNX or FMods binary is executed.</p>';
   return heading('Diagnostics','Observed fixture data and documented descriptions.','<a href="/api/report" download="SyncScan-simulation-report.json">Export report ↗</a>')+`
   ${!state.sensors.available?`<div class="card fault"><p>${escapeHTML(state.sensors.reason)}. No current diagnostic observations are available. Restore the parked scenario to reconnect.</p></div>`:state.dtcs.map(d=>`<article class="card fault"><span class="fault-code">${escapeHTML(d.code)}</span><div><h3>${escapeHTML(d.description)}</h3><p>${escapeHTML(d.module)} · ${escapeHTML(d.status)}</p><p>${escapeHTML(d.cause)}. This fixture is not a repair diagnosis.</p></div></article>`).join('')}
   <div class="module-list">${state.modules.map(m=>`<div class="module"><strong>${escapeHTML(m.name)}</strong><small>${escapeHTML(m.id)} · ${m.available?'Fixture response':'Unavailable'}</small><small>${escapeHTML(m.network)}</small></div>`).join('')}</div><p class="subtle">Illustrative topology only. Native APIM and original OBDLink MX diagnostic access remain independently unqualified. Clearing faults and module self-tests are unavailable.</p>`;
@@ -82,6 +85,7 @@ function gaugeEditor(layout) {
   return `<details id="gauge-editor"${gaugeEditorOpen?' open':''}><summary>Edit this dashboard</summary><fieldset class="gauge-editor"${state.editing_allowed?'':' disabled'}><label>Gauge<select id="edit-pid" aria-label="Edit gauge">${layout.pids.map(p=>`<option value="${p}"${p===editingPid?' selected':''}>${escapeHTML(layout.gauges[p].title)}</option>`).join('')}</select></label><label>Title<input id="gauge-title" aria-label="Gauge title" maxlength="32" value="${escapeHTML(g.title)}"></label><label>Display<select id="gauge-style" aria-label="Gauge display">${['analog','digital','horizontal-bar','vertical-bar','line'].map(s=>`<option${s===g.style?' selected':''}>${s}</option>`).join('')}</select></label><label>Units<select id="gauge-unit" data-previous="${escapeHTML(g.unit)}" aria-label="Gauge units">${unitOptions[editingPid].map(u=>`<option${u===g.unit?' selected':''}>${u}</option>`).join('')}</select></label><label>Minimum<input id="gauge-min" aria-label="Gauge minimum" type="number" step="any" value="${g.min}"></label><label>Maximum<input id="gauge-max" aria-label="Gauge maximum" type="number" step="any" value="${g.max}"></label><label>Low warning<input id="gauge-low" aria-label="Low warning threshold" type="number" step="any" value="${g.warning_low??''}" placeholder="Off"></label><label>High warning<input id="gauge-high" aria-label="High warning threshold" type="number" step="any" value="${g.warning_high??''}" placeholder="Off"></label><label>Color<input id="gauge-color" aria-label="Gauge color" type="color" value="${g.color}"></label><label>Width<select id="gauge-size" aria-label="Gauge width">${[1,2,4].map(s=>`<option value="${s}"${g.size===s?' selected':''}>${s} column${s>1?'s':''}</option>`).join('')}</select></label><button id="move-gauge-left"${layout.pids.indexOf(editingPid)===0?' disabled':''}>Move left</button><button id="move-gauge-right"${layout.pids.indexOf(editingPid)===layout.pids.length-1?' disabled':''}>Move right</button><button id="save-gauge">Save gauge</button></fieldset></details>`;
 }
 function gauges() {
+  if(state.apim_only)return heading('APIM-only presentation','External ECU telemetry is intentionally absent. Synthetic power/ignition only; radio and storage contracts can be tested.');
   layoutIndex=Math.min(layoutIndex,state.layouts.length-1);
   const layout=state.layouts[layoutIndex];
   return heading('Gauges','Your live dashboard · simulated vehicle data.','<button id="fullscreen">Full screen</button>')+`
@@ -89,6 +93,10 @@ function gauges() {
   <div class="gauge-grid">${layout.pids.map(gauge).join('')}</div><div class="history-label">Trend: last 60 sampled ticks. No physical PID polling is performed.</div>
   ${gaugeEditor(layout)}
   <div class="dashboard-editor"><input id="layout-name" placeholder="Dashboard name" maxlength="32" aria-label="Dashboard name"${state.editing_allowed?'':' disabled'}><select id="layout-preset" aria-label="Dashboard layout"${state.editing_allowed?'':' disabled'}><option value="all">Four gauges</option><option value="engine">Engine and temperature</option><option value="road">Speed and voltage</option></select><button id="save-layout"${state.editing_allowed?'':' disabled'}>Save new page</button></div>`;
+}
+function knowledgeExplorer(){
+ const k=state.knowledge;
+ return secondaryLinks()+heading('Ford Knowledge','Source-attributed research; no imported definition registers a physical executor.')+`<p>${k.statistics.unique_normalized_definitions} normalized definitions · ${k.statistics.research_notes} separate research notes · ${k.statistics.hardware_qualified} hardware qualified</p>${k.definitions.map(d=>`<article class="card"><h3>${escapeHTML(d.title)}</h3><p>${escapeHTML(d.kind)} · ${escapeHTML(d.effective_state||d.validation.state)}</p><p>Physical execution unavailable. ${escapeHTML(d.availability||'Requires exact hardware and firmware evidence.')}</p></article>`).join('')}`;
 }
 function storageManager(){
   const rig=state.assurance;
@@ -105,7 +113,7 @@ function radioEnhancements(){
 function renderPage() {
   const editor=$('gauge-editor');if(editor)gaugeEditorOpen=editor.open;
   if(state.production_application.vehicle_state.surface===2){$('page').innerHTML=heading('Factory interface has priority','SyncScan yields to reverse camera, parking, calls, navigation, climate and emergency functions.')+'<p>This simulator models display release; it is not a factory camera implementation.</p>';return;}
-  $('page').innerHTML=({Home:home,Configuration:configuration,Services:services,Diagnostics:diagnostics,Gauges:gauges,'Radio Enhancements':radioEnhancements,History:changeHistory,Storage:storageManager}[page]||home)();
+  $('page').innerHTML=({Home:home,Configuration:configuration,Services:services,Diagnostics:diagnostics,Gauges:gauges,'Radio Enhancements':radioEnhancements,History:changeHistory,Storage:storageManager,Knowledge:knowledgeExplorer}[page]||home)();
   document.querySelectorAll('nav button').forEach(button=>button.setAttribute('aria-current',button.dataset.page===page?'page':'false'));
 }
 async function navigate(name) {try {await api('menu',{name});await refresh(false);page=state.production_application.menu;renderPage();$('page').scrollTop=0;} catch(error){notify(error.message,true);} }

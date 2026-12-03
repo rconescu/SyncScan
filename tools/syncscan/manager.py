@@ -50,6 +50,88 @@ class Manager:
         except (OSError, ValueError, KeyError, TypeError) as error:
             self.recovery_issue = "Archived discovery requires review: " + str(error)
 
+    def twins(self):
+        from .digital_twin import DigitalTwins
+        return DigitalTwins(self.home)
+
+    def digital_twin_report(self):
+        twins=self.twins()
+        try:return twins.report()
+        finally:twins.cache.close()
+
+    def digital_twin_build(self,profile,environment='stock',acquire=False):
+        vehicle=self.profile(profile);inputs={};source=None
+        imported=next((row for row in self.store.rows('imports') if row['profile']==profile),None)
+        if imported:
+            summary=json.loads(imported['report']);path=self.home/summary['report_path']
+            report=read_json(path);discovery.validate_run(path.parent/report['source_archive'])
+            inputs=report.get('replication_inputs',{});source=summary['id']
+        twins=self.twins()
+        try:
+            manifest=twins.load(profile,environment) if acquire else None
+            if manifest is None:manifest=twins.build(profile,vehicle['model'],inputs,environment=environment,source_id=source,progress=self.progress)
+            result=twins.acquire(manifest,progress=self.progress) if acquire else manifest
+            self.store.event('APIM Digital Twin evidence updated',environment+'; logical environment only; no downloaded program executed')
+            return result
+        finally:twins.cache.close()
+
+    def interrogator_import(self,path,profile,environment='stock'):
+        import stat
+        self.profile(profile)
+        fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+        with os.fdopen(fd,'rb') as stream:
+            if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):raise ValueError('Select a regular interrogator XML file')
+            raw=stream.read(1048577)
+        if len(raw)>1048576:raise ValueError('Interrogator log exceeds import limit')
+        inputs=discovery.parse_interrogator(raw)
+        # Raw XML may contain VIN/ESN/certificates: never copy it into our archive.
+        twins=self.twins()
+        try:
+            result=twins.build(profile,self.profile(profile)['model'],inputs,environment=environment,source_id='sanitized-official-interrogator',progress=self.progress)
+            self.store.event('Interrogator metadata imported','Allowlisted metadata only; raw XML not archived; hardware qualification unchanged')
+            return result
+        finally:twins.cache.close()
+
+    def package_import(self,path):
+        from .packages import PackageCache
+        cache=PackageCache(self.home/'package-cache')
+        try:return cache.import_local(path,authorized=True)
+        finally:cache.close()
+
+    def knowledge_report(self,**filters):
+        from .knowledge import KnowledgeBase
+        value=KnowledgeBase().report(**filters)
+        value['statistics']['unique_definitions']=value['statistics']['unique_normalized_definitions']
+        return value
+
+    def knowledge_build(self,profile,deployment=False):
+        from .knowledge import KnowledgeBase
+        if type(deployment) is not bool:raise ValueError('Invalid database build mode')
+        vehicle=self.profile(profile)
+        context={'profile_id':profile,'vehicle':vehicle['model']}
+        # Exact module hardware/firmware evidence is required by the compact filter;
+        # a human vehicle name cannot establish applicability.
+        twins=self.twins()
+        try:
+            manifest=twins.load(profile,'stock')
+            if manifest:context['apim']=manifest['apim']
+        finally:twins.cache.close()
+        path=self.home/'knowledge'/(profile+('.deployment' if deployment else '.research')+'.sqlite3')
+        result=KnowledgeBase().build_database(path,context,deployment=deployment)
+        self.store.event('Knowledge database generated','Qualified-only compact bundle' if deployment else 'Offline research index; no vehicle execution')
+        return result
+
+    def knowledge_import(self,path,source):
+        from .knowledge import KnowledgeBase
+        suffix=Path(path).suffix.lower()
+        formats={'.json':'json','.csv':'csv','.xlsx':'xlsx','.xml':'xml','.abt':'abt'}
+        if suffix not in formats:raise ValueError('Unsupported knowledge import format')
+        value=KnowledgeBase().ingest(path,formats[suffix],source,authorized=True)
+        identity=hashlib.sha256(json.dumps(value,sort_keys=True).encode()).hexdigest()
+        atomic_json(self.home/'knowledge/review'/(identity+'.json'),value)
+        self.store.event('Knowledge candidates quarantined','Review required; cannot register or promote physical operations')
+        return value
+
     def profiles(self):
         return self.store.rows("profiles")
 
@@ -259,7 +341,7 @@ class Manager:
         summary = {"id": identity, "collection": collection or "legacy", "profile": profile,
                    "vehicle": self.profile(profile)["model"] if profile else "Unassigned collection — vehicle identity unknown",
                    "state": state, "created": now(), "report_path": str(output.relative_to(self.home)),
-                   "system": report["system"], "failed_probes": len(report["failed_probes"]), "hardware_validated": False,
+                   "inventory_package": manifest["package_version"], "system": report["system"], "failed_probes": len(report["failed_probes"]), "hardware_validated": False,
                    "summary": "System metadata archived and verified. Live transports remain unqualified.",
                    "next_milestone": "Inspect the measured QNX/ABI and named native/Bluetooth interfaces; prepare a source-bound qualification procedure before any new active pass."}
         if manifest.get("feedback") == "unavailable":
@@ -271,6 +353,10 @@ class Manager:
             if prepared:
                 db.execute("UPDATE preparations SET state='returned' WHERE id=?", (collection,))
         self.handoff(summary, report)
+        if profile:
+            try:self.digital_twin_build(profile)
+            except (ValueError,OSError,KeyError) as error:
+                self.store.event('APIM reconstruction requires review',str(error))
         self.store.event("Discovery imported" if state == "imported" else "Discovery imported with " + ("limitations" if state == "partial" else "failure report"), summary["vehicle"])
         return summary
 
@@ -278,7 +364,7 @@ class Manager:
         from .compatibility import assess
         value = {"schema_version": 1, "kind": "syncscan-development-handoff", "import": summary,
                  "compatibility": assess(report),
-                 "inventory": report, "source_archive": str((self.home / summary["report_path"]).parent / report["source_archive"]),
+                 "replication_inputs": report.get("replication_inputs", {}), "digital_twin_action": "APIM Digital Twin in Manager", "inventory": report, "source_archive": str((self.home / summary["report_path"]).parent / report["source_archive"]),
                  "emulator_requirements": report["system"], "bluetooth_investigation": report["bluetooth_capability_report"],
                  "transport_qualification": report["transport_qualification"], "live_transmit_enabled": False,
                  "next_milestone": summary["next_milestone"], "additional_pass": "Requires review of the measured interfaces; an active Bluetooth/diagnostic pass is not yet qualified",
@@ -295,11 +381,12 @@ class Manager:
         for profile in self.profiles():
             imported = next((json.loads(row["report"]) for row in self.store.rows("imports") if row["profile"] == profile["id"]), None)
             collected = imported is not None and imported["state"] in ("imported", "partial")
-            result.append({"profile": profile["id"], "pass": "interface-qualification" if collected else "system-metadata",
-                           "available": not collected,
-                           "reason": "System metadata is already archived. Review measured native and Bluetooth interfaces before preparing another pass; original MX pairing/SPP and read-only request procedures still require implementation and qualification." if collected else "Initial metadata pass: leave the original MX unplugged. No vehicle or adapter commands are sent.",
-                           "original_mx": "Original OBDLink MX Bluetooth Classic adapter; MX+ is not substituted",
-                           "physical_action": "None until Manager offers a qualified adapter pass" if collected else "Insert the prepared USB into the parked vehicle"})
+            inventory_needed=collected and imported.get('inventory_package')!='0.5.0'
+            result.append({"profile":profile['id'],"pass":'replication-inventory' if inventory_needed else 'interface-qualification' if collected else 'system-metadata',
+                           "available":not collected or inventory_needed,
+                           "reason":'Prepare the bounded metadata follow-up to identify installed packages and ELF header; keep the original MX disconnected. No active requests.' if inventory_needed else 'System metadata already archived. Native/Bluetooth active qualification remains unavailable pending a separately validated procedure.' if collected else 'Initial metadata pass: leave the original MX unplugged. No vehicle or adapter commands are sent.',
+                           "original_mx":'Original OBDLink MX Bluetooth Classic; MX+ is not substituted',
+                           "physical_action":'Insert the prepared USB into the parked vehicle' if not collected or inventory_needed else 'None until Manager offers a qualified adapter pass'})
         return result
 
     def simulation_context(self, profile=None):
@@ -398,7 +485,7 @@ class Manager:
 
     def state(self):
         imports = [json.loads(r["report"]) for r in self.store.rows("imports")]
-        return {"version": "0.4.0", "profiles": self.profiles(), "drives": self.inspect_drives(),
+        return {"version": "0.5.0", "profiles": self.profiles(), "drives": self.inspect_drives(),
                 "imports": imports, "reviews": self.store.rows("reviews"), "recovery_issue": self.recovery_issue, "next_passes": self.next_passes(),
                 "preparations": self.store.rows("preparations"), "activity": self.store.rows("activity"),
                 "handoff": str(self.home / "development-handoff.json") if (self.home / "development-handoff.json").exists() else None,
@@ -467,7 +554,7 @@ class Manager:
         if (ledger/'transactions.json').exists():
             from .assurance import Ledger
             history=Ledger(ledger).records
-        return {'release':'0.4.0','storage':{'partitions':partitions,'status':'measured imported metadata only; filesystem policies unqualified'},'policy':catalog['policy'],'budgets':catalog['budgets'],'optimization':catalog['optimization'],'history':history,'recovery':{'status':'Host isolated version-pointer recovery tested; physical executor unavailable','media':'SyncScan Rescue audit media only; no APIM restoration','authentication':'Host-authenticated manifests do not establish target authorization','independent_path':'QNX and FMods USB execution must remain available'},'audio':{'status':'No qualified hardware control interface','sources':'AM/FM, Bluetooth, USB, CarPlay and Android Auto separately unqualified','factory_controls':'Tone/occupancy profiles do not establish programmable equalization'}}
+        return {'release':'0.5.0','storage':{'partitions':partitions,'status':'measured imported metadata only; filesystem policies unqualified'},'policy':catalog['policy'],'budgets':catalog['budgets'],'optimization':catalog['optimization'],'history':history,'recovery':{'status':'Host isolated version-pointer recovery tested; physical executor unavailable','media':'SyncScan Rescue audit media only; no APIM restoration','authentication':'Host-authenticated manifests do not establish target authorization','independent_path':'QNX and FMods USB execution must remain available'},'audio':{'status':'No qualified hardware control interface','sources':'AM/FM, Bluetooth, USB, CarPlay and Android Auto separately unqualified','factory_controls':'Tone/occupancy profiles do not establish programmable equalization'}}
 
     def rescue_plan(self,profile):
         self.profile(profile)

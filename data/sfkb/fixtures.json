@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "kind": "syncscan-ford-knowledge",
+  "definitions": [
+    {
+      "id": "fixture.multi-module",
+      "title": "Synthetic coordinated convenience setting",
+      "kind": "combination",
+      "applicability": {
+        "manufacturers": [
+          "Synthetic"
+        ],
+        "models": [
+          "Fixture"
+        ],
+        "platforms": [
+          "virtual-network-v1"
+        ],
+        "model_years": {
+          "from": 2026,
+          "to": 2026
+        },
+        "hardware": [
+          "fixture-hw1"
+        ],
+        "firmware": [
+          "fixture-fw1"
+        ],
+        "equipment": [
+          "virtual-modules"
+        ]
+      },
+      "modules": [
+        "APIM",
+        "BCM"
+      ],
+      "fields": [
+        {
+          "module": "BCM",
+          "address": "726-01-01",
+          "width_bytes": 2,
+          "mask": "0003",
+          "values": [
+            {
+              "id": "enabled",
+              "value": "0001"
+            },
+            {
+              "id": "disabled",
+              "value": "0000"
+            }
+          ],
+          "type": "boolean",
+          "checksum": "not-applicable"
+        },
+        {
+          "module": "APIM",
+          "address": "7D0-01-01",
+          "width_bytes": 2,
+          "mask": "0030",
+          "values": [
+            {
+              "id": "enabled",
+              "value": "0020"
+            },
+            {
+              "id": "disabled",
+              "value": "0000"
+            }
+          ],
+          "type": "boolean",
+          "checksum": "not-applicable"
+        }
+      ],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [
+        0,
+        1
+      ],
+      "security": {
+        "classification": "convenience",
+        "operation": "synthetic-knowledge-plan"
+      },
+      "recovery": {
+        "classification": "reversible",
+        "qualified": true,
+        "method": "Synthetic scoped original bits only; no physical executor"
+      },
+      "validation": {
+        "state": "simulator validated",
+        "confidence": "Deterministic synthetic fixture only",
+        "evidence": [
+          "tests/test_sfkb.py"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "syncscan-authored",
+          "revision": "1",
+          "locator": "fixtures.json",
+          "attribution": "SyncScan project",
+          "license": "SyncScan-authored",
+          "changes": "Independently authored synthetic example"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "SyncScan-authored"
+      }
+    }
+  ]
+}

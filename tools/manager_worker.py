@@ -21,6 +21,8 @@ def main():
     parser.add_argument("--job", type=Path)
     parser.add_argument("--simulator", action="store_true")
     parser.add_argument("--profile")
+    parser.add_argument("--apim-only",action="store_true")
+    parser.add_argument("--environment",choices=("stock","homebrew"),default="stock")
     parser.add_argument("--authorized-format")
     args = parser.parse_args()
     if args.authorized_format:
@@ -56,7 +58,11 @@ def main():
         from syncscan.server import create_server
         manager = Manager(args.home, args.repository)
         context = manager.simulation_context(args.profile)
-        server = create_server(0, Simulator(args.home / "simulator/state.json", target_context=context))
+        if args.apim_only:
+            from syncscan.apim_simulation import APIMSimulator
+            model=APIMSimulator(args.home/("apim-simulator/"+args.environment),target_context=context,environment=args.environment)
+        else:model=Simulator(args.home / "simulator/state.json", target_context=context)
+        server = create_server(0, model)
         print(json.dumps({"url": f"http://127.0.0.1:{server.server_port}"}), flush=True)
         server.serve_forever()
         return 0
@@ -86,6 +92,20 @@ def main():
             result = manager.plan(request["device"], request["profile"],request["housekeeping_authorized"],request.get("kind","discovery"))
         elif action == "prepare" and set(request) == {"action", "plan", "erase_authorized", "already_formatted", "housekeeping_authorized"}:
             result = manager.prepare(request["plan"], request["erase_authorized"], request["already_formatted"],request["housekeeping_authorized"])
+        elif action == "digital-twin-report" and set(request)=={"action"}:
+            result=manager.digital_twin_report()
+        elif action in ("digital-twin-build","packages-acquire") and set(request)=={"action","profile","environment"}:
+            result=manager.digital_twin_build(request['profile'],request['environment'],acquire=action=='packages-acquire')
+        elif action == "packages-import" and set(request)=={"action","file"}:
+            result=manager.package_import(request['file'])
+        elif action == "interrogator-import" and set(request)=={"action","file","profile","environment"}:
+            result=manager.interrogator_import(request['file'],request['profile'],request['environment'])
+        elif action == "knowledge-report" and set(request)=={"action","query","platform","module","hardware","firmware"}:
+            result=manager.knowledge_report(**{k:v for k,v in request.items() if k!='action'})
+        elif action == "knowledge-build" and set(request)=={"action","profile","deployment"}:
+            result=manager.knowledge_build(request['profile'],request['deployment'])
+        elif action == "knowledge-import" and set(request)=={"action","file","source"}:
+            result=manager.knowledge_import(request['file'],request['source'])
         elif action == "assurance-report" and set(request)=={"action"}:
             result=manager.assurance_report()
         elif action == "rescue-plan" and set(request)=={"action","profile"}:
@@ -103,8 +123,9 @@ def main():
             result = json.loads(completed.stdout)
             manager.store.event("Portable application products built", "Host builds and smoke tests only; QNX and hardware qualification remain pending")
         elif action == "emulation-probe" and set(request) == {"action"}:
-            from syncscan.emulation import probe_virtual_can
+            from syncscan.emulation import probe_virtual_can, probe_sabrelite
             result = probe_virtual_can(manager.home / "reports/emulation-probe.json")
+            result["sabrelite"]=probe_sabrelite(manager.home/"reports/sabrelite-probe.json")
             manager.store.event("Emulation environment inspected", result["status"] + "; no QNX image or APIM was executed")
         elif action == "verify":
             from syncscan.native import Native

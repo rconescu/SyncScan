@@ -5,7 +5,9 @@ import uuid
 from .package import ROOT
 
 
-def payload(profile, collection=None, package=None):
+def payload(profile, collection=None, package=None, inventory=True):
+    if type(inventory) is not bool:
+        raise ValueError("Inventory selection must be explicit")
     profile = str(uuid.UUID(profile))
     collection = str(uuid.UUID(collection)) if collection else str(uuid.uuid4())
     package = str(uuid.UUID(package)) if package else str(uuid.uuid4())
@@ -33,6 +35,10 @@ probe() {
 }
 """
     collector = (ROOT / "discovery/manager/collector.template.sh").read_text().replace("@PROBE_FUNCTION@", probe + wrapper).replace("@STORAGE_FUNCTIONS@", (ROOT / "discovery/manager/storage-preflight.sh").read_text())
+    if not inventory:
+        for line in ('probe installed_packages ls -1 /fs/rwdata/.Version\n', 'probe package_images ls -1 /fs/images\n', 'probe executable_abi od -An -t x1 -N20 /proc/boot/procnto\n'):
+            collector = collector.replace(line, '')
+        collector = collector.replace('"package_version":"0.5.0"','"package_version":"0.4.0"').replace('"required_probes":24,"finished_probes":24','"required_probes":21,"finished_probes":21')
     folder = ROOT / "discovery/manager/SyncMyMod"
     files = {"DONTINDX.MSA": b"", "SyncMyMod/autoinstall.sh": (folder / "autoinstall.sh").read_bytes(),
              "SyncMyMod/collector.sh": collector.encode(), "SyncMyMod/finish.sh": (folder / "finish.sh").read_bytes(),
@@ -41,9 +47,10 @@ probe() {
     ram_staging_bytes = len(files["SyncMyMod/collector.sh"]) + len(files["SyncMyMod/finish.sh"]) + 8192
     if ram_staging_bytes > 65536:
         raise ValueError("Discovery private RAM staging exceeds its qualified file budget")
-    manifest = {"schema_version": 2, "kind": "syncscan-discovery-package", "version": "0.4.0",
+    manifest = {"schema_version": 2, "kind": "syncscan-discovery-package", "version": "0.5.0" if inventory else "0.4.0",
                 "profile_id": profile, "collection_id": collection, "package_id": package,
-                "pass": "system-and-interface-metadata", "hardware_validated": False,
+                "pass": "apim-replication-metadata" if inventory else "system-and-interface-metadata",
+                "replication_inventory": {"package_evidence": "version-marker filenames only; mounted-image identity not established", "binary_copying": False, "configuration": "unavailable; separately authorized sanitized snapshot required", "executable_header_bytes": 20} if inventory else None, "hardware_validated": False,
                 "storage_policy": {"safe_housekeeping_authorized": True, "internal_deletion_rules": [], "internal_cleanup": "skipped: no platform-qualified rules", "usb_reserve_kib": 2048, "max_output_bytes": 1048576, "max_file_bytes": 32768, "max_seconds": 180, "private_ram_limit_bytes": 65536, "ram_staging_budget_bytes": ram_staging_bytes},
                 "feedback_qualification": "documented; physical qualification pending",
                 "prerequisites": ["existing FMods Installer", "FMods Tools native notification utilities"],

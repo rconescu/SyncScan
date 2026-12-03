@@ -10,6 +10,8 @@ import stat
 import shutil
 import tempfile
 import time
+import decimal
+import xml.etree.ElementTree as ET
 
 from .integrity import bundle_entries, atomic_json, cksum, unique_object, sync_directory
 
@@ -200,6 +202,152 @@ def storage_inventory(blobs):
             "package_sizes": "unknown; filenames and free-space changes are not installed package-size measurements",
             "storage_authority": "read-only metadata; partition policy remains qualification gated"}
 
+
+PART_NUMBER = re.compile(r"[A-Z0-9]{4}-[0-9]{2}[A-Z][0-9]{3}-[A-Z0-9]{1,8}")
+PACKAGE_KINDS = {"14G381": "application", "14G391": "voice", "14G421": "navigation", "14G422": "navigation-voice", "14G423": "gracenote", "14G424": "navigation-license", "14G658": "calibration"}
+IMAGE_NAMES = {"apps.img", "syncapp.img", "voice.img", "gracenotes.img", "map.img", "nav_voice.img", "navimap.img", "ext.img"}
+
+def package_observation(number, source):
+    if not isinstance(number,str) or not PART_NUMBER.fullmatch(number):
+        raise ValueError("Invalid package identifier")
+    return {"part_number":number,"kind":PACKAGE_KINDS.get(number.split('-')[1],"unclassified"),
+            "source":source,"exact_version":None,"sha256":None,
+            "qualification":"reported identifier; exact package content and execution unverified"}
+
+
+def executable_header(raw):
+    """Twenty ELF header bytes do not establish complete ARM or QNX ABI parity."""
+    try:
+        text=raw.decode('ascii').strip()
+        if not re.fullmatch(r'(?:[0-9a-fA-F]{2}[ \t\r\n]*){20}',text):raise ValueError()
+        header=bytes.fromhex(text)
+        if header[:4]!=b'\x7fELF' or header[4] not in (1,2) or header[5] not in (1,2) or header[6]!=1:raise ValueError()
+        order='little' if header[5]==1 else 'big'
+        machine=int.from_bytes(header[18:20],order)
+        return {"status":"observed-header","format":"ELF","bits":32 if header[4]==1 else 64,
+                "endianness":order,"machine":machine,"machine_name":{40:'ARM',183:'AArch64',3:'i386',62:'x86-64'}.get(machine,'unknown'),
+                "osabi_number":header[7],"complete_abi_qualified":False,"hardware_validated":False}
+    except (UnicodeDecodeError,ValueError):
+        return {"status":"unavailable or invalid header","complete_abi_qualified":False,"hardware_validated":False}
+
+
+def replication_inputs(blobs, successful, system, storage, interfaces, homebrew):
+    markers={}
+    if 'installed_packages' in successful:
+        for line in blobs.get('probes/installed_packages.txt',b'').decode(errors='replace').splitlines()[:256]:
+            match=re.fullmatch(r'([A-Z0-9]{4}-[0-9]{2}[A-Z][0-9]{3}-[A-Z0-9]{1,8})(?:[.]inf|_Version[.]inf)?',line)
+            if match:markers[match[1]]=package_observation(match[1],'version-marker filename')
+    firmware={}
+    if 'firmware' in successful:
+        for line in blobs['probes/firmware.txt'].decode(errors='replace').splitlines()[:32]:
+            if re.fullmatch(r'(?i:version)\s*=\s*[0-9.]{1,32}',line):firmware.setdefault('sync_version',line.split('=',1)[1].strip())
+            if re.fullmatch(r'SYNCGen3[.]0_[0-9.]{1,32}',line):firmware.setdefault('sync_version',line.split('_',1)[1])
+            match=re.fullmatch(r'(APIM_PART_NUMBER|APIM_MODEL)=([A-Z0-9]{4}-14G371-[A-Z0-9]{1,8})',line)
+            if match:firmware.setdefault('part_number',match[2])
+            match=re.fullmatch(r'(CIP_VERSION|VIP_VERSION)=([0-9.]{1,32})',line)
+            if match:firmware[match[1].lower()]=match[2]
+    images=[]
+    if 'package_images' in successful:
+        images=sorted({line for line in blobs.get('probes/package_images.txt',b'').decode(errors='replace').splitlines()[:64] if line in IMAGE_NAMES})
+    partitions=[]
+    for item in storage['partitions']:
+        measurement=item['after'] or item['before']
+        if measurement:partitions.append(dict(measurement))
+    header=executable_header(blobs.get('probes/executable_abi.txt',b'')) if 'executable_abi' in successful else executable_header(b'')
+    missing=['APIM configuration requires an explicitly authorized sanitized snapshot; no private stores or device nodes read',
+             'Package marker names are not mounted-image identity, exact build, binary checksum or entitlement proof',
+             'Full QNX/ARM ABI, BSP/peripheral implementations and runtime licenses remain unqualified']
+    if not firmware.get('part_number'):missing.append('Exact APIM hardware part number unavailable; official interrogator metadata can supply it')
+    if not markers:missing.append('Installed package identifiers unavailable or marker inventory incomplete')
+    return {"schema_version":1,"kind":"syncscan-apim-replication-inputs","source":"bounded discovery metadata",
+            "apim":{"part_number":firmware.get('part_number'),"sync_version":firmware.get('sync_version'),"cip_version":firmware.get('cip_version'),"vip_version":firmware.get('vip_version')},
+            "system":{**system,"executable_abi":header},"packages":[markers[n] for n in sorted(markers)],
+            "package_inventory_complete":False,"partitions":partitions,"image_names":images,"interfaces":interfaces,
+            "homebrew":dict(homebrew),"configuration":{"status":"not-collected","mutation_authority":False},
+            "missing_components":missing,"hardware_validated":False,"live_transmit_enabled":False}
+
+
+def parse_interrogator(raw):
+    """Independent read-only metadata adapter for Owner-supplied Ford log bytes.
+
+    Format research: CyanLabs public v3 Interrogator.cs, GPL-3.0. No implementation
+    copied. Only format facts are used. Do not archive the raw log: it may contain
+    VIN/serial/MAC/certificate/configuration and personal installation information.
+    No network fetch, script, DID command or configuration mutation is performed.
+    """
+    if not isinstance(raw,bytes) or not 1<=len(raw)<=1048576:raise ValueError('Interrogator input must be bounded bytes')
+    try:text=raw.decode('utf-8-sig')
+    except UnicodeDecodeError as e:raise ValueError('UTF-8 interrogator XML required') from e
+    if '<!' in text or '\x00' in text:raise ValueError('Declarations, DTDs, entities and comments are not accepted')
+    try:root=ET.fromstring(text)
+    except ET.ParseError as e:raise ValueError('Malformed interrogator XML') from e
+    local=lambda tag:tag.rsplit('}',1)[-1]
+    if local(root.tag)!='OTAModuleSnapShot':raise ValueError('Unsupported official interrogator root')
+    nodes=[];stack=[(root,0)]
+    while stack:
+        node,depth=stack.pop()
+        if depth>24 or len(nodes)>=4096 or len(node.attrib)>32:raise ValueError('Interrogator structure limit exceeded')
+        nodes.append(node);stack.extend((child,depth+1) for child in node)
+    dids={};partitions={};apim={"part_number":None,"sync_package":None};packages={}
+    def response(node):
+        children=[n for n in node if local(n.tag)=='Response']
+        if len(children)!=1 or list(children[0]):raise ValueError('Ambiguous interrogator response')
+        value=(children[0].text or '').strip()
+        if len(value)>16384:raise ValueError('Interrogator response exceeds bound')
+        return value
+    for node in nodes:
+        name=local(node.tag)
+        if name=='DID':
+            number=node.get('didValue','').upper();kind=node.get('didType','')
+            recognized=number in ('8060','8061') or kind in ('ECU Delivery Assembly Number','Embedded Consumer Operating System Part Number')
+            if not recognized:continue
+            identity=(number,kind)
+            if identity in dids:raise ValueError('Duplicate recognized DID')
+            value=response(node);dids[identity]=value
+            if kind=='ECU Delivery Assembly Number':
+                if not re.fullmatch(r'[A-Z0-9]{4}-14G371-[A-Z0-9]{1,8}',value):raise ValueError('Invalid APIM part number')
+                if apim['part_number'] is not None:raise ValueError('Ambiguous APIM identity')
+                apim['part_number']=value
+            elif kind=='Embedded Consumer Operating System Part Number':
+                if not PART_NUMBER.fullmatch(value):raise ValueError('Invalid operating system package number')
+                if apim['sync_package'] is not None:raise ValueError('Ambiguous operating system identity')
+                apim['sync_package']=value;packages[value]=package_observation(value,'official interrogator reported software identifier')
+            elif number in ('8060','8061'):
+                compact=''.join(value.split())
+                if not re.fullmatch(r'(?:[0-9a-fA-F]{2}){1,8192}',compact):raise ValueError('Invalid package identifier encoding')
+                try:decoded=bytes.fromhex(compact).decode('ascii')
+                except UnicodeDecodeError as e:raise ValueError('Non-ASCII package identifiers') from e
+                parts=re.split(r'[\x00_\s]+',decoded)
+                if len(parts)>256:raise ValueError('Too many reported packages')
+                for part in parts:
+                    if not part:continue
+                    if not PART_NUMBER.fullmatch(part):raise ValueError('Invalid reported package identifier')
+                    packages[part]=package_observation(part,'official interrogator package DID '+number)
+        elif name=='PartitionHealth':
+            mount=node.get('type','').rstrip('/') or '/'
+            allowed={'/','/fs/images','/fs/rwdata','/fs/rwdata/quip','/fs/mp','/fs/mp/resources','/fs/Nuance','/fs/Nuance/grace','/fs/sd/MAP','/fs/tmpfs'}
+            if mount not in allowed:continue
+            if mount in partitions:raise ValueError('Duplicate partition observation')
+            def size(value):
+                if not isinstance(value,str) or not re.fullmatch(r'[0-9]{1,12}(?:[.][0-9]{1,6})?[BKMGT]',value):raise ValueError('Invalid partition size')
+                scale=1024**'BKMGT'.index(value[-1]);value=decimal.Decimal(value[:-1])*scale
+                if not 0<=value<=2**63-1:raise ValueError('Out-of-range partition size')
+                value=value.to_integral_value(rounding=decimal.ROUND_FLOOR)
+                return int(value)
+            total=size(node.get('total'));available=size(node.get('available'))
+            if total<=0 or available>total:raise ValueError('Inconsistent partition capacity')
+            partitions[mount]={"mount":mount,"total_bytes":total,"available_bytes":available,"source":"official interrogator reported rounded metadata","precision":"approximate human-readable source units","filesystem":"unknown","writable":"unknown","protected":"unknown"}
+    if not dids and not partitions:raise ValueError('No supported interrogator metadata')
+    return {"schema_version":1,"kind":"syncscan-apim-replication-inputs","source":"owner-supplied official interrogator XML; metadata only",
+            "source_sha256":hashlib.sha256(raw).hexdigest(),"apim":apim,
+            "system":{"os":None,"release":None,"version":None,"architecture":None,"executable_abi":executable_header(b'')},
+            "packages":[packages[p] for p in sorted(packages)],"package_inventory_complete":False,
+            "partitions":[partitions[p] for p in sorted(partitions)],"image_names":[],"interfaces":{},"homebrew":{},
+            "configuration":{"status":"not imported; separate authorized sanitized snapshot required","mutation_authority":False},
+            "privacy":{"raw_log_archived":False,"vin_serial_esn_mac_certificates_removed":True,"configuration_removed":True},
+            "missing_components":["QNX build/architecture/complete ABI and homebrew dependencies unavailable from this metadata subset","Exact binary hashes, package entitlement and hardware qualification not established"],
+            "hardware_validated":False,"live_transmit_enabled":False}
+
 def ingest(root, output):
     root, manifest, hashes, rows, blobs = validate_run(root, _include_data=True)
     # Preserve the exact validated snapshot; never reread a changing USB.
@@ -283,6 +431,7 @@ def ingest(root, output):
                          "Qualify physical bus access, reception, requests, responses and routing independently."],
         "hardware_validation": "metadata-only; no protocol or vehicle qualification",
     }
+    report["replication_inputs"] = replication_inputs(blobs,successful,report["system"],report["storage_inventory"],report["interface_inventory"],homebrew)
     atomic_json(output, report)
     # Runtime inputs are constrained facts, never a downloaded command/program.
     atomic_json(Path(output).with_name("target-facts.json"), {
