@@ -75,6 +75,7 @@ int ss_app_dismiss_warning(ss_app *, unsigned id);
 int ss_app_audio_hardware(ss_app *, int bands);
 int ss_app_audio_apply(ss_app *, int source, const double *, const double *, const double *, size_t, double);
 int ss_app_last_error(const ss_app *);
+int ss_app_surface(const ss_app *);
 size_t ss_app_snapshot(const ss_app *, char *json, size_t capacity);
 size_t ss_app_size(void);
 /* Raw block syntax/byte comparison shared with the host XML boundary. */

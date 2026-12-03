@@ -39,6 +39,9 @@ def create_server(port, model=None):
             if path == "/api/state":
                 with lock:
                     return self.reply(200, model.state())
+            if path == "/api/knowledge":
+                with lock:
+                    return self.reply(200, model.knowledge.report())
             if path == "/api/recording":
                 with lock:
                     return self.reply(200, {"schema_version": 1, "kind": "sanitized-simulation-events", "profile_id": model.profile_id, "events": model.trace})

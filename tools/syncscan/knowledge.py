@@ -94,6 +94,14 @@ def hex_value(value,width=None):
     return text
 
 
+def apim_checksum(label,payload):
+    """Explicit APIM additive file profile; never a physical write authorizer."""
+    if not isinstance(label,str) or not re.fullmatch('7D0-[0-9A-F]{2}-[0-9A-F]{2}',label):raise ValueError('APIM checksum profile/address mismatch')
+    if not isinstance(payload,bytes) or not 1<=len(payload)<=7:raise ValueError('APIM checksum payload length rejected')
+    _,line,block=label.split('-')
+    return (7+0xD0+int(line,16)+int(block,16)+sum(payload))&255
+
+
 def pattern_facts(pattern):
     """Report explicit hexadecimal nibbles without guessing wildcard meaning."""
     text=short(pattern,80).replace(' ','').upper()
@@ -363,6 +371,27 @@ class KnowledgeBase:
         self.rows=list(unique.values());self.conflicts=detect_conflicts(self.rows)
         self.conflicted_ids={c[k] for c in self.conflicts for k in ('left','right')}
     def definitions(self):return copy.deepcopy(self.rows)
+    def verify_curation(self,inputs):
+        """Reproduce reviewed selections from local pinned source inputs offline.
+
+        This verifies data semantics, not physical compatibility or authorization
+        to collect another source. It never fetches or updates definitions.
+        """
+        manifest=json_data(bounded_file(self.root/'curation.json'))
+        selections=manifest.get('source_selections') if isinstance(manifest,dict) else None
+        if not isinstance(manifest,dict) or manifest.get('schema_version')!=1 or not isinstance(selections,list) or not 1<=len(selections)<=64:raise ValueError('Unsupported curation manifest')
+        ids=[row.get('source_id') for row in selections if isinstance(row,dict)]
+        if len(ids)!=len(selections) or any(not isinstance(identity,str) for identity in ids) or len(set(ids))!=len(ids) or not isinstance(inputs,dict) or set(inputs)!=set(ids):raise ValueError('Exact reviewed source inputs required')
+        existing={d['id']:d for d in self.rows};results=[]
+        for selection in selections:
+            source=self.sources.get(selection['source_id'])
+            if source is None or source.get('content_sha256')!=selection.get('input_sha256'):raise ValueError('Source revision/hash association changed')
+            raw=bounded_file(inputs[source['id']]);sha=hashlib.sha256(raw).hexdigest()
+            if sha!=selection['input_sha256']:raise ValueError('Curated source content changed; review required')
+            rows=normalize_obdb(json_data(raw),source,signal_ids=selection.get('selected_signal_ids'))
+            if len(rows)!=selection.get('definition_count') or any(d['id'] not in existing or semantic_key(existing[d['id']])!=semantic_key(d) for d in rows):raise ValueError('Curated normalization differs; review required')
+            results.append({'source_id':source['id'],'source_sha256':sha,'definition_count':len(rows),'semantic_sha256':digest({d['id']:semantic_key(d) for d in rows})})
+        return {'kind':'sfkb-curation-verification','verified':True,'sources':results,'normalized_count':sum(r['definition_count'] for r in results),'definitions_modified':False,'production_promotion':False,'physical_execution':False}
     def statistics(self):
         states={state:0 for state in STATES};models={};manufacturers={}
         for d in self.rows:
@@ -370,7 +399,7 @@ class KnowledgeBase:
                 for make in d['applicability']['manufacturers']:manufacturers[make]=manufacturers.get(make,0)+1
                 for model in d['applicability']['models']:models[model]=models.get(model,0)+1
         for d in self.rows:states['conflicting' if d['id'] in self.conflicted_ids else d['validation']['state']]+=1
-        return {'unique_normalized_definitions':sum(d['kind'] in ('pid','configuration','combination','dtc','service') and 'Synthetic' not in d['applicability']['manufacturers'] for d in self.rows),'total_research_records':sum('Synthetic' not in d['applicability']['manufacturers'] for d in self.rows),'research_notes':sum(d['kind'] in ('capability','module') for d in self.rows),'normalized_pids':sum(d['kind']=='pid' for d in self.rows),'configuration_field_definitions':sum(bool(d['fields']) and 'Synthetic' not in d['applicability']['manufacturers'] for d in self.rows),'duplicates':len(self.duplicates),'conflicted':len(self.conflicted_ids),'simulator_validated':states['simulator validated'],'synthetic_fixture_count':sum('Synthetic' in d['applicability']['manufacturers'] for d in self.rows),'hardware_qualified':sum(d['validation']['hardware_qualified'] for d in self.rows),'production_qualified':sum(self.deployment_eligible(d,{}) for d in self.rows),'states':states,'source_count':len(self.sources),'pid_definitions_by_model':models,'pid_definitions_by_manufacturer':manufacturers,'physical_execution':False}
+        return {'unique_normalized_definitions':sum(d['kind'] in ('pid','configuration','combination','dtc','service') and 'Synthetic' not in d['applicability']['manufacturers'] for d in self.rows),'total_research_records':sum('Synthetic' not in d['applicability']['manufacturers'] for d in self.rows),'research_notes':sum(d['kind'] in ('capability','module') for d in self.rows),'normalized_pids':sum(d['kind']=='pid' for d in self.rows),'normalized_services':sum(d['kind']=='service' for d in self.rows),'configuration_field_definitions':sum(bool(d['fields']) and 'Synthetic' not in d['applicability']['manufacturers'] for d in self.rows),'duplicates':len(self.duplicates),'conflicted':len(self.conflicted_ids),'simulator_validated':states['simulator validated'],'synthetic_fixture_count':sum('Synthetic' in d['applicability']['manufacturers'] for d in self.rows),'hardware_qualified':sum(d['validation']['hardware_qualified'] for d in self.rows),'production_qualified':sum(self.deployment_eligible(d,{}) for d in self.rows),'states':states,'source_count':len(self.sources),'pid_definitions_by_model':models,'pid_definitions_by_manufacturer':manufacturers,'physical_execution':False}
     def deployment_eligible(self,d,profile):
         return d['id'] in PRODUCTION_QUALIFIED_IDS and d['id'] not in self.conflicted_ids and d['validation']['state']=='production qualified' and d['validation']['hardware_qualified'] is True and d['validation']['production_qualified'] is True and d['rights']['redistribution']=='allowed-under-license' and d['security']['classification'] not in PROHIBITED|{'unknown','authorized-key-programming'} and profile_match(d,profile,strict=True)['matches']
     def report(self,query='',platform=None,module=None,hardware=None,firmware=None,model=None,manufacturer=None,year=None):
@@ -621,8 +650,8 @@ def import_snapshot(path,format,*,expected_vin=None,authorized=False,checksum_pr
         if checksum_profile!='ford-apim-additive-8bit':raise ValueError('Unknown checksum profile')
         for label,value in blocks.items():
             if not label.startswith('7D0-'):raise ValueError('Checksum profile is APIM-specific')
-            parts=label.split('-');payload=bytes.fromhex(value)
-            if len(payload)<2 or ((0x07+0xD0+int(parts[1],16)+int(parts[2],16)+sum(payload[:-1]))&255)!=payload[-1]:raise ValueError('Snapshot checksum mismatch')
+            payload=bytes.fromhex(value)
+            if len(payload)<2 or apim_checksum(label,payload[:-1])!=payload[-1]:raise ValueError('Snapshot checksum mismatch')
     return {'schema_version':1,'kind':'sfkb-owner-snapshot','blocks':blocks,'source_sha256':hashlib.sha256(raw).hexdigest(),'vin_associated':vin_associated,'vin_retained':False,'checksum_validation':checksum_profile or 'unqualified; syntax only','physical_execution':False,'restoration_available':False}
 
 

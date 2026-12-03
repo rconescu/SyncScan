@@ -83,7 +83,7 @@ repository exclusions, and sanitized failures. Physical writes remain disabled.
 
 ## Creating the required Ford account
 
-The official route was visually verified on2026-12-03: open the Motorcraft
+The official route was visually verified on 2026-12-03: open the Motorcraft
 As-Built link, choose the appropriate country/language if prompted, and select
 **Register Today** on FordServiceInfo. This opens `login.ford.com` with three
 stages: **Enter Email**, **Verify Email**, **Create Password**. The Owner chooses
@@ -93,3 +93,86 @@ service access or assume registration establishes every entitlement. After
 sign-in, return to **Module Build Data (As-Built)** for the authorized read-only
 vehicle workflow. Authenticated download integration remains a separate gate;
 no factory file or actual checksum result is claimed before retrieval.
+
+## Release 0.7 Manager provider and offline radio boundary
+
+Ordinary internet work belongs to Manager. Production SyncScan receives its
+vehicle-specific factory baseline through an authenticated offline deployment
+bundle; it does not contact Ford, decode VINs online, use an iPhone hotspot or
+initialize an internet-tethering client. Factory Wi-Fi/Bluetooth/telephone
+services are unaffected. The original OBDLink MX diagnostic transport remains
+separate from internet tethering.
+
+The independently executable provider is
+`FactoryProvider(home)` in `tools/syncscan/factory_provider.py`:
+
+- `report(profile)` gives sanitized account/cache/age/provenance status without
+  VINs or configuration blocks.
+- `import_file(profile, path, source=...)` accepts the existing strict Motorcraft
+  XML/AB format or a supported Owner-exported ABT. The profile must already have
+  a pinned private VIN. A factory XML must contain that exact VIN. ABT has no
+  verified embedded VIN and is labeled an Owner-selected reference snapshot;
+  it cannot masquerade as an official factory baseline.
+- `compare(profile, currentpath)` performs a local bitwise comparison, retaining
+  separate baseline/current source hashes and association levels. A difference
+  does not identify a feature or authorize restoration.
+- `deployment_files(profile)` returns private factory bytes, normalized blocks
+  and identity/provenance metadata for the offline bundle builder. It requires a
+  fresh, integrity-checked, embedded-VIN-associated baseline. The payload remains
+  comparison data; it grants no physical mutation or factory-originality claim.
+
+Raw files are content-addressed in a private per-profile archive. Locally HMAC-
+authenticated records bind source bytes, normalized blocks, the pinned vehicle,
+source classification and first retrieval/import time. This is local cache
+integrity, not Ford authentication or a radio deployment trust root. Writes are
+flushed and the latest pointer is committed last. Interrupted imports retain the
+previous selected baseline. Re-importing identical bytes does not reset its age
+or relabel its provenance. Prior snapshots are retained; a 128-source capacity
+limit blocks further growth rather than silently deleting recovery/history data.
+
+The default 180-day age threshold is a conservative **review interval**, not a
+claim that an immutable factory record expires after that period. It can be
+configured for the provider. Stale records remain available for clearly labeled
+offline comparison but are refused for new factory-baseline deployment. A clock
+more than five minutes earlier than the recorded import produces an untrusted-
+clock state; there is no automatic online clock dependency. Cache corruption,
+association changes, symlinks, repository destinations and unsafe provenance
+labels fail closed. Original source files are never modified.
+
+### Checksum scope
+
+The existing `ford-apim-additive-8bit` profile is an independently implemented
+APIM file-format check. The decoder maintainer's
+[published checksum routine](https://github.com/consp/apim-asbuilt-decode/blob/master/src/asbuilt.py)
+describes summing the APIM address bytes, block/line identifiers and payload
+bytes, retaining one byte. This is a primary description of that tool's APIM
+format handling, **not manufacturer qualification for every Ford module**.
+The provider reuses SyncScan's existing implementation only when the caller
+explicitly selects that profile. It rejects an APIM-profile checksum mismatch
+and refuses to apply that profile to another module family. It does not repair
+or regenerate imported factory bytes.
+
+No official universal module checksum specification or actual Owner factory
+sample has been obtained. With no selected qualified format, the provider
+reports **unqualified; syntax only**. Such bytes may be packaged as an integrity-
+checked offline comparison baseline, while checksum-dependent mutation and
+restoration remain unavailable. A trusted package checksum never substitutes
+for an unknown module-data checksum or authorizes a module write.
+
+### Authentication and qualification
+
+The provider exposes the fixed official account entry and supported registration
+steps but has no credential argument, password store, arbitrary URL, cookie
+extraction or imported-code execution interface. Authentication remains in the
+Owner-controlled official browser and its normal operating-system credential
+facilities. No plaintext Ford credentials are copied into Manager state. The
+account is still required for the actual authenticated retrieval adapter; no
+factory data is invented while access is unavailable.
+
+Eleven synthetic regression tests cover the private archive/deployment boundary,
+VIN association, ABT labeling, explicit APIM checksum selection, unknown checksum
+status, source/hash/HMAC tampering, stale review and clock rollback, duplicate
+age preservation, interrupted publication, offline comparison, file permissions,
+path/symlink/repository protections and absence of network/process execution.
+The actual Owner profile still has zero retrieved factory blocks and remains
+account-required. This does not block these offline production components.

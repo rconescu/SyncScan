@@ -315,7 +315,7 @@ class Simulator:
                 "revision": self.revision, "backups": copy.deepcopy(self.backups), "journal": copy.deepcopy(self.journal),
                 "services": [{**s, "available": False, "reason": "Documented procedure, applicability and hardware validation required"} for s in SERVICES],
                 "layouts": copy.deepcopy(self.layouts), "editing_allowed": production['vehicle_state']['fresh_park'],
-                "knowledge": self.knowledge.report(),
+                "knowledge": {'statistics':self.knowledge.statistics(),'definitions':[],'on_demand':True},
                 "change_history": history, "audio_presets": copy.deepcopy(self.audio_presets),
                 "assurance": self.assurance.report(),
                 "live_execution": False}

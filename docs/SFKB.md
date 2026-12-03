@@ -10,19 +10,26 @@ research report; no imported record registers a production executor.
 
 ## Current evidence
 
-There are **113 unique normalized PID definitions** and **11 separate research
-notes**. Coverage is 22 F-150, 19 Explorer, 24 Lincoln MKZ, 24 Lincoln Navigator,
-and 24 Ford Focus PID records (65 Ford / 48 Lincoln). These are read metadata
-for tires, battery, engine speed/load, temperatures, fuel level/trim, pressure and
-related passive quantities, with explicit source request/response identifiers.
-They are not 113 hardware-qualified or executable vehicle functions. There are
-**0 real configuration-field recipes**, **0 conflicts**, and **0 simulator-,
-hardware- or production-qualified real records**. Twenty-two sources are
-registered. The 11 reference notes separately cover APIM layout, F-150
-window/seat/temperature features, Explorer climate/cluster/display/lighting and
-Lincoln factory audio capabilities. One synthetic multi-module fixture remains
-separate from all real coverage counts. Missing hardware/firmware/platform
-applicability remains unknown.
+There are **294 normalized PID definitions**, **three manufacturer-documented
+service-availability records**, and **18 separate research notes**: 315 total
+research records and 297 unique normalized definitions. PID coverage is 57 F-150,
+55 Explorer, 48 Lincoln MKZ, 61 Lincoln Navigator and 73 Focus records (185 Ford /
+109 Lincoln). The expansion prioritizes useful fuel/boost/throttle measurements,
+battery currents, oil/transmission/climate temperatures and door/lighting status.
+It does not add unsupported raw actuations or target a numerical coverage quota.
+There are **0 real configuration-field recipes**, **0 conflicts**, and **0
+simulator-, hardware- or production-qualified real records**. Twenty-three sources
+are registered. Unknown applicability remains unknown; no PID becomes a trusted
+Park/speed safety source or an automatic polling authority.
+
+New short manufacturer references cover lighting delay, remote-start climate,
+courtesy wiping, voice presentation, unit choices and mirror equipment. The oil-life
+records identify documented maintenance prerequisites and visible completion
+evidence; they do not infer a diagnostic service, module target, reset command or
+automatic retry. No GPL decoder table or unlicensed spreadsheet mask was copied.
+The source registry's two prior Explorer forum URLs were corrected from retained
+provenance. Those pages were inaccessible to the current automated browser; no
+new corroboration is claimed from them.
 
 `curation.json` records the exact upstream commits, source/license hashes,
 selected signal IDs and normalization entry point. The five reviewed OBDb inputs
@@ -121,8 +128,8 @@ hardware/protocol/order/reset/verification/recovery qualification.
 SQLite generation indexes titles and module/address lookup, retains provenance,
 checks integrity, fsyncs a temporary file and atomically replaces the destination.
 Research indexes are capped at 16 MiB; deployment indexes at 256 KiB. The current
-124-record research index measures 286,720 bytes, and the intentionally empty
-deployment index 32,768 bytes. Repository SFKB data totals 392,853 bytes. The Mac research catalog remains
+315-record research index measures 708,608 bytes, and the intentionally empty
+deployment index 32,768 bytes. Repository SFKB data size is measured in the qualification checkpoint. The Mac research catalog remains
 unqualified for APIM deployment. Deployment
 selection requires a profile, licensed redistribution, exact applicability,
 hardware/production evidence and immutable production registration. **The current
@@ -147,3 +154,60 @@ authorization, parser attacks, SQLite integrity/budgets and snapshot comparison.
 Synthetic tests are not physical Ford evidence. F-150 and Explorer hardware,
 firmware, diagnostic transport and every candidate definition need independently
 obtained reference discovery and staged hardware qualification before activation.
+
+## Typed feature compiler and service contracts
+
+`tools/syncscan/configuration_compiler.py` adds `ConfigurationCompiler` for explicit
+Boolean, enumerated and bounded integer selections, including signed contiguous
+numeric fields. Every field must be selected; no implicit first-option mutation
+is allowed. Feature dependencies are topologically ordered. Cycles, missing or
+disabled dependencies, incompatible selections, overlapping ownership, unknown
+checksums, incomplete original snapshots and missing per-module hardware/firmware
+identities fail closed. Shared C `ss_masked_field` preserves unrelated bits.
+
+The explicitly selected APIM additive file checksum profile validates originals
+and regenerates the derived byte after masked data changes. Feature masks cannot
+own that byte. This is an offline file-format calculation, not physical checksum
+or restoration qualification for an unknown module. Other variants remain blocked.
+
+Plans include exact originals/intended blocks, definition hashes, target identity,
+ordered fields and transaction requirements. Their SHA-256 IDs detect accidental
+changes; hashes are not signatures or execution authority. Read-back and Undo
+reconstruct the plan against current trusted definitions before use. Read-back
+mismatch or new DTC evidence requires recovery/reconciliation, never blind retry.
+Scoped Undo restores previous owned bits, preserves later unrelated changes,
+detects owned-field conflicts, changed reported module hardware/firmware and partial restoration,
+and generates a distinct inert recovery plan. Repeated completed Undo returns an
+already-restored result. Actual journaling and authorization belong to the existing
+transaction engine; the compiler cannot dispatch writes.
+
+`ServiceFramework` accepts only explicit synthetic contracts with prerequisites,
+registered fixture operations, bounded steps, expected responses, deadlines,
+recovery behavior and final verification. Receipt verification checks ordering,
+completion, strict response types and fresh Park/stationary state at every step.
+Names, imported definitions or reconstructed hashes cannot create arbitrary
+commands. All plans remain `executable:false`, `physical_execution:false`; real
+Ford service execution and every physical configuration adapter remain disabled.
+
+`tests/test_configuration_compiler.py` exercises typed fields, checksums,
+dependencies, overlap rejection, read-back failure, newly introduced faults,
+scoped/idempotent Undo, stale identity, forged plans, service timeouts, changed
+operating state and direct backend security rejection. These are synthetic host
+qualification tests using shared native policy, not physical Ford evidence.
+
+For reproducible source review, `KnowledgeBase.verify_curation(inputs)` accepts an
+exact map of the five registered source IDs to already acquired local files. It
+checks pinned source hashes, reproduces the selected normalizations and compares
+semantic definitions without network access or mutation. This campaign reproduced
+all 294 curated PIDs against the pinned inputs. Changed input bytes or changed
+normalization semantics require review; the verifier never promotes definitions.
+The shared `knowledge.apim_checksum` helper is reused by snapshot import and typed
+compilation so the explicit file-format rule does not diverge between workflows.
+Field prerequisites must be supplied explicitly, unknown required reset adapters
+are blocked, and byte read-back alone cannot satisfy named functional postconditions.
+
+A module context may additionally bind a verified opaque `identity_sha256`; a
+changed identity invalidates Undo even if hardware and firmware strings match.
+Without a qualified unique-identity source, replacement by an identically labeled
+module cannot be established. Current synthetic planning is not proof that any
+physical identity source or replacement detector is qualified.

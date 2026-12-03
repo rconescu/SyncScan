@@ -200,7 +200,11 @@ async function ready(){for(let i=0;i<100;i++){try{const r=await fetch(origin+'/a
     await page.locator('nav').getByRole('button',{name:'Home',exact:true}).click(); await settled();
     await page.getByRole('button',{name:'Ford Knowledge',exact:true}).click(); await settled();
     await page.getByRole('heading',{name:'Ford Knowledge',exact:true}).waitFor();
-    assert.ok((await page.locator('#page').textContent()).includes('113 normalized definitions'));
+    assert.ok((await page.locator('#page').textContent()).includes('297 normalized definitions'));
+    const research=await page.evaluate(()=>fetch('/api/knowledge').then(r=>r.json()));
+    assert.equal(research.definitions.length,315);
+    const telemetry=await page.evaluate(()=>fetch('/api/state').then(r=>r.json()));
+    assert.deepEqual(telemetry.knowledge.definitions,[]);
     check('Shared source-attributed knowledge catalog stays research-only');
     apimServer=spawn('python3',['-c',`import sys;sys.path.insert(0,'tools');from syncscan.server import create_server;from syncscan.apim_simulation import APIMSimulator;create_server(18766,APIMSimulator(environment='stock')).serve_forever()`],{cwd:root,stdio:['ignore','pipe','pipe']});
     for(let i=0;i<100;i++){try{if((await fetch('http://127.0.0.1:18766/api/state')).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));}

@@ -1,0 +1,215 @@
+{
+  "arm_file_attributes": [
+    {
+      "cpu_arch": {
+        "10": 578
+      },
+      "cpu_name": {
+        "7-A": 578
+      },
+      "cpu_profile": {
+        "65": 578
+      },
+      "fp_arch": {
+        "1": 34,
+        "2": 49,
+        "3": 99,
+        "4": 39,
+        "not-explicit": 357
+      },
+      "vfp_args": {
+        "not-explicit": 578
+      }
+    },
+    {
+      "cpu_arch": {
+        "10": 570
+      },
+      "cpu_name": {
+        "7-A": 570
+      },
+      "cpu_profile": {
+        "65": 570
+      },
+      "fp_arch": {
+        "1": 34,
+        "2": 50,
+        "3": 99,
+        "4": 32,
+        "not-explicit": 355
+      },
+      "vfp_args": {
+        "not-explicit": 570
+      }
+    }
+  ],
+  "comparison": {
+    "added_paths": 1,
+    "changed_dependency_lists": 0,
+    "common_paths": 569,
+    "paths_with_added_exports": 7,
+    "paths_with_removed_exports": 51,
+    "removed_paths": 9,
+    "same_observed_abi_metadata": 569,
+    "same_observed_symbol_surface": 513,
+    "unchanged_content": 399
+  },
+  "factory_execution_qualified": false,
+  "interface_families": {
+    "audio": {
+      "classification": "lexical static candidate; no operational access established",
+      "observed_in_both": true,
+      "reference_binary_counts": [
+        57,
+        57
+      ]
+    },
+    "bluetooth": {
+      "classification": "lexical static candidate; no operational access established",
+      "observed_in_both": true,
+      "reference_binary_counts": [
+        26,
+        26
+      ]
+    },
+    "cip_vip": {
+      "classification": "lexical static candidate; no operational access established",
+      "observed_in_both": false,
+      "reference_binary_counts": [
+        0,
+        0
+      ]
+    },
+    "factory_networking": {
+      "classification": "lexical static candidate; no operational access established",
+      "observed_in_both": true,
+      "reference_binary_counts": [
+        219,
+        210
+      ]
+    },
+    "graphics": {
+      "classification": "lexical static candidate; no operational access established",
+      "observed_in_both": true,
+      "reference_binary_counts": [
+        95,
+        86
+      ]
+    },
+    "notification": {
+      "classification": "lexical static candidate; no operational access established",
+      "observed_in_both": true,
+      "reference_binary_counts": [
+        78,
+        75
+      ]
+    },
+    "startup_registration": {
+      "classification": "lexical static candidate; no operational access established",
+      "observed_in_both": true,
+      "reference_binary_counts": [
+        13,
+        13
+      ]
+    },
+    "storage": {
+      "classification": "lexical static candidate; no operational access established",
+      "observed_in_both": true,
+      "reference_binary_counts": [
+        60,
+        60
+      ]
+    },
+    "touch_input": {
+      "classification": "lexical static candidate; no operational access established",
+      "observed_in_both": true,
+      "reference_binary_counts": [
+        36,
+        36
+      ]
+    },
+    "usb": {
+      "classification": "lexical static candidate; no operational access established",
+      "observed_in_both": true,
+      "reference_binary_counts": [
+        41,
+        41
+      ]
+    },
+    "vehicle_communication": {
+      "classification": "lexical static candidate; no operational access established",
+      "observed_in_both": true,
+      "reference_binary_counts": [
+        40,
+        41
+      ]
+    }
+  },
+  "kind": "static-sync-compatibility-matrix",
+  "limitations": [
+    "Static symbol names are not calling-signature or behavioral compatibility.",
+    "Shared dependencies may live in QNX boot IFS or other packages, not this APPS image.",
+    "Factory notification/homebrew helpers and actual APIM peripherals remain unqualified.",
+    "No proprietary binary, configuration-file content or symbol table is included in the public aggregate."
+  ],
+  "measurements": {
+    "metadata_only": true,
+    "unique_elf_contents_parsed": 748,
+    "wall_seconds": 17.481
+  },
+  "physical_hardware_qualified": false,
+  "private_detail_available": true,
+  "references": [
+    {
+      "analysis_sha256": "d5597bea88bbebe43013e7825c470caffeb60277d3c89e8f81c5fc30355a20b9",
+      "dynamic_symbols": 236400,
+      "elf_manifest_sha256": "2b349c0b3aca73e47b9dd96ae1518d6259ba56d6b54d285a2baba926600d71f6",
+      "elf_objects": 578,
+      "image_sha256": "f0de10a323034163752730029aac44ffd7d43500c8e3fa1ffe5d3c035f7cda0c",
+      "inventory_sha256": "4aaa36957a631031c4db5e33fd4c939eb08a844efba76cc232224e70e5fde92a",
+      "part_number": "5U5T-14G381-EK",
+      "source_bytes": 889838273,
+      "source_sha256": "a015285dc9db3f187dc438efb44e9a448169c8f50c404f876c6f8f24bda82f3c",
+      "version": "SYNCGen3.0_3.4.20282_PRODUCT"
+    },
+    {
+      "analysis_sha256": "92d2645efedf9da30055685448923f78474da98b3e2f5ebeed8ed95ac03b0703",
+      "dynamic_symbols": 233889,
+      "elf_manifest_sha256": "02e6a6cd7bffe081479e9e8b3bad0bfc4fc7bea329e06da86cf240fed94e90d8",
+      "elf_objects": 570,
+      "image_sha256": "7d4e77628cab2388fffdbcdc3513453f44828d46dc6e34fc2e4c762c297d7f99",
+      "inventory_sha256": "1edb06da63f861434ea305ec8431eb45e3cea0f8c9dfb5c3099145a7ad5270b9",
+      "part_number": "5U5T-14G381-ER",
+      "source_bytes": 888275167,
+      "source_sha256": "204a8df37019b3b0a8fe4e450b2d151e48df1bf5e58fb6935ec3e9e4b4764dfa",
+      "version": "SYNCGen3.0_3.4.21020_PRODUCT"
+    }
+  ],
+  "resource_metadata_counts": [
+    9,
+    9
+  ],
+  "runtime_executed": false,
+  "schema_version": 1,
+  "source_sha256": {
+    "tools/syncscan/compatibility_analysis.py": "374bb9d65e78fbe5aa3458f1dbe42715e4c14b103dcd3c7371f0c2fb0b4df2e9",
+    "tools/syncscan/reference_packages.py": "84c6b0177050c3472659f8cd2f249233df2ddca2a62e21d468da6a65493df829"
+  },
+  "sources_unchanged_during_analysis": true,
+  "symbol_totals": [
+    {
+      "strong_imports_not_exported_by_this_image": 4371,
+      "unique_exports": 137896,
+      "unique_strong_imports": 12461
+    },
+    {
+      "strong_imports_not_exported_by_this_image": 3664,
+      "unique_exports": 138053,
+      "unique_strong_imports": 11687
+    }
+  ],
+  "unqualified_symbol_section_markers": [
+    446,
+    493
+  ]
+}

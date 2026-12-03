@@ -1,4 +1,4 @@
-#include "syncscan/platform.h"
+#include "syncscan/runtime.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -6,12 +6,15 @@
 int ss_product_main(int argc, char **argv, int simulator_product) {
     int apim_only=0,homebrew=0;
     int simulation=simulator_product, scenario=SS_PARKED, menu=SS_HOME, i, j;
-    unsigned steps=0; const char *profile=ss_definitions.profiles[0].id, *service=NULL;
+    unsigned endurance=0; unsigned steps=0; const char *profile=ss_definitions.profiles[0].id, *service=NULL;
     ss_app *app; ss_platform platform;
     for (i=1;i<argc;i++) {
         if (strcmp(argv[i],"--simulate")==0) simulation=1;
         else if (strcmp(argv[i],"--apim-only")==0) apim_only=1;
         else if (strcmp(argv[i],"--homebrew-model")==0) homebrew=1;
+        else if (strcmp(argv[i],"--endurance")==0 && i+1<argc) {
+            char *end;unsigned long n;errno=0;n=strtoul(argv[++i],&end,10);if(errno||!*argv[i]||*end||n<1||n>3600)return 64;endurance=(unsigned)n;
+        }
         else if (strcmp(argv[i],"--snapshot")==0) { /* default output */ }
         else if (strcmp(argv[i],"--profile")==0 && i+1<argc) profile=argv[++i];
         else if (strcmp(argv[i],"--service")==0 && i+1<argc) service=argv[++i];
@@ -41,8 +44,12 @@ int ss_product_main(int argc, char **argv, int simulator_product) {
 #else
     platform=ss_portable_platform(simulation);
 #endif
-    i=platform.render(platform.context,app);
-    (void)platform.release_display(platform.context);
+    if(endurance){if(!simulation){ss_app_destroy(app);return 77;}i=ss_endurance_run(app,endurance);ss_app_destroy(app);return i;}
+    {ss_runtime runtime;ss_runtime_hooks hooks={0};
+     i=ss_runtime_boot(&runtime,app,platform,hooks,800,480,0);
+     if(i==SS_COMPLETE)i=ss_runtime_render(&runtime);
+     (void)ss_runtime_stop(&runtime);
+    }
     ss_app_destroy(app);
     return i==SS_COMPLETE ? 0 : 74;
 }

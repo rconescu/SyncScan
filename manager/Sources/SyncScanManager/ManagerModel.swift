@@ -7,11 +7,19 @@ import ManagerShared
 
 @MainActor final class ManagerModel: ObservableObject {
     @Published var state: [String: Any] = [:]
+    @Published var qualificationReport: [String: Any] = [:]
+    @Published var qualificationMemoryMiB = 256
+    @Published var qualificationCPUs = 1
+    @Published var offlinePlan: [String: Any] = [:]
+    @Published var offlinePlanProfile = ""
+    @Published var offlineCategory = "application"
     @Published var assuranceReport: [String: Any] = [:]
     @Published var twinReport: [String: Any] = [:]
     @Published var knowledgeReport: [String: Any] = [:]
     @Published var vehicleOnboardingReport: [String: Any] = [:]
     @Published var vehicleOnboardingProfile = ""
+    @Published var factoryCacheReport: [String: Any] = [:]
+    @Published var factoryCacheProfile = ""
     @Published var twinEnvironment = "stock"
     @Published var knowledgeSource = ""
     @Published var section = "Home"
@@ -199,6 +207,55 @@ import ManagerShared
         }
     }
 
+    func inspectFactoryCache() {
+        guard let runtime, !busy, !selectedProfile.isEmpty else { return }
+        let profile = selectedProfile
+        busy = true; progressIsDeterminate = false; activity = "Validating private factory configuration cache"
+        factoryCacheReport = [:]; factoryCacheProfile = profile
+        Task {
+            defer { finishManagedAction() }
+            do { factoryCacheReport = dictionary(try await runtime.run(["action": "factory-report", "profile": profile])) }
+            catch { show(error.localizedDescription, error: true) }
+        }
+    }
+
+    func importFactorySnapshot() {
+        guard let runtime, !busy, !selectedProfile.isEmpty else { return }
+        let profile = selectedProfile
+        let vehicle = profileName
+        let panel = NSOpenPanel()
+        panel.message = "Choose an authorized Motorcraft AB/XML file or FORScan ABT export for \(vehicle)"
+        panel.allowedContentTypes = ["ab", "xml", "abt"].compactMap { UTType(filenameExtension: $0) }
+        panel.canChooseDirectories = false; panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let file = panel.url else { return }
+        let suffix = file.pathExtension.lowercased()
+        guard ["ab", "xml", "abt"].contains(suffix) else {
+            show("Select a supported .ab, .xml or .abt configuration file.", error: true); return
+        }
+        var source = "Owner-authorized configuration export"
+        if suffix != "abt" {
+            let provenance = NSAlert()
+            provenance.messageText = "Where did this configuration file come from?"
+            provenance.informativeText = "Associate this file with \(vehicle). Choose Original Ford Download only if it came from Ford's official service. Configuration Export identifies another authorized snapshot. The existing private VIN will be checked without re-entry. This description does not authenticate the publisher or establish current vehicle settings, checksum qualification or restoration permission. No vehicle operation will run."
+            provenance.addButton(withTitle: "Original Ford Download")
+            provenance.addButton(withTitle: "Configuration Export")
+            provenance.addButton(withTitle: "Cancel")
+            let choice = provenance.runModal()
+            if choice == .alertFirstButtonReturn { source = "Owner-authorized official download" }
+            else if choice != .alertSecondButtonReturn { return }
+        }
+        busy = true; progressIsDeterminate = false; activity = "Validating and privately archiving the authorized configuration snapshot"
+        factoryCacheReport = [:]; factoryCacheProfile = profile
+        let classification = source
+        Task {
+            defer { finishManagedAction() }
+            do {
+                factoryCacheReport = dictionary(try await runtime.run(["action": "factory-import", "profile": profile, "file": file.path, "source": classification]))
+                show("Snapshot import finished. Review identity, provenance, age and checksum status. No vehicle configuration changed.")
+            } catch { show(error.localizedDescription, error: true) }
+        }
+    }
+
     func openOfficialMotorcraft() {
         guard let url = URL(string: "https://www.motorcraftservice.com/AsBuilt"), NSWorkspace.shared.open(url) else {
             show("macOS could not open the official Motorcraft As-Built page.", error: true)
@@ -237,6 +294,53 @@ import ManagerShared
             } else { self.finishManagedAction() }
         }
     }
+    func inspectQualification(run: Bool = false) {
+        guard let runtime, !busy else { return }
+        busy = true; progressIsDeterminate = false
+        activity = run ? "Preparing isolated ARM offline qualification" : "Reading qualification evidence"
+        let request: [String: Any] = run
+            ? ["action": "qualification-run", "memory_mib": qualificationMemoryMiB, "cpus": qualificationCPUs]
+            : ["action": "qualification-report"]
+        Task {
+            defer { finishManagedAction() }
+            let job = runtime.home.appendingPathComponent("jobs/qualification-\(UUID().uuidString).json")
+            let progress = Task {
+                while !Task.isCancelled {
+                    if let data = try? Data(contentsOf: job) {
+                        let update = dictionary(data)
+                        activity = update["activity"] as? String ?? activity
+                        let done = (update["completed"] as? NSNumber)?.doubleValue ?? 0
+                        let amount = (update["total"] as? NSNumber)?.doubleValue ?? 0
+                        progressIsDeterminate = done.isFinite && amount.isFinite && amount > 0 && done >= 0 && done <= amount
+                        if progressIsDeterminate { completed = done; total = amount }
+                    }
+                    try? await Task.sleep(nanoseconds: 300_000_000)
+                }
+            }
+            defer { progress.cancel(); try? FileManager.default.removeItem(at: job) }
+            do {
+                qualificationReport = dictionary(try await runtime.run(request, job: job))
+                show(run ? "Qualification finished. Review each environment and stage; unsupported or failed results are not promoted." : "Qualification evidence updated. No virtual machine was started by inspection.")
+                activity = "Qualification report ready"
+            } catch { show(error.localizedDescription, error: true); activity = "Qualification needs attention" }
+        }
+    }
+
+    func prepareOfflinePlan() {
+        guard let runtime, !busy, !selectedProfile.isEmpty else { return }
+        let profile = selectedProfile
+        let category = offlineCategory
+        busy = true; progressIsDeterminate = false; activity = "Checking the selected vehicle's offline deployment requirements"
+        offlinePlan = [:]; offlinePlanProfile = profile
+        Task {
+            defer { finishManagedAction() }
+            do {
+                offlinePlan = dictionary(try await runtime.run(["action": "offline-plan", "profile": profile, "category": category]))
+                show("Offline deployment plan updated. Review target compatibility, authentication, storage and recovery before any deployment.")
+            } catch { show(error.localizedDescription, error: true) }
+        }
+    }
+
     func openStandaloneSimulator() {
         let url = URL(fileURLWithPath: "/Applications/SYNC 3 Simulator.app")
         guard FileManager.default.fileExists(atPath: url.path) else { show("The standalone simulator is unavailable. Its installed package needs repair.", error: true); return }

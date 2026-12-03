@@ -398,3 +398,5 @@ int ss_asbuilt_block_compare(const char *left, const char *right) {
     if(!block(left) || !block(right)) return SS_ERROR;
     return strcmp(left,right)!=0;
 }
+
+int ss_app_surface(const ss_app *a) { return a ? ss_motion_surface(&a->motion) : 2; }

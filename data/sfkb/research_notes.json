@@ -722,6 +722,482 @@
       "notes": [
         "Factory documentation is evidence of a feature description, not hardware discovery or authorization to modify an APIM. No writable recipe is included."
       ]
+    },
+    {
+      "id": "research.f150.autolamp-delay",
+      "title": "Factory headlamp exit delay is a configurable convenience",
+      "kind": "capability",
+      "applicability": {
+        "manufacturers": [
+          "Ford"
+        ],
+        "models": [
+          "F-150"
+        ],
+        "platforms": [],
+        "model_years": {
+          "from": 2016,
+          "to": 2016
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": [
+          "Autolamp-equipped lighting"
+        ]
+      },
+      "modules": [
+        "BCM",
+        "IPC"
+      ],
+      "fields": [],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [],
+      "security": {
+        "classification": "read-only",
+        "operation": "unregistered-research-reference"
+      },
+      "recovery": {
+        "classification": "not-applicable",
+        "qualified": false,
+        "method": "Reference only; no mutation or restoration"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Independent manufacturer-document factual summary; module routing and encoding unqualified",
+        "evidence": [
+          "Official owner manual availability only; no hardware receipts"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "ford-f150-2016-manual",
+          "revision": "Official manual reviewed 2026-12-03",
+          "locator": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2016-F-150-Owners-Manual-version-1_om_EN-US_08_2015.pdf#printed111,123",
+          "attribution": "Ford Motor Company",
+          "license": "Ford Motor Company copyright; no redistribution grant",
+          "changes": "Independent short factual summary; no source table, procedure sequence or mask copied"
+        }
+      ],
+      "rights": {
+        "redistribution": "references-only",
+        "license": "independent-factual-reference"
+      },
+      "description": "Information-display lighting settings include an exit-delay choice; available choices and controller encoding require vehicle-specific evidence.",
+      "notes": [
+        "Module families are research candidates, not an installed-module inventory or executable adapter.",
+        "Factory availability never proves a software retrofit or current vehicle equipment."
+      ]
+    },
+    {
+      "id": "research.f150.remote-climate",
+      "title": "Remote-start climate settings depend on installed equipment",
+      "kind": "capability",
+      "applicability": {
+        "manufacturers": [
+          "Ford"
+        ],
+        "models": [
+          "F-150"
+        ],
+        "platforms": [],
+        "model_years": {
+          "from": 2016,
+          "to": 2016
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": [
+          "Factory remote start",
+          "Compatible climate equipment"
+        ]
+      },
+      "modules": [
+        "HVAC",
+        "IPC"
+      ],
+      "fields": [],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [],
+      "security": {
+        "classification": "read-only",
+        "operation": "unregistered-research-reference"
+      },
+      "recovery": {
+        "classification": "not-applicable",
+        "qualified": false,
+        "method": "Reference only; no mutation or restoration"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Independent manufacturer-document factual summary; module routing and encoding unqualified",
+        "evidence": [
+          "Official owner manual availability only; no hardware receipts"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "ford-f150-2016-manual",
+          "revision": "Official manual reviewed 2026-12-03",
+          "locator": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2016-F-150-Owners-Manual-version-1_om_EN-US_08_2015.pdf#printed111,146",
+          "attribution": "Ford Motor Company",
+          "license": "Ford Motor Company copyright; no redistribution grant",
+          "changes": "Independent short factual summary; no source table, procedure sequence or mask copied"
+        }
+      ],
+      "rights": {
+        "redistribution": "references-only",
+        "license": "independent-factual-reference"
+      },
+      "description": "Factory remote-start menus include climate preferences and duration. This record provides no remote-start command or diagnostic encoding.",
+      "notes": [
+        "Module families are research candidates, not an installed-module inventory or executable adapter.",
+        "Factory availability never proves a software retrofit or current vehicle equipment."
+      ]
+    },
+    {
+      "id": "research.f150.courtesy-wipe",
+      "title": "Courtesy wiping is an equipment-aware preference",
+      "kind": "capability",
+      "applicability": {
+        "manufacturers": [
+          "Ford"
+        ],
+        "models": [
+          "F-150"
+        ],
+        "platforms": [],
+        "model_years": {
+          "from": 2016,
+          "to": 2016
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": [
+          "Compatible wiper control"
+        ]
+      },
+      "modules": [
+        "BCM",
+        "IPC"
+      ],
+      "fields": [],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [],
+      "security": {
+        "classification": "read-only",
+        "operation": "unregistered-research-reference"
+      },
+      "recovery": {
+        "classification": "not-applicable",
+        "qualified": false,
+        "method": "Reference only; no mutation or restoration"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Independent manufacturer-document factual summary; module routing and encoding unqualified",
+        "evidence": [
+          "Official owner manual availability only; no hardware receipts"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "ford-f150-2016-manual",
+          "revision": "Official manual reviewed 2026-12-03",
+          "locator": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2016-F-150-Owners-Manual-version-1_om_EN-US_08_2015.pdf#printed111",
+          "attribution": "Ford Motor Company",
+          "license": "Ford Motor Company copyright; no redistribution grant",
+          "changes": "Independent short factual summary; no source table, procedure sequence or mask copied"
+        }
+      ],
+      "rights": {
+        "redistribution": "references-only",
+        "license": "independent-factual-reference"
+      },
+      "description": "A factory information-display option controls courtesy wiping; its controller variant and writable configuration field are unestablished.",
+      "notes": [
+        "Module families are research candidates, not an installed-module inventory or executable adapter.",
+        "Factory availability never proves a software retrofit or current vehicle equipment."
+      ]
+    },
+    {
+      "id": "research.explorer.voice-presentation",
+      "title": "Factory voice presentation offers user preferences",
+      "kind": "capability",
+      "applicability": {
+        "manufacturers": [
+          "Ford"
+        ],
+        "models": [
+          "Explorer"
+        ],
+        "platforms": [],
+        "model_years": {
+          "from": 2017,
+          "to": 2017
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": [
+          "SYNC 3"
+        ]
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [],
+      "security": {
+        "classification": "read-only",
+        "operation": "unregistered-research-reference"
+      },
+      "recovery": {
+        "classification": "not-applicable",
+        "qualified": false,
+        "method": "Reference only; no mutation or restoration"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Independent manufacturer-document factual summary; module routing and encoding unqualified",
+        "evidence": [
+          "Official owner manual availability only; no hardware receipts"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "ford-explorer-2017-manual",
+          "revision": "Official manual reviewed 2026-12-03",
+          "locator": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2017-Explorer-Owner-Manual-version-3_om_EN-US_02_2017.pdf#printed469",
+          "attribution": "Ford Motor Company",
+          "license": "Ford Motor Company copyright; no redistribution grant",
+          "changes": "Independent short factual summary; no source table, procedure sequence or mask copied"
+        }
+      ],
+      "rights": {
+        "redistribution": "references-only",
+        "license": "independent-factual-reference"
+      },
+      "description": "Voice settings expose prompt presentation and confirmation preferences. No private contacts or voice data need be collected.",
+      "notes": [
+        "Module families are research candidates, not an installed-module inventory or executable adapter.",
+        "Factory availability never proves a software retrofit or current vehicle equipment."
+      ]
+    },
+    {
+      "id": "research.explorer.temperature-units",
+      "title": "Factory units include temperature and tire pressure",
+      "kind": "capability",
+      "applicability": {
+        "manufacturers": [
+          "Ford"
+        ],
+        "models": [
+          "Explorer"
+        ],
+        "platforms": [],
+        "model_years": {
+          "from": 2017,
+          "to": 2017
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": [
+          "Compatible information display"
+        ]
+      },
+      "modules": [
+        "IPC"
+      ],
+      "fields": [],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [],
+      "security": {
+        "classification": "read-only",
+        "operation": "unregistered-research-reference"
+      },
+      "recovery": {
+        "classification": "not-applicable",
+        "qualified": false,
+        "method": "Reference only; no mutation or restoration"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Independent manufacturer-document factual summary; module routing and encoding unqualified",
+        "evidence": [
+          "Official owner manual availability only; no hardware receipts"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "ford-explorer-2017-manual",
+          "revision": "Official manual reviewed 2026-12-03",
+          "locator": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2017-Explorer-Owner-Manual-version-3_om_EN-US_02_2017.pdf#printed103,108",
+          "attribution": "Ford Motor Company",
+          "license": "Ford Motor Company copyright; no redistribution grant",
+          "changes": "Independent short factual summary; no source table, procedure sequence or mask copied"
+        }
+      ],
+      "rights": {
+        "redistribution": "references-only",
+        "license": "independent-factual-reference"
+      },
+      "description": "Information-display unit choices include temperature and tire pressure. Scaling and presentation preferences are distinct from module configuration encoding.",
+      "notes": [
+        "Module families are research candidates, not an installed-module inventory or executable adapter.",
+        "Factory availability never proves a software retrofit or current vehicle equipment."
+      ]
+    },
+    {
+      "id": "research.lincoln.mirror-autofold",
+      "title": "Factory auto-fold depends on power-folding mirror equipment",
+      "kind": "capability",
+      "applicability": {
+        "manufacturers": [
+          "Lincoln"
+        ],
+        "models": [
+          "MKZ"
+        ],
+        "platforms": [],
+        "model_years": {
+          "from": 2019,
+          "to": 2019
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": [
+          "Power-folding mirrors"
+        ]
+      },
+      "modules": [
+        "DDM",
+        "PDM",
+        "IPC"
+      ],
+      "fields": [],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [],
+      "security": {
+        "classification": "read-only",
+        "operation": "unregistered-research-reference"
+      },
+      "recovery": {
+        "classification": "not-applicable",
+        "qualified": false,
+        "method": "Reference only; no mutation or restoration"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Independent manufacturer-document factual summary; module routing and encoding unqualified",
+        "evidence": [
+          "Official owner manual availability only; no hardware receipts"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "lincoln-mkz-2019-manual",
+          "revision": "Official manual reviewed 2026-12-03",
+          "locator": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2019-Lincoln-MKZ-Owners-Manual-version-2_om_EN-US_01_2019.pdf#printed97,98",
+          "attribution": "Ford Motor Company",
+          "license": "Ford Motor Company copyright; no redistribution grant",
+          "changes": "Independent short factual summary; no source table, procedure sequence or mask copied"
+        }
+      ],
+      "rights": {
+        "redistribution": "references-only",
+        "license": "independent-factual-reference"
+      },
+      "description": "An information-display preference controls installed auto-fold mirrors. Manual folding can require the documented factory reset; no routine is inferred here.",
+      "notes": [
+        "Module families are research candidates, not an installed-module inventory or executable adapter.",
+        "Factory availability never proves a software retrofit or current vehicle equipment."
+      ]
+    },
+    {
+      "id": "research.lincoln.memory-mirrors",
+      "title": "Memory mirror positions require the memory system",
+      "kind": "capability",
+      "applicability": {
+        "manufacturers": [
+          "Lincoln"
+        ],
+        "models": [
+          "MKZ"
+        ],
+        "platforms": [],
+        "model_years": {
+          "from": 2019,
+          "to": 2019
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": [
+          "Memory mirrors"
+        ]
+      },
+      "modules": [
+        "DDM",
+        "PDM"
+      ],
+      "fields": [],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [],
+      "security": {
+        "classification": "read-only",
+        "operation": "unregistered-research-reference"
+      },
+      "recovery": {
+        "classification": "not-applicable",
+        "qualified": false,
+        "method": "Reference only; no mutation or restoration"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Independent manufacturer-document factual summary; module routing and encoding unqualified",
+        "evidence": [
+          "Official owner manual availability only; no hardware receipts"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "lincoln-mkz-2019-manual",
+          "revision": "Official manual reviewed 2026-12-03",
+          "locator": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2019-Lincoln-MKZ-Owners-Manual-version-2_om_EN-US_01_2019.pdf#printed98",
+          "attribution": "Ford Motor Company",
+          "license": "Ford Motor Company copyright; no redistribution grant",
+          "changes": "Independent short factual summary; no source table, procedure sequence or mask copied"
+        }
+      ],
+      "rights": {
+        "redistribution": "references-only",
+        "license": "independent-factual-reference"
+      },
+      "description": "The factory memory feature recalls mirror positions; projected welcome lighting is separate installed equipment, not a software-only retrofit.",
+      "notes": [
+        "Module families are research candidates, not an installed-module inventory or executable adapter.",
+        "Factory availability never proves a software retrofit or current vehicle equipment."
+      ]
     }
   ]
 }

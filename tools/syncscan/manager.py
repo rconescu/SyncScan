@@ -587,7 +587,7 @@ class Manager:
 
     def state(self):
         imports = [json.loads(r["report"]) for r in self.store.rows("imports")]
-        return {"version": "0.6.0", "profiles": self.profiles(), "drives": self.inspect_drives(),
+        return {"version": "0.7.0", "profiles": self.profiles(), "drives": self.inspect_drives(),
                 "imports": imports, "reviews": self.store.rows("reviews"), "recovery_issue": self.recovery_issue, "next_passes": self.next_passes(),
                 "preparations": self.store.rows("preparations"), "activity": self.store.rows("activity"),
                 "handoff": str(self.home / "development-handoff.json") if (self.home / "development-handoff.json").exists() else None,
@@ -656,7 +656,7 @@ class Manager:
         if (ledger/'transactions.json').exists():
             from .assurance import Ledger
             history=Ledger(ledger).records
-        return {'release':'0.6.0','storage':{'partitions':partitions,'status':'measured imported metadata only; filesystem policies unqualified'},'policy':catalog['policy'],'budgets':catalog['budgets'],'optimization':catalog['optimization'],'history':history,'recovery':{'status':'Host isolated version-pointer recovery tested; physical executor unavailable','media':'SyncScan Rescue audit media only; no APIM restoration','authentication':'Host-authenticated manifests do not establish target authorization','independent_path':'QNX and FMods USB execution must remain available'},'audio':{'status':'No qualified hardware control interface','sources':'AM/FM, Bluetooth, USB, CarPlay and Android Auto separately unqualified','factory_controls':'Tone/occupancy profiles do not establish programmable equalization'}}
+        return {'release':'0.7.0','storage':{'partitions':partitions,'status':'measured imported metadata only; filesystem policies unqualified'},'policy':catalog['policy'],'budgets':catalog['budgets'],'optimization':catalog['optimization'],'history':history,'recovery':{'status':'Host isolated version-pointer recovery tested; physical executor unavailable','media':'SyncScan Rescue audit media only; no APIM restoration','authentication':'Host-authenticated manifests do not establish target authorization','independent_path':'QNX and FMods USB execution must remain available'},'audio':{'status':'No qualified hardware control interface','sources':'AM/FM, Bluetooth, USB, CarPlay and Android Auto separately unqualified','factory_controls':'Tone/occupancy profiles do not establish programmable equalization'}}
 
     def rescue_plan(self,profile):
         self.profile(profile)

@@ -12,9 +12,9 @@ import sys
 from generate_catalog import generate
 
 ROOT = Path(__file__).resolve().parents[1]
-CORE = ["core/src/protocol.c", "core/src/safety.c", "core/src/transport.c",
-        "core/src/assurance.c", "core/src/security.c", "core/src/application.c", "platforms/simulation/virtual_vehicle.c"]
-PLATFORM = ["platforms/portable/platform.c", "platforms/portable/runner.c", "platforms/qnx/platform.c"]
+CORE = ["core/src/offline.c", "core/src/protocol.c", "core/src/safety.c", "core/src/transport.c",
+        "core/src/runtime.c", "core/src/diagnostics.c", "core/src/obdlink.c", "core/src/assurance.c", "core/src/security.c", "core/src/application.c", "platforms/simulation/virtual_vehicle.c"]
+PLATFORM = ["platforms/portable/endurance.c", "platforms/portable/platform.c", "platforms/portable/runner.c", "platforms/qnx/platform.c"]
 
 
 def build_portable(destination=None):

@@ -98,6 +98,26 @@ def main():
             lab=NativeLab(manager.home,progress)
             try:result=lab.report() if action=='lab-report' else lab.qualify(request['profile'],request['memory_mib'],request['cpus'])
             finally:lab.close()
+        elif action in ('qualification-report','qualification-run') and set(request)==({'action'} if action=='qualification-report' else {'action','memory_mib','cpus'}):
+            from syncscan.qualification import QualificationCenter
+            center=QualificationCenter(manager.home,manager.repository,progress)
+            try:result=center.report() if action=='qualification-report' else center.run(request['memory_mib'],request['cpus'])
+            finally:center.close()
+        elif action=='factory-report' and set(request)=={'action','profile'}:
+            manager.profile(request['profile'])
+            from syncscan.factory_provider import FactoryProvider
+            result=FactoryProvider(manager.home).report(request['profile'])
+        elif action=='factory-import' and set(request)=={'action','profile','file','source'}:
+            manager.profile(request['profile'])
+            from syncscan.factory_provider import FactoryProvider
+            result=FactoryProvider(manager.home).import_file(request['profile'],request['file'],request['source'])
+        elif action=='cache-report' and set(request)=={'action'}:
+            from syncscan.cache_maintenance import audit
+            result=audit(manager.home)
+        elif action=='offline-plan' and set(request)=={'action','profile','category'}:
+            manager.profile(request['profile'])
+            from syncscan.offline_deployment import plan
+            result=plan(manager.home,request['profile'],request['category'])
         elif action == "digital-twin-report" and set(request)=={"action"}:
             result=manager.digital_twin_report()
         elif action in ("digital-twin-build","packages-acquire") and set(request)=={"action","profile","environment"}:

@@ -80,9 +80,10 @@ implemented by guessing an IPC message or borrowing MX+ specifications.
   behavior. A callback contract is present; physical arbitration is not qualified.
 - Transactions do not retry unknown results. A host JSON journal is not a claim of
   power-loss-safe APIM writes; physical storage and executors remain absent.
-- Factory As-Built retrieval through iPhone Personal Hotspot remains a requirement.
-  Current XML comparison is offline; target DNS/HTTPS/TLS/authentication and phone
-  concurrency are unqualified. Never disable TLS checks to make retrieval work.
+- Release0.7 supersedes radio-side iPhone Hotspot retrieval. Manager owns online
+  retrieval and produces authenticated offline USB data. Historical source and
+  requirements remain preserved; no radio client had been implemented. Factory
+  phone/Wi-Fi functionality is unaffected. See OFFLINE-ARCHITECTURE.md.
 - Installation is separate from application logic. FMods discovery is available;
   native application install/update/rollback remain compatibility-gated. Stock
   deployment research is in RESEARCH.md and does not authorize signature bypasses.
@@ -96,3 +97,11 @@ The shared native assurance engine and host durability adapters are detailed in
 [STORAGE-RECOVERY.md](STORAGE-RECOVERY.md), with evidence and platform limits.
 Manager now includes Storage & Recovery; Radio Enhancements is the sixth native
 view-model area. No physical mutation adapter was added.
+
+## Release0.7 production extension
+
+Offline SSPK070 authentication, runtime lifecycle, diagnostic protocol and original-MX
+state machines are shared C99 production components. See OFFLINE-DEPLOYMENT.md,
+PROTOCOLS.md and OBDLINK.md for exact limits. Manager Qualification Center coordinates
+actual ARM/Linux execution and keeps source-bound host, guest, factory and physical
+evidence separate. The radio has no internet client or online startup service.

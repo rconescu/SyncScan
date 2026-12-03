@@ -31,6 +31,12 @@ from .packages import PackageCache,digest_file
 from .package import ROOT
 from .emulation import find_qemu
 
+def source_manifest():
+    names=('data/application.json','data/knowledge.json','data/providers.json','data/storage.json','tools/syncscan/native_lab.py','tools/build_products.py','tools/generate_catalog.py','tools/syncscan/packages.py','tools/syncscan/reference_packages.py','tools/syncscan/offline_deployment.py')
+    paths=[ROOT/p for p in names]
+    for folder,pattern in (('core','*.c'),('core/include','*.h'),('platforms','*.c'),('platforms','*.h'),('apps','*.c'),('emulation/guest','*')):paths.extend((ROOT/folder).rglob(pattern))
+    return {str(p.relative_to(ROOT)):digest_file(p) for p in sorted(set(paths)) if p.is_file()}
+
 PROFILE='alpine-armv7-reference'
 LIMITATIONS=['ARM Linux reference execution is not QNX ABI/runtime qualification','No licensed QNX6.5SP1/6.6 runtime/SDK/BSP supplied','Ford off-device execution entitlement is not established; acquired factory reference is restricted to inert inspection','FMods execution and APIM-specific peripherals remain unqualified']
 
@@ -203,8 +209,8 @@ class Guest:
         try:self.peak_rss=max(self.peak_rss,int(run(['ps','-o','rss=','-p',str(self.process.pid)],timeout=5).strip())*1024)
         except (ValueError,subprocess.SubprocessError):pass
         return self.output[start:].decode(errors='replace')
-    def command(self,verb,marker):
-        start=len(self.output);self.process.stdin.write((verb+'\n').encode());self.process.stdin.flush();return self.wait(marker,start)
+    def command(self,verb,marker,timeout=40):
+        start=len(self.output);self.process.stdin.write((verb+'\n').encode());self.process.stdin.flush();return self.wait(marker,start,timeout)
     def close(self):
         if self.process.poll() is None:
             try:
@@ -234,8 +240,10 @@ class NativeLab:
         last=self.root/'latest.json';evidence=None
         if last.exists():
             signed=bounded_read(last)
-            if set(signed)=={'report','hmac'} and hmac.compare_digest(self.sign(signed['report']),signed['hmac']):evidence=signed['report']
-        return {'schema_version':1,'mode':'QNX Virtual Lab','status':'reference-execution-demonstrated' if evidence and evidence.get('status')=='passed' else 'ready-for-authorized-reference-qualification','summary':'Run the isolated ARM Linux reference to qualify virtual hardware and native production-code execution; QNX remains a separate licensed runtime.','arm_guest_executed':bool(evidence and evidence.get('arm_guest_executed')),'qnx_executed':False,'factory_sync_executed':False,'blockers':LIMITATIONS,'profiles':[{'id':PROFILE,'os':'Alpine Linux3.23.8','architecture':'ARMv7 EABI hard-float','memory_mib':[256,512,1024],'cpus':[1,2],'apim_hardware_equivalent':False}],'evidence':evidence,'resources':{'on_demand':True,'automatic_shutdown':True,'guest_memory_default_mib':256,'guest_cpus_default':1,'maximum_duration_seconds':180,'maximum_serial_bytes':1048576,'cache_quota_bytes':self.cache.quota,'estimated_peak_new_storage_bytes':2*1024**3,'lab_quota_bytes':4*1024**3}}
+            if set(signed)=={'report','hmac'} and hmac.compare_digest(self.sign(signed['report']),signed['hmac']):
+                evidence=signed['report']
+                if evidence.get('source_sha256')!=source_manifest():evidence={**evidence,'status':'stale-source','arm_guest_executed':False,'limitation':'Historical execution retained; current source requires qualification'}
+        return {'schema_version':1,'mode':'QNX Virtual Lab','status':'reference-execution-demonstrated' if evidence and evidence.get('status')=='passed' else 'ready-for-authorized-reference-qualification','summary':'Run the isolated ARM Linux reference to qualify virtual hardware and native production-code execution; QNX remains a separate licensed runtime.','arm_guest_executed':bool(evidence and evidence.get('arm_guest_executed')),'qnx_executed':False,'factory_sync_executed':False,'blockers':LIMITATIONS,'profiles':[{'id':PROFILE,'os':'Alpine Linux3.23.8','architecture':'ARMv7 EABI hard-float','memory_mib':[256,512,1024],'cpus':[1,2],'apim_hardware_equivalent':False}],'evidence':evidence,'resources':{'on_demand':True,'automatic_shutdown':True,'guest_memory_default_mib':256,'guest_cpus_default':1,'maximum_duration_seconds':720,'maximum_serial_bytes':1048576,'cache_quota_bytes':self.cache.quota,'estimated_peak_new_storage_bytes':2*1024**3,'lab_quota_bytes':4*1024**3}}
     def acquire(self):
         machine=platform.machine().lower();system=platform.system()
         key='macos-arm64' if system=='Darwin' and machine in ('arm64','aarch64') else 'linux-arm64' if system=='Linux' and machine in ('arm64','aarch64') else 'linux-x86_64' if system=='Linux' and machine=='x86_64' else None
@@ -289,6 +297,10 @@ class NativeLab:
             header=p.read_bytes()[:52]
             if header[:6]!=b'\x7fELF\x01\x01' or struct.unpack_from('<H',header,18)[0]!=40:raise ValueError('Cross-build did not produce ARM32 little-endian ELF')
         http=folder/'arm-http';run(common+[ROOT/'emulation/guest/http.c','-o',http],timeout=120,env=env)
+        guard=folder/'offline-guard';run(common+[ROOT/'emulation/guest/offline_guard.c','-o',guard],timeout=120,env=env)
+        verifier=folder/'verify-offline';run(common+[ROOT/'apps/syncscan/verify_offline.c',ROOT/'core/src/offline.c','-o',verifier],timeout=120,env=env)
+        for suite in ('diagnostics','obdlink','runtime','offline'):
+            run(common+[ROOT/p for p in CORE]+[ROOT/'core/tests'/('test_'+suite+'.c'),catalog,'-lm','-o',folder/(suite+'-tests')],timeout=180,env=env)
         return target,probe
     def storage_inventory(self):
         apparent=allocated=count=0
@@ -339,27 +351,27 @@ class NativeLab:
             self.cache._publish(temp,sha,size,{'provider':'syncscan-generated-reference','purpose':'disposable Linux Lab virtual storage','proprietary':False})
             self.cache._reference('native-lab.'+profile,sha)
         return self.cache.path(sha),{'sha256':sha,'bytes':size,'reused':reused}
-    def qualify(self,profile=PROFILE,memory_mib=256,cpus=1):
+    def qualify(self,profile=PROFILE,memory_mib=256,cpus=1,endurance_seconds=60):
+        if type(endurance_seconds) is not int or endurance_seconds not in (60,300,600):raise ValueError('Select a bounded60/300/600 second workload')
         if profile!=PROFILE or type(memory_mib) is not int or memory_mib not in (256,512,1024) or type(cpus) is not int or cpus not in (1,2):raise ValueError('Select a reviewed reference profile and bounded resources')
         fd=os.open(Path(tempfile.gettempdir())/('syncscan-native-lab-'+str(os.getuid())+'.lock'),os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o600)
         try:
             fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
-            return self._qualify(profile,memory_mib,cpus)
+            return self._qualify(profile,memory_mib,cpus,endurance_seconds)
         except BlockingIOError:raise ValueError('A Native Lab qualification is already running')
         finally:os.close(fd)
-    def _qualify(self,profile,memory_mib,cpus):
+    def _qualify(self,profile,memory_mib,cpus,endurance_seconds=60):
         started=time.monotonic();self.cleanup();inventory=self.storage_inventory()
         if inventory['apparent_bytes']+2*1024**3>inventory['quota_bytes']:raise ValueError('Lab quota cannot preserve a new environment; existing evidence remains protected')
         if shutil.disk_usage(self.root).free<2*1024**3+self.cache.reserve:raise ValueError('Host capacity cannot preserve Lab staging and recovery reserves')
         cpu_before=resource.getrusage(resource.RUSAGE_CHILDREN)
         identity=str(uuid.uuid4());folder=private_root(self.root/'runs'/identity)
         owner={'id':identity,'disposable_reference':True,'physical_hardware':False};atomic_json(folder/'owner.json',{'report':owner,'hmac':self.sign(owner)})
-        source_inputs=[ROOT/p for p in ('data/application.json','data/knowledge.json','tools/syncscan/native_lab.py','tools/build_products.py','tools/generate_catalog.py','data/providers.json','tools/syncscan/packages.py','tools/syncscan/reference_packages.py')]+list((ROOT/'core').rglob('*.c'))+list((ROOT/'core/include').rglob('*.h'))+list((ROOT/'platforms').rglob('*.c'))+list((ROOT/'emulation/guest').glob('*'))+list((ROOT/'apps').rglob('*.c'))+list((ROOT/'platforms').rglob('*.h'))
-        source_before={str(p.relative_to(ROOT)):digest_file(p) for p in source_inputs if p.is_file()}
-        result={'schema_version':1,'kind':'native-reference-qualification','id':identity,'profile':profile,'status':'failed','summary':'Actual isolated ARM Linux execution; QNX/factory/FMods qualification remains blocked','arm_guest_executed':False,'qnx_executed':False,'factory_sync_executed':False,'fmods_executed':False,'physical_hardware':False,'deployment_ready':False,'blockers':LIMITATIONS,'stages':[],'resources':{'memory_mib':memory_mib,'cpus':cpus},'results':{}}
+        source_before=source_manifest()
+        result={'schema_version':1,'kind':'native-reference-qualification','id':identity,'profile':profile,'status':'failed','summary':'Actual isolated ARM Linux execution; QNX/factory/FMods qualification remains blocked','arm_guest_executed':False,'qnx_executed':False,'factory_sync_executed':False,'fmods_executed':False,'physical_hardware':False,'deployment_ready':False,'blockers':LIMITATIONS,'stages':[],'resources':{'memory_mib':memory_mib,'cpus':cpus,'endurance_requested_seconds':endurance_seconds},'results':{}}
         guest=None
         def stage(number,name,evidence):
-            result['stages'].append({'stage':name,'status':'demonstrated','evidence':evidence});self.progress(number,10,name)
+            result['stages'].append({'stage':name,'status':'demonstrated','evidence':evidence});self.progress(number,12,name)
         try:
             qemu=find_qemu();qimg=shutil.which('qemu-img') or str(Path(qemu).with_name('qemu-img')) if qemu else None
             if not qemu or not qimg:raise ValueError('Reviewed QEMU ARM system emulator and qemu-img are required')
@@ -369,20 +381,27 @@ class NativeLab:
             # or an already acquired firmware image as another cache download.
             forecast=self.cache.forecast([{'sha256':'0'*64,'bytes':64*1048576}])
             if not forecast['allowed']:raise ValueError('Reference environment peak storage forecast refused')
-            self.progress(0,10,'Verifying pinned reference guest and managed cross-compiler')
+            self.progress(0,12,'Verifying pinned reference guest and managed cross-compiler')
             assets=self.acquire();stage(1,'Authorized reference acquisition',{k:digest_file(p) for k,p in assets.items()})
             zig,kernel,entries=self.prepare(assets)
             target,probe=self.build(zig,folder)
             from .reference_packages import inspect_elf
             result['results']['native_binary']=inspect_elf(target);result['results']['probe_binary']=inspect_elf(probe)
             stage(2,'Cross-compiled actual SyncScan production target',{'target_sha256':digest_file(target),'abi':'ARMv7 Linux musl EABI hard-float; not QNX'})
+            for suite in ('diagnostics','obdlink','runtime','offline'):
+                entries['usr/bin/'+suite+'-tests']=(stat.S_IFREG|0o755,(folder/(suite+'-tests')).read_bytes(),0,0)
+            entries['usr/bin/offline-guard']=(stat.S_IFREG|0o755,(folder/'offline-guard').read_bytes(),0,0)
+            entries['usr/bin/verify-offline']=(stat.S_IFREG|0o755,(folder/'verify-offline').read_bytes(),0,0)
             entries['usr/bin/arm-http']=(stat.S_IFREG|0o755,(folder/'arm-http').read_bytes(),0,0)
             entries['usr/bin/arm-probe']=(stat.S_IFREG|0o755,probe.read_bytes(),0,0)
+            from .offline_deployment import create_bundle
+            import secrets
+            trust_key=secrets.token_bytes(32);vehicle=hashlib.sha256(b'syncscan-linux-reference').digest();hardware=hashlib.sha256(b'arm-linux-reference').digest()
+            offline=create_bundle({'syncscan':target.read_bytes(),'vehicle.json':json.dumps({'kind':'synthetic-reference','internet':False,'physical_qualified':False}).encode()},key=trust_key,vehicle=vehicle,hardware=hardware)
+            offline_update=create_bundle({'knowledge.json':b'{"kind":"reference-update","qualified_physical_definitions":0}'},key=trust_key,vehicle=vehicle,hardware=hardware,category='knowledge',generation=2,base_digest=hashlib.sha256(offline).digest())
+            entries['etc/lab-endurance']=(stat.S_IFREG|0o600,str(endurance_seconds).encode(),0,0)
+            entries['etc/syncscan-lab.key']=(stat.S_IFREG|0o600,trust_key,0,0)
             initrd=folder/'initramfs.gz';initrd.write_bytes(cpio_write(entries))
-            # Own source-generated package. No downloaded installer/hook is executed.
-            payload=io.BytesIO()
-            with tarfile.open(fileobj=payload,mode='w') as t:
-                info=tarfile.TarInfo('syncscan');info.size=target.stat().st_size;info.mode=0o755;info.mtime=0;t.addfile(info,io.BytesIO(target.read_bytes()))
             from .manager_package import payload as discovery_payload
             reference=uuid.uuid5(uuid.NAMESPACE_DNS,'syncscan-linux-reference.'+profile)
             files,_=discovery_payload(str(reference),str(uuid.uuid5(reference,'collection')),str(uuid.uuid5(reference,'package')))
@@ -390,17 +409,17 @@ class NativeLab:
             with tarfile.open(fileobj=disc,mode='w') as t:
                 for name,raw in files.items():
                     info=tarfile.TarInfo(name);info.size=len(raw);info.mode=0o755 if name.endswith('.sh') else 0o644;info.mtime=0;t.addfile(info,io.BytesIO(raw))
-            archive=gzip.compress(payload.getvalue(),mtime=0);usb_raw=folder/'usb.raw'
-            fat16(usb_raw,{'PACKAGE.TGZ':archive,'PACKAGE.SHA':(hashlib.sha256(archive).hexdigest()+'  PACKAGE.TGZ\n').encode(),'DISCOV.TGZ':gzip.compress(disc.getvalue(),mtime=0)})
+            usb_raw=folder/'usb.raw';bad=bytearray(offline);bad[-1]^=1
+            fat16(usb_raw,{'BAD.PKG':bytes(bad),'OFFLINE.PKG':offline,'UPDATE.PKG':offline_update,'DISCOV.TGZ':gzip.compress(disc.getvalue(),mtime=0)})
             disk=folder/'internal.qcow2';usb=folder/'usb.qcow2'
             blank,blank_info=self.base(qimg,folder,profile);usb_base,usb_info=self.base(qimg,folder,profile,usb_raw)
             run([qimg,'create','-f','qcow2','-F','qcow2','-b',blank,disk]);run([qimg,'create','-f','qcow2','-F','qcow2','-b',usb_base,usb]);usb_raw.unlink()
             result['resources']['shared_immutable_bases']={'internal':blank_info,'usb':usb_info};result['resources']['copy_on_write_disks']=True
-            stage(3,'Prepared bounded virtual storage and USB',{'disk_virtual_bytes':64*1048576,'usb_virtual_bytes':32*1048576,'usb_payload_sha256':hashlib.sha256(archive).hexdigest()})
+            stage(3,'Prepared bounded virtual storage and USB',{'disk_virtual_bytes':64*1048576,'usb_virtual_bytes':32*1048576,'usb_payload_sha256':hashlib.sha256(offline).hexdigest(),'format':'SSPK070','application_package_bytes':len(offline),'incremental_knowledge_package_bytes':len(offline_update)})
             with tempfile.TemporaryDirectory(prefix='sslab-') as temp:
                 qmp=Path(temp)/'qmp';sock=socket.socket();sock.bind(('127.0.0.1',0));port=sock.getsockname()[1];sock.close()
                 args=[qemu,'-M','virt-7.2,highmem=off','-cpu','cortex-a15','-accel','tcg,thread=single','-m',str(memory_mib),'-smp',str(cpus),'-nographic','-monitor','none','-qmp','unix:'+str(qmp)+',server=on,wait=off','-kernel',str(kernel),'-initrd',str(initrd),'-append','console=ttyAMA0 rdinit=/init loglevel=3 panic=-1','-drive','if=none,id=internal,file='+str(disk)+',format=qcow2','-device','virtio-blk-device,drive=internal','-device','qemu-xhci,id=xhci','-blockdev',json.dumps({'driver':'qcow2','node-name':'usbdrive','file':{'driver':'file','filename':str(usb)}}),'-device','usb-storage,id=usbmedia,drive=usbdrive,removable=on,bus=xhci.0,port=1','-netdev',f'user,id=net,restrict=on,hostfwd=tcp:127.0.0.1:{port}-:8080','-device','virtio-net-device,netdev=net','-no-reboot']
-                guest=Guest(args,qmp);guest.wait('SSLAB_READY',timeout=60)
+                guest=Guest(args,qmp,duration=endurance_seconds+120);guest.wait('SSLAB_READY',timeout=60)
                 stage(4,'ARM guest boot and serial console',{'cpu':'cortex-a15','os':'Alpine Linux3.23.8','network_scope':'restricted slirp; loopback-only test forward','qemu_version':run([qemu,'--version'],timeout=10).decode().splitlines()[0]})
                 guest.command('probe','SSLAB_PROBE:0')
                 opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -418,6 +437,16 @@ class NativeLab:
                 if native['hardware_validated'] is not False or application['apim_only'] is not True or application['provider_exchanges']!=0:raise ValueError('Guest production engine scope failed')
                 result['results']['native_target']=native;result['results']['application']=application
                 stage(6,'Virtual USB install and actual production executable',{'native_target_exit':0,'APIM_only_provider_exchanges':0,'QNX':False,'installer':'reference Linux lifecycle, not FMods'})
+                guarded=guest.command('offline','SSLAB_OFFLINE_COMPLETE',timeout=endurance_seconds+40)
+                if any(marker not in guarded for marker in ('SSLAB_OFFLINE_GUARD_VERIFIED','SSLAB_NETWORK_DISABLED','SSLAB_DEADLINE_VERIFIED','SSLAB_PACKAGE_REJECTIONS_VERIFIED')):raise ValueError('Offline syscall control or route proof missing')
+                guest.command('network-on','SSLAB_NETWORK_RESTORED')
+                endurance=json.loads(get('endurance.json'))
+                if endurance.get('errors')!=0 or endurance.get('seconds',0)<endurance_seconds or endurance.get('ticks',0)<endurance_seconds*20:raise ValueError('Production offline endurance acceptance failed')
+                result['results']['offline']={'seccomp_control_SIGSYS_verified':True,'timed_out_child_killed_and_reaped':True,'corrupt_and_wrong_vehicle_packages_rejected':True,'repeated_startups':10,'network_route_removed':True,'DNS_removed':True,'network_syscall_attempts_during_target':0,'guard_scope':'Linux ARM socket/connect/send syscalls; not a physical QNX instrument'}
+                result['results']['endurance']=endurance
+                result['results']['offline_package']=json.loads(get('offline-package.json'))
+                stage(7,'Offline production execution with active syscall rejection',result['results']['offline'])
+                stage(8,str(endurance_seconds)+'-second bounded production endurance',endurance)
                 guest.command('usb-off','SSLAB_USB_UNMOUNTED')
                 guest.qmp.hmp('savevm baseline')
                 guest.command('write-snapshot','SSLAB_SNAPSHOT_CHANGED')
@@ -426,27 +455,29 @@ class NativeLab:
                 guest.qmp.command('device_del',{'id':'usbmedia'});guest.qmp.event('DEVICE_DELETED','usbmedia')
                 guest.qmp.command('device_add',{'driver':'usb-storage','id':'usbmedia','drive':'usbdrive','removable':True,'bus':'xhci.0','port':'1'})
                 guest.command('mount-usb','SSLAB_USB_MOUNTED')
-                stage(7,'VM snapshot restoration and USB removal/reinsertion',{'restored_disk_value':'baseline','usb_hotplug':True})
-                guest.command('update','SSLAB_UPDATED');guest.command('interrupted-update','SSLAB_INTERRUPTED');guest.command('recover','SSLAB_RECOVERED');guest.command('recover','SSLAB_RECOVERED');guest.command('low-storage','SSLAB_LOW_STORAGE_REFUSED');guest.command('run','SSLAB_TARGET:0:0')
-                stage(8,'Guest update, interrupted activation, idempotent recovery and full storage',{'recovery_repeated':True,'physical_executor':False,'real_guest_filesystem_operations':True})
+                stage(9,'VM snapshot restoration and USB removal/reinsertion',{'restored_disk_value':'baseline','usb_hotplug':True})
+                guest.command('update','SSLAB_UPDATED');capture=guest.command('package-result','SSLAB_PACKAGE_RESULT');update=json.loads(re.search(r'SSLAB_PACKAGE_JSON:(\{[^\r\n]*\})',capture)[1]);
+                if update.get('verified') is not True or update.get('category')!=4 or update.get('generation')!=2:raise ValueError('Incremental offline update was not verified')
+                result['results']['offline_incremental_package']=update
+                guest.command('interrupted-update','SSLAB_INTERRUPTED');guest.command('recover','SSLAB_RECOVERED');guest.command('recover','SSLAB_RECOVERED');guest.command('low-storage','SSLAB_LOW_STORAGE_REFUSED');guest.command('run','SSLAB_TARGET:0:0')
+                stage(10,'Guest update, interrupted activation, idempotent recovery and full storage',{'recovery_repeated':True,'physical_executor':False,'real_guest_filesystem_operations':True})
                 refusal=guest.command('production-discovery','SSLAB_DISCOVERY_REFUSAL:')
                 match=re.search(r'SSLAB_DISCOVERY_REFUSAL:(\d+)',refusal)
                 if not match or int(match[1])==0:raise ValueError('Production QNX discovery did not fail closed on Linux')
                 result['results']['production_discovery']={'classification':'demonstrated refusal','guest_os':'Linux','exit_code':int(match[1]),'qnx_collection_executed':False}
                 guest.command('export','SSLAB_EXPORTED');guest.command('usb-off','SSLAB_USB_UNMOUNTED');guest.command('uninstall','SSLAB_UNINSTALLED')
-                stage(9,'Result export, production QNX guard and uninstallation',result['results']['production_discovery'])
+                stage(11,'Result export, production QNX guard and uninstallation',result['results']['production_discovery'])
                 guest.qmp.hmp('loadvm baseline');guest.command('read-snapshot','SSLAB_SNAPSHOT_VALUE:baseline')
                 result['results']['baseline_restored_after_tests']=True
                 guest.command('shutdown','SSLAB_SHUTDOWN');guest.process.wait(timeout=20)
                 if guest.process.returncode!=0:raise ValueError('Guest shutdown did not exit cleanly')
                 result['resources'].update(sampled_qemu_peak_rss_bytes=guest.peak_rss,serial_bytes=len(guest.output),guest_wall_seconds=round(time.monotonic()-guest.started,3))
                 (folder/'serial.txt').write_bytes(guest.output)
-                stage(10,'Guest shutdown and owned process cleanup',{'exit_code':guest.process.returncode})
+                stage(12,'Guest shutdown and owned process cleanup',{'exit_code':guest.process.returncode})
                 guest.close();guest=None
             result['status']='passed'
-            inputs=[ROOT/p for p in ('data/application.json','data/knowledge.json','tools/syncscan/native_lab.py','tools/build_products.py','tools/generate_catalog.py','data/providers.json','tools/syncscan/packages.py','tools/syncscan/reference_packages.py')]+list((ROOT/'core').rglob('*.c'))+list((ROOT/'core/include').rglob('*.h'))+list((ROOT/'platforms').rglob('*.c'))+list((ROOT/'emulation/guest').glob('*'))+list((ROOT/'apps').rglob('*.c'))+list((ROOT/'platforms').rglob('*.h'))
             result['source_sha256']=source_before
-            result['sources_unchanged_during_execution']=source_before=={str(p.relative_to(ROOT)):digest_file(p) for p in inputs if p.is_file()}
+            result['sources_unchanged_during_execution']=source_before==source_manifest()
             if not result['sources_unchanged_during_execution']:raise ValueError('Native qualification source changed during execution')
             result['results']['compiler']={'version':run([zig,'version'],timeout=10).decode().strip(),'native_binary_sha256':digest_file(target),'kernel_sha256':digest_file(kernel)}
         except (OSError,ValueError,KeyError,subprocess.SubprocessError) as error:result['status']='failed';result['error']=str(error)

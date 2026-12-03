@@ -9,10 +9,11 @@ def main():
     parser.add_argument('--home',type=Path,default=Path.home()/'Library/Application Support/SyncScan Manager')
     parser.add_argument('--memory-mib',type=int,default=256)
     parser.add_argument('--cpus',type=int,default=1)
+    parser.add_argument('--endurance-seconds',type=int,choices=(60,300,600),default=60)
     parser.add_argument('--output',type=Path)
     args=parser.parse_args()
     lab=NativeLab(args.home,lambda d,t,a:print(f'{d}/{t}: {a}',flush=True))
-    try:report=lab.qualify(PROFILE,args.memory_mib,args.cpus)
+    try:report=lab.qualify(PROFILE,args.memory_mib,args.cpus,args.endurance_seconds)
     finally:lab.close()
     if args.output:
         from syncscan.integrity import atomic_json

@@ -908,9 +908,12 @@
       "id": "S06-014",
       "section": "Phase 3 \u2014 Core platform architecture",
       "feature": "Internet connectivity.",
-      "state": "not researched",
-      "evidence": [],
-      "scope": "No capability claim.",
+      "state": "documented",
+      "evidence": [
+        "core/include/syncscan/runtime.h",
+        "docs/OFFLINE-ARCHITECTURE.md"
+      ],
+      "scope": "Superseded by0.7 offline radio architecture: Manager owns internet operations. No radio client implemented or active; factory connectivity and original-MX diagnostics unaffected.",
       "hardware_validated": false
     },
     {
@@ -1484,9 +1487,12 @@
       "id": "S09-019",
       "section": "Configuration menu",
       "feature": "Hotspot connectivity.",
-      "state": "not researched",
-      "evidence": [],
-      "scope": "No capability claim.",
+      "state": "documented",
+      "evidence": [
+        "core/include/syncscan/runtime.h",
+        "docs/OFFLINE-ARCHITECTURE.md"
+      ],
+      "scope": "Superseded by0.7 offline radio architecture: Manager owns internet operations. No radio client implemented or active; factory connectivity and original-MX diagnostics unaffected.",
       "hardware_validated": false
     },
     {
@@ -1502,9 +1508,12 @@
       "id": "S09-021",
       "section": "Configuration menu",
       "feature": "HTTPS compatibility.",
-      "state": "not researched",
-      "evidence": [],
-      "scope": "No capability claim.",
+      "state": "documented",
+      "evidence": [
+        "core/include/syncscan/runtime.h",
+        "docs/OFFLINE-ARCHITECTURE.md"
+      ],
+      "scope": "Superseded by0.7 offline radio architecture: Manager owns internet operations. No radio client implemented or active; factory connectivity and original-MX diagnostics unaffected.",
       "hardware_validated": false
     },
     {

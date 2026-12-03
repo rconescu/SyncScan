@@ -126,7 +126,7 @@ class PackageCache:
         path=self.path(sha);row=self.db.execute('SELECT size FROM objects WHERE sha=?',(sha,)).fetchone()
         return bool(row and path.exists() and not path.is_symlink() and path.stat().st_size==row['size'] and digest_file(path)==sha)
     def usage(self):
-        total=0;files=0
+        total=0;files=0;seen=set()
         def scan(folder,depth=0):
             nonlocal total,files
             if depth>4:raise ValueError('Cache directory depth exceeded')
@@ -135,7 +135,9 @@ class PackageCache:
                     files+=1
                     if files>16384 or entry.is_symlink():raise ValueError('Unsafe or excessive cache tree')
                     if entry.is_dir(follow_symlinks=False):scan(Path(entry.path),depth+1)
-                    elif entry.is_file(follow_symlinks=False):total+=entry.stat(follow_symlinks=False).st_size
+                    elif entry.is_file(follow_symlinks=False):
+                        info=entry.stat(follow_symlinks=False);identity=(info.st_dev,info.st_ino)
+                        if identity not in seen:total+=info.st_size;seen.add(identity)
                     else:raise ValueError('Special cache file rejected')
         for scope in ('objects','partial','inspection','overlays'):scan(self.root/scope)
         return total

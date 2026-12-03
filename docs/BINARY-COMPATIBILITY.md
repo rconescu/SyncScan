@@ -1,0 +1,103 @@
+# Static SYNC reference compatibility
+
+The production platform interfaces are guided by observations from the two
+Owner-authorized, inert application packages. No Ford executable, dynamic
+loader, shared library or startup component was executed. No archive was
+downloaded or extracted again for this comparison. Static names do not establish
+a callable, safe or supported interface.
+
+`tools/syncscan/compatibility_analysis.py` consumes the existing inspection
+reports and retained flat ELF objects. It verifies content hashes and namespace
+association, then independently parses ELF32/64 section tables, dynamic symbols,
+binding/visibility, and bounded ARM file attributes. It reuses identical ELF
+content within a comparison. Unknown attribute encodings remain unparsed;
+missing attributes do not become guessed ABI facts. It invokes no subprocess,
+loader, mount helper, archive hook or proprietary program.
+
+## Actual observations
+
+[The machine-readable aggregate](binary-compatibility.json) preserves exact
+package/image/report hashes and analyzer source identity. The private detailed
+matrix is `var/qa/binary-compatibility-private.json`; it contains symbol names and
+per-path changes and must remain outside Git. The public aggregate contains no
+symbol table, proprietary file content, private vehicle data or host path.
+
+| Observation | 3.4.20282 | 3.4.21020 |
+| --- | --- | --- |
+| Exact application part | 5U5T-14G381-EK | 5U5T-14G381-ER |
+| ELF objects analyzed | 578 | 570 |
+| Dynamic-symbol entries observed | 236,400 | 233,889 |
+| Explicit ARM CPU name | 7-A in all objects | 7-A in all objects |
+| CPU architecture/profile attributes | 10 / 65 in all objects | 10 / 65 in all objects |
+| Explicit VFP argument attribute | Absent | Absent |
+| Unusable section-index markers excluded | 446 | 493 |
+
+Across **569 common ELF paths**, 399 are byte-identical; all 569 have the same
+observed ABI-header tuples, and 513 retain the same observed imported/exported
+name sets. All569 retain the same dependency lists. There are 51 common paths
+with removed exported names and 7 with added exported names; 9 ELF paths disappear
+and 1 appears. These are static set comparisons, not claims of binary or behavioral
+compatibility. Symbol versions, calling signatures, threading rules, privileges,
+service availability and startup assumptions remain unqualified.
+
+Some stripped objects retain a linker marker such as `_stack` with an obsolete
+section index. The parser never follows that index and excludes the marker from
+callable-export candidates. It records the count and an explicit limitation.
+This does not relax bounds on section tables, strings, symbol entry size or
+memory/file ranges.
+
+## Implications for platform adapters
+
+| Family | Reference observations | Production boundary |
+| --- | --- | --- |
+| Graphics/rendering | Screen/EGL/GLES/Qt-related names in both releases; 95/86 lexical candidate binaries | Keep renderer behind a capability adapter. A matching library name does not qualify display ownership or graphics ABI. |
+| Input | Screen/input/touch-related names in both; 36/36 candidates | Bounded own-window input is a plausible adapter. Calibration-file names are metadata, not verified touchscreen behavior. |
+| Notifications | 78/75 lexical candidate binaries | Factory popup/QML names do not establish the documented homebrew notification helpers. `instutility`/`utserviceutility` remain absent from these APPS namespaces. |
+| Audio | 57/57 candidates | No amplifier, equalizer, chime routing or safe gain control is qualified. |
+| Bluetooth | 26/26 candidates | Phone/audio libraries do not prove Classic SPP availability for the original OBDLink MX. |
+| USB | 41/41 candidates | Factory USB components do not prove FMods execution, installation rights or safe physical media behavior. |
+| Vehicle communication | 40/41 candidates | CAN-related names never grant transmission authority or provide trustworthy gear/speed definitions. |
+| CIP/VIP |No match to the narrow lexical rule in either image | Interface remains unknown; absence of this name match is not proof that the subsystem does not exist. |
+| Startup/registration |Factory launch executables and AppLink configuration names are inventoried | Do not replace launchers or treat AppLink configuration as permission to register an unrestricted native application. |
+| Storage | 60/60 candidates; exact image/source hashes retained | Mounted paths, write permissions, storage reserves and recovery behavior require separate qualification. |
+| Factory networking |Network-related static names remain present | SyncScan's offline policy must not disable factory internet, telephone, CarPlay or Android Auto components. |
+
+Only allowlisted relevant configuration path/size metadata is collected: factory
+launch executables, AppLink registration/capability filenames, acoustic
+configuration and touch-calibration filenames. No configuration contents,
+certificates, pairing data, credentials or user databases are copied. The names
+are packaging clues, not a supported application-registration contract.
+
+The [QNX 6.5 SP1 loader documentation](https://www.qnx.com/developers/docs/6.5.0SP1.update/com.qnx.doc.neutrino_utilities/l/ldd.html)
+explains that `ldqnx.so.2` commonly links to `/proc/boot/libc.so`. Therefore a
+loader or symbol missing from the application image may be provided by boot IFS
+or another package; it is not proven absent from a complete radio. No host `ldd`
+is run on these untrusted binaries.
+
+The official [Screen overview](https://get.qnx.com/developers/docs/6.5.0SP1.update/com.qnx.doc.screen/topic/manual/cscreen_about.html)
+and [event API](https://get.qnx.com/developers/docs/6.5.0SP1.update/com.qnx.doc.screen/topic/screen_get_event.html)
+support investigating a bounded Screen renderer/input adapter after entitlement.
+Receiving events supports finite timeouts; injecting events requires separate
+privilege and is not an integration shortcut. These documents do not establish
+Ford window-manager behavior, reverse-camera priority or physical qualification.
+
+## Reproduction and tests
+
+The engineering API is `compare_references([first_analysis_json,
+second_analysis_json], private_output, public_output,
+inspection_root=managed_inspection_root)`. CLI entry point:
+`python -m syncscan.compatibility_analysis` with the corresponding options.
+The Owner workflow remains Manager; no manual extraction or shell use is needed.
+References must lie inside the managed inspection root. The detailed output has
+a 64 MiB ceiling, files/sections/symbols/strings have independent bounds, and a
+comparison deadline prevents an unbounded scan.
+
+`tests/test_binary_compatibility.py` covers authored ELF32/64 in both byte orders,
+strong/weak imports, hidden exports, ARM attribute bounds/conflicts, stripped
+section-index limitations, malformed tables/strings, hash and path association,
+symlink/path escape refusal, invalid report schemas, source binding and the
+no-subprocess boundary. It uses no proprietary fixture. Nine scoped tests pass.
+The parser follows the [ELF gABI symbol specification](https://gabi.xinuos.com/elf/05-symtab.html)
+and Arm's [ELF ABI](https://github.com/ARM-software/abi-aa/blob/main/aaelf32/aaelf32.rst)
+and [build-attribute addenda](https://github.com/ARM-software/abi-aa/blob/main/addenda32/addenda32.rst).
+No implementation from these documents is copied.

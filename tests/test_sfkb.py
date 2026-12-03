@@ -23,12 +23,25 @@ class KnowledgeTests(unittest.TestCase):
     def file(self,content,name='input.json'):
         p=self.root/name;p.write_bytes(content.encode() if isinstance(content,str) else content);return p
     def test_registry_and_licensed_research_counts(self):
-        stats=self.kb.statistics();self.assertEqual(stats['unique_normalized_definitions'],113)
+        stats=self.kb.statistics();self.assertEqual(stats['unique_normalized_definitions'],297)
         self.assertEqual(stats['hardware_qualified'],0);self.assertEqual(stats['production_qualified'],0)
         self.assertEqual(stats['simulator_validated'],0);self.assertEqual(stats['conflicted'],0)
-        self.assertEqual(stats['source_count'],22)
+        self.assertEqual(stats['source_count'],23)
         for d in self.kb.definitions():self.assertFalse(d['validation']['hardware_qualified'])
-        self.assertEqual(len(self.kb.report(module='BDYCM')['definitions']),35)
+        self.assertEqual(len(self.kb.report(module='BDYCM')['definitions']),65)
+    def test_manufacturer_service_availability_never_infers_executable_routines(self):
+        services=[d for d in self.kb.definitions() if d['kind']=='service']
+        self.assertEqual(len(services),3);self.assertEqual(self.kb.statistics()['normalized_services'],3)
+        for d in services:
+            self.assertFalse(d['service']['execution_available']);self.assertFalse(d['service']['reversible'])
+            self.assertTrue(d['service']['prerequisites']);self.assertTrue(d['service']['verification'])
+            self.assertEqual(d['fields'],[]);self.assertEqual(d['rights']['redistribution'],'references-only')
+            self.assertFalse(self.kb.deployment_eligible(d,PROFILE))
+    def test_useful_additional_pid_categories_are_read_metadata_not_safety_authority(self):
+        by_id={d['id']:d for d in self.kb.definitions()}
+        for identity in ('obdb.f150_lpfp_act','obdb.explorer_transfer_case_fluid_t','obdb.mkz_veh_bat_current','obdb.navigator_trans_fluid_fluid','obdb.focus_car_t','obdb.focus_driver_door_open'):
+            d=by_id[identity];self.assertEqual(d['read']['service'],'22');self.assertFalse(d['validation']['hardware_qualified'])
+            self.assertIn('Not an authority for operating-state safety', ' '.join(d['notes']))
     def test_definitions_copied_and_unknown_hardware_not_compatible(self):
         d=self.kb.definitions()[0];d['title']='Changed';self.assertNotEqual(self.kb.definitions()[0]['title'],'Changed')
         self.assertFalse(profile_match(d,{'manufacturer':'Ford','model':'F-150','year':2016},strict=True)['matches'])
@@ -134,9 +147,9 @@ class KnowledgeTests(unittest.TestCase):
         with self.assertRaises(ValueError):validate_definition(d)
     def test_database_integrity_budget_and_empty_physical_catalog(self):
         out=self.root/'research.sqlite3';result=self.kb.build_database(out)
-        self.assertEqual(result['definition_count'],124);self.assertLess(result['bytes'],16*1024*1024)
+        self.assertEqual(result['definition_count'],315);self.assertLess(result['bytes'],16*1024*1024)
         db=sqlite3.connect(out)
-        try:self.assertEqual(db.execute('PRAGMA integrity_check').fetchone()[0],'ok');self.assertEqual(db.execute('SELECT COUNT(*) FROM definitions').fetchone()[0],124)
+        try:self.assertEqual(db.execute('PRAGMA integrity_check').fetchone()[0],'ok');self.assertEqual(db.execute('SELECT COUNT(*) FROM definitions').fetchone()[0],315)
         finally:db.close()
         self.assertEqual(result['sha256'],hashlib.sha256(out.read_bytes()).hexdigest())
         deployed=self.kb.build_database(self.root/'deployment.sqlite3',PROFILE,deployment=True)
@@ -162,7 +175,7 @@ class KnowledgeTests(unittest.TestCase):
         result=compare_snapshots({'7D0-01-01':'AABB'},{'7D0-01-01':'AAAB'})
         self.assertEqual(result['changes'][0]['different_bits'],'0010');self.assertFalse(result['restoration_available']);self.assertIn('no causal',result['changes'][0]['interpretation'])
     def test_source_change_diff_and_research_note_counts(self):
-        stats=self.kb.statistics();self.assertEqual(stats['research_notes'],11);self.assertEqual(stats['normalized_pids'],113);self.assertEqual(stats['configuration_field_definitions'],0);self.assertEqual(stats['total_research_records'],124)
+        stats=self.kb.statistics();self.assertEqual(stats['research_notes'],18);self.assertEqual(stats['normalized_pids'],294);self.assertEqual(stats['configuration_field_definitions'],0);self.assertEqual(stats['total_research_records'],315)
         kb=KnowledgeBase(include_fixtures=True);raw=json.dumps({'definitions':[self.fixture]});p=self.file(raw)
         kb.sources['syncscan-authored']['content_sha256']=hashlib.sha256(raw.encode()).hexdigest()
         result=kb.ingest(p,'json','syncscan-authored',authorized=True)
@@ -217,7 +230,7 @@ class KnowledgeTests(unittest.TestCase):
             self.assertFalse(self.kb.deployment_eligible(imported,PROFILE))
             with self.subTest(classification=classification),self.assertRaises(ValueError):self.kb.plan_combination(imported,{'BCM:726-01-01':'AAFE','APIM:7D0-01-01':'55CF'},PROFILE,simulated=True)
         stats=self.kb.statistics()
-        self.assertEqual(stats['unique_normalized_definitions'],113);self.assertEqual(stats['normalized_pids'],113);self.assertEqual(stats['research_notes'],11);self.assertEqual(stats['configuration_field_definitions'],0);self.assertEqual(stats['total_research_records'],124)
+        self.assertEqual(stats['unique_normalized_definitions'],297);self.assertEqual(stats['normalized_pids'],294);self.assertEqual(stats['research_notes'],18);self.assertEqual(stats['configuration_field_definitions'],0);self.assertEqual(stats['total_research_records'],315)
         self.assertEqual(stats['production_qualified'],0);self.assertEqual(stats['hardware_qualified'],0)
     def test_native_registry_and_strict_planning_mode_fail_closed(self):
         policy=SharedKnowledgePolicy()
@@ -229,10 +242,10 @@ class KnowledgeTests(unittest.TestCase):
             with self.assertRaises(ValueError):self.kb.plan_combination(self.fixture,{},PROFILE,simulated=simulated)
     def test_broader_pinned_licensed_coverage_and_curation_manifest(self):
         stats=self.kb.statistics()
-        self.assertEqual(stats['pid_definitions_by_model'],{'F-150':22,'Explorer':19,'MKZ':24,'Navigator':24,'Focus':24})
-        self.assertEqual(stats['pid_definitions_by_manufacturer'],{'Ford':65,'Lincoln':48})
+        self.assertEqual(stats['pid_definitions_by_model'],{'F-150':57,'Explorer':55,'MKZ':48,'Navigator':61,'Focus':73})
+        self.assertEqual(stats['pid_definitions_by_manufacturer'],{'Ford':185,'Lincoln':109})
         selection=json.loads((self.kb.root/'curation.json').read_text())
-        self.assertEqual(sum(r['definition_count'] for r in selection['source_selections']),113)
+        self.assertEqual(sum(r['definition_count'] for r in selection['source_selections']),294)
         for row in selection['source_selections']:
             source=self.kb.sources[row['source_id']]
             self.assertEqual(source['license'],'CC-BY-SA-4.0');self.assertEqual(len(source['revision']),40)
@@ -275,6 +288,18 @@ class KnowledgeTests(unittest.TestCase):
             with self.subTest(d=d),self.assertRaises(ValueError):normalize_obdb(d,source,signal_ids=['TEST_TEMP'])
         d=copy.deepcopy(doc);d['commands'][0]['signals'][0]['id']='TEST_VIN'
         with self.assertRaises(ValueError):normalize_obdb(d,source,signal_ids=['TEST_VIN'])
+    def test_offline_curation_reproduction_detects_source_or_normalizer_changes(self):
+        source=self.kb.sources['obdb-ford-f-150'];doc=self.obdb();raw=json.dumps(doc).encode();sha=hashlib.sha256(raw).hexdigest()
+        source['content_sha256']=sha;self.kb.rows=normalize_obdb(doc,source,signal_ids=['TEST_TEMP'])
+        manifest={'schema_version':1,'source_selections':[{'source_id':source['id'],'input_sha256':sha,'selected_signal_ids':['TEST_TEMP'],'definition_count':1}]}
+        (self.root/'curation.json').write_text(json.dumps(manifest));self.kb.root=self.root
+        p=self.file(raw.decode());result=self.kb.verify_curation({source['id']:p})
+        self.assertTrue(result['verified']);self.assertFalse(result['definitions_modified']);self.assertFalse(result['production_promotion'])
+        self.kb.rows[0]['read']['format']['scale_denominator']=2
+        with self.assertRaises(ValueError):self.kb.verify_curation({source['id']:p})
+        p.write_text('{}')
+        with self.assertRaises(ValueError):self.kb.verify_curation({source['id']:p})
+        with self.assertRaises(ValueError):self.kb.verify_curation({})
     def test_pid_conflicts_respect_same_field_and_vehicle_applicability(self):
         left=self.kb.definitions()[0];right=copy.deepcopy(left);right['id']='different.source.claim'
         right['read']['format']['scale_denominator']*=2
@@ -292,7 +317,7 @@ class KnowledgeTests(unittest.TestCase):
         with self.assertRaises(ValueError):validate_definition(d)
     def test_independent_factual_notes_do_not_collapse_into_one_recipe(self):
         notes=[d for d in self.kb.definitions() if d['kind']=='capability']
-        self.assertEqual(len(notes),11);self.assertEqual(len({semantic_key(d) for d in notes}),11)
+        self.assertEqual(len(notes),18);self.assertEqual(len({semantic_key(d) for d in notes}),18)
         self.assertTrue(all(not d['fields'] for d in notes));self.assertTrue(all(d['rights']['redistribution']=='references-only' for d in notes))
     def test_unknown_wildcards_are_not_values(self):
         self.assertEqual(pattern_facts('x1?F')['known_mask'],'0F0F');self.assertFalse(pattern_facts('x1?F')['mutation_available'])

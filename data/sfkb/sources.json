@@ -168,7 +168,7 @@
     {
       "id": "explorer-climate-primary",
       "title": "Explorer owner-reported climate integration failure",
-      "url": "Jordynw, post 1 (2024-08-06)",
+      "url": "https://www.explorerforum.com/forums/threads/need-help-with-sync-3-programming.507108/",
       "license": "unknown",
       "status": "references-only",
       "attribution": "ExplorerForum contributors",
@@ -178,7 +178,7 @@
     {
       "id": "explorer-speed-primary",
       "title": "Explorer cluster display discussion",
-      "url": "idesi1/peterk9 discussion (2015 onward)",
+      "url": "https://www.explorerforum.com/forums/threads/digital-speedometer.470035/",
       "license": "unknown",
       "status": "references-only",
       "attribution": "ExplorerForum contributors",
@@ -255,6 +255,16 @@
       "attribution": "Ford Motor Company",
       "bulk_ingestion_authorized": false,
       "review": "Original manual not redistributed. Independent factual reference notes only; no firmware, procedure table or bitmask copied."
+    },
+    {
+      "id": "ford-f150-2016-manual",
+      "title": "2016 F-150 official owner manual",
+      "url": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2016-F-150-Owners-Manual-version-1_om_EN-US_08_2015.pdf",
+      "license": "Ford Motor Company copyright; no redistribution grant",
+      "status": "references-only",
+      "attribution": "Ford Motor Company",
+      "bulk_ingestion_authorized": false,
+      "review": "Independently worded factual availability/prerequisite notes only; no manual pages, procedure tables or As-Built masks copied."
     }
   ]
 }

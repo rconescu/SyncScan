@@ -1,5 +1,5 @@
 'use strict';
-let state, page = 'Home', running = false, busy = false, preview, layoutIndex = 0, editingPid='rpm', gaugeEditorOpen=false;
+let knowledgeDetails, state, page = 'Home', running = false, busy = false, preview, layoutIndex = 0, editingPid='rpm', gaugeEditorOpen=false;
 const histories = {rpm:[],speed:[],coolant:[],voltage:[]};
 const unitOptions = {rpm:['rpm'],speed:['km/h','mph'],coolant:['°C','°F'],voltage:['V']};
 const displayValue = (value,unit) => unit==='mph'?value/1.609344:unit==='°F'?value*1.8+32:value;
@@ -95,7 +95,7 @@ function gauges() {
   <div class="dashboard-editor"><input id="layout-name" placeholder="Dashboard name" maxlength="32" aria-label="Dashboard name"${state.editing_allowed?'':' disabled'}><select id="layout-preset" aria-label="Dashboard layout"${state.editing_allowed?'':' disabled'}><option value="all">Four gauges</option><option value="engine">Engine and temperature</option><option value="road">Speed and voltage</option></select><button id="save-layout"${state.editing_allowed?'':' disabled'}>Save new page</button></div>`;
 }
 function knowledgeExplorer(){
- const k=state.knowledge;
+ const k=knowledgeDetails||state.knowledge;
  return secondaryLinks()+heading('Ford Knowledge','Source-attributed research; no imported definition registers a physical executor.')+`<p>${k.statistics.unique_normalized_definitions} normalized definitions · ${k.statistics.research_notes} separate research notes · ${k.statistics.hardware_qualified} hardware qualified</p>${k.definitions.map(d=>`<article class="card"><h3>${escapeHTML(d.title)}</h3><p>${escapeHTML(d.kind)} · ${escapeHTML(d.effective_state||d.validation.state)}</p><p>Physical execution unavailable. ${escapeHTML(d.availability||'Requires exact hardware and firmware evidence.')}</p></article>`).join('')}`;
 }
 function storageManager(){
@@ -133,7 +133,7 @@ async function handleAction(action,interactive=true) {
 document.addEventListener('click',event=>{
   const button=event.target.closest('button');if(!button)return;
   if(button.dataset.dismissWarning)return handleAction(async()=>{await api('warning/dismiss',{id:Number(button.dataset.dismissWarning)});await refresh();});
-  if(button.dataset.view){if(!state.editing_allowed){notify('Verified Park is required to review this area.',true);return;}page=button.dataset.view;renderPage();return;}
+  if(button.dataset.view){if(!state.editing_allowed){notify('Verified Park is required to review this area.',true);return;}if(button.dataset.view==='Knowledge'){return handleAction(async()=>{knowledgeDetails=await api('knowledge');page='Knowledge';renderPage();});}page=button.dataset.view;renderPage();return;}
   if(button.dataset.page)return navigate(button.dataset.page);
   if(button.dataset.go)return navigate(button.dataset.go);
   handleAction(async()=>{

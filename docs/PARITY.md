@@ -115,7 +115,7 @@ Allowed states: not researched, documented, implemented, simulator validated, ha
 | S06-011 | Configuration transactions. | not researched | No capability claim. |
 | S06-012 | Factory service procedures. | not researched | No capability claim. |
 | S06-013 | Capability discovery. | not researched | No capability claim. |
-| S06-014 | Internet connectivity. | not researched | No capability claim. |
+| S06-014 | Internet connectivity. | documented | Superseded by0.7 offline radio architecture: Manager owns internet operations. No radio client implemented or active; factory connectivity and original-MX diagnostics unaffected. |
 | S06-015 | Factory configuration retrieval. | blocked | No supported direct API established; Owner download and strict offline import available. |
 | S06-016 | Local storage. | not researched | No capability claim. |
 | S06-017 | Simulation. | not researched | No capability claim. |
@@ -186,9 +186,9 @@ Allowed states: not researched, documented, implemented, simulator validated, ha
 | S09-016 | Configuration import and export. | not researched | No capability claim. |
 | S09-017 | Advanced hexadecimal editing with appropriate safeguards. | not researched | No capability claim. |
 | S09-018 | Transaction logging and read-back verification. | simulator validated | Simulation journal/reconciliation, not a production vehicle audit store. |
-| S09-019 | Hotspot connectivity. | not researched | No capability claim. |
+| S09-019 | Hotspot connectivity. | documented | Superseded by0.7 offline radio architecture: Manager owns internet operations. No radio client implemented or active; factory connectivity and original-MX diagnostics unaffected. |
 | S09-020 | DNS resolution. | not researched | No capability claim. |
-| S09-021 | HTTPS compatibility. | not researched | No capability claim. |
+| S09-021 | HTTPS compatibility. | documented | Superseded by0.7 offline radio architecture: Manager owns internet operations. No radio client implemented or active; factory connectivity and original-MX diagnostics unaffected. |
 | S09-022 | TLS certificate validation. | not researched | No capability claim. |
 | S09-023 | Factory As-Built availability. | not researched | No capability claim. |
 | S09-024 | Download integrity. | not researched | No capability claim. |

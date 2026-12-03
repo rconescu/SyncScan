@@ -76,10 +76,10 @@ def main():
                 twin=request({'action':'digital-twin-build','profile':profile,'environment':environment})
                 if twin['deployment_ready'] or twin['headless_qualification']['result']!='passed':raise ValueError('Bundled APIM-only scope/fidelity failed')
             knowledge=request({'action':'knowledge-report','query':'','platform':'','module':'','hardware':'','firmware':''})
-            if knowledge['statistics']['unique_definitions']!=113 or knowledge['statistics']['hardware_qualified']!=0:raise ValueError('Bundled knowledge qualification counts invalid')
+            if knowledge['statistics']['unique_definitions']!=297 or knowledge['statistics']['hardware_qualified']!=0:raise ValueError('Bundled knowledge qualification counts invalid')
             compact=request({'action':'knowledge-build','profile':profile,'deployment':True})
             if compact['definition_count']!=0:raise ValueError('Unqualified knowledge leaked into compact deployment')
-            checks.append({'check':'installed-twin-stock-homebrew-and-knowledge','exit_code':0,'real_definitions':113,'research_notes':11,'qualified_compact_definitions':0,'external_ecu_requests':0})
+            checks.append({'check':'installed-twin-stock-homebrew-and-knowledge','exit_code':0,'real_definitions':297,'research_notes':18,'qualified_compact_definitions':0,'external_ecu_requests':0})
         for name in ("SyncScan Manager.app","SYNC 3 Simulator.app"):
             budget=json.loads((ROOT/"dist"/(name+".budget.json")).read_text())
             if budget["apparent_installed_bytes"]>budget["ceiling_bytes"]:raise ValueError("Native bundle storage regression")

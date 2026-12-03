@@ -151,7 +151,7 @@ class NativeLabControlTests(unittest.TestCase):
 
     def test_unknown_profile_and_resource_limits_fail_before_acquisition_or_vm(self):
         invalid=[('unknown',256,1),(None,256,1),(PROFILE,True,1),(PROFILE,256.0,1),
-                 (PROFILE,0,1),(PROFILE,2048,1),(PROFILE,256,True),(PROFILE,256,0),(PROFILE,256,3)]
+                 (PROFILE,0,1),(PROFILE,2048,1),(PROFILE,256,True),(PROFILE,256,0),(PROFILE,256,3),(PROFILE,256,1,False),(PROFILE,256,1,601)]
         with patch.object(self.lab,'_qualify',side_effect=AssertionError('must not start')) as execute,\
              patch.object(self.lab,'acquire',side_effect=AssertionError('must not download')) as acquire,\
              patch('syncscan.native_lab.Guest',side_effect=AssertionError('must not create VM')) as guest:
@@ -173,6 +173,13 @@ class NativeLabControlTests(unittest.TestCase):
         self.assertFalse(report['arm_guest_executed']);self.assertFalse(report['qnx_executed']);self.assertFalse(report['factory_sync_executed'])
         self.assertNotEqual(report['status'],'reference-execution-demonstrated')
 
+    def test_signed_historical_source_does_not_qualify_changed_current_source(self):
+        evidence={'status':'passed','arm_guest_executed':True,'source_sha256':{}}
+        (self.lab.root/'latest.json').write_text(json.dumps({'report':evidence,'hmac':self.lab.sign(evidence)}))
+        report=self.lab.report()
+        self.assertFalse(report['arm_guest_executed'])
+        self.assertEqual(report['evidence']['status'],'stale-source')
+
     def test_global_qualification_lock_serializes_different_manager_homes(self):
         other=NativeLab(self.root/'different-home');self.addCleanup(other.close)
         entered=threading.Event();release=threading.Event();failures=[]
@@ -180,7 +187,7 @@ class NativeLabControlTests(unittest.TestCase):
         def worker():
             try:self.lab.qualify()
             except BaseException as error:failures.append(error)
-        with patch.object(self.lab,'_qualify',side_effect=first),patch.object(other,'_qualify',return_value={'status':'must not run'}) as second:
+        with patch('syncscan.native_lab.tempfile.gettempdir',return_value=str(self.root)),patch.object(self.lab,'_qualify',side_effect=first),patch.object(other,'_qualify',return_value={'status':'must not run'}) as second:
             thread=threading.Thread(target=worker);thread.start()
             try:
                 self.assertTrue(entered.wait(2))

@@ -16,7 +16,7 @@ struct ContentView: View {
     @State private var knowledgeModule = ""
     @State private var knowledgeHardware = ""
     @State private var knowledgeFirmware = ""
-    private let sections = [("Home", "house"), ("USB Preparation", "externaldrive"), ("Vehicles", "car.2"), ("Emulator", "display"), ("APIM Digital Twin", "square.stack.3d.up"), ("Knowledge Explorer", "books.vertical"), ("Installation", "square.and.arrow.down"), ("Updates", "arrow.triangle.2.circlepath"), ("Backups", "externaldrive.badge.timemachine"), ("Storage & Recovery", "internaldrive"), ("Reports", "doc.text.magnifyingglass"), ("Activity", "clock"), ("Settings", "gearshape")]
+    private let sections = [("Home", "house"), ("USB Preparation", "externaldrive"), ("Vehicles", "car.2"), ("Emulator", "display"), ("Qualification Center", "checkmark.shield"), ("APIM Digital Twin", "square.stack.3d.up"), ("Knowledge Explorer", "books.vertical"), ("Installation", "square.and.arrow.down"), ("Updates", "arrow.triangle.2.circlepath"), ("Backups", "externaldrive.badge.timemachine"), ("Storage & Recovery", "internaldrive"), ("Reports", "doc.text.magnifyingglass"), ("Activity", "clock"), ("Settings", "gearshape")]
     var body: some View {
         NavigationSplitView {
             VStack(alignment: .leading, spacing: 22) {
@@ -24,7 +24,7 @@ struct ContentView: View {
                 List(selection: Binding<String?>(get: { model.section }, set: { if let value = $0 { model.section = value } })) {
                     ForEach(sections, id: \.0) { item in Label { Text(item.0) } icon: { if item.0 == "Vehicles" { truckMark.resizable().scaledToFit().frame(width: 20, height: 20) } else { Image(systemName: item.1) } }.tag(item.0).padding(.vertical, 4) }
                 }.listStyle(.sidebar)
-                VStack(alignment: .leading, spacing: 5) { Label("Your data stays on this Mac", systemImage: "lock.shield").font(.caption); Text("Discovery and simulation · v0.6.0").font(.caption2).foregroundStyle(.secondary) }.padding(18)
+                VStack(alignment: .leading, spacing: 5) { Label("Your data stays on this Mac", systemImage: "lock.shield").font(.caption); Text("Discovery and simulation · v0.7.0").font(.caption2).foregroundStyle(.secondary) }.padding(18)
             }.navigationSplitViewColumnWidth(min: 200, ideal: 218, max: 260)
         } detail: {
             VStack(spacing: 0) {
@@ -66,6 +66,7 @@ struct ContentView: View {
         case "USB Preparation": usb
         case "Vehicles": vehicles
         case "Emulator": emulator
+        case "Qualification Center": qualificationCenter
         case "APIM Digital Twin": digitalTwin
         case "Knowledge Explorer": knowledgeExplorer
         case "Installation": installation
@@ -96,6 +97,7 @@ struct ContentView: View {
                 card("Ford Knowledge Base", symbol: "books.vertical") { Text("Explore source-attributed configuration and diagnostic research, conflicts and qualification without applying unverified changes.").foregroundStyle(.secondary); Button("Open Knowledge Explorer") { model.section = "Knowledge Explorer" } }
             }
             if let latest = model.imports.first { importCard(latest) }
+            card("Qualification Center", symbol: "checkmark.shield") { Text("Review host, simulator and actual ARM guest evidence, or run the isolated offline production qualification pipeline.").foregroundStyle(.secondary); Button("Open Qualification Center") { model.section = "Qualification Center" } }
             card("Qualification stays visible", symbol: "info.circle") { Text("The Mac workflow and simulator are locally tested. Native APIM access, original OBDLink MX communication and the SYNC notification path still need physical qualification. Simulator success never enables a vehicle operation.").font(.callout).foregroundStyle(.secondary) }
         }
     }
@@ -141,6 +143,7 @@ struct ContentView: View {
             }
             card("Add a vehicle", symbol: "plus.circle") { TextField("Name", text: $newName); TextField("Model and year", text: $newModel); Button("Save Vehicle") { model.saveProfile(name: newName, model: newModel); newName = ""; newModel = "" }.disabled(newName.isEmpty || newModel.isEmpty) }
             vehicleOnboarding
+            factoryConfigurationCache
         }
     }
     private var vehicleOnboarding: some View {
@@ -174,6 +177,35 @@ struct ContentView: View {
             }
         }.onDisappear { onboardingVIN = "" }
     }
+    private var factoryConfigurationCache: some View {
+        card("Factory configuration cache", symbol: "externaldrive.badge.timemachine") {
+            Text("For \(model.profileName). Review cached factory evidence or import an authorized configuration snapshot. The pinned private identity is reused; you do not need to re-enter the VIN.").foregroundStyle(.secondary)
+            HStack {
+                Button("Review Factory Cache") { model.inspectFactoryCache() }.disabled(model.busy || model.selectedProfile.isEmpty)
+                Button("Import Authorized Snapshot…") { model.importFactorySnapshot() }.disabled(model.busy || model.selectedProfile.isEmpty)
+            }
+            Text("Ford AB/XML files are checked against the selected profile's embedded VIN. ABT exports lack verified VIN association and remain Owner-selected reference snapshots. Factory baseline, current configuration and historical observations stay separate.").font(.caption).foregroundStyle(.secondary)
+            if model.factoryCacheProfile == model.selectedProfile && !model.factoryCacheReport.isEmpty {
+                let report = model.factoryCacheReport
+                Divider()
+                Text((report["status"] as? String ?? "Unavailable").replacingOccurrences(of: "-", with: " ").capitalized).font(.headline)
+                if let kind = report["baseline_kind"] as? String { Text(kind) }
+                if let message = report["message"] as? String { Text(message).foregroundStyle(.secondary) }
+                if let checksum = report["checksum_validation"] as? String { Text("Checksum: \(checksum)").font(.callout) }
+                if let retrieved = (report["retrieved_at"] as? NSNumber)?.doubleValue {
+                    Text("Archived \(Date(timeIntervalSince1970: retrieved).formatted(date: .abbreviated, time: .shortened)) · Review interval: \(report["review_interval_days"] as? Int ?? 180) days").font(.caption).foregroundStyle(.secondary)
+                }
+                if ["stale-review-required", "clock-untrusted", "cache-invalid"].contains(report["status"] as? String ?? "") {
+                    Label("This baseline requires review before a new factory-data deployment.", systemImage: "exclamationmark.triangle").font(.callout)
+                }
+                DisclosureGroup("Archive identity, provenance and validation") {
+                    reportFacts(report.filter { ["source", "format", "block_count", "module_count", "association", "source_sha256", "clock_confidence", "factory_originality_verified", "checksum_execution_qualified", "factory_deployment_available"].contains($0.key) })
+                }
+                Button("View Factory Cache Report") { model.showAssuranceDetail(report) }
+            }
+            Text("Unknown checksum profiles remain unqualified. Imported bytes can support offline comparison; they do not enable configuration writes or restoration. Account sign-in remains in the official Ford browser workflow above.").font(.caption).foregroundStyle(.secondary)
+        }
+    }
     private var emulator: some View {
         VStack(alignment: .leading, spacing: 22) {
             if model.emulatorMode == .application {
@@ -203,9 +235,46 @@ struct ContentView: View {
             if model.simulatorAPIMOnly { Picker("Environment", selection: $model.simulatorEnvironment) { Text("Stock model").tag("stock"); Text("Homebrew model").tag("homebrew") }.frame(maxWidth: 260).onChange(of: model.simulatorEnvironment) { _, _ in model.changeSimulatorScope() } }
         }.disabled(model.busy)
     }
+    private var qualificationCenter: some View {
+        QualificationCenterView(report: model.qualificationReport, busy: model.busy,
+                                memoryMiB: $model.qualificationMemoryMiB, cpus: $model.qualificationCPUs,
+                                inspect: { model.inspectQualification() }, qualify: { model.inspectQualification(run: true) },
+                                advanced: { model.showAssuranceDetail(model.qualificationReport) })
+    }
+    private var offlineDeployment: some View {
+        card("Offline deployment packages", symbol: "shippingbox") {
+            Text("Manager performs internet-dependent acquisition on this Mac. The radio receives a verified vehicle-specific USB bundle and uses supported functions without internet. Factory Wi-Fi, phone, CarPlay and Android Auto behavior are not modified.").foregroundStyle(.secondary)
+            Picker("Vehicle profile", selection: $model.selectedProfile) {
+                ForEach(model.profiles.indices, id: \.self) { index in
+                    Text(model.profiles[index]["model"] as? String ?? "Vehicle").tag(model.profiles[index]["id"] as? String ?? "")
+                }
+            }.frame(maxWidth: 420).disabled(model.busy)
+            Picker("Update category", selection: $model.offlineCategory) {
+                Text("Application").tag("application")
+                Text("Vehicle profile").tag("vehicle-profile")
+                Text("Factory As-Built").tag("factory-asbuilt")
+                Text("Knowledge database").tag("knowledge")
+                Text("Diagnostic definitions").tag("diagnostics")
+                Text("Service definitions").tag("services")
+                Text("Gauge definitions").tag("gauges")
+                Text("Recovery package").tag("recovery")
+            }.frame(maxWidth: 420).disabled(model.busy)
+            Button("Review Offline Deployment Plan") { model.prepareOfflinePlan() }.disabled(model.busy || model.selectedProfile.isEmpty)
+            Text("Independent updates can avoid reinstalling the application. Package authentication, exact vehicle association, schema compatibility, peak staging capacity and recovery requirements remain mandatory. Constructing or signing a package does not qualify a physical radio installation.").font(.caption).foregroundStyle(.secondary)
+            if model.offlinePlanProfile == model.selectedProfile && !model.offlinePlan.isEmpty {
+                Divider()
+                reportFacts(model.offlinePlan.filter { ["status", "category", "schema_version", "signed", "deployment_ready", "physical_execution", "summary"].contains($0.key) })
+                ForEach(["authentication", "trust", "compatibility", "storage", "staging", "recovery", "requirements", "blockers", "limitations"], id: \.self) { key in
+                    if let value = model.offlinePlan[key] { DisclosureGroup(key.capitalized) { Text(labJSON(value)).font(.system(.caption, design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8) } }
+                }
+                Button("Advanced Offline Plan") { model.showAssuranceDetail(model.offlinePlan) }
+            }
+        }
+    }
     private var installation: some View {
         VStack(alignment: .leading, spacing: 22) {
             heading("Deploy the right package.", "Manager selects packages using measured target evidence and operation-specific qualification.")
+            offlineDeployment
             card("Portable SyncScan application", symbol: "app.connected.to.app.below.fill") { Text("The production C99 application and shared state engine build on this Mac. Native QNX graphics and live vehicle adapters remain unqualified."); Button("Build Portable SyncScan and Simulator") { model.buildNativeProducts() }.disabled(model.busy) }
             card("Start with target discovery", symbol: "checklist") { Text("Native SyncScan installation needs the actual QNX ABI, graphics libraries, supported launch path and recovery procedure. These are not inferred from a simulator."); Button("Prepare Discovery USB") { model.section = "USB Preparation" } }
             ForEach((model.state["catalog"] as? [[String: Any]] ?? []).indices, id: \.self) { i in
@@ -217,7 +286,7 @@ struct ContentView: View {
     private var updates: some View {
         VStack(alignment: .leading, spacing: 22) {
             heading("Maintain with confidence.", "Application maintenance never runs vehicle coding, module programming or service routines.")
-            card("SyncScan Manager 0.6.0", symbol: "shippingbox") { Text(model.components).foregroundStyle(.secondary); Button("Verify Bundled Components") { model.verifyComponents() }; Button("Repair / Apply Validated Local Build") { model.repairApplication() }; Text("Local builds are signature-checked before replacement. Vehicle application and definition updates remain gated by discovered target compatibility.").font(.caption).foregroundStyle(.secondary) }
+            card("SyncScan Manager 0.7.0", symbol: "shippingbox") { Text(model.components).foregroundStyle(.secondary); Button("Verify Bundled Components") { model.verifyComponents() }; Button("Repair / Apply Validated Local Build") { model.repairApplication() }; Text("Local builds are signature-checked before replacement. Vehicle application and definition updates remain gated by discovered target compatibility.").font(.caption).foregroundStyle(.secondary) }
             card("Deployment history", symbol: "clock.arrow.circlepath") { if model.preparations.isEmpty { Text("No USB preparations yet").foregroundStyle(.secondary) }; ForEach(model.preparations.indices, id: \.self) { i in let p = model.preparations[i]; HStack { Text("Discovery"); Spacer(); Text(p["state"] as? String ?? "Unknown").foregroundStyle(.secondary); Text(p["created"] as? String ?? "").font(.caption2) } } }
         }
     }

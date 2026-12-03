@@ -28,7 +28,7 @@ def bundle_budget(app):
     apparent=sum(p.stat().st_size for p in files)
     ceiling=json.loads((ROOT/'data/storage.json').read_text())['budgets']['native_bundle_ceiling_bytes']
     if apparent>ceiling:raise RuntimeError('Native application exceeds its release storage budget')
-    return {'release':'0.6.0','product':app.name,'apparent_installed_bytes':apparent,
+    return {'release':'0.7.0','product':app.name,'apparent_installed_bytes':apparent,
             'allocated_blocks_bytes_estimate':sum(p.stat().st_blocks*512 for p in files),
             'ceiling_bytes':ceiling,'files':len(files),'hardware_validated':False,
             'physical_qnx_footprint':'unavailable; native runtime/graphics and target ABI unqualified'}
@@ -74,7 +74,7 @@ def build(install=False, product="manager"):
     run(["/usr/bin/xcrun", "swift", "manager/Icon.swift", str(resources / "ManagerIcon.icns"), str(ROOT / "assets/syncscan-truck.svg"), product])
     shutil.copy2(binary_dir / executable, contents / "MacOS" / executable)
     with (contents / "Info.plist").open("wb") as stream:
-        plistlib.dump({"CFBundleIdentifier": identifier, "CFBundleExecutable": executable, "CFBundleName": application_name, "CFBundleDisplayName": application_name, "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "0.6.0", "CFBundleVersion": "7", "LSMinimumSystemVersion": "14.0", "NSHighResolutionCapable": True, "NSRemovableVolumesUsageDescription": "SyncScan Manager prepares the USB drive you select and archives returned vehicle discovery data.", "NSLocalNetworkUsageDescription": "SyncScan Manager hosts its application simulator on this Mac's loopback interface only.", "CFBundleIconFile": "ManagerIcon"}, stream)
+        plistlib.dump({"CFBundleIdentifier": identifier, "CFBundleExecutable": executable, "CFBundleName": application_name, "CFBundleDisplayName": application_name, "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "0.7.0", "CFBundleVersion": "8", "LSMinimumSystemVersion": "14.0", "NSHighResolutionCapable": True, "NSRemovableVolumesUsageDescription": "SyncScan Manager prepares the USB drive you select and archives returned vehicle discovery data.", "NSLocalNetworkUsageDescription": "SyncScan Manager hosts its application simulator on this Mac's loopback interface only.", "CFBundleIconFile": "ManagerIcon"}, stream)
     runtime = resources / "runtime"
     runtime.mkdir()
     with tarfile.open(archive) as tar:
@@ -117,7 +117,7 @@ def build(install=False, product="manager"):
         (agent / "Resources").mkdir()
         shutil.copy2(resources / "ManagerIcon.icns", agent / "Resources/AgentIcon.icns")
         with (agent / "Info.plist").open("wb") as stream:
-            plistlib.dump({"CFBundleIdentifier": "com.syncscan.manager.agent", "CFBundleExecutable": "SyncScanAgent", "CFBundleName": "SyncScan Import Agent", "CFBundlePackageType": "APPL", "CFBundleVersion": "7", "CFBundleIconFile": "AgentIcon", "LSUIElement": True, "LSMinimumSystemVersion": "14.0"}, stream)
+            plistlib.dump({"CFBundleIdentifier": "com.syncscan.manager.agent", "CFBundleExecutable": "SyncScanAgent", "CFBundleName": "SyncScan Import Agent", "CFBundlePackageType": "APPL", "CFBundleVersion": "8", "CFBundleIconFile": "AgentIcon", "LSUIElement": True, "LSMinimumSystemVersion": "14.0"}, stream)
     (resources / "dependency-receipt.json").write_text(json.dumps({"python_version": "3.13.18", "architecture": "aarch64-apple-darwin", "source": URL, "archive_sha256": SHA256, "redistribution": "CPython and bundled dependency license notices retained in runtime"}, indent=2) + "\n")
     # Re-sign relocated native components; no Gatekeeper or quarantine bypass.
     signed = set()
