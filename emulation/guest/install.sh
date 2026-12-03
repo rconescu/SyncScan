@@ -9,15 +9,23 @@ case "$1" in
  install|update)
   available=$(df -Pk /mnt/internal | awk 'END {print $4}')
   [ "$available" -gt 8192 ] || exit 70
-  cd "$usb"; sha256sum -c PACKAGE.SHA || exit 71
-  version=v1; [ "$1" = install ] || version=v2
-  mkdir -p "$base/$version"
-  tar xzf "$usb/PACKAGE.TGZ" -C "$base/$version"
-  "$base/$version/syncscan" --snapshot > "$base/$version/health.json"
+  version=v1; package="$usb/OFFLINE.PKG"; generation=0; previous=0000000000000000000000000000000000000000000000000000000000000000
+  [ "$1" = install ] || { version=v2; package="$usb/UPDATE.PKG"; generation=1; previous=$(cat "$base/v1/package.sha"); }
+  stage="$base/.stage-$version"; mkdir "$stage"; chmod 700 "$stage"
+  [ "$1" = install ] || cp -a "$base/v1/." "$stage/"
+  /usr/bin/verify-offline "$package" /etc/syncscan-lab.key fc6aac019eddb3e54485b7ecd4b41b50488850c3a527eec6608e334f5410c086 ec1c36ff191cb246a812a96d6430f5643a68b64801b37554405be68e5a9b750c "$previous" "$generation" "$stage" > /srv/http/offline-package.json || exit 71
+  digest=$(sed -n 's/.*"package_sha256":"\([0-9a-f]*\)".*/\1/p' /srv/http/offline-package.json)
+  [ "${#digest}" = 64 ] || exit 71
+  printf '%s\n' "$digest" > "$stage/package.sha"
+  chmod 755 "$stage/syncscan"
+  "$stage/syncscan" --snapshot > "$stage/health.json"
+  printf '%s\n' prepared > "$base/transaction"; sync
+  mv "$stage" "$base/$version"
   if [ -L "$base/current" ]; then readlink "$base/current" > "$base/previous"; fi
   ln -s "$version" "$base/pending"
   mv -Tf "$base/pending" "$base/current"
   printf '%s\n' "$version" > "$base/verified"
+  printf '%s\n' verified > "$base/transaction"
   sync
   ;;
  interrupted-update)
