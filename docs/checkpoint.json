@@ -3,7 +3,7 @@
   "date": "2026-12-03",
   "timezone": "America/New_York",
   "release": "0.5.0",
-  "phase": "0.5.0 source-bound host and native Mac qualification complete; physical discovery/licensed matching runtime pending",
+  "phase": "0.5.0 host/native Mac and remote Linux/macOS qualification complete; first physical discovery and licensed matching QNX runtime pending",
   "production_ready": false,
   "hardware_validated": false,
   "full_forscan_parity": false,
@@ -24,12 +24,12 @@
     "headless_simulator": "build/syncscan_simulator"
   },
   "qualification": {
-    "result": "passed host, installed bundle lifecycle and native Mac visual checks",
+    "result": "passed source-bound host, installed native Mac and Linux/macOS remote CI",
     "host_receipt": "docs/verification.json",
     "manager_receipt": "docs/manager-verification.json",
     "hardware_validated": false,
     "target_binary_executed": false,
-    "remote_ci_executed": false,
+    "remote_ci_executed": true,
     "python_tests": 289,
     "native_suites": 9,
     "sanitizer_suites": 9,
@@ -40,8 +40,11 @@
     "native_visual_040": "passed; Manager reports and audit-only Rescue plan; native simulator audio apply/cancel/Undo, Drive/Reverse and restart",
     "owner_usb_formatted": false,
     "vehicle_modified": false,
-    "remote_ci_result": "Linux passed f19bf0b; macOS running; final source fix pending synchronization",
-    "native_visual_050": "passed Knowledge Explorer search/counts; Twin plan/fidelity/cache; APIM stock/homebrew startup and isolated install history; fullvehicle restored"
+    "remote_ci_result": "success: Ubuntu host/browser; macOS host/Swift",
+    "native_visual_050": "passed Knowledge Explorer search/counts; Twin plan/fidelity/cache; APIM stock/homebrew startup and isolated install history; fullvehicle restored",
+    "remote_ci_source": "a15cbb2b80d5f4a78624d885c0bf91e0e6351272",
+    "remote_ci_run": "https://github.com/rconescu/SyncScan/actions/runs/47143143081",
+    "native_visual_final_startup": "Final rebuilt Manager Home showed2profiles/1297verifiedcomponents; final standalone simulator rendered full-vehicle Home"
   },
   "feature_inventory": {
     "path": "data/parity.json",
@@ -315,12 +318,13 @@
       "aa2de8c",
       "ef11518",
       "a4365b4",
-      "f19bf0b"
+      "f19bf0b",
+      "a15cbb2"
     ],
     "verification_method": "Compare git ls-remote branch ref to local HEAD after each push; latest tracked branch HEAD identifies final source",
     "main_strategy": "Normal reviewed PR/merge after current-main comparison and passing CI; no force-push or history replacement",
-    "latest_implementation": "f19bf0be599cdb152d0d4708b7b6ece1be4eb0c7",
-    "source_ci": "https://github.com/rconescu/SyncScan/actions/runs/47141914996"
+    "latest_implementation": "a15cbb2b80d5f4a78624d885c0bf91e0e6351272",
+    "source_ci": "https://github.com/rconescu/SyncScan/actions/runs/47143143081"
   },
   "source_architecture": "docs/ARCHITECTURE.md",
   "installed_simulator": "/Applications/SYNC 3 Simulator.app",

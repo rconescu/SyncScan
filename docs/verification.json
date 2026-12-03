@@ -226,7 +226,24 @@
   },
   "kind": "host-qualification",
   "python_tests": 289,
-  "remote_ci_executed": false,
+  "remote_ci": {
+    "jobs": [
+      {
+        "name": "host (ubuntu-latest)",
+        "result": "success",
+        "url": "https://github.com/rconescu/SyncScan/actions/runs/47143143081/job/144383822766"
+      },
+      {
+        "name": "host (macos-latest)",
+        "result": "success",
+        "url": "https://github.com/rconescu/SyncScan/actions/runs/47143143081/job/144383823431"
+      }
+    ],
+    "result": "success",
+    "run": "https://github.com/rconescu/SyncScan/actions/runs/47143143081",
+    "source": "a15cbb2b80d5f4a78624d885c0bf91e0e6351272"
+  },
+  "remote_ci_executed": true,
   "resource_budget": {
     "application_state_bytes": 5832,
     "cpu_seconds": 0.022965,

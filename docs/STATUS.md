@@ -93,3 +93,9 @@ suites,20 browser checks and8 Swift tests. Installed bundle component, lifecycle
 stock/homebrew Twin, knowledge and compact-database checks passed. Native visual
 validation passed; final rebuild adds archival-to-Twin restart recovery without
 changing the UI. Manager returns to Home after qualification.
+
+Implementation `f19bf0b` and archival-recovery/qualification `a15cbb2` are pushed.
+The final source passed [Ubuntu/macOS CI](https://github.com/rconescu/SyncScan/actions/runs/47143143081).
+Manager footprint:65,849,086 bytes; Simulator:62,427,238 bytes. The C application
+state is5,832 bytes and portable executable+shared core89,312 bytes on this Mac.
+These measurements do not establish embedded resource suitability.
