@@ -96,6 +96,9 @@ jobs:
               raise ValueError('Sanitized CI receipt exceeds 64KiB')
           output.write_text(encoded)
           print(encoded)
+          if safe.get('error'):
+              annotation = safe['error'].replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+              print('::error title=ARM reference qualification::' + annotation)
           if report.get('status') != 'passed' or report.get('arm_guest_executed') is not True:
               raise SystemExit('ARM reference qualification did not pass.')
           for key in ('qnx_executed', 'factory_sync_executed', 'fmods_executed', 'physical_hardware', 'deployment_ready'):
