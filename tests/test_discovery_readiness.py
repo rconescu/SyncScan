@@ -44,6 +44,7 @@ class DiscoveryReadinessTests(unittest.TestCase):
         self.assertIsNone(f['apim']['part_number'])
         self.assertNotIn('PRIVATE', (self.fixture/'probes/firmware.txt').read_text())
         self.assertEqual(f['packages'][0]['part_number'], PART)
+        self.assertTrue({'boot_executables','homebrew_tools','graphics','integration'} <= set(self.report['interface_inventory']))
     def test_discovery_patch_preserves_all_storage_and_execution_bounds(self):
         files,m=payload(self.package['profile_id'])
         self.assertEqual(m['version'], '0.5.1')

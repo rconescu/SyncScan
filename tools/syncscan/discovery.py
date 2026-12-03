@@ -418,7 +418,7 @@ def ingest(root, output):
         "evidence_clues": clues, "failed_probes": [r for r in rows if r["exit_code"] != "0"],
         "utility_presence": utility_presence,
         "homebrew_versions": homebrew,
-        "interface_inventory": {name: names(name) for name in ("devices", "ipc", "libraries", "executables")},
+        "interface_inventory": {name: names(name) for name in ("devices", "ipc", "libraries", "executables", "boot_executables", "homebrew_tools", "graphics", "integration")},
         "screen_feedback": {"mechanism": manifest.get("feedback", "not collected"), "hardware_validated": False},
         "storage_inventory": storage_inventory(blobs),
         "storage_preflight": json.loads(blobs["storage-preflight.json"], object_pairs_hook=unique_object) if "storage-preflight.json" in blobs else {"status": "not collected by legacy package", "internal_cleanup_enabled": False},
@@ -440,6 +440,9 @@ def ingest(root, output):
         "hardware_validation": "metadata-only; no protocol or vehicle qualification",
     }
     report["replication_inputs"] = replication_inputs(blobs,successful,report["system"],report["storage_inventory"],report["interface_inventory"],homebrew)
+    observed=report['replication_inputs']['apim']
+    report['hardware_inventory']={key:observed.get(source) or 'unknown' for key,source in (('apim_part_number','part_number'),('cip_version','cip_version'),('vip_version','vip_version'))}
+    report['hardware_inventory']['qualification']='Captured metadata only; not authenticated hardware or live-interface qualification'
     atomic_json(output, report)
     # Runtime inputs are constrained facts, never a downloaded command/program.
     atomic_json(Path(output).with_name("target-facts.json"), {

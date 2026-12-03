@@ -60,6 +60,7 @@ class InventoryDiscoveryTests(unittest.TestCase):
         self.assertEqual(facts['image_names'],['apps.img','gracenotes.img'])
         self.assertEqual(facts['system']['executable_abi']['bits'],32);self.assertEqual(facts['system']['executable_abi']['endianness'],'little')
         self.assertEqual(facts['system']['executable_abi']['machine_name'],'ARM');self.assertFalse(facts['system']['executable_abi']['complete_abi_qualified'])
+        self.assertEqual(report['hardware_inventory']['apim_part_number'],APIM)
         self.assertNotIn('PRIVATE',json.dumps(facts));self.assertNotIn('PRIVATE',(self.fixture/'probes/installed_packages.txt').read_text())
     def test_old_manager_package_remains_independently_buildable_and_importable(self):
         run,_,_=fixture_v2(self.root/'old',inventory=False)

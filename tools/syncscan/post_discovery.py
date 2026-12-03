@@ -51,6 +51,7 @@ def analyze(home, summary, report, package_reports=(), *, publish_current=True):
     native = clues(r'CAN|CIP|VIP|NS_Core|vehicle')
     bluetooth = clues(r'bluetooth|rfcomm|btspp|spp|btconfig')
     audio = clues(r'audio|acoustic|dsp|mixer|asound|amplifier')
+    integration = clues(r'startup|fmods|hmicustom|instutility|utservice|recovery|rescue')
     tasks = []
     def task(key, title, evidence, gate):
         tasks.append({'priority': len(tasks)+1, 'id': key, 'title': title,
@@ -61,7 +62,7 @@ def analyze(home, summary, report, package_reports=(), *, publish_current=True):
     task('target-build', 'Resolve measured QNX/ABI evidence and generate exact native build requirements',
          facts.get('system', report.get('system', {})), 'Licensed SDK/runtime required; ARM Linux is not QNX')
     task('graphics-notification', 'Qualify native rendering/input and FMods notification adapters',
-         {'names': graphics, 'feedback': report.get('screen_feedback'), 'homebrew': report.get('homebrew_versions', {})},
+         {'names': graphics, 'integration': integration, 'feedback': report.get('screen_feedback'), 'homebrew': report.get('homebrew_versions', {}), 'utility_presence': report.get('utility_presence', {})},
          'Documented/static candidates only; dedicated physical procedure still required')
     task('packages', 'Reconcile current software against exact cached reference identities', matches,
          'No automatic substitution, download, package execution or installation')
@@ -85,6 +86,7 @@ def analyze(home, summary, report, package_reports=(), *, publish_current=True):
              'package_reconciliation': matches, 'homebrew': report.get('homebrew_versions', {}),
              'graphics_candidates': graphics, 'native_interface_candidates': native,
              'bluetooth_candidates': bluetooth, 'audio_candidates': audio,
+             'startup_notification_candidates': integration, 'utility_presence': report.get('utility_presence', {}),
              'storage': report.get('storage_inventory', {}),
              'recovery': {'independent_execution_qualified': False, 'physical_restore_available': False,
                           'requirement': 'Known-good baseline, trusted target, storage reserve and independently qualified rescue path'},
