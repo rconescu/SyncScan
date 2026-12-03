@@ -1,0 +1,9 @@
+build*/
+dist/
+var/
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+node_modules/
+test-results/

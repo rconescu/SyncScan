@@ -1,0 +1,236 @@
+"""Treat returned USB data as untrusted input, never executable authority."""
+import csv
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import shutil
+import tempfile
+import time
+
+from .integrity import atomic_json, cksum, unique_object
+
+PROBES = {
+    "os", "release", "version", "architecture", "resources", "cpu", "processes",
+    "storage", "devices", "ipc", "boot_executables", "executables", "libraries",
+    "homebrew_tools", "graphics", "integration", "firmware",
+}
+FILES = {"manifest.json", "index.tsv", "capabilities.tsv", "limitations.txt", "STARTED.txt"}
+FILES |= {f"probes/{name}.txt" for name in PROBES}
+UTILITIES = set("bluetooth btconfig io-bluetooth io-bt btspp rfcomm sdptool hcitool io-pkt-v4-hc io-net curl wget openssl nslookup host ping usb nicinfo dev-can canctl screen qcc ldd readelf use utserviceutility instutility".split())
+
+
+def _snapshot(root, names):
+    """Hold directory descriptors: a changing USB cannot redirect a probe read."""
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+    directory = os.open(root, flags | os.O_DIRECTORY)
+    probes = None
+    try:
+        probes = os.open("probes", flags | os.O_DIRECTORY, dir_fd=directory)
+        result = {}
+        for name in names:
+            if name.startswith("probes/"):
+                parent, filename = probes, name.split("/", 1)[1]
+            else:
+                parent, filename = directory, name
+            fd = os.open(filename, flags, dir_fd=parent)
+            with os.fdopen(fd, "rb") as stream:
+                info = os.fstat(stream.fileno())
+                if not stat.S_ISREG(info.st_mode) or info.st_size > 262144:
+                    raise ValueError("Nonregular or oversized bundle file")
+                raw = stream.read(262145)
+                if len(raw) > 262144:
+                    raise ValueError("Bundle file grew beyond size limit")
+                result[name] = raw
+        return result
+    finally:
+        if probes is not None:
+            os.close(probes)
+        os.close(directory)
+
+
+def validate_run(root, _include_data=False):
+    root = Path(root)
+    if root.is_symlink() or any(p.is_symlink() for p in root.parents):
+        raise ValueError("symlinked discovery root")
+    root = root.resolve(strict=True)
+    paths = list(root.rglob("*"))
+    if len(paths) > 64:
+        raise ValueError("too many discovery entries")
+    expected = FILES | {"CHECKSUMS.cksum", "COMPLETE.txt"}
+    actual = set()
+    for path in paths:
+        if path.is_symlink():
+            raise ValueError("symlinks forbidden")
+        if path.is_dir():
+            if path.relative_to(root).as_posix() != "probes":
+                raise ValueError("unexpected directory")
+            continue
+        if not path.is_file():
+            raise ValueError("special files forbidden")
+        name = path.relative_to(root).as_posix()
+        actual.add(name)
+        if name not in expected or path.stat().st_size > 262144:
+            raise ValueError(f"unexpected or oversized discovery file: {name}")
+    if actual != expected:
+        raise ValueError("incomplete discovery bundle")
+    blobs = _snapshot(root, expected)
+    if not blobs["COMPLETE.txt"].startswith(b"Metadata collection complete."):
+        raise ValueError("incomplete discovery bundle")
+    if sum(map(len, blobs.values())) > 6_000_000:
+        raise ValueError("bundle size exceeded")
+    entries = {}
+    for line in blobs["CHECKSUMS.cksum"].decode().splitlines():
+        match = re.fullmatch(r"([0-9]+)\s+([0-9]+)\s+([a-zA-Z0-9_./-]+)", line)
+        if not match:
+            raise ValueError("malformed checksum line")
+        crc, size, name = match.groups()
+        if name not in FILES or name in entries:
+            raise ValueError("unexpected or duplicate checksum entry")
+        raw = blobs[name]
+        if len(raw) != int(size) or cksum(raw) != int(crc):
+            raise ValueError(f"checksum mismatch: {name}")
+        entries[name] = hashlib.sha256(raw).hexdigest()
+    if set(entries) != FILES:
+        raise ValueError("missing checksum entries")
+    manifest = json.loads(blobs["manifest.json"], object_pairs_hook=unique_object)
+    if (not isinstance(manifest, dict) or set(manifest) != {"schema_version", "package_version", "kind", "run_id", "vehicle_requests", "persistent_changes", "hardware_validated", "integrity", "completion"}
+            or type(manifest.get("schema_version")) is not int or manifest["schema_version"] != 1
+            or manifest.get("package_version") != "0.1.0" or manifest.get("run_id") != "run-001"
+            or manifest.get("kind") != "system-metadata"
+            or manifest.get("completion") != "complete"
+            or type(manifest.get("vehicle_requests")) is not int or manifest["vehicle_requests"] != 0
+            or manifest.get("persistent_changes") is not False
+            or manifest.get("hardware_validated") is not False
+            or manifest.get("integrity") != "posix-cksum"):
+        raise ValueError("unsupported or unsafe discovery manifest")
+    reader = csv.DictReader(io.StringIO(blobs["index.tsv"].decode()), delimiter="\t")
+    if reader.fieldnames != ["name", "exit_code", "bytes", "crc", "path"]:
+        raise ValueError("Invalid index header")
+    rows = list(reader)
+    indexed = set()
+    for row in rows:
+        name = row.get("name")
+        if set(row) != {"name", "exit_code", "bytes", "crc", "path"} or name not in PROBES or name in indexed or row.get("path") != f"probes/{name}.txt":
+            raise ValueError("invalid probe index")
+        raw = blobs[row["path"]]
+        if (not re.fullmatch(r"[0-9]{1,3}", row.get("exit_code", ""))
+                or not 0 <= int(row["exit_code"]) <= 255
+                or int(row["bytes"]) != len(raw) or int(row["crc"]) != cksum(raw)):
+            raise ValueError("invalid probe receipt")
+        indexed.add(name)
+    if indexed != PROBES:
+        raise ValueError("probe index incomplete")
+    seen_utilities = set()
+    for line in blobs["capabilities.tsv"].decode().splitlines():
+        pair = line.split("\t")
+        if len(pair) != 2 or pair[0] not in UTILITIES or pair[0] in seen_utilities or pair[1] not in ("true", "false"):
+            raise ValueError("Invalid capability presence receipt")
+        seen_utilities.add(pair[0])
+    if seen_utilities != UTILITIES:
+        raise ValueError("Incomplete capability presence receipt")
+    if _include_data:
+        return root, manifest, entries, rows, blobs
+    return root, manifest, entries, rows
+
+
+def ingest(root, output):
+    root, manifest, hashes, rows, blobs = validate_run(root, _include_data=True)
+    # Preserve the exact validated snapshot; never reread a changing USB.
+    identity = hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
+    sources = Path(output).parent / "sources"
+    if sources.is_symlink():
+        raise ValueError("Source archive directory may not be a symlink")
+    sources.mkdir(parents=True, exist_ok=True)
+    archive = sources / identity
+    if archive.exists() or archive.is_symlink():
+        _, _, existing_hashes, _ = validate_run(archive)
+        if existing_hashes != hashes:
+            raise ValueError("Existing source archive differs; preserving it for review")
+    else:
+        staging = Path(tempfile.mkdtemp(prefix=".syncscan-source-", dir=sources))
+        try:
+            (staging / "probes").mkdir()
+            for name, raw in blobs.items():
+                (staging / name).write_bytes(raw)
+            staging.rename(archive)
+        finally:
+            if staging.exists():
+                shutil.rmtree(staging)
+    successful = {r["name"] for r in rows if r["exit_code"] == "0"}
+
+    def scalar(name):
+        if name not in successful:
+            return None
+        value = blobs[f"probes/{name}.txt"].decode(errors="replace").strip()
+        return value if re.fullmatch(r"[A-Za-z0-9_. +()/-]{1,128}", value) else None
+
+    libraries = blobs["probes/libraries.txt"].decode(errors="replace")
+    processes = blobs["probes/processes.txt"].decode(errors="replace")
+    utility_presence = {name: value == "true" for name, value in (line.split("\t") for line in blobs["capabilities.tsv"].decode().splitlines())}
+    clues = {
+        "ford_ns_library_named": bool(re.search(r"^libNS_CoreUnified\.so$", libraries, re.M)),
+        "can_shadow_process_named": "CANShadow" in processes,
+        "qt_library_named": bool(re.search(r"^libQt[^/\n]*\.so", libraries, re.M)),
+    }
+    report = {
+        "schema_version": 1, "kind": "discovery-analysis", "package": manifest["package_version"],
+        "source_archive": str(archive.relative_to(Path(output).parent)),
+        "source_sha256": hashes, "system": {n: scalar(n) for n in ("os", "release", "architecture", "version")},
+        "evidence_clues": clues, "failed_probes": [r for r in rows if r["exit_code"] != "0"],
+        "utility_presence": utility_presence,
+        "hardware_inventory": {"apim_part_number": "unknown", "cip_version": "unknown", "vip_version": "unknown"},
+        "module_inventory": [],
+        "module_inventory_note": "No vehicle diagnostic requests were made; absence of entries is not proof of absent modules.",
+        "protocol_qualification": {name: "unqualified" for name in ("ISO15765-4", "ISO-TP", "UDS", "Ford-specific", "J1850 PWM", "J1850 VPW", "ISO9141-2", "ISO14230-4")},
+        "internet_capability_report": {name: "unqualified" for name in ("hotspot", "dns", "http", "https", "tls_certificate_validation")},
+        "bluetooth_capability_report": {name: "unqualified" for name in ("discovery", "pairing", "classic", "spp_client", "rfcomm", "bidirectional_serial", "phone_concurrency", "recovery")},
+        "diagnostic_capability_matrix": [{"transport": transport, "network": network,
+            **{stage: "unknown" for stage in ("physical_connectivity", "passive_rx", "diagnostic_request", "diagnostic_response", "gateway_routing", "module_access", "configuration_read", "configuration_write", "service_procedures")}}
+            for transport in ("native_apim", "original_mx") for network in ("HS-CAN1", "HS-CAN2", "HS-CAN3", "MS-CAN", "legacy")],
+        "capability_policy": "Metadata is evidence of presence only; live capability requires separate qualification.",
+        "transport_qualification": {name: "unqualified" for name in ("native_apim", "original_mx_spp", "simulation_to_hardware")},
+        "network_topology": {n: "unknown" for n in ("HS-CAN1", "HS-CAN2", "HS-CAN3", "MS-CAN", "gateway")},
+        "next_actions": ["Verify OS/architecture and acquire a licensed matching compiler/runtime.",
+                         "Review named IPC and Bluetooth interfaces before designing a bounded hardware probe.",
+                         "Qualify physical bus access, reception, requests, responses and routing independently."],
+        "hardware_validation": "metadata-only; no protocol or vehicle qualification",
+    }
+    atomic_json(output, report)
+    # Runtime inputs are constrained facts, never a downloaded command/program.
+    atomic_json(Path(output).with_name("target-facts.json"), {
+        "schema_version": 1, "system": report["system"], "clues": clues,
+        "live_transmit_enabled": False, "source_sha256": hashes,
+    })
+    return report
+
+
+def watch(volumes, destination, once=False):
+    """Foreground only. Idempotent imports after completion; no launch agent."""
+    destination = Path(destination)
+    last_errors = {}
+    while True:
+        for run in sorted(Path(volumes).glob("*/SyncMyMod/SyncScan-results/run-*")):
+            if not (run / "COMPLETE.txt").is_file():
+                continue
+            try:
+                root, _, hashes, _ = validate_run(run)
+                identity = hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
+                report = destination / identity / "analysis.json"
+                if not report.exists():
+                    analysis = ingest(root, report)
+                    latest = {**analysis, "analysis_path": f"{identity}/analysis.json",
+                              "source_archive": str(Path(identity) / analysis["source_archive"])}
+                    atomic_json(destination / "latest-analysis.json", latest)
+                    print(f"Imported {run} -> {report}", flush=True)
+                last_errors.pop(str(run), None)
+            except (OSError, ValueError, KeyError, TypeError) as exc:
+                if last_errors.get(str(run)) != str(exc):
+                    print(f"Rejected {run}: {exc}", flush=True)
+                    last_errors[str(run)] = str(exc)
+        if once:
+            return
+        time.sleep(2)

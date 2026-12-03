@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-02",
+  "timezone": "America/New_York",
+  "release": "0.1.0",
+  "phase": "first discovery and simulator checkpoint",
+  "production_ready": false,
+  "hardware_validated": false,
+  "full_forscan_parity": false,
+  "canonical_workspace": "/Users/richardconescu/git/SyncScan",
+  "branch": "codex/discovery-foundation",
+  "base_commit": "bce1f2c52fe4e63e6fd158566eee20dde36aba71",
+  "source_evidence": "docs/verification.json",
+  "source_revision_method": "SHA-256 input manifest; commit containing this checkpoint is the resumable source revision",
+  "artifacts": {
+    "usb": {
+      "bytes": 6550,
+      "path": "dist/SyncScan-discovery-0.1.0.zip",
+      "sha256": "a989948e9b6c15d83156f3a5d30bbaec664a59d4a1a8dd5637ac91be358a4cb4"
+    },
+    "simulator_launcher": "Start Simulator.command",
+    "usb_watcher_launcher": "Start USB Import.command"
+  },
+  "qualification": {
+    "result": "passed",
+    "python_tests": 65,
+    "native_suites": 3,
+    "sanitizer_suites": 3,
+    "browser_checks": 11,
+    "target_binary_executed": false,
+    "remote_ci_executed": false
+  },
+  "feature_inventory": {
+    "path": "data/parity.json",
+    "rows": 310,
+    "states": {
+      "not researched": 269,
+      "blocked": 5,
+      "implemented": 16,
+      "simulator validated": 20
+    },
+    "scope": "Directive-derived product inventory. Not an independently exhaustive per-module FORScan release inventory. No physical capability is qualified."
+  },
+  "milestones": [
+    {
+      "id": "discovery-usb",
+      "state": "host qualified; physical execution pending",
+      "evidence": [
+        "discovery/SyncMyMod/autoinstall.sh",
+        "tests/test_discovery.py",
+        "docs/USB-GUIDE.md"
+      ]
+    },
+    {
+      "id": "host-ingestion",
+      "state": "host qualified",
+      "evidence": [
+        "tools/syncscan/discovery.py",
+        "tests/test_discovery.py"
+      ]
+    },
+    {
+      "id": "portable-core",
+      "state": "host qualified; target ABI pending",
+      "evidence": [
+        "core/",
+        "docs/verification.json"
+      ]
+    },
+    {
+      "id": "application-simulator",
+      "state": "host qualified; synthetic data only",
+      "evidence": [
+        "simulator/web/",
+        "tools/syncscan/model.py",
+        "tests/ui.cjs"
+      ]
+    },
+    {
+      "id": "offline-asbuilt",
+      "state": "strict subset tested; no restoration capability",
+      "evidence": [
+        "tools/syncscan/asbuilt.py",
+        "tests/test_asbuilt.py"
+      ]
+    },
+    {
+      "id": "receive-replay",
+      "state": "strict sensor-payload subset tested; no live recording adapter",
+      "evidence": [
+        "tools/syncscan/capture.py",
+        "tests/test_capture.py"
+      ]
+    },
+    {
+      "id": "matching-qnx",
+      "state": "blocked on target facts and licensed runtime/compiler",
+      "evidence": [
+        "docs/EMULATION.md",
+        "var/emulation.json"
+      ]
+    },
+    {
+      "id": "full-apim-emulation",
+      "state": "researched; board/peripheral implementation absent",
+      "evidence": [
+        "docs/EMULATION.md"
+      ]
+    }
+  ],
+  "owner_actions": [
+    {
+      "id": "return-usb-discovery",
+      "instructions": "docs/USB-GUIDE.md",
+      "required_now": true,
+      "mx_pairing_required": false
+    }
+  ],
+  "live_qualification": {
+    "native_apim": "unqualified",
+    "original_mx_spp": "unqualified",
+    "physical_configuration_write": "unavailable",
+    "service_execution": "unavailable",
+    "firmware_programming": "unavailable"
+  },
+  "next_task": "Ingest returned metadata with Start USB Import.command; inspect errors and exact OS/ABI/interface facts before implementing target probes or selecting the native UI/toolchain.",
+  "remaining_independent_work": [
+    "Richer gauge editing, units, thresholds and display types",
+    "More protocol/parser coverage and real trace adapters",
+    "Knowledge and procedure schemas with scoped applicability/evidence",
+    "Production storage and audit/recovery design",
+    "Native installation preflight/update/uninstall planning pending target paths"
+  ],
+  "resume_instructions": [
+    "Read AGENTS.md, docs/STATUS.md, docs/SAFETY.md and this checkpoint.",
+    "Preserve passing evidence and existing Owner work.",
+    "Never infer hardware qualification from host fixtures.",
+    "Do not add a live transmit path until an actual interface and bounded validation procedure are established."
+  ]
+}

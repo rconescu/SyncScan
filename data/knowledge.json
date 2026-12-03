@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "kind": "authored-simulation-knowledge",
+  "license": "Owner-authored fixtures; project license not yet selected",
+  "provenance": "Authored development fixtures, not vehicle-derived definitions",
+  "hardware_validated": false,
+  "modules": [
+    {
+      "id": "SIM-PCM",
+      "name": "Powertrain",
+      "network": "SIM-HS-CAN1"
+    },
+    {
+      "id": "SIM-BCM",
+      "name": "Body controls",
+      "network": "SIM-MS-CAN"
+    },
+    {
+      "id": "SIM-APIM",
+      "name": "Infotainment",
+      "network": "SIM-HS-CAN3"
+    }
+  ],
+  "configuration_defaults": {
+    "welcome_lighting": true,
+    "lock_feedback": "lights",
+    "courtesy_seconds": 20
+  },
+  "configuration_definitions": [
+    {
+      "id": "welcome_lighting",
+      "title": "Welcome lighting",
+      "category": "Lighting",
+      "type": "boolean"
+    },
+    {
+      "id": "lock_feedback",
+      "title": "Lock feedback",
+      "category": "Convenience",
+      "type": "enum",
+      "values": [
+        "lights",
+        "sound",
+        "both"
+      ]
+    },
+    {
+      "id": "courtesy_seconds",
+      "title": "Courtesy light time",
+      "category": "Lighting",
+      "type": "number",
+      "min": 5,
+      "max": 60
+    }
+  ],
+  "service_inventory": [
+    {
+      "id": "battery-monitoring",
+      "title": "Battery monitoring reset",
+      "module": "Body controls"
+    },
+    {
+      "id": "transmission-relearn",
+      "title": "Transmission relearn",
+      "module": "Powertrain"
+    },
+    {
+      "id": "sensor-calibration",
+      "title": "Sensor calibration",
+      "module": "Chassis"
+    },
+    {
+      "id": "module-initialization",
+      "title": "Module initialization",
+      "module": "Vehicle network"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "sim-f150-2016",
+      "name": "2016 Ford F-150",
+      "model_year": 2016,
+      "manufacturer": "Ford",
+      "family": "F-150",
+      "validation": "synthetic fixture only",
+      "diagnostic_addresses": []
+    },
+    {
+      "id": "sim-explorer-2017",
+      "name": "2017 Ford Explorer Sport",
+      "model_year": 2017,
+      "manufacturer": "Ford",
+      "family": "Explorer Sport",
+      "validation": "synthetic fixture only",
+      "diagnostic_addresses": []
+    }
+  ]
+}

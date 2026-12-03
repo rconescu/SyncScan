@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "kind": "sanitized-obd-receive-payloads",
+  "provenance": "authored-fixture",
+  "frames": [
+    {"time_ms": 0, "network": "unknown", "source": 2024, "payload": "410C1AF8"},
+    {"time_ms": 200, "network": "unknown", "source": 2024, "payload": "41055A"},
+    {"time_ms": 400, "network": "unknown", "source": 2024, "payload": "410D32"}
+  ]
+}

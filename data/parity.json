@@ -1,0 +1,2915 @@
+{
+  "schema_version": 1,
+  "kind": "directive-feature-inventory",
+  "source": "docs/MASTER-DIRECTIVE.md",
+  "source_sha256": "3d474dbe2ac090a75e40124389d653d4236bc36a8adfae5ab08780f0b190894d",
+  "states": [
+    "not researched",
+    "documented",
+    "implemented",
+    "simulator validated",
+    "hardware validated",
+    "supported with limitations",
+    "unsupported",
+    "blocked"
+  ],
+  "note": "Directive-derived product inventory. Not an independently exhaustive per-module FORScan release inventory. No physical capability is qualified.",
+  "items": [
+    {
+      "id": "S04-001",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "QNX version, build, processor architecture and operating environment.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-002",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "APIM hardware and firmware identifiers.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-003",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Available CPU, memory and storage resources.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-004",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Filesystem organization and mount points.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-005",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Available executables, development libraries and shared libraries.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-006",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Graphics frameworks, rendering capabilities and touchscreen interfaces.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-007",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Application startup and integration mechanisms.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-008",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "CIP and VIP communication architecture.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-009",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Interprocess communication interfaces.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-010",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "CAN drivers and exposed vehicle communication interfaces.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-011",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Bluetooth hardware, drivers, services and supported profiles.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-012",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Bluetooth Classic, SPP and RFCOMM capabilities.",
+      "state": "blocked",
+      "evidence": [
+        "docs/RESEARCH.md"
+      ],
+      "scope": "Original MX needs Classic SPP; installed APIM stack unknown.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-013",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Wi-Fi connectivity and internet access.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-014",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "DNS, HTTP, HTTPS and TLS capabilities.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-015",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "USB capabilities.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-016",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Existing diagnostic services and documented interfaces.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-017",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Available recovery mechanisms.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-018",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Existing homebrew application infrastructure.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-019",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "HS-CAN1.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-020",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "HS-CAN2.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-021",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "HS-CAN3.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-022",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "MS-CAN.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-023",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "ISO 15765-4.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-024",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "ISO-TP.",
+      "state": "implemented",
+      "evidence": [
+        "core/src/protocol.c",
+        "core/tests/test_core.c"
+      ],
+      "scope": "Receive-side Classical CAN normal addressing only; no flow-control TX.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-025",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "UDS.",
+      "state": "implemented",
+      "evidence": [
+        "core/src/protocol.c",
+        "core/tests/test_core.c"
+      ],
+      "scope": "Response classification only; not a complete UDS client.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-026",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Applicable Ford-specific diagnostic protocols.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-027",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Gateway-routed diagnostics.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-028",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Additional legacy protocols where supported by the adapter and vehicle.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-029",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Physical network connectivity.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-030",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Passive message reception.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-031",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Diagnostic request capability.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-032",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Diagnostic response capability.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-033",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Gateway routing.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-034",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Module accessibility.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-035",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Configuration read capability.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-036",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Configuration write capability established through later authorized validation.",
+      "state": "blocked",
+      "evidence": [
+        "docs/SAFETY.md"
+      ],
+      "scope": "Separate physical validation required.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-037",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Service procedure availability.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-038",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Device discovery.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-039",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Pairing.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-040",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Bluetooth Classic connectivity.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-041",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "SPP client functionality.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-042",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "RFCOMM connections.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-043",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Bidirectional serial communication.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-044",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Adapter identification.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-045",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "ELM/STN command compatibility.",
+      "state": "implemented",
+      "evidence": [
+        "core/src/transport.c",
+        "core/tests/test_transport.c"
+      ],
+      "scope": "Strict offline ASCII parser and metadata command allowlist; no serial I/O.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-046",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Supported network selection.",
+      "state": "blocked",
+      "evidence": [
+        "docs/RESEARCH.md"
+      ],
+      "scope": "Do not derive HS-CAN2/3 routing from MX MS-CAN support.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-047",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Validated read-only vehicle diagnostics.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-048",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Reliable connection recovery.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-049",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Concurrent operation with normal iPhone connectivity where feasible.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-050",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "System inventory.",
+      "state": "implemented",
+      "evidence": [
+        "discovery/SyncMyMod/autoinstall.sh",
+        "tests/test_discovery.py"
+      ],
+      "scope": "Metadata subset only; physical run outstanding.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-051",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Hardware inventory.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-052",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Network topology.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-053",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Available interfaces.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-054",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Bluetooth capability report.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-055",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Diagnostic capability matrix.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-056",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Module inventory where safely obtainable.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-057",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Protocol qualification results.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-058",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Relevant logs.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-059",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Error and limitation reports.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S04-060",
+      "section": "Phase 1 \u2014 USB-based system and vehicle discovery",
+      "feature": "Structured manifests and integrity checks.",
+      "state": "implemented",
+      "evidence": [
+        "tools/syncscan/discovery.py",
+        "tests/test_discovery.py"
+      ],
+      "scope": "CRC corruption checks on target, SHA-256 identity on host; not authenticity.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S05-001",
+      "section": "Phase 2 \u2014 SYNC 3 emulator and development environment",
+      "feature": "The eight-inch SYNC 3 display resolution and layout.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S05-002",
+      "section": "Phase 2 \u2014 SYNC 3 emulator and development environment",
+      "feature": "Touchscreen interaction.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S05-003",
+      "section": "Phase 2 \u2014 SYNC 3 emulator and development environment",
+      "feature": "Vehicle operating states.",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/model.py",
+        "tests/test_model.py"
+      ],
+      "scope": "Authored simulation states only.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S05-004",
+      "section": "Phase 2 \u2014 SYNC 3 emulator and development environment",
+      "feature": "CAN network topology.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S05-005",
+      "section": "Phase 2 \u2014 SYNC 3 emulator and development environment",
+      "feature": "Vehicle modules.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S05-006",
+      "section": "Phase 2 \u2014 SYNC 3 emulator and development environment",
+      "feature": "Diagnostic responses.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S05-007",
+      "section": "Phase 2 \u2014 SYNC 3 emulator and development environment",
+      "feature": "Configuration data.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S05-008",
+      "section": "Phase 2 \u2014 SYNC 3 emulator and development environment",
+      "feature": "Live sensor data.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S05-009",
+      "section": "Phase 2 \u2014 SYNC 3 emulator and development environment",
+      "feature": "Supported service procedures.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S05-010",
+      "section": "Phase 2 \u2014 SYNC 3 emulator and development environment",
+      "feature": "Communication failures.",
+      "state": "simulator validated",
+      "evidence": [
+        "tests/test_model.py"
+      ],
+      "scope": "Simulation scenarios only.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S05-011",
+      "section": "Phase 2 \u2014 SYNC 3 emulator and development environment",
+      "feature": "Interrupted transactions.",
+      "state": "simulator validated",
+      "evidence": [
+        "tests/test_model.py"
+      ],
+      "scope": "Simulation unknown-outcome state and reconciliation.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S05-012",
+      "section": "Phase 2 \u2014 SYNC 3 emulator and development environment",
+      "feature": "Adapter disconnects.",
+      "state": "simulator validated",
+      "evidence": [
+        "tests/test_model.py"
+      ],
+      "scope": "Synthetic disconnection; no actual adapter.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S05-013",
+      "section": "Phase 2 \u2014 SYNC 3 emulator and development environment",
+      "feature": "Ignition transitions.",
+      "state": "simulator validated",
+      "evidence": [
+        "tests/test_model.py"
+      ],
+      "scope": "Simulation scenario transitions only.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S05-014",
+      "section": "Phase 2 \u2014 SYNC 3 emulator and development environment",
+      "feature": "Low-voltage conditions.",
+      "state": "simulator validated",
+      "evidence": [
+        "tests/test_model.py"
+      ],
+      "scope": "Simulation guard thresholds; not a vehicle specification.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S05-015",
+      "section": "Phase 2 \u2014 SYNC 3 emulator and development environment",
+      "feature": "Processor architecture.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S05-016",
+      "section": "Phase 2 \u2014 SYNC 3 emulator and development environment",
+      "feature": "Memory layout.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S05-017",
+      "section": "Phase 2 \u2014 SYNC 3 emulator and development environment",
+      "feature": "Storage interfaces.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S05-018",
+      "section": "Phase 2 \u2014 SYNC 3 emulator and development environment",
+      "feature": "Graphics hardware.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S05-019",
+      "section": "Phase 2 \u2014 SYNC 3 emulator and development environment",
+      "feature": "CAN interfaces.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S05-020",
+      "section": "Phase 2 \u2014 SYNC 3 emulator and development environment",
+      "feature": "Bluetooth interfaces.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S05-021",
+      "section": "Phase 2 \u2014 SYNC 3 emulator and development environment",
+      "feature": "CIP/VIP communication.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S05-022",
+      "section": "Phase 2 \u2014 SYNC 3 emulator and development environment",
+      "feature": "Required peripherals and firmware dependencies.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S06-001",
+      "section": "Phase 3 \u2014 Core platform architecture",
+      "feature": "Vehicle identification.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S06-002",
+      "section": "Phase 3 \u2014 Core platform architecture",
+      "feature": "Vehicle profiles.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S06-003",
+      "section": "Phase 3 \u2014 Core platform architecture",
+      "feature": "Diagnostic transports.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S06-004",
+      "section": "Phase 3 \u2014 Core platform architecture",
+      "feature": "CAN communication.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S06-005",
+      "section": "Phase 3 \u2014 Core platform architecture",
+      "feature": "Diagnostic protocol handling.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S06-006",
+      "section": "Phase 3 \u2014 Core platform architecture",
+      "feature": "Module discovery.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S06-007",
+      "section": "Phase 3 \u2014 Core platform architecture",
+      "feature": "Diagnostic trouble codes.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S06-008",
+      "section": "Phase 3 \u2014 Core platform architecture",
+      "feature": "Live data and PID definitions.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S06-009",
+      "section": "Phase 3 \u2014 Core platform architecture",
+      "feature": "Configuration definitions.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S06-010",
+      "section": "Phase 3 \u2014 Core platform architecture",
+      "feature": "As-Built parsing.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S06-011",
+      "section": "Phase 3 \u2014 Core platform architecture",
+      "feature": "Configuration transactions.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S06-012",
+      "section": "Phase 3 \u2014 Core platform architecture",
+      "feature": "Factory service procedures.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S06-013",
+      "section": "Phase 3 \u2014 Core platform architecture",
+      "feature": "Capability discovery.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S06-014",
+      "section": "Phase 3 \u2014 Core platform architecture",
+      "feature": "Internet connectivity.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S06-015",
+      "section": "Phase 3 \u2014 Core platform architecture",
+      "feature": "Factory configuration retrieval.",
+      "state": "blocked",
+      "evidence": [
+        "docs/RESEARCH.md",
+        "tools/syncscan/asbuilt.py"
+      ],
+      "scope": "No supported direct API established; Owner download and strict offline import available.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S06-016",
+      "section": "Phase 3 \u2014 Core platform architecture",
+      "feature": "Local storage.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S06-017",
+      "section": "Phase 3 \u2014 Core platform architecture",
+      "feature": "Simulation.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S06-018",
+      "section": "Phase 3 \u2014 Core platform architecture",
+      "feature": "Data recording and replay.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S06-019",
+      "section": "Phase 3 \u2014 Core platform architecture",
+      "feature": "User interface.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S06-020",
+      "section": "Phase 3 \u2014 Core platform architecture",
+      "feature": "Safety enforcement.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S06-021",
+      "section": "Phase 3 \u2014 Core platform architecture",
+      "feature": "Installation and recovery.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S07-001",
+      "section": "Phase 4 \u2014 Native touchscreen user interface",
+      "feature": "Home.",
+      "state": "implemented",
+      "evidence": [
+        "simulator/web/app.js",
+        "tests/ui.cjs"
+      ],
+      "scope": "Host interaction prototype; native target UI unimplemented.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S07-002",
+      "section": "Phase 4 \u2014 Native touchscreen user interface",
+      "feature": "Configuration.",
+      "state": "implemented",
+      "evidence": [
+        "simulator/web/app.js",
+        "tests/ui.cjs"
+      ],
+      "scope": "Host interaction prototype; native target UI unimplemented.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S07-003",
+      "section": "Phase 4 \u2014 Native touchscreen user interface",
+      "feature": "Services.",
+      "state": "implemented",
+      "evidence": [
+        "simulator/web/app.js",
+        "tests/ui.cjs"
+      ],
+      "scope": "Host interaction prototype; native target UI unimplemented.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S07-004",
+      "section": "Phase 4 \u2014 Native touchscreen user interface",
+      "feature": "Diagnostics.",
+      "state": "implemented",
+      "evidence": [
+        "simulator/web/app.js",
+        "tests/ui.cjs"
+      ],
+      "scope": "Host interaction prototype; native target UI unimplemented.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S07-005",
+      "section": "Phase 4 \u2014 Native touchscreen user interface",
+      "feature": "Gauges.",
+      "state": "implemented",
+      "evidence": [
+        "simulator/web/app.js",
+        "tests/ui.cjs"
+      ],
+      "scope": "Host interaction prototype; native target UI unimplemented.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S07-006",
+      "section": "Phase 4 \u2014 Native touchscreen user interface",
+      "feature": "Large touchscreen targets.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S07-007",
+      "section": "Phase 4 \u2014 Native touchscreen user interface",
+      "feature": "Clear typography.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S07-008",
+      "section": "Phase 4 \u2014 Native touchscreen user interface",
+      "feature": "Minimal navigation depth.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S07-009",
+      "section": "Phase 4 \u2014 Native touchscreen user interface",
+      "feature": "Responsive interactions.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S07-010",
+      "section": "Phase 4 \u2014 Native touchscreen user interface",
+      "feature": "Day and night themes.",
+      "state": "implemented",
+      "evidence": [
+        "simulator/web/app.js",
+        "tests/ui.cjs"
+      ],
+      "scope": "Host UI only; browser qualification receipt required.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S07-011",
+      "section": "Phase 4 \u2014 Native touchscreen user interface",
+      "feature": "Factory-style presentation.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S07-012",
+      "section": "Phase 4 \u2014 Native touchscreen user interface",
+      "feature": "Meaningful progress indicators.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S07-013",
+      "section": "Phase 4 \u2014 Native touchscreen user interface",
+      "feature": "Clear error messages and recovery guidance.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S07-014",
+      "section": "Phase 4 \u2014 Native touchscreen user interface",
+      "feature": "Plain-English terminology by default.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S07-015",
+      "section": "Phase 4 \u2014 Native touchscreen user interface",
+      "feature": "Advanced technical information when requested.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S07-016",
+      "section": "Phase 4 \u2014 Native touchscreen user interface",
+      "feature": "Searchable features and procedures.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S07-017",
+      "section": "Phase 4 \u2014 Native touchscreen user interface",
+      "feature": "Favorites and frequently used functions.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S07-018",
+      "section": "Phase 4 \u2014 Native touchscreen user interface",
+      "feature": "Vehicle-aware menus.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S07-019",
+      "section": "Phase 4 \u2014 Native touchscreen user interface",
+      "feature": "Clear identification of unavailable or unvalidated functionality.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S07-020",
+      "section": "Phase 4 \u2014 Native touchscreen user interface",
+      "feature": "No unnecessary confirmation dialogs for ordinary navigation.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S07-021",
+      "section": "Phase 4 \u2014 Native touchscreen user interface",
+      "feature": "Appropriate confirmations for consequential vehicle changes.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S08-001",
+      "section": "Home menu",
+      "feature": "Vehicle identity.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S08-002",
+      "section": "Home menu",
+      "feature": "Connection status.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S08-003",
+      "section": "Home menu",
+      "feature": "Active diagnostic transport.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S08-004",
+      "section": "Home menu",
+      "feature": "Ignition status where available.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S08-005",
+      "section": "Home menu",
+      "feature": "Battery voltage.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S08-006",
+      "section": "Home menu",
+      "feature": "Module availability.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S08-007",
+      "section": "Home menu",
+      "feature": "Diagnostic trouble code summary.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S08-008",
+      "section": "Home menu",
+      "feature": "Recent service history.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S08-009",
+      "section": "Home menu",
+      "feature": "Configuration differences.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S08-010",
+      "section": "Home menu",
+      "feature": "Recently used features.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S08-011",
+      "section": "Home menu",
+      "feature": "Favorite gauges.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S08-012",
+      "section": "Home menu",
+      "feature": "Quick access to the four primary functional menus.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-001",
+      "section": "Configuration menu",
+      "feature": "Automatic module discovery.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-002",
+      "section": "Configuration menu",
+      "feature": "Current configuration retrieval.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-003",
+      "section": "Configuration menu",
+      "feature": "Raw As-Built data.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-004",
+      "section": "Configuration menu",
+      "feature": "Human-readable configuration definitions.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-005",
+      "section": "Configuration menu",
+      "feature": "Factory configuration retrieval.",
+      "state": "blocked",
+      "evidence": [
+        "docs/RESEARCH.md",
+        "tools/syncscan/asbuilt.py"
+      ],
+      "scope": "No supported direct API established; Owner download and strict offline import available.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-006",
+      "section": "Configuration menu",
+      "feature": "Module-by-module comparison.",
+      "state": "implemented",
+      "evidence": [
+        "tools/syncscan/asbuilt.py",
+        "tests/test_asbuilt.py"
+      ],
+      "scope": "Strict offline XML block comparison grouped by label module; no feature decoding.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-007",
+      "section": "Configuration menu",
+      "feature": "Feature-by-feature comparison.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-008",
+      "section": "Configuration menu",
+      "feature": "Searchable configuration options.",
+      "state": "implemented",
+      "evidence": [
+        "simulator/web/app.js",
+        "tests/ui.cjs"
+      ],
+      "scope": "Three synthetic features; no live definitions.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-009",
+      "section": "Configuration menu",
+      "feature": "Boolean switches.",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/model.py",
+        "tests/test_model.py"
+      ],
+      "scope": "Synthetic configuration only.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-010",
+      "section": "Configuration menu",
+      "feature": "Enumerated settings.",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/model.py",
+        "tests/test_model.py"
+      ],
+      "scope": "Synthetic configuration only.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-011",
+      "section": "Configuration menu",
+      "feature": "Numeric settings.",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/model.py",
+        "tests/test_model.py"
+      ],
+      "scope": "Synthetic configuration only.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-012",
+      "section": "Configuration menu",
+      "feature": "Configuration dependencies.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-013",
+      "section": "Configuration menu",
+      "feature": "Configuration backups.",
+      "state": "simulator validated",
+      "evidence": [
+        "tests/test_model.py"
+      ],
+      "scope": "Simulation backup and integrity only.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-014",
+      "section": "Configuration menu",
+      "feature": "Selective restoration.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-015",
+      "section": "Configuration menu",
+      "feature": "Historical configuration snapshots.",
+      "state": "simulator validated",
+      "evidence": [
+        "tests/test_model.py"
+      ],
+      "scope": "Simulation backup history only.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-016",
+      "section": "Configuration menu",
+      "feature": "Configuration import and export.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-017",
+      "section": "Configuration menu",
+      "feature": "Advanced hexadecimal editing with appropriate safeguards.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-018",
+      "section": "Configuration menu",
+      "feature": "Transaction logging and read-back verification.",
+      "state": "simulator validated",
+      "evidence": [
+        "tests/test_model.py"
+      ],
+      "scope": "Simulation journal/reconciliation, not a production vehicle audit store.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-019",
+      "section": "Configuration menu",
+      "feature": "Hotspot connectivity.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-020",
+      "section": "Configuration menu",
+      "feature": "DNS resolution.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-021",
+      "section": "Configuration menu",
+      "feature": "HTTPS compatibility.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-022",
+      "section": "Configuration menu",
+      "feature": "TLS certificate validation.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-023",
+      "section": "Configuration menu",
+      "feature": "Factory As-Built availability.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-024",
+      "section": "Configuration menu",
+      "feature": "Download integrity.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-025",
+      "section": "Configuration menu",
+      "feature": "VIN association.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-026",
+      "section": "Configuration menu",
+      "feature": "Parsing and caching.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-027",
+      "section": "Configuration menu",
+      "feature": "Offline access to previously downloaded information.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-028",
+      "section": "Configuration menu",
+      "feature": "Factory value.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-029",
+      "section": "Configuration menu",
+      "feature": "Current value.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-030",
+      "section": "Configuration menu",
+      "feature": "Recognized feature description.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-031",
+      "section": "Configuration menu",
+      "feature": "Affected module.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-032",
+      "section": "Configuration menu",
+      "feature": "Whether a difference exists.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-033",
+      "section": "Configuration menu",
+      "feature": "Available restoration options.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S09-034",
+      "section": "Configuration menu",
+      "feature": "Compatibility and confidence information.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S10-001",
+      "section": "Services menu",
+      "feature": "Applicable vehicles.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S10-002",
+      "section": "Services menu",
+      "feature": "Applicable modules.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S10-003",
+      "section": "Services menu",
+      "feature": "Supported firmware revisions.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S10-004",
+      "section": "Services menu",
+      "feature": "Required equipment.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S10-005",
+      "section": "Services menu",
+      "feature": "Required ignition state.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S10-006",
+      "section": "Services menu",
+      "feature": "Required operating conditions.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S10-007",
+      "section": "Services menu",
+      "feature": "Safety prerequisites.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S10-008",
+      "section": "Services menu",
+      "feature": "User instructions.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S10-009",
+      "section": "Services menu",
+      "feature": "Progress reporting.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S10-010",
+      "section": "Services menu",
+      "feature": "Expected responses.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S10-011",
+      "section": "Services menu",
+      "feature": "Completion verification.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S10-012",
+      "section": "Services menu",
+      "feature": "Failure handling.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S10-013",
+      "section": "Services menu",
+      "feature": "Recovery guidance.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S10-014",
+      "section": "Services menu",
+      "feature": "Validation evidence.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S10-015",
+      "section": "Services menu",
+      "feature": "Battery management.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S10-016",
+      "section": "Services menu",
+      "feature": "Maintenance resets.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S10-017",
+      "section": "Services menu",
+      "feature": "Powertrain service procedures.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S10-018",
+      "section": "Services menu",
+      "feature": "Transmission service procedures.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S10-019",
+      "section": "Services menu",
+      "feature": "Module initialization.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S10-020",
+      "section": "Services menu",
+      "feature": "Sensor calibration.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S10-021",
+      "section": "Services menu",
+      "feature": "Manufacturer-supported relearn procedures.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S10-022",
+      "section": "Services menu",
+      "feature": "Body electronics.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S10-023",
+      "section": "Services menu",
+      "feature": "Climate control.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S10-024",
+      "section": "Services menu",
+      "feature": "Other documented Ford factory service functions.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S11-001",
+      "section": "Diagnostics menu",
+      "feature": "Full vehicle scans.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S11-002",
+      "section": "Diagnostics menu",
+      "feature": "Individual module scans.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S11-003",
+      "section": "Diagnostics menu",
+      "feature": "Module identification.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S11-004",
+      "section": "Diagnostics menu",
+      "feature": "Module part numbers.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S11-005",
+      "section": "Diagnostics menu",
+      "feature": "Firmware and calibration identification.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S11-006",
+      "section": "Diagnostics menu",
+      "feature": "Current diagnostic trouble codes.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S11-007",
+      "section": "Diagnostics menu",
+      "feature": "Historical and pending diagnostic trouble codes.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S11-008",
+      "section": "Diagnostics menu",
+      "feature": "Manufacturer-specific fault code definitions.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S11-009",
+      "section": "Diagnostics menu",
+      "feature": "Freeze-frame data.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S11-010",
+      "section": "Diagnostics menu",
+      "feature": "Live PID data.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S11-011",
+      "section": "Diagnostics menu",
+      "feature": "Supported module self-tests.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S11-012",
+      "section": "Diagnostics menu",
+      "feature": "Supported on-demand diagnostic tests.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S11-013",
+      "section": "Diagnostics menu",
+      "feature": "Network topology visualization.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S11-014",
+      "section": "Diagnostics menu",
+      "feature": "Communication fault identification.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S11-015",
+      "section": "Diagnostics menu",
+      "feature": "Diagnostic trouble code clearing with appropriate authorization.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S11-016",
+      "section": "Diagnostics menu",
+      "feature": "Diagnostic session logging.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S11-017",
+      "section": "Diagnostics menu",
+      "feature": "Historical diagnostic comparisons.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S11-018",
+      "section": "Diagnostics menu",
+      "feature": "Exportable diagnostic reports.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-001",
+      "section": "Gauges menu",
+      "feature": "Analog circular gauges.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-002",
+      "section": "Gauges menu",
+      "feature": "Digital numeric gauges.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-003",
+      "section": "Gauges menu",
+      "feature": "Horizontal and vertical bar gauges.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-004",
+      "section": "Gauges menu",
+      "feature": "Line graphs.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-005",
+      "section": "Gauges menu",
+      "feature": "Historical trend graphs.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-006",
+      "section": "Gauges menu",
+      "feature": "Minimum and maximum indicators.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-007",
+      "section": "Gauges menu",
+      "feature": "Warning thresholds.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-008",
+      "section": "Gauges menu",
+      "feature": "Peak-value indicators.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-009",
+      "section": "Gauges menu",
+      "feature": "Custom gauge titles.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-010",
+      "section": "Gauges menu",
+      "feature": "Configurable units.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-011",
+      "section": "Gauges menu",
+      "feature": "Configurable colors and themes.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-012",
+      "section": "Gauges menu",
+      "feature": "Configurable ranges.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "Gauge ranges are currently fixed.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-013",
+      "section": "Gauges menu",
+      "feature": "Configurable gauge sizes.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-014",
+      "section": "Gauges menu",
+      "feature": "Multiple dashboard pages.",
+      "state": "implemented",
+      "evidence": [
+        "tools/syncscan/model.py",
+        "tests/ui.cjs"
+      ],
+      "scope": "Host synthetic dashboard presets and saved pages.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-015",
+      "section": "Gauges menu",
+      "feature": "Drag-and-drop layout editing where appropriate.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-016",
+      "section": "Gauges menu",
+      "feature": "Automatic vehicle PID discovery.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-017",
+      "section": "Gauges menu",
+      "feature": "Manufacturer-specific parameters where validated.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-018",
+      "section": "Gauges menu",
+      "feature": "Data recording and export.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-019",
+      "section": "Gauges menu",
+      "feature": "Replay of recorded driving data.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-020",
+      "section": "Gauges menu",
+      "feature": "Engine RPM.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-021",
+      "section": "Gauges menu",
+      "feature": "Vehicle speed.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-022",
+      "section": "Gauges menu",
+      "feature": "Coolant temperature.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-023",
+      "section": "Gauges menu",
+      "feature": "Transmission temperature.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-024",
+      "section": "Gauges menu",
+      "feature": "Engine oil temperature.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-025",
+      "section": "Gauges menu",
+      "feature": "Boost pressure.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-026",
+      "section": "Gauges menu",
+      "feature": "Intake air temperature.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-027",
+      "section": "Gauges menu",
+      "feature": "Battery voltage.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-028",
+      "section": "Gauges menu",
+      "feature": "Fuel pressure.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-029",
+      "section": "Gauges menu",
+      "feature": "Fuel economy.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-030",
+      "section": "Gauges menu",
+      "feature": "Engine load.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-031",
+      "section": "Gauges menu",
+      "feature": "Throttle position.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-032",
+      "section": "Gauges menu",
+      "feature": "Individual tire pressure where available.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S12-033",
+      "section": "Gauges menu",
+      "feature": "Other supported vehicle-specific data.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S13-001",
+      "section": "Data and vehicle compatibility",
+      "feature": "Manufacturers and supported vehicle families.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S13-002",
+      "section": "Data and vehicle compatibility",
+      "feature": "Model years.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S13-003",
+      "section": "Data and vehicle compatibility",
+      "feature": "Vehicle platforms.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S13-004",
+      "section": "Data and vehicle compatibility",
+      "feature": "Module families.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S13-005",
+      "section": "Data and vehicle compatibility",
+      "feature": "Network assignments.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S13-006",
+      "section": "Data and vehicle compatibility",
+      "feature": "Diagnostic addresses.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S13-007",
+      "section": "Data and vehicle compatibility",
+      "feature": "Module hardware and firmware compatibility.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S13-008",
+      "section": "Data and vehicle compatibility",
+      "feature": "PID definitions.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S13-009",
+      "section": "Data and vehicle compatibility",
+      "feature": "Configuration definitions.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S13-010",
+      "section": "Data and vehicle compatibility",
+      "feature": "Service procedure definitions.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S13-011",
+      "section": "Data and vehicle compatibility",
+      "feature": "Diagnostic trouble code definitions.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S13-012",
+      "section": "Data and vehicle compatibility",
+      "feature": "Applicability conditions.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S13-013",
+      "section": "Data and vehicle compatibility",
+      "feature": "Validation status.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S13-014",
+      "section": "Data and vehicle compatibility",
+      "feature": "Source provenance.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S13-015",
+      "section": "Data and vehicle compatibility",
+      "feature": "Licensing information.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S13-016",
+      "section": "Data and vehicle compatibility",
+      "feature": "Not researched.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S13-017",
+      "section": "Data and vehicle compatibility",
+      "feature": "Documented.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S13-018",
+      "section": "Data and vehicle compatibility",
+      "feature": "Implemented.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S13-019",
+      "section": "Data and vehicle compatibility",
+      "feature": "Simulator validated.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S13-020",
+      "section": "Data and vehicle compatibility",
+      "feature": "Hardware validated.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S13-021",
+      "section": "Data and vehicle compatibility",
+      "feature": "Supported with limitations.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S13-022",
+      "section": "Data and vehicle compatibility",
+      "feature": "Unsupported.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S13-023",
+      "section": "Data and vehicle compatibility",
+      "feature": "Blocked.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S14-001",
+      "section": "Safety and reliability",
+      "feature": "Read-only operation by default.",
+      "state": "implemented",
+      "evidence": [
+        "core/src/safety.c",
+        "core/tests/test_core.c"
+      ],
+      "scope": "All live operations are unavailable; no vehicle transport linked.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S14-002",
+      "section": "Safety and reliability",
+      "feature": "Explicit authorization of consequential operations.",
+      "state": "simulator validated",
+      "evidence": [
+        "tests/test_model.py"
+      ],
+      "scope": "One-use scoped preview for simulation only.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S14-003",
+      "section": "Safety and reliability",
+      "feature": "Vehicle identity verification.",
+      "state": "simulator validated",
+      "evidence": [
+        "tests/test_model.py"
+      ],
+      "scope": "Synthetic profile/revision binding; no real VIN reading.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S14-004",
+      "section": "Safety and reliability",
+      "feature": "Module identity verification.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S14-005",
+      "section": "Safety and reliability",
+      "feature": "Firmware applicability checks.",
+      "state": "implemented",
+      "evidence": [
+        "core/src/safety.c",
+        "core/tests/test_core.c"
+      ],
+      "scope": "Guard primitive; no qualified real firmware definitions.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S14-006",
+      "section": "Safety and reliability",
+      "feature": "Battery voltage qualification.",
+      "state": "simulator validated",
+      "evidence": [
+        "core/tests/test_core.c",
+        "tests/test_model.py"
+      ],
+      "scope": "Synthetic voltage policy only.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S14-007",
+      "section": "Safety and reliability",
+      "feature": "Vehicle stationary-state verification where required.",
+      "state": "simulator validated",
+      "evidence": [
+        "core/tests/test_core.c",
+        "tests/test_model.py"
+      ],
+      "scope": "Synthetic state only; unknown guard values rejected.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S14-008",
+      "section": "Safety and reliability",
+      "feature": "Ignition-state requirements.",
+      "state": "simulator validated",
+      "evidence": [
+        "tests/test_model.py"
+      ],
+      "scope": "Synthetic ignition only.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S14-009",
+      "section": "Safety and reliability",
+      "feature": "Configuration integrity validation.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S14-010",
+      "section": "Safety and reliability",
+      "feature": "Mandatory pre-change backups.",
+      "state": "simulator validated",
+      "evidence": [
+        "tests/test_model.py"
+      ],
+      "scope": "Simulation only.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S14-011",
+      "section": "Safety and reliability",
+      "feature": "Transaction ordering.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S14-012",
+      "section": "Safety and reliability",
+      "feature": "Communication timeout handling.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S14-013",
+      "section": "Safety and reliability",
+      "feature": "Connection stability checks.",
+      "state": "simulator validated",
+      "evidence": [
+        "tests/test_model.py"
+      ],
+      "scope": "Synthetic timeout/malformed/connected states.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S14-014",
+      "section": "Safety and reliability",
+      "feature": "Read-back verification.",
+      "state": "simulator validated",
+      "evidence": [
+        "tests/test_model.py"
+      ],
+      "scope": "Simulation only.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S14-015",
+      "section": "Safety and reliability",
+      "feature": "Post-operation verification.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S14-016",
+      "section": "Safety and reliability",
+      "feature": "Appropriate recovery guidance.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S15-001",
+      "section": "Installation and recovery",
+      "feature": "Initial installation package.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S15-002",
+      "section": "Installation and recovery",
+      "feature": "Versioned update packages.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S15-003",
+      "section": "Installation and recovery",
+      "feature": "Installation preflight checks.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S15-004",
+      "section": "Installation and recovery",
+      "feature": "Compatibility verification.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S15-005",
+      "section": "Installation and recovery",
+      "feature": "Package integrity verification.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S15-006",
+      "section": "Installation and recovery",
+      "feature": "Installation logs.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S15-007",
+      "section": "Installation and recovery",
+      "feature": "Uninstallation capability.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S15-008",
+      "section": "Installation and recovery",
+      "feature": "Recovery documentation.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S15-009",
+      "section": "Installation and recovery",
+      "feature": "Safe application rollback where technically supported.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S15-010",
+      "section": "Installation and recovery",
+      "feature": "Preservation of existing homebrew applications and factory functionality.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S16-001",
+      "section": "Engineering quality",
+      "feature": "Unit tests.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S16-002",
+      "section": "Engineering quality",
+      "feature": "Protocol tests.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S16-003",
+      "section": "Engineering quality",
+      "feature": "Parser tests.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S16-004",
+      "section": "Engineering quality",
+      "feature": "Vehicle profile tests.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S16-005",
+      "section": "Engineering quality",
+      "feature": "Configuration validation tests.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S16-006",
+      "section": "Engineering quality",
+      "feature": "Simulator integration tests.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S16-007",
+      "section": "Engineering quality",
+      "feature": "UI tests.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S16-008",
+      "section": "Engineering quality",
+      "feature": "Recorded-data replay tests.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S16-009",
+      "section": "Engineering quality",
+      "feature": "Malformed response tests.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S16-010",
+      "section": "Engineering quality",
+      "feature": "Timeout and disconnect tests.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S16-011",
+      "section": "Engineering quality",
+      "feature": "Low-voltage scenario tests.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S16-012",
+      "section": "Engineering quality",
+      "feature": "Interrupted transaction tests.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S16-013",
+      "section": "Engineering quality",
+      "feature": "Installation and uninstallation tests.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S16-014",
+      "section": "Engineering quality",
+      "feature": "Performance tests.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S16-015",
+      "section": "Engineering quality",
+      "feature": "Memory and resource utilization tests.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    },
+    {
+      "id": "S16-016",
+      "section": "Engineering quality",
+      "feature": "Regression tests.",
+      "state": "not researched",
+      "evidence": [],
+      "scope": "No capability claim.",
+      "hardware_validated": false
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Render the canonical data/parity.json into a reviewable Markdown inventory."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def render():
+    data = json.loads((ROOT / "data/parity.json").read_text())
+    if hashlib.sha256((ROOT / data["source"]).read_bytes()).hexdigest() != data["source_sha256"]:
+        raise ValueError("Master directive changed: reconcile inventory first")
+    seen = set()
+    lines = ["# Product and FORScan parity inventory", "", data["note"], "",
+             "Canonical data: `data/parity.json`. Regenerate with `python3 tools/feature_inventory.py`.",
+             "Evidence paths identify implementation/tests, not an independent hardware receipt.",
+             "States apply only to the scope shown in the last column; broader parity stays open.", "",
+             "Allowed states: " + ", ".join(data["states"]) + ".", ""]
+    section = None
+    for item in data["items"]:
+        if item["id"] in seen or item["state"] not in data["states"]:
+            raise ValueError("Duplicate id or invalid state")
+        seen.add(item["id"])
+        if item["hardware_validated"] or item["state"] == "hardware validated":
+            raise ValueError("No physical qualification receipts exist in this checkpoint")
+        for evidence in item["evidence"]:
+            if not (ROOT / evidence).is_file():
+                raise ValueError(f"Missing evidence: {evidence}")
+        if section != item["section"]:
+            section = item["section"]
+            lines += [f"## {section}", "", "| ID | Feature | State | Scope / limitation |", "|---|---|---|---|"]
+        lines.append("| " + " | ".join(str(item[k]).replace("|", "\\|") for k in ("id", "feature", "state", "scope")) + " |")
+    return "\n".join(lines) + "\n"
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    result = render()
+    path = ROOT / "docs/PARITY.md"
+    if args.check:
+        if not path.is_file() or path.read_text() != result:
+            raise SystemExit("Parity view is stale; regenerate it")
+    else:
+        path.write_text(result)

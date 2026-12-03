@@ -1,0 +1,372 @@
+# Product and FORScan parity inventory
+
+Directive-derived product inventory. Not an independently exhaustive per-module FORScan release inventory. No physical capability is qualified.
+
+Canonical data: `data/parity.json`. Regenerate with `python3 tools/feature_inventory.py`.
+Evidence paths identify implementation/tests, not an independent hardware receipt.
+States apply only to the scope shown in the last column; broader parity stays open.
+
+Allowed states: not researched, documented, implemented, simulator validated, hardware validated, supported with limitations, unsupported, blocked.
+
+## Phase 1 — USB-based system and vehicle discovery
+
+| ID | Feature | State | Scope / limitation |
+|---|---|---|---|
+| S04-001 | QNX version, build, processor architecture and operating environment. | not researched | No capability claim. |
+| S04-002 | APIM hardware and firmware identifiers. | not researched | No capability claim. |
+| S04-003 | Available CPU, memory and storage resources. | not researched | No capability claim. |
+| S04-004 | Filesystem organization and mount points. | not researched | No capability claim. |
+| S04-005 | Available executables, development libraries and shared libraries. | not researched | No capability claim. |
+| S04-006 | Graphics frameworks, rendering capabilities and touchscreen interfaces. | not researched | No capability claim. |
+| S04-007 | Application startup and integration mechanisms. | not researched | No capability claim. |
+| S04-008 | CIP and VIP communication architecture. | not researched | No capability claim. |
+| S04-009 | Interprocess communication interfaces. | not researched | No capability claim. |
+| S04-010 | CAN drivers and exposed vehicle communication interfaces. | not researched | No capability claim. |
+| S04-011 | Bluetooth hardware, drivers, services and supported profiles. | not researched | No capability claim. |
+| S04-012 | Bluetooth Classic, SPP and RFCOMM capabilities. | blocked | Original MX needs Classic SPP; installed APIM stack unknown. |
+| S04-013 | Wi-Fi connectivity and internet access. | not researched | No capability claim. |
+| S04-014 | DNS, HTTP, HTTPS and TLS capabilities. | not researched | No capability claim. |
+| S04-015 | USB capabilities. | not researched | No capability claim. |
+| S04-016 | Existing diagnostic services and documented interfaces. | not researched | No capability claim. |
+| S04-017 | Available recovery mechanisms. | not researched | No capability claim. |
+| S04-018 | Existing homebrew application infrastructure. | not researched | No capability claim. |
+| S04-019 | HS-CAN1. | not researched | No capability claim. |
+| S04-020 | HS-CAN2. | not researched | No capability claim. |
+| S04-021 | HS-CAN3. | not researched | No capability claim. |
+| S04-022 | MS-CAN. | not researched | No capability claim. |
+| S04-023 | ISO 15765-4. | not researched | No capability claim. |
+| S04-024 | ISO-TP. | implemented | Receive-side Classical CAN normal addressing only; no flow-control TX. |
+| S04-025 | UDS. | implemented | Response classification only; not a complete UDS client. |
+| S04-026 | Applicable Ford-specific diagnostic protocols. | not researched | No capability claim. |
+| S04-027 | Gateway-routed diagnostics. | not researched | No capability claim. |
+| S04-028 | Additional legacy protocols where supported by the adapter and vehicle. | not researched | No capability claim. |
+| S04-029 | Physical network connectivity. | not researched | No capability claim. |
+| S04-030 | Passive message reception. | not researched | No capability claim. |
+| S04-031 | Diagnostic request capability. | not researched | No capability claim. |
+| S04-032 | Diagnostic response capability. | not researched | No capability claim. |
+| S04-033 | Gateway routing. | not researched | No capability claim. |
+| S04-034 | Module accessibility. | not researched | No capability claim. |
+| S04-035 | Configuration read capability. | not researched | No capability claim. |
+| S04-036 | Configuration write capability established through later authorized validation. | blocked | Separate physical validation required. |
+| S04-037 | Service procedure availability. | not researched | No capability claim. |
+| S04-038 | Device discovery. | not researched | No capability claim. |
+| S04-039 | Pairing. | not researched | No capability claim. |
+| S04-040 | Bluetooth Classic connectivity. | not researched | No capability claim. |
+| S04-041 | SPP client functionality. | not researched | No capability claim. |
+| S04-042 | RFCOMM connections. | not researched | No capability claim. |
+| S04-043 | Bidirectional serial communication. | not researched | No capability claim. |
+| S04-044 | Adapter identification. | not researched | No capability claim. |
+| S04-045 | ELM/STN command compatibility. | implemented | Strict offline ASCII parser and metadata command allowlist; no serial I/O. |
+| S04-046 | Supported network selection. | blocked | Do not derive HS-CAN2/3 routing from MX MS-CAN support. |
+| S04-047 | Validated read-only vehicle diagnostics. | not researched | No capability claim. |
+| S04-048 | Reliable connection recovery. | not researched | No capability claim. |
+| S04-049 | Concurrent operation with normal iPhone connectivity where feasible. | not researched | No capability claim. |
+| S04-050 | System inventory. | implemented | Metadata subset only; physical run outstanding. |
+| S04-051 | Hardware inventory. | not researched | No capability claim. |
+| S04-052 | Network topology. | not researched | No capability claim. |
+| S04-053 | Available interfaces. | not researched | No capability claim. |
+| S04-054 | Bluetooth capability report. | not researched | No capability claim. |
+| S04-055 | Diagnostic capability matrix. | not researched | No capability claim. |
+| S04-056 | Module inventory where safely obtainable. | not researched | No capability claim. |
+| S04-057 | Protocol qualification results. | not researched | No capability claim. |
+| S04-058 | Relevant logs. | not researched | No capability claim. |
+| S04-059 | Error and limitation reports. | not researched | No capability claim. |
+| S04-060 | Structured manifests and integrity checks. | implemented | CRC corruption checks on target, SHA-256 identity on host; not authenticity. |
+## Phase 2 — SYNC 3 emulator and development environment
+
+| ID | Feature | State | Scope / limitation |
+|---|---|---|---|
+| S05-001 | The eight-inch SYNC 3 display resolution and layout. | not researched | No capability claim. |
+| S05-002 | Touchscreen interaction. | not researched | No capability claim. |
+| S05-003 | Vehicle operating states. | simulator validated | Authored simulation states only. |
+| S05-004 | CAN network topology. | not researched | No capability claim. |
+| S05-005 | Vehicle modules. | not researched | No capability claim. |
+| S05-006 | Diagnostic responses. | not researched | No capability claim. |
+| S05-007 | Configuration data. | not researched | No capability claim. |
+| S05-008 | Live sensor data. | not researched | No capability claim. |
+| S05-009 | Supported service procedures. | not researched | No capability claim. |
+| S05-010 | Communication failures. | simulator validated | Simulation scenarios only. |
+| S05-011 | Interrupted transactions. | simulator validated | Simulation unknown-outcome state and reconciliation. |
+| S05-012 | Adapter disconnects. | simulator validated | Synthetic disconnection; no actual adapter. |
+| S05-013 | Ignition transitions. | simulator validated | Simulation scenario transitions only. |
+| S05-014 | Low-voltage conditions. | simulator validated | Simulation guard thresholds; not a vehicle specification. |
+| S05-015 | Processor architecture. | not researched | No capability claim. |
+| S05-016 | Memory layout. | not researched | No capability claim. |
+| S05-017 | Storage interfaces. | not researched | No capability claim. |
+| S05-018 | Graphics hardware. | not researched | No capability claim. |
+| S05-019 | CAN interfaces. | not researched | No capability claim. |
+| S05-020 | Bluetooth interfaces. | not researched | No capability claim. |
+| S05-021 | CIP/VIP communication. | not researched | No capability claim. |
+| S05-022 | Required peripherals and firmware dependencies. | not researched | No capability claim. |
+## Phase 3 — Core platform architecture
+
+| ID | Feature | State | Scope / limitation |
+|---|---|---|---|
+| S06-001 | Vehicle identification. | not researched | No capability claim. |
+| S06-002 | Vehicle profiles. | not researched | No capability claim. |
+| S06-003 | Diagnostic transports. | not researched | No capability claim. |
+| S06-004 | CAN communication. | not researched | No capability claim. |
+| S06-005 | Diagnostic protocol handling. | not researched | No capability claim. |
+| S06-006 | Module discovery. | not researched | No capability claim. |
+| S06-007 | Diagnostic trouble codes. | not researched | No capability claim. |
+| S06-008 | Live data and PID definitions. | not researched | No capability claim. |
+| S06-009 | Configuration definitions. | not researched | No capability claim. |
+| S06-010 | As-Built parsing. | not researched | No capability claim. |
+| S06-011 | Configuration transactions. | not researched | No capability claim. |
+| S06-012 | Factory service procedures. | not researched | No capability claim. |
+| S06-013 | Capability discovery. | not researched | No capability claim. |
+| S06-014 | Internet connectivity. | not researched | No capability claim. |
+| S06-015 | Factory configuration retrieval. | blocked | No supported direct API established; Owner download and strict offline import available. |
+| S06-016 | Local storage. | not researched | No capability claim. |
+| S06-017 | Simulation. | not researched | No capability claim. |
+| S06-018 | Data recording and replay. | not researched | No capability claim. |
+| S06-019 | User interface. | not researched | No capability claim. |
+| S06-020 | Safety enforcement. | not researched | No capability claim. |
+| S06-021 | Installation and recovery. | not researched | No capability claim. |
+## Phase 4 — Native touchscreen user interface
+
+| ID | Feature | State | Scope / limitation |
+|---|---|---|---|
+| S07-001 | Home. | implemented | Host interaction prototype; native target UI unimplemented. |
+| S07-002 | Configuration. | implemented | Host interaction prototype; native target UI unimplemented. |
+| S07-003 | Services. | implemented | Host interaction prototype; native target UI unimplemented. |
+| S07-004 | Diagnostics. | implemented | Host interaction prototype; native target UI unimplemented. |
+| S07-005 | Gauges. | implemented | Host interaction prototype; native target UI unimplemented. |
+| S07-006 | Large touchscreen targets. | not researched | No capability claim. |
+| S07-007 | Clear typography. | not researched | No capability claim. |
+| S07-008 | Minimal navigation depth. | not researched | No capability claim. |
+| S07-009 | Responsive interactions. | not researched | No capability claim. |
+| S07-010 | Day and night themes. | implemented | Host UI only; browser qualification receipt required. |
+| S07-011 | Factory-style presentation. | not researched | No capability claim. |
+| S07-012 | Meaningful progress indicators. | not researched | No capability claim. |
+| S07-013 | Clear error messages and recovery guidance. | not researched | No capability claim. |
+| S07-014 | Plain-English terminology by default. | not researched | No capability claim. |
+| S07-015 | Advanced technical information when requested. | not researched | No capability claim. |
+| S07-016 | Searchable features and procedures. | not researched | No capability claim. |
+| S07-017 | Favorites and frequently used functions. | not researched | No capability claim. |
+| S07-018 | Vehicle-aware menus. | not researched | No capability claim. |
+| S07-019 | Clear identification of unavailable or unvalidated functionality. | not researched | No capability claim. |
+| S07-020 | No unnecessary confirmation dialogs for ordinary navigation. | not researched | No capability claim. |
+| S07-021 | Appropriate confirmations for consequential vehicle changes. | not researched | No capability claim. |
+## Home menu
+
+| ID | Feature | State | Scope / limitation |
+|---|---|---|---|
+| S08-001 | Vehicle identity. | not researched | No capability claim. |
+| S08-002 | Connection status. | not researched | No capability claim. |
+| S08-003 | Active diagnostic transport. | not researched | No capability claim. |
+| S08-004 | Ignition status where available. | not researched | No capability claim. |
+| S08-005 | Battery voltage. | not researched | No capability claim. |
+| S08-006 | Module availability. | not researched | No capability claim. |
+| S08-007 | Diagnostic trouble code summary. | not researched | No capability claim. |
+| S08-008 | Recent service history. | not researched | No capability claim. |
+| S08-009 | Configuration differences. | not researched | No capability claim. |
+| S08-010 | Recently used features. | not researched | No capability claim. |
+| S08-011 | Favorite gauges. | not researched | No capability claim. |
+| S08-012 | Quick access to the four primary functional menus. | not researched | No capability claim. |
+## Configuration menu
+
+| ID | Feature | State | Scope / limitation |
+|---|---|---|---|
+| S09-001 | Automatic module discovery. | not researched | No capability claim. |
+| S09-002 | Current configuration retrieval. | not researched | No capability claim. |
+| S09-003 | Raw As-Built data. | not researched | No capability claim. |
+| S09-004 | Human-readable configuration definitions. | not researched | No capability claim. |
+| S09-005 | Factory configuration retrieval. | blocked | No supported direct API established; Owner download and strict offline import available. |
+| S09-006 | Module-by-module comparison. | implemented | Strict offline XML block comparison grouped by label module; no feature decoding. |
+| S09-007 | Feature-by-feature comparison. | not researched | No capability claim. |
+| S09-008 | Searchable configuration options. | implemented | Three synthetic features; no live definitions. |
+| S09-009 | Boolean switches. | simulator validated | Synthetic configuration only. |
+| S09-010 | Enumerated settings. | simulator validated | Synthetic configuration only. |
+| S09-011 | Numeric settings. | simulator validated | Synthetic configuration only. |
+| S09-012 | Configuration dependencies. | not researched | No capability claim. |
+| S09-013 | Configuration backups. | simulator validated | Simulation backup and integrity only. |
+| S09-014 | Selective restoration. | not researched | No capability claim. |
+| S09-015 | Historical configuration snapshots. | simulator validated | Simulation backup history only. |
+| S09-016 | Configuration import and export. | not researched | No capability claim. |
+| S09-017 | Advanced hexadecimal editing with appropriate safeguards. | not researched | No capability claim. |
+| S09-018 | Transaction logging and read-back verification. | simulator validated | Simulation journal/reconciliation, not a production vehicle audit store. |
+| S09-019 | Hotspot connectivity. | not researched | No capability claim. |
+| S09-020 | DNS resolution. | not researched | No capability claim. |
+| S09-021 | HTTPS compatibility. | not researched | No capability claim. |
+| S09-022 | TLS certificate validation. | not researched | No capability claim. |
+| S09-023 | Factory As-Built availability. | not researched | No capability claim. |
+| S09-024 | Download integrity. | not researched | No capability claim. |
+| S09-025 | VIN association. | not researched | No capability claim. |
+| S09-026 | Parsing and caching. | not researched | No capability claim. |
+| S09-027 | Offline access to previously downloaded information. | not researched | No capability claim. |
+| S09-028 | Factory value. | not researched | No capability claim. |
+| S09-029 | Current value. | not researched | No capability claim. |
+| S09-030 | Recognized feature description. | not researched | No capability claim. |
+| S09-031 | Affected module. | not researched | No capability claim. |
+| S09-032 | Whether a difference exists. | not researched | No capability claim. |
+| S09-033 | Available restoration options. | not researched | No capability claim. |
+| S09-034 | Compatibility and confidence information. | not researched | No capability claim. |
+## Services menu
+
+| ID | Feature | State | Scope / limitation |
+|---|---|---|---|
+| S10-001 | Applicable vehicles. | not researched | No capability claim. |
+| S10-002 | Applicable modules. | not researched | No capability claim. |
+| S10-003 | Supported firmware revisions. | not researched | No capability claim. |
+| S10-004 | Required equipment. | not researched | No capability claim. |
+| S10-005 | Required ignition state. | not researched | No capability claim. |
+| S10-006 | Required operating conditions. | not researched | No capability claim. |
+| S10-007 | Safety prerequisites. | not researched | No capability claim. |
+| S10-008 | User instructions. | not researched | No capability claim. |
+| S10-009 | Progress reporting. | not researched | No capability claim. |
+| S10-010 | Expected responses. | not researched | No capability claim. |
+| S10-011 | Completion verification. | not researched | No capability claim. |
+| S10-012 | Failure handling. | not researched | No capability claim. |
+| S10-013 | Recovery guidance. | not researched | No capability claim. |
+| S10-014 | Validation evidence. | not researched | No capability claim. |
+| S10-015 | Battery management. | not researched | No capability claim. |
+| S10-016 | Maintenance resets. | not researched | No capability claim. |
+| S10-017 | Powertrain service procedures. | not researched | No capability claim. |
+| S10-018 | Transmission service procedures. | not researched | No capability claim. |
+| S10-019 | Module initialization. | not researched | No capability claim. |
+| S10-020 | Sensor calibration. | not researched | No capability claim. |
+| S10-021 | Manufacturer-supported relearn procedures. | not researched | No capability claim. |
+| S10-022 | Body electronics. | not researched | No capability claim. |
+| S10-023 | Climate control. | not researched | No capability claim. |
+| S10-024 | Other documented Ford factory service functions. | not researched | No capability claim. |
+## Diagnostics menu
+
+| ID | Feature | State | Scope / limitation |
+|---|---|---|---|
+| S11-001 | Full vehicle scans. | not researched | No capability claim. |
+| S11-002 | Individual module scans. | not researched | No capability claim. |
+| S11-003 | Module identification. | not researched | No capability claim. |
+| S11-004 | Module part numbers. | not researched | No capability claim. |
+| S11-005 | Firmware and calibration identification. | not researched | No capability claim. |
+| S11-006 | Current diagnostic trouble codes. | not researched | No capability claim. |
+| S11-007 | Historical and pending diagnostic trouble codes. | not researched | No capability claim. |
+| S11-008 | Manufacturer-specific fault code definitions. | not researched | No capability claim. |
+| S11-009 | Freeze-frame data. | not researched | No capability claim. |
+| S11-010 | Live PID data. | not researched | No capability claim. |
+| S11-011 | Supported module self-tests. | not researched | No capability claim. |
+| S11-012 | Supported on-demand diagnostic tests. | not researched | No capability claim. |
+| S11-013 | Network topology visualization. | not researched | No capability claim. |
+| S11-014 | Communication fault identification. | not researched | No capability claim. |
+| S11-015 | Diagnostic trouble code clearing with appropriate authorization. | not researched | No capability claim. |
+| S11-016 | Diagnostic session logging. | not researched | No capability claim. |
+| S11-017 | Historical diagnostic comparisons. | not researched | No capability claim. |
+| S11-018 | Exportable diagnostic reports. | not researched | No capability claim. |
+## Gauges menu
+
+| ID | Feature | State | Scope / limitation |
+|---|---|---|---|
+| S12-001 | Analog circular gauges. | not researched | No capability claim. |
+| S12-002 | Digital numeric gauges. | not researched | No capability claim. |
+| S12-003 | Horizontal and vertical bar gauges. | not researched | No capability claim. |
+| S12-004 | Line graphs. | not researched | No capability claim. |
+| S12-005 | Historical trend graphs. | not researched | No capability claim. |
+| S12-006 | Minimum and maximum indicators. | not researched | No capability claim. |
+| S12-007 | Warning thresholds. | not researched | No capability claim. |
+| S12-008 | Peak-value indicators. | not researched | No capability claim. |
+| S12-009 | Custom gauge titles. | not researched | No capability claim. |
+| S12-010 | Configurable units. | not researched | No capability claim. |
+| S12-011 | Configurable colors and themes. | not researched | No capability claim. |
+| S12-012 | Configurable ranges. | not researched | Gauge ranges are currently fixed. |
+| S12-013 | Configurable gauge sizes. | not researched | No capability claim. |
+| S12-014 | Multiple dashboard pages. | implemented | Host synthetic dashboard presets and saved pages. |
+| S12-015 | Drag-and-drop layout editing where appropriate. | not researched | No capability claim. |
+| S12-016 | Automatic vehicle PID discovery. | not researched | No capability claim. |
+| S12-017 | Manufacturer-specific parameters where validated. | not researched | No capability claim. |
+| S12-018 | Data recording and export. | not researched | No capability claim. |
+| S12-019 | Replay of recorded driving data. | not researched | No capability claim. |
+| S12-020 | Engine RPM. | not researched | No capability claim. |
+| S12-021 | Vehicle speed. | not researched | No capability claim. |
+| S12-022 | Coolant temperature. | not researched | No capability claim. |
+| S12-023 | Transmission temperature. | not researched | No capability claim. |
+| S12-024 | Engine oil temperature. | not researched | No capability claim. |
+| S12-025 | Boost pressure. | not researched | No capability claim. |
+| S12-026 | Intake air temperature. | not researched | No capability claim. |
+| S12-027 | Battery voltage. | not researched | No capability claim. |
+| S12-028 | Fuel pressure. | not researched | No capability claim. |
+| S12-029 | Fuel economy. | not researched | No capability claim. |
+| S12-030 | Engine load. | not researched | No capability claim. |
+| S12-031 | Throttle position. | not researched | No capability claim. |
+| S12-032 | Individual tire pressure where available. | not researched | No capability claim. |
+| S12-033 | Other supported vehicle-specific data. | not researched | No capability claim. |
+## Data and vehicle compatibility
+
+| ID | Feature | State | Scope / limitation |
+|---|---|---|---|
+| S13-001 | Manufacturers and supported vehicle families. | not researched | No capability claim. |
+| S13-002 | Model years. | not researched | No capability claim. |
+| S13-003 | Vehicle platforms. | not researched | No capability claim. |
+| S13-004 | Module families. | not researched | No capability claim. |
+| S13-005 | Network assignments. | not researched | No capability claim. |
+| S13-006 | Diagnostic addresses. | not researched | No capability claim. |
+| S13-007 | Module hardware and firmware compatibility. | not researched | No capability claim. |
+| S13-008 | PID definitions. | not researched | No capability claim. |
+| S13-009 | Configuration definitions. | not researched | No capability claim. |
+| S13-010 | Service procedure definitions. | not researched | No capability claim. |
+| S13-011 | Diagnostic trouble code definitions. | not researched | No capability claim. |
+| S13-012 | Applicability conditions. | not researched | No capability claim. |
+| S13-013 | Validation status. | not researched | No capability claim. |
+| S13-014 | Source provenance. | not researched | No capability claim. |
+| S13-015 | Licensing information. | not researched | No capability claim. |
+| S13-016 | Not researched. | not researched | No capability claim. |
+| S13-017 | Documented. | not researched | No capability claim. |
+| S13-018 | Implemented. | not researched | No capability claim. |
+| S13-019 | Simulator validated. | not researched | No capability claim. |
+| S13-020 | Hardware validated. | not researched | No capability claim. |
+| S13-021 | Supported with limitations. | not researched | No capability claim. |
+| S13-022 | Unsupported. | not researched | No capability claim. |
+| S13-023 | Blocked. | not researched | No capability claim. |
+## Safety and reliability
+
+| ID | Feature | State | Scope / limitation |
+|---|---|---|---|
+| S14-001 | Read-only operation by default. | implemented | All live operations are unavailable; no vehicle transport linked. |
+| S14-002 | Explicit authorization of consequential operations. | simulator validated | One-use scoped preview for simulation only. |
+| S14-003 | Vehicle identity verification. | simulator validated | Synthetic profile/revision binding; no real VIN reading. |
+| S14-004 | Module identity verification. | not researched | No capability claim. |
+| S14-005 | Firmware applicability checks. | implemented | Guard primitive; no qualified real firmware definitions. |
+| S14-006 | Battery voltage qualification. | simulator validated | Synthetic voltage policy only. |
+| S14-007 | Vehicle stationary-state verification where required. | simulator validated | Synthetic state only; unknown guard values rejected. |
+| S14-008 | Ignition-state requirements. | simulator validated | Synthetic ignition only. |
+| S14-009 | Configuration integrity validation. | not researched | No capability claim. |
+| S14-010 | Mandatory pre-change backups. | simulator validated | Simulation only. |
+| S14-011 | Transaction ordering. | not researched | No capability claim. |
+| S14-012 | Communication timeout handling. | not researched | No capability claim. |
+| S14-013 | Connection stability checks. | simulator validated | Synthetic timeout/malformed/connected states. |
+| S14-014 | Read-back verification. | simulator validated | Simulation only. |
+| S14-015 | Post-operation verification. | not researched | No capability claim. |
+| S14-016 | Appropriate recovery guidance. | not researched | No capability claim. |
+## Installation and recovery
+
+| ID | Feature | State | Scope / limitation |
+|---|---|---|---|
+| S15-001 | Initial installation package. | not researched | No capability claim. |
+| S15-002 | Versioned update packages. | not researched | No capability claim. |
+| S15-003 | Installation preflight checks. | not researched | No capability claim. |
+| S15-004 | Compatibility verification. | not researched | No capability claim. |
+| S15-005 | Package integrity verification. | not researched | No capability claim. |
+| S15-006 | Installation logs. | not researched | No capability claim. |
+| S15-007 | Uninstallation capability. | not researched | No capability claim. |
+| S15-008 | Recovery documentation. | not researched | No capability claim. |
+| S15-009 | Safe application rollback where technically supported. | not researched | No capability claim. |
+| S15-010 | Preservation of existing homebrew applications and factory functionality. | not researched | No capability claim. |
+## Engineering quality
+
+| ID | Feature | State | Scope / limitation |
+|---|---|---|---|
+| S16-001 | Unit tests. | not researched | No capability claim. |
+| S16-002 | Protocol tests. | not researched | No capability claim. |
+| S16-003 | Parser tests. | not researched | No capability claim. |
+| S16-004 | Vehicle profile tests. | not researched | No capability claim. |
+| S16-005 | Configuration validation tests. | not researched | No capability claim. |
+| S16-006 | Simulator integration tests. | not researched | No capability claim. |
+| S16-007 | UI tests. | not researched | No capability claim. |
+| S16-008 | Recorded-data replay tests. | not researched | No capability claim. |
+| S16-009 | Malformed response tests. | not researched | No capability claim. |
+| S16-010 | Timeout and disconnect tests. | not researched | No capability claim. |
+| S16-011 | Low-voltage scenario tests. | not researched | No capability claim. |
+| S16-012 | Interrupted transaction tests. | not researched | No capability claim. |
+| S16-013 | Installation and uninstallation tests. | not researched | No capability claim. |
+| S16-014 | Performance tests. | not researched | No capability claim. |
+| S16-015 | Memory and resource utilization tests. | not researched | No capability claim. |
+| S16-016 | Regression tests. | not researched | No capability claim. |

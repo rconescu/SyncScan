@@ -1,0 +1,155 @@
+{
+  "browser_checks": 11,
+  "checks": [
+    {
+      "command": [
+        "sh",
+        "tools/check.sh"
+      ],
+      "exit_code": 0,
+      "stderr": "test_compare (test_asbuilt.AsBuiltTests.test_compare) ... ok\ntest_duplicate_blocks (test_asbuilt.AsBuiltTests.test_duplicate_blocks) ... ok\ntest_entity_rejected (test_asbuilt.AsBuiltTests.test_entity_rejected) ... ok\ntest_invalid_xml (test_asbuilt.AsBuiltTests.test_invalid_xml) ... ok\ntest_source_error_rejected (test_asbuilt.AsBuiltTests.test_source_error_rejected) ... ok\ntest_strict_subset (test_asbuilt.AsBuiltTests.test_strict_subset) ... ok\ntest_utf16_rejected (test_asbuilt.AsBuiltTests.test_utf16_rejected) ... ok\ntest_vin_mismatch (test_asbuilt.AsBuiltTests.test_vin_mismatch) ... ok\ntest_deterministic_receive_replay (test_capture.CaptureTests.test_deterministic_receive_replay) ... ok\ntest_event_limit (test_capture.CaptureTests.test_event_limit) ... ok\ntest_no_requests_vin_or_state_change_payloads (test_capture.CaptureTests.test_no_requests_vin_or_state_change_payloads) ... ok\ntest_timestamp_order_and_invalid_metadata (test_capture.CaptureTests.test_timestamp_order_and_invalid_metadata) ... ok\ntest_byte_limit_without_rlimit (test_discovery.DiscoveryTests.test_byte_limit_without_rlimit) ... ok\ntest_checksum_path_traversal (test_discovery.DiscoveryTests.test_checksum_path_traversal) ... ok\ntest_collector_refuses_redirected_results (test_discovery.DiscoveryTests.test_collector_refuses_redirected_results) ... ok\ntest_corruption (test_discovery.DiscoveryTests.test_corruption) ... ok\ntest_duplicate_checksum (test_discovery.DiscoveryTests.test_duplicate_checksum) ... ok\ntest_duplicate_manifest_keys (test_discovery.DiscoveryTests.test_duplicate_manifest_keys) ... ok\ntest_existing_source_archive_is_preserved (test_discovery.DiscoveryTests.test_existing_source_archive_is_preserved) ... ok\ntest_fifo (test_discovery.DiscoveryTests.test_fifo) ... ok\ntest_host_korn_shell (test_discovery.DiscoveryTests.test_host_korn_shell) ... ok\ntest_idempotent_shell (test_discovery.DiscoveryTests.test_idempotent_shell) ... ok\ntest_invalid_capability_report (test_discovery.DiscoveryTests.test_invalid_capability_report) ... ok\ntest_missing_checksum (test_discovery.DiscoveryTests.test_missing_checksum) ... ok\ntest_missing_completion (test_discovery.DiscoveryTests.test_missing_completion) ... ok\ntest_mutating_manifest_rejected (test_discovery.DiscoveryTests.test_mutating_manifest_rejected) ... ok\ntest_oversized (test_discovery.DiscoveryTests.test_oversized) ... ok\ntest_package_reproducible_and_safe_members (test_discovery.DiscoveryTests.test_package_reproducible_and_safe_members) ... ok\ntest_probe_timeout_is_recorded (test_discovery.DiscoveryTests.test_probe_timeout_is_recorded) ... ok\ntest_production_script_refuses_mac_path (test_discovery.DiscoveryTests.test_production_script_refuses_mac_path) ... ok\ntest_real_shell_fixture_ingests (test_discovery.DiscoveryTests.test_real_shell_fixture_ingests) ... ok\ntest_symlink (test_discovery.DiscoveryTests.test_symlink) ... ok\ntest_unexpected_files (test_discovery.DiscoveryTests.test_unexpected_files) ... ok\ntest_watcher_imports_once (test_discovery.DiscoveryTests.test_watcher_imports_once) ... ok\ntest_wrong_manifest_shape (test_discovery.DiscoveryTests.test_wrong_manifest_shape) ... ok\ntest_posix_vectors (test_discovery.IntegrityTests.test_posix_vectors) ... ok\ntest_definition_integrity (test_knowledge.KnowledgeTests.test_definition_integrity) ... ok\ntest_profiles_do_not_invent_network_addresses (test_knowledge.KnowledgeTests.test_profiles_do_not_invent_network_addresses) ... ok\ntest_services_have_no_implicit_executor (test_knowledge.KnowledgeTests.test_services_have_no_implicit_executor) ... ok\ntest_version_provenance_and_validation_boundary (test_knowledge.KnowledgeTests.test_version_provenance_and_validation_boundary) ... ok\ntest_all_scenarios_render (test_model.ModelTests.test_all_scenarios_render) ... ok\ntest_all_unsafe_scenarios_block (test_model.ModelTests.test_all_unsafe_scenarios_block) ... ok\ntest_ambiguous_write_requires_reconciliation (test_model.ModelTests.test_ambiguous_write_requires_reconciliation) ... ok\ntest_backup_required (test_model.ModelTests.test_backup_required) ... ok\ntest_bad_layouts (test_model.ModelTests.test_bad_layouts) ... ok\ntest_changed_identity (test_model.ModelTests.test_changed_identity) ... ok\ntest_core_decode (test_model.ModelTests.test_core_decode) ... ok\ntest_deterministic_replay (test_model.ModelTests.test_deterministic_replay) ... ok\ntest_explicit_authorization (test_model.ModelTests.test_explicit_authorization) ... ok\ntest_fresh_backup_required_each_revision (test_model.ModelTests.test_fresh_backup_required_each_revision) ... ok\ntest_invalid_features_and_ranges (test_model.ModelTests.test_invalid_features_and_ranges) ... ok\ntest_layout_editing_stationary_only (test_model.ModelTests.test_layout_editing_stationary_only) ... ok\ntest_prepare_invalidates_older_preview (test_model.ModelTests.test_prepare_invalidates_older_preview) ... ok\ntest_preview_expiry (test_model.ModelTests.test_preview_expiry) ... ok\ntest_profile_switch_invalidates_preview (test_model.ModelTests.test_profile_switch_invalidates_preview) ... ok\ntest_readback_failure (test_model.ModelTests.test_readback_failure) ... ok\ntest_recording_bounded_and_reset (test_model.ModelTests.test_recording_bounded_and_reset) ... ok\ntest_replay_cannot_execute_commands (test_model.ModelTests.test_replay_cannot_execute_commands) ... ok\ntest_restart_persists_state (test_model.ModelTests.test_restart_persists_state) ... ok\ntest_verified_transaction_and_one_use_token (test_model.ModelTests.test_verified_transaction_and_one_use_token) ... ok\ntest_foreign_origin_rejected (test_server.ServerTests.test_foreign_origin_rejected) ... ok\ntest_no_file_traversal (test_server.ServerTests.test_no_file_traversal) ... ok\ntest_simulated_action (test_server.ServerTests.test_simulated_action) ... ok\ntest_unknown_commands_and_fields_rejected (test_server.ServerTests.test_unknown_commands_and_fields_rejected) ... ok\ntest_viewport_assets_and_state (test_server.ServerTests.test_viewport_assets_and_state) ... ok\n\n----------------------------------------------------------------------\nRan 65 tests in 15.933s\n\nOK\n",
+      "stdout": "-- Configuring done (0.1s)\n-- Generating done (0.0s)\n-- Build files have been written to: <repository>/build\n[ 33%] Built target syncscan\n[ 50%] Built target core_tests\n[ 66%] Built target transport_tests\n[ 83%] Built target malformed_tests\n[100%] Built target core_benchmark\nTest project <repository>/build\n    Start 1: core\n1/3 Test #1: core .............................   Passed    0.01 sec\n    Start 2: transport\n2/3 Test #2: transport ........................   Passed    0.01 sec\n    Start 3: malformed\n3/3 Test #3: malformed ........................   Passed    0.01 sec\n\n100% tests passed out of 3\n\nTotal Test time (real) =   0.03 sec\nImported /private/var/folders/86/msknf_p92md7086s8q3d3qy80000gp/T/tmposeqwxtp/volumes/USB/SyncMyMod/SyncScan-results/run-001 -> /private/var/folders/86/msknf_p92md7086s8q3d3qy80000gp/T/tmposeqwxtp/imports/9b1a6cca62b315913e12e46360da18e838615ec57e67a7c22faf3ab4374d1bdf/analysis.json\n<repository>/dist/SyncScan-discovery-0.1.0.zip\n<repository>/var/emulation.json\n"
+    },
+    {
+      "command": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build-sanitized",
+        "-DSYNCSCAN_SANITIZERS=ON",
+        "-DCMAKE_BUILD_TYPE=Debug"
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": "-- Configuring done (0.2s)\n-- Generating done (0.1s)\n-- Build files have been written to: <repository>/build-sanitized\n"
+    },
+    {
+      "command": [
+        "cmake",
+        "--build",
+        "build-sanitized"
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": "[ 33%] Built target syncscan\n[ 50%] Built target core_tests\n[ 66%] Built target transport_tests\n[ 83%] Built target malformed_tests\n[100%] Built target core_benchmark\n"
+    },
+    {
+      "command": [
+        "ctest",
+        "--test-dir",
+        "build-sanitized",
+        "--output-on-failure"
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": "Test project <repository>/build-sanitized\n    Start 1: core\n1/3 Test #1: core .............................   Passed    0.07 sec\n    Start 2: transport\n2/3 Test #2: transport ........................   Passed    0.03 sec\n    Start 3: malformed\n3/3 Test #3: malformed ........................   Passed    0.06 sec\n\n100% tests passed out of 3\n\nTotal Test time (real) =   0.18 sec\n"
+    },
+    {
+      "command": [
+        "node",
+        "tests/ui.cjs"
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": "PASS 800 \u00d7 480 viewport and explicit simulation status\nPASS All five primary menus load without horizontal overflow\nPASS Visible touchscreen controls are at least 44 \u00d7 44 pixels\nPASS Theme switching persists across page reload\nPASS Search, mandatory backup, scoped preview and verified simulated change\nPASS Driving locks configuration and dashboard editing\nPASS Saved dashboard pages and full-screen dashboard\nPASS Disconnected data is visibly unavailable\nPASS Interrupted writes remain unknown until explicit read-back reconciliation\nPASS Both reference profiles remain explicitly synthetic\nPASS No browser JavaScript errors\n11 browser checks passed\n"
+    },
+    {
+      "command": [
+        "/opt/local/bin/python3",
+        "tools/benchmark.py"
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": "{\n  \"schema_version\": 1,\n  \"kind\": \"host-performance\",\n  \"machine\": \"arm64\",\n  \"platform\": \"macOS-27.0.1-arm64-arm-64bit-Mach-O\",\n  \"python\": \"3.13.9\",\n  \"build\": \"Release\",\n  \"native\": {\n    \"kind\": \"host-native-benchmark\",\n    \"iterations\": 1000000,\n    \"cpu_seconds\": 0.002626,\n    \"checksum\": 1726000000,\n    \"isotp_state_bytes\": 4128,\n    \"poll_budget_bytes\": 2320\n  },\n  \"simulation_ticks\": 1000,\n  \"simulation_wall_seconds\": 0.015964915975928307,\n  \"fresh_process_initial_http_seconds\": 0.2236321670934558,\n  \"process_peak_rss_bytes\": 31965184,\n  \"shared_library_bytes\": 34416,\n  \"discovery_zip_bytes\": 6550,\n  \"limitations\": \"One host run. OS caches not cleared. Python bridge/model overhead included. No APIM budget or before/after comparison.\",\n  \"hardware_validated\": false\n}\n"
+    }
+  ],
+  "discovery_package": {
+    "bytes": 6550,
+    "path": "dist/SyncScan-discovery-0.1.0.zip",
+    "sha256": "a989948e9b6c15d83156f3a5d30bbaec664a59d4a1a8dd5637ac91be358a4cb4"
+  },
+  "git_head_at_run": "bce1f2c52fe4e63e6fd158566eee20dde36aba71",
+  "hardware_validated": false,
+  "host_measurement": {
+    "build": "Release",
+    "discovery_zip_bytes": 6550,
+    "fresh_process_initial_http_seconds": 0.2236321670934558,
+    "hardware_validated": false,
+    "kind": "host-performance",
+    "limitations": "One host run. OS caches not cleared. Python bridge/model overhead included. No APIM budget or before/after comparison.",
+    "machine": "arm64",
+    "native": {
+      "checksum": 1726000000,
+      "cpu_seconds": 0.002626,
+      "isotp_state_bytes": 4128,
+      "iterations": 1000000,
+      "kind": "host-native-benchmark",
+      "poll_budget_bytes": 2320
+    },
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "process_peak_rss_bytes": 31965184,
+    "python": "3.13.9",
+    "schema_version": 1,
+    "shared_library_bytes": 34416,
+    "simulation_ticks": 1000,
+    "simulation_wall_seconds": 0.015964915975928307
+  },
+  "kind": "host-qualification",
+  "python_tests": 65,
+  "remote_ci_executed": false,
+  "result": "passed",
+  "schema_version": 1,
+  "source_revision_method": "SHA-256 build/test/package input manifest; Git HEAD may precede uncommitted work",
+  "source_sha256": {
+    ".github/workflows/check.yml": "fcf4a3b66fce95d6f25f0e5bfba690f68b4b830812a7588842a0138518395984",
+    "AGENTS.md": "1ddddb615b7d0e5712bbae8b7553094bfd872792c7a327656fb06fe167985530",
+    "CMakeLists.txt": "2546e005a62c7f78b08c1ef3acdfad58c99a151624f739aa13657dcbc9f24d22",
+    "README.md": "06d8ab1477ca9d4c567ca7cac8f142db4ea4d35cb9a8073ebb4c6fedab1cbe5c",
+    "Start Simulator.command": "eac54520131454a64c20e0db1c67db590217bc361c6c41398e0569f67d7fc9c5",
+    "Start USB Import.command": "b140fe615df683e3fcc238c3fc4ab9a98a139fa3a2aa7d85019c309ae15cbf9d",
+    "cmake/qnx.cmake": "49ed277d7966bae150646d15ee0ee82cc800b791d9a02f35f9a024efc13dadff",
+    "core/benchmark.c": "bb316b39a64610f3c8c1ccca3368863488e82d7260a692b0b8349513050a6524",
+    "core/include/syncscan/protocol.h": "d9f4150fd737450afdf040eb84794c58fd155928a650d709957d9926d08a9daa",
+    "core/include/syncscan/safety.h": "c2fecbcfb9d92d70ba8aae95edc7817428d8c6a88a1c8b9ca34d5acad019bfe1",
+    "core/include/syncscan/transport.h": "4cc9f4ddb2a3914150761dee59d95bcfadfbc17512eccfa1263c7a31c1565357",
+    "core/src/protocol.c": "d7ff8f3747e160af5fccd49254bb1d772b895e2b512f290c5bbde2850b7d0845",
+    "core/src/safety.c": "8351d554125c195826c5c60276dbbdc8f9ea1a9f472b8240bb55731f9324eb79",
+    "core/src/transport.c": "d8f85d61756e59b95161308a835f79f2dd3e83831884f7e5f165b0158fa2e4f4",
+    "core/tests/test_core.c": "448209fc3c024ea08c74dfc9e5f85f269a52305895bd723544e7af09ccaa05ee",
+    "core/tests/test_malformed.c": "b57cfd737d963915a192860bc8e2dfe8feabcc18477d7a385191f391ee7680dc",
+    "core/tests/test_transport.c": "51e9a6a95a18890847e96303503a35ea136ee5795c29c6f73c412494af7059ee",
+    "data/knowledge.json": "300a62c726cbf6181c36dec372670e715f9892957d062b173b2e02b60e193820",
+    "data/parity.json": "05c4f57d391f1f309e1a47cbdd61ca02046a3c600429227694c5dcfc23711dd5",
+    "discovery/SyncMyMod/autoinstall.sh": "d2a3fd3d844215127ce69e8f20c49426bdd3258e39a1494333a9e5a46591a0e0",
+    "docs/USB-GUIDE.md": "2cab70b43392fe42cf6057ea61e14978709308bf330a2f79495aa3ed49e8d41a",
+    "simulator/web/app.js": "628e96e9242a8cf2b0002d74bad5a92798799f68e410963a27bef0887e44b733",
+    "simulator/web/index.html": "f91f37cd3ac49c64ecaaf3b507cf094798f0ca3f04a792aa1bd35e8a69746b51",
+    "simulator/web/style.css": "c7d0abbcf9f2562fbd577b20e755a26576b75826d4da0cc7f8ad97eeba6067dd",
+    "tests/fixtures/receive-capture.json": "3fc78ea20d702567562398eb715d8fca1571ec764beac5bb399eb59822fa1897",
+    "tests/test_asbuilt.py": "76ba01f0ff93e2bb15c205d3b7ca5b78f2a9999db4136fabadb06082dbfee35f",
+    "tests/test_capture.py": "68ed2a4b8515924f6cefed4c104ecc74870a0a7fde00bf40f075460a84794a07",
+    "tests/test_discovery.py": "76ab7954c83bfbb4ef490f6ae5ccea4467a3c44407382e4cc1affea3297dcd19",
+    "tests/test_knowledge.py": "71b6a62c470040281e7bd4215e6a3b78f64d6d8c548a765e4dab0377d09f8c12",
+    "tests/test_model.py": "89c7744a4084f6face996db154dee4aafbfbc03c2b2b3121d688d40f695d20aa",
+    "tests/test_server.py": "f27f129c7ac1f29f67016e69852ba49bfc736b3e495f64119f79b5841792e016",
+    "tests/ui.cjs": "b2dc758476fcd0935af65ec6f9f3f54aeac1de7211e972874cb54df1d6289af8",
+    "tools/benchmark.py": "99512dff089c9188be899c94788a0dc159307a059e48595bdd26fd27d7844481",
+    "tools/check.sh": "4f9fc5b51c7fecc0acdff19561243cb4c3b8b511aec2ef404255211a362b2740",
+    "tools/feature_inventory.py": "92e24c08776654ea37a48c2ad9eb698133e4a69dbf90cc0b627033ed61c54de8",
+    "tools/qualify.py": "0abcc2456d137b6e6f37006b661f0cedbe5dc60c526bf1cc07b0793f26cff3cc",
+    "tools/syncscan.py": "c47cf0b8fe1757614c49f01f40f939600a4168cdeb90d16120ef6483dc518469",
+    "tools/syncscan/__init__.py": "3e16ce734f608bde12a9d40f876753a33613a48c55dc93e5230e2632d69e577f",
+    "tools/syncscan/asbuilt.py": "341024c916c2e280f3632c4a99dd22fe8bb8bfcb5fc8d8ad82bb91720e419e08",
+    "tools/syncscan/capture.py": "a39fb6b3b1c02f232e4104b117aaf1721ea7529a032f3e13adbd2336156ef924",
+    "tools/syncscan/discovery.py": "8b109b44d3113f89a9c93fb4c632b9a8d672c4f8fba79c7f56a4a6e680ff72fa",
+    "tools/syncscan/emulation.py": "0bd243d9a163eb3e76c8330784a284ce43b9ade6e9980af9c19c41576328a614",
+    "tools/syncscan/integrity.py": "1f27f67d398c3c1e4e5230263d8d444eaef14dfb38ebe38114950a7b7d019d05",
+    "tools/syncscan/model.py": "25b894f5ec4359fd04d6f4ae466411db9f2af3f91a64467a5c4efd5406d00b94",
+    "tools/syncscan/native.py": "d5a44d90ae1ac54cfd9d07429bc154238fa465efff329f9d00f3e7f91e7cdf36",
+    "tools/syncscan/package.py": "2073c52b9b1f6cb0ce311c2e0fbb9185206d971e672b4a5fda65d06d7d0b70fd",
+    "tools/syncscan/server.py": "5c3457354a81efc33a4a06da422fb9b04b7221d51c46278fc5db37ead596bd20"
+  },
+  "sources_unchanged_during_checks": true,
+  "target_binary_executed": false
+}
