@@ -1,4 +1,4 @@
-# SyncScan Manager — turnkey companion, 0.3.1
+# SyncScan Manager — turnkey companion, 0.4.0
 
 ## Product and scope
 
@@ -21,7 +21,7 @@ inventory. Companion implementation is not full SyncScan vehicle completion.
 | USB monitoring | Native Disk Arbitration, debounced mount/unmount/property events; optional SMAppService login helper; no permanent polling | Real removable USB permission and device diversity |
 | USB preparation | Identity-bound one-use plan, FAT32 reuse, single exact-drive erase confirmation, native administrator dialog, MBR/FAT32 format, staged copy, hashes, flush, safe eject | Real Owner drive formatting is intentionally not performed in development |
 | Result protection | Refuses overwrite of unknown mod; refuses erasure of unarchived or invalid results; retains earlier own packages under USB history | Corrupt/incomplete archives require review before drive reuse |
-| Discovery | New schema-2 envelope, IDs, 18 bounded probes, 15 measured activity stages; legacy schema-1 importer preserved | Actual APIM/QNX execution and storage behavior |
+| Discovery | New schema-2 envelope, IDs, 21 bounded probes, 18 measured activity stages; legacy schema-1 importer preserved | Actual APIM/QNX execution and storage behavior |
 | Screen feedback | Existing instutility RAM status surface, popup final dialog, RAM-only completion notifier after both shells exit | Physical graphics/daemon behavior, persistence and factory UI coexistence |
 | Automatic import | Checksums/schema limits, no-follow snapshots, content-addressed archives, trusted profile association, duplicate detection, incomplete-data quarantine, restart handoff recovery | No authentic hardware attestation is claimed |
 | Development continuation | Application Support and repository var/manager JSON checkpoints; one explicit supported codex exec action with confirmation | No undocumented active-session injection or unattended new agent |
@@ -149,3 +149,15 @@ retain their meanings. `manager/Icon.swift` renders both app icons and the nativ
 PNG directly from the vector, with distinct Manager/simulator background colors.
 The reference bitmap stays only in ignored local QA storage and is not packaged.
 Branding does not restrict the vehicle-agnostic engine to an F-150.
+
+## Storage and recovery lifecycle
+
+Native **Storage & Recovery** shows imported per-partition before/after facts,
+release budgets, optimization recommendations, searchable transaction archives
+and audio interface limitations. Missing facts remain unavailable. Discovery asks
+for explicit own-scratch housekeeping authorization; no internal deletion is
+qualified. **Prepare Rescue Audit USB** uses the same exact-device guards, copy/
+verify/flush/eject coordinator and result protection. Its independent package
+records restoration-unavailable evidence only. Actual emergency APIM recovery
+is blocked pending independent execution, trusted baseline and target adapter
+qualification. See STORAGE-RECOVERY.md and STORAGE-RESEARCH.md.

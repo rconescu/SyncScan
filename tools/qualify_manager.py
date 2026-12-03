@@ -57,7 +57,7 @@ def main():
                 raise ValueError("Packaged products do not share application behavior")
             checks.append({"check": "installed-portable-products-share-engine", "resources": str(product_resources), "exit_code": 0})
         with tempfile.TemporaryDirectory(prefix="syncscan-bundled-worker-") as temporary:
-            for action in ("state", "verify", "refresh"):
+            for action in ("state", "verify", "refresh", "assurance-report"):
                 result = subprocess.run(worker + ["--home", temporary], input=json.dumps({"action": action}), text=True, capture_output=True, check=True, timeout=60)
                 response = json.loads(result.stdout)
                 if response.get("ok") is not True:
@@ -65,6 +65,10 @@ def main():
                 if action == "verify" and (response["result"]["architecture"] != "arm64" or response["result"]["native_decode"] != 1726):
                     raise ValueError("Bundled architecture/native decoder check failed")
                 checks.append({"check": "installed-worker-" + action, "exit_code": 0, "result": response["result"] if action == "verify" else "isolated state and JSON lifecycle passed"})
+        for name in ("SyncScan Manager.app","SYNC 3 Simulator.app"):
+            budget=json.loads((ROOT/"dist"/(name+".budget.json")).read_text())
+            if budget["apparent_installed_bytes"]>budget["ceiling_bytes"]:raise ValueError("Native bundle storage regression")
+            checks.append({"check":"native-bundle-storage-budget","exit_code":0,"measurement":budget})
         agent = app / "Contents/Library/LoginItems/SyncScan Import Agent.app/Contents/MacOS/SyncScanAgent"
         process = subprocess.Popen([str(agent)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         try:

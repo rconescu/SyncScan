@@ -370,3 +370,27 @@ Allowed states: not researched, documented, implemented, simulator validated, ha
 | S16-014 | Performance tests. | not researched | No capability claim. |
 | S16-015 | Memory and resource utilization tests. | not researched | No capability claim. |
 | S16-016 | Regression tests. | not researched | No capability claim. |
+## Storage, recovery, driving and Radio Enhancements directive
+
+| ID | Feature | State | Scope / limitation |
+|---|---|---|---|
+| R24-001 | Per-partition storage inventory, budgets and growth protection | simulator validated | Measured host/fixture policy; physical reserves unknown |
+| R24-002 | Discovery storage preflight before comprehensive metadata | simulator validated | USB/RAM-only, zero internal cleanup; APIM execution unqualified |
+| R24-003 | Bounded USB-first output, disconnect/session protection and completion | simulator validated | Collector fixtures qualify byte/time/identity bounds; real filesystem behavior pending |
+| R24-004 | Targeted factory log and crash cleanup | blocked | No platform-qualified exact deletion rules; private logs never archived |
+| R24-005 | Gracenote removal and restoration | documented | Recommendation only; actual installed/recoverable capacity and restore path unknown |
+| R24-006 | Northeastern/New England map reduction | documented | Candidate NA package set; exact state coverage/license/non-reformat path unqualified |
+| R24-007 | Voice and optional package optimization | documented | Preserve languages/accessibility and factory resources; no executable removal |
+| R24-008 | Central durable change transactions and integrity history | simulator validated | Native journal-before-dispatch with fsync/HMAC host adapter; QNX adapter unqualified |
+| R24-009 | Scoped Undo to actual previous state and conflict detection | simulator validated | Configuration and conditional audio fixtures only; not factory restoration |
+| R24-010 | Change History and Recovery native Manager interface | implemented | Native reports and search/module/type/status filters; physical records absent |
+| R24-011 | Recovery-first version activation and independent rollback | simulator validated | Private host version-pointer fixture with healthy baseline, authentication and idempotency |
+| R24-012 | SyncScan Rescue USB creation, validation and automatic import | simulator validated | Non-mutating audit media only; physical recovery executor absent |
+| R24-013 | Independent APIM startup/application/configuration restoration | blocked | Requires exact target, known-good baseline, authenticated executor and independent physical path |
+| R24-014 | Verified fresh Park, speed and factory-priority lockout | simulator validated | Shared native/backend checks; no trusted physical signal sources yet |
+| R24-015 | Automatic Drive dashboard and Reverse/factory display handoff | simulator validated | Shared view-model and simulator rendering; real factory UI arbitration absent |
+| R24-016 | Passive bounded warning notification and dismiss-only driving tap | simulator validated | Observed fixture warnings separate from DTCs; physical signal definitions unqualified |
+| R24-017 | Radio Enhancements sixth primary functional area | implemented | Portable view-model plus simulator interface; native QNX renderer remains discovery gated |
+| R24-018 | Capability-driven graphic and parametric EQ, presets and previous settings | simulator validated | Three/five-band USB-only fixtures; actual APIM/ACM/DSP/source routes unqualified |
+| R24-019 | All-source advanced audio and factory EQ/reset controls | blocked | No authorized matching programmable API or physical baseline established |
+| R24-020 | Bounded native/runtime logs and resource/size regressions | simulator validated | Accelerated 12-hour host native probe and bounds; physical long-duration validation pending |

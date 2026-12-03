@@ -6,7 +6,7 @@ enum ss_operation { SS_READ=0, SS_CONFIG=1, SS_SERVICE=2, SS_CLEAR_DTC=3, SS_FIR
 enum ss_guard {
     SS_OK=0, SS_NOT_CONNECTED, SS_UNQUALIFIED, SS_AUTHORIZATION,
     SS_IDENTITY, SS_APPLICABILITY, SS_VOLTAGE, SS_STATIONARY,
-    SS_IGNITION, SS_BACKUP, SS_UNSTABLE, SS_UNSUPPORTED
+    SS_IGNITION, SS_BACKUP, SS_UNSTABLE, SS_UNSUPPORTED, SS_MOTION_LOCKED, SS_STORAGE_BLOCKED
 };
 int ss_safety_check(int mode, int operation, int authorized, int identity,
                     int firmware_matches, double voltage, int stationary,

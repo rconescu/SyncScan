@@ -12,6 +12,8 @@ def render():
     data = json.loads((ROOT / "data/parity.json").read_text())
     if hashlib.sha256((ROOT / data["source"]).read_bytes()).hexdigest() != data["source_sha256"]:
         raise ValueError("Master directive changed: reconcile inventory first")
+    for source in data.get("additional_sources",[]):
+        if hashlib.sha256((ROOT/source["path"]).read_bytes()).hexdigest()!=source["sha256"]:raise ValueError("Additional directive specification changed; reconcile inventory")
     seen = set()
     lines = ["# Product and FORScan parity inventory", "", data["note"], "",
              "Canonical data: `data/parity.json`. Regenerate with `python3 tools/feature_inventory.py`.",

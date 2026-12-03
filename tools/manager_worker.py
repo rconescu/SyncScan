@@ -39,7 +39,7 @@ def main():
             raise ValueError("Missing device authorization plan")
         import time
         plan = json.loads(row["body"])
-        if not plan["needs_format"] or time.time() > plan["expires"]:
+        if plan.get("housekeeping_authorized") is not True or not plan["needs_format"] or time.time() > plan["expires"]:
             raise ValueError("Formatting authorization is unavailable or expired")
         manager = Manager.__new__(Manager)
         manager.home = args.home
@@ -82,10 +82,14 @@ def main():
         elif action == "refresh":
             imported = manager.auto_import()
             result = {"state": manager.state(), "detected_imports": imported}
-        elif action == "plan" and set(request) == {"action", "device", "profile"}:
-            result = manager.plan(request["device"], request["profile"])
-        elif action == "prepare" and set(request) == {"action", "plan", "erase_authorized", "already_formatted"}:
-            result = manager.prepare(request["plan"], request["erase_authorized"], request["already_formatted"])
+        elif action == "plan" and set(request) in ({"action", "device", "profile","housekeeping_authorized"},{"action","device","profile","housekeeping_authorized","kind"}):
+            result = manager.plan(request["device"], request["profile"],request["housekeeping_authorized"],request.get("kind","discovery"))
+        elif action == "prepare" and set(request) == {"action", "plan", "erase_authorized", "already_formatted", "housekeeping_authorized"}:
+            result = manager.prepare(request["plan"], request["erase_authorized"], request["already_formatted"],request["housekeeping_authorized"])
+        elif action == "assurance-report" and set(request)=={"action"}:
+            result=manager.assurance_report()
+        elif action == "rescue-plan" and set(request)=={"action","profile"}:
+            result=manager.rescue_plan(request["profile"])
         elif action == "profile" and set(request) == {"action", "name", "model"}:
             result = manager.save_profile(request["name"], request["model"])
         elif action == "build-products" and set(request) == {"action"}:

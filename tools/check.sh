@@ -8,8 +8,11 @@ sh -n discovery/SyncMyMod/autoinstall.sh
 sh -n discovery/manager/SyncMyMod/autoinstall.sh
 sh -n discovery/manager/SyncMyMod/finish.sh
 sh -n discovery/manager/collector.template.sh
+sh -n discovery/manager/storage-preflight.sh
 python3 -m unittest discover -s tests -v
 node --check simulator/web/app.js
 python3 tools/feature_inventory.py --check
 python3 tools/syncscan.py package
 python3 tools/syncscan.py emulation
+
+python3 tools/resource_budget.py

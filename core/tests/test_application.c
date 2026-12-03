@@ -3,6 +3,10 @@
 #include <string.h>
 #include "virtual_vehicle.h"
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"%s:%d: %s\n",__FILE__,__LINE__,#x); return 1; } } while(0)
+static int durable_fixture(void *c, int stage, const int *before, const int *after, size_t n, unsigned mask, unsigned revision) {
+    (void)c;(void)stage;(void)before;(void)after;(void)n;(void)mask;(void)revision;
+    return 1; /* Unit fixture only; production host adapter fsyncs an integrity journal. */
+}
 int main(void) {
     ss_app *a, *physical; char snapshot[16384], tiny[2]; uint64_t token;
     int values[3]={0,0,20}, scenario;
@@ -18,7 +22,7 @@ int main(void) {
     CHECK(answered==4 && answer[1]==66 && route.network_exchanges[3]==1);
     request[1]=12;
     CHECK(ss_virtual_exchange(&route,request,2,answer,sizeof(answer),&answered)==SS_ERROR);
-    a=ss_app_create(SS_SIMULATED,"sim-f150-2016"); CHECK(a);
+    a=ss_app_create(SS_SIMULATED,"sim-f150-2016"); CHECK(a); ss_app_journal(a,durable_fixture,NULL);
     CHECK(ss_app_size()<32768);
     CHECK(ss_app_snapshot(a,snapshot,sizeof(snapshot))>0);
     CHECK(strstr(snapshot,"\"rpm\":780.000000"));

@@ -14,6 +14,7 @@ from .native import Native
 from .package import ROOT
 from .dashboard import validate_layouts
 from .application import Application
+from .assurance_simulation import AssuranceSimulation
 
 KNOWLEDGE = read_json(ROOT / "data/knowledge.json")
 if (KNOWLEDGE.get("schema_version") != 1 or KNOWLEDGE.get("kind") != "authored-simulation-knowledge"
@@ -21,7 +22,7 @@ if (KNOWLEDGE.get("schema_version") != 1 or KNOWLEDGE.get("kind") != "authored-s
     raise ValueError("Only authored simulation knowledge is accepted by this simulator")
 
 SCENARIOS = ("parked", "driving", "low-voltage", "ignition-off", "disconnect",
-             "timeout", "malformed", "interrupted-write", "readback-mismatch")
+             "timeout", "malformed", "interrupted-write", "readback-mismatch", "reverse", "unknown-gear", "stale-gear", "contradictory-gear", "factory-call")
 MODULES = KNOWLEDGE["modules"]
 DEFAULT_CONFIG = KNOWLEDGE["configuration_defaults"]
 DEFINITIONS = KNOWLEDGE["configuration_definitions"]
@@ -35,7 +36,7 @@ def digest(value):
 class Simulator:
     def __init__(self, storage=None, target_context=None):
         self.native = Native()
-        self.application = Application()
+        self.application = Application(storage=Path(str(storage)+".assurance") if storage else None)
         self.native_tokens = {}
         self.target_context = copy.deepcopy(target_context)
         self.storage = Path(storage) if storage else None
@@ -47,6 +48,7 @@ class Simulator:
         self.revision = 0
         self.backups = []
         self.journal = []
+        self.audio_presets = {}
         self.pending = {}
         self.trace = []
         self.layouts = validate_layouts([{"name": "Overview", "pids": ["rpm", "speed", "coolant", "voltage"]}])
@@ -59,6 +61,9 @@ class Simulator:
             self.backups = saved["backups"]
             self.journal = saved["journal"]
             self.layouts = self._validate_layouts(saved["layouts"])
+            presets=saved.get("audio_presets",{})
+            if not isinstance(presets,dict) or len(presets)>8:raise ValueError("Preset capacity exceeded")
+            self.audio_presets=presets
             self.profile_id = saved.get("profile_id", KNOWLEDGE["profiles"][0]["id"])
             profile = next((p for p in KNOWLEDGE["profiles"] if p["id"] == self.profile_id), None)
             if profile is None:
@@ -71,6 +76,13 @@ class Simulator:
             self.application.restore(self.config, self.revision, any(tx["status"] in ("unknown", "sent", "verification-failed") for tx in self.journal))
             self._persist()
         self._sync_application()
+        self.assurance = AssuranceSimulation(self.application,storage)
+
+    def close(self):
+        if getattr(self,"assurance",None):self.assurance.close()
+        if getattr(self,"application",None):self.application.close()
+
+    def __del__(self):self.close()
 
     def _sync_application(self):
         snapshot = self.application.snapshot()
@@ -101,7 +113,7 @@ class Simulator:
         if self.storage:
             atomic_json(self.storage, {"schema_version": 1, "kind": "simulation-state",
                 "config": self.config, "revision": self.revision, "backups": self.backups,
-                "journal": self.journal, "layouts": self.layouts, "profile_id": self.profile_id})
+                "journal": self.journal, "audio_presets":self.audio_presets, "layouts": self.layouts, "profile_id": self.profile_id})
 
     def set_profile(self, profile_id):
         profile = next((p for p in KNOWLEDGE["profiles"] if p["id"] == profile_id), None)
@@ -124,6 +136,9 @@ class Simulator:
         return self.application.snapshot()["conditions"]
 
     def _guard(self, backup=True):
+        if any(tx['status'] in ('sent','unknown','verification-failed') for tx in self.journal):
+            raise ValueError('An earlier transaction needs read-back reconciliation; it will not be retried')
+        self.application.require('configuration')
         conditions = self.conditions()
         code, message = self.native.guard(**conditions, authorized=True, backup=backup)
         if code:
@@ -147,6 +162,7 @@ class Simulator:
         self.trace.append(event)
 
     def reset_recording(self):
+        if any(r['state'] in ('executing','verifying','indeterminate','recovering') for r in self.application.ledger.records):raise ValueError('Reconcile or recover unresolved transactions before resetting a timeline')
         self.application.reset_timeline()
         self._sync_application()
         self.trace = []
@@ -241,8 +257,7 @@ class Simulator:
         return validate_layouts(layouts)
 
     def save_layouts(self, layouts):
-        if not self.conditions()["stationary"]:
-            raise ValueError("Park before editing a dashboard")
+        self.application.require('layout')
         self.layouts = self._validate_layouts(layouts)
         self._persist()
         return self.layouts
@@ -259,6 +274,8 @@ class Simulator:
             raise ValueError("Replay event limit exceeded")
         # Validate on an isolated instance before touching this simulator.
         isolated = Simulator()
+        isolated.set_profile(self.profile_id)
+        isolated.application.restore(self.config,self.revision,any(tx["status"] in ("unknown", "sent", "verification-failed") for tx in self.journal))
         for event in events:
             if not isinstance(event, dict):
                 raise ValueError("Invalid replay event")
@@ -268,19 +285,23 @@ class Simulator:
                 isolated.step(event["count"])
             else:
                 raise ValueError("Replay contains a forbidden action")
-        self.application.close()
-        self.application = isolated.application
-        isolated.application = None
-        self.tick, self.scenario, self.trace = isolated.tick, isolated.scenario, isolated.trace
-        self.application.restore(self.config, self.revision, any(tx["status"] in ("unknown", "sent", "verification-failed") for tx in self.journal))
-        self.pending.clear()
-        self.native_tokens.clear()
+        if any(r['state'] in ('executing','verifying','indeterminate','recovering') for r in self.application.ledger.records):raise ValueError('Reconcile or recover before replay; history cannot be replaced')
+        self.application.reset_timeline();self.trace=[]
+        for event in events:
+            if event['event']=='scenario':self.set_scenario(event['name'])
+            else:self.step(event['count'])
+        self.pending.clear();self.native_tokens.clear()
         return self.state()
 
     def state(self):
         production = self.application.snapshot()
         conditions = self.conditions()
         sensor = self.sensors()
+        history=copy.deepcopy(self.application.ledger.records)
+        for row in history:
+            current=self.config if row['operation']=='configuration' else {'packed_controls':self.packed_audio()}
+            row['undo_available']=row['operation'] in ('configuration','audio-adjustment') and self.application.ledger.eligible(row,current,target=self.profile_id,firmware='SIM-1',dependencies={},conditional=row['operation']=='audio-adjustment')
+            row['undo_reason']='Restore scoped previous values after verified Park authorization' if row['undo_available'] else 'Intervening changes, target mismatch, uncertain state or unavailable recovery adapter'
         return {"schema_version": 1, "mode": "SIMULATED", "hardware_validated": False,
                 "target_context": copy.deepcopy(self.target_context),
                 "profile": self.profile, "identity": "SIMULATION ONLY · no real VIN", "transport": "Deterministic simulator",
@@ -291,7 +312,9 @@ class Simulator:
                 "definitions": [d for i, d in enumerate(DEFINITIONS) if production["configuration_mask"] & (1 << i)], "config": copy.deepcopy(self.config), "factory": DEFAULT_CONFIG,
                 "revision": self.revision, "backups": copy.deepcopy(self.backups), "journal": copy.deepcopy(self.journal),
                 "services": [{**s, "available": False, "reason": "Documented procedure, applicability and hardware validation required"} for s in SERVICES],
-                "layouts": copy.deepcopy(self.layouts), "editing_allowed": conditions["stationary"],
+                "layouts": copy.deepcopy(self.layouts), "editing_allowed": production['vehicle_state']['fresh_park'],
+                "change_history": history, "audio_presets": copy.deepcopy(self.audio_presets),
+                "assurance": self.assurance.report(),
                 "live_execution": False}
 
     def simulate_service(self, identifier, authorized):
@@ -299,3 +322,36 @@ class Simulator:
             raise ValueError("Authorize this synthetic procedure")
         self.application.service(identifier, authorized)
         return self.state()
+
+    def packed_audio(self):
+        audio=self.application.snapshot()['audio'];result=[]
+        for values in zip(audio['frequencies'],audio['gains'],audio['q']):result.extend(round(v*100) for v in values)
+        result.append(round(audio['preamp']*100));return result
+
+    def undo(self,identifier):
+        self.application.require('undo')
+        row=next((r for r in self.application.ledger.records if r['id']==identifier),None)
+        audio=bool(row and row['operation']=='audio-adjustment')
+        current={'packed_controls':self.packed_audio()} if audio else self.config
+        if row is None or row['operation'] not in ('configuration','audio-adjustment') or not self.application.ledger.eligible(row,current,target=self.profile_id,firmware='SIM-1',dependencies={},conditional=audio):raise ValueError('Undo conflicts with identity, firmware, current values or intervening changes')
+        if audio:
+            previous=row['before']['packed_controls'];bands=self.application.snapshot()['audio']['bands']
+            if len(previous)!=bands*3+1:raise ValueError('Audio hardware changed; recovery adapter cannot restore this record')
+            self.application.next_related=identifier
+            return self.application.audio_apply([v/100 for v in previous[:-1:3]],[v/100 for v in previous[1:-1:3]],[v/100 for v in previous[2:-1:3]],previous[-1]/100)
+        self.backup(); preview=self.prepare(row['before']);self.application.next_related=identifier
+        return self.commit(preview['token'],True)
+
+    def save_audio_preset(self,name):
+        self.application.require('audio')
+        if not isinstance(name,str) or not name.strip() or len(name)>32 or any(ord(c)<32 for c in name):raise ValueError('Enter a short preset name')
+        audio=self.application.snapshot()['audio']
+        if not audio['qualified_fixture'] or (name not in self.audio_presets and len(self.audio_presets)>=8):raise ValueError('Qualified fixture and available preset capacity required')
+        self.audio_presets[name]={'profile':self.profile_id,'settings':audio};self._persist();return self.state()
+
+    def apply_audio_preset(self,name):
+        preset=self.audio_presets.get(name)
+        if preset is None or preset['profile']!=self.profile_id:raise ValueError('Preset vehicle mismatch')
+        settings=preset['settings']
+        if settings['bands']!=self.application.snapshot()['audio']['bands']:raise ValueError('Audio hardware capability mismatch')
+        self.application.audio_apply(settings['frequencies'],settings['gains'],settings['q'],settings['preamp']);return self.state()

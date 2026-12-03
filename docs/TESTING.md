@@ -125,3 +125,16 @@ capabilities. Swift tests preserve bundle integrity and disposable-disk event
 coverage. `qualify_manager.py` builds/installs both GUI products, checks signatures,
 final signed product hashes, isolated workers and packaged engine equivalence.
 Native visual launch verification is recorded separately from those backend checks.
+
+## Storage/recovery/driving campaign
+
+`test_assurance.py`, `test_manager_assurance.py`, `test_discovery_storage.py` and
+`core/tests/test_assurance.c` add direct native/backend motion lockout, bounded
+partition arithmetic, durable journal failures/corruption/capacity, scoped Undo
+conflicts, cleanup protection/interruption, repeated/restarted authenticated
+recovery, unhealthy baselines, USB provenance, audio limits and warning dismissal.
+Swift DiagnosticLog tests cover bounded growth/rotation and symlink protection.
+Browser tests exercise all six menus, shared audio/history and isolated storage/
+recovery, Drive dashboard and Reverse factory-priority handoff. The standard
+check also runs the accelerated 12-hour native resource probe. Qualification
+receipts distinguish host simulation from every unavailable physical adapter.

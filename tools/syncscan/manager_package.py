@@ -11,15 +11,40 @@ def payload(profile, collection=None, package=None):
     package = str(uuid.UUID(package)) if package else str(uuid.uuid4())
     legacy = (ROOT / "discovery/SyncMyMod/autoinstall.sh").read_text()
     probe = legacy.split("probe() {", 1)[1].split("\nprobe os uname -s", 1)[0]
-    collector = (ROOT / "discovery/manager/collector.template.sh").read_text().replace("@PROBE_FUNCTION@", "probe() {" + probe)
+    probe = probe.replace("131072", "32768").replace("    name=$1", "    check_budget || exit 74\n    name=$1")
+    probe = probe.replace("    # No filenames", "    check_budget || exit 74\n    # No filenames")
+    probe = probe.replace("    # At the exact", "    output_bytes=$((output_bytes + $2))\n    # At the exact")
+    probe = probe.replace(") | head -c 32768", ") | storage_stream \"$name\" | head -c 32768")
+    probe = probe.replace('kill -TERM "$sleeper" 2>/dev/null || :; exit 0', 'kill -TERM "$sleeper" 2>/dev/null || :; [ -z "$sleeper" ] || wait "$sleeper" 2>/dev/null || :; exit 0')
+    probe = "run_probe() {" + probe
+    wrapper = """
+probe() {
+    case "$1" in
+        storage|storage_usb|storage_mounts|storage_after|os|release|version|architecture) ;;
+        *) if [ "${comprehensive:-true}" = false ]; then
+            check_budget || exit 74
+            printf 'Skipped: private RAM capacity not established; metadata-only limited pass.\\n' > "$OUT/probes/$1.txt"
+            set -- "$1" $(cksum "$OUT/probes/$1.txt")
+            printf '%s\\t75\\t%s\\t%s\\tprobes/%s.txt\\n' "$1" "$3" "$2" "$1" >> "$OUT/index.tsv"
+            return
+        fi ;;
+    esac
+    run_probe "$@"
+}
+"""
+    collector = (ROOT / "discovery/manager/collector.template.sh").read_text().replace("@PROBE_FUNCTION@", probe + wrapper).replace("@STORAGE_FUNCTIONS@", (ROOT / "discovery/manager/storage-preflight.sh").read_text())
     folder = ROOT / "discovery/manager/SyncMyMod"
     files = {"DONTINDX.MSA": b"", "SyncMyMod/autoinstall.sh": (folder / "autoinstall.sh").read_bytes(),
              "SyncMyMod/collector.sh": collector.encode(), "SyncMyMod/finish.sh": (folder / "finish.sh").read_bytes(),
              "SyncMyMod/profile.id": (profile + "\n").encode(), "SyncMyMod/collection.id": (collection + "\n").encode(),
              "SyncMyMod/package.id": (package + "\n").encode()}
-    manifest = {"schema_version": 2, "kind": "syncscan-discovery-package", "version": "0.2.0",
+    ram_staging_bytes = len(files["SyncMyMod/collector.sh"]) + len(files["SyncMyMod/finish.sh"]) + 8192
+    if ram_staging_bytes > 65536:
+        raise ValueError("Discovery private RAM staging exceeds its qualified file budget")
+    manifest = {"schema_version": 2, "kind": "syncscan-discovery-package", "version": "0.4.0",
                 "profile_id": profile, "collection_id": collection, "package_id": package,
                 "pass": "system-and-interface-metadata", "hardware_validated": False,
+                "storage_policy": {"safe_housekeeping_authorized": True, "internal_deletion_rules": [], "internal_cleanup": "skipped: no platform-qualified rules", "usb_reserve_kib": 2048, "max_output_bytes": 1048576, "max_file_bytes": 32768, "max_seconds": 180, "private_ram_limit_bytes": 65536, "ram_staging_budget_bytes": ram_staging_bytes},
                 "feedback_qualification": "documented; physical qualification pending",
                 "prerequisites": ["existing FMods Installer", "FMods Tools native notification utilities"],
                 "files": {name: hashlib.sha256(raw).hexdigest() for name, raw in files.items()}}

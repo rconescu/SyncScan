@@ -6,7 +6,11 @@ struct ContentView: View {
     @EnvironmentObject var model: ManagerModel
     @State private var newName = ""
     @State private var newModel = ""
-    private let sections = [("Home", "house"), ("USB Preparation", "externaldrive"), ("Vehicles", "car.2"), ("Emulator", "display"), ("Installation", "square.and.arrow.down"), ("Updates", "arrow.triangle.2.circlepath"), ("Backups", "externaldrive.badge.timemachine"), ("Reports", "doc.text.magnifyingglass"), ("Activity", "clock"), ("Settings", "gearshape")]
+    @State private var changeSearch = ""
+    @State private var changeModule = "All modules"
+    @State private var changeOperation = "All operations"
+    @State private var changeState = "All outcomes"
+    private let sections = [("Home", "house"), ("USB Preparation", "externaldrive"), ("Vehicles", "car.2"), ("Emulator", "display"), ("Installation", "square.and.arrow.down"), ("Updates", "arrow.triangle.2.circlepath"), ("Backups", "externaldrive.badge.timemachine"), ("Storage & Recovery", "internaldrive"), ("Reports", "doc.text.magnifyingglass"), ("Activity", "clock"), ("Settings", "gearshape")]
     var body: some View {
         NavigationSplitView {
             VStack(alignment: .leading, spacing: 22) {
@@ -14,7 +18,7 @@ struct ContentView: View {
                 List(selection: Binding<String?>(get: { model.section }, set: { if let value = $0 { model.section = value } })) {
                     ForEach(sections, id: \.0) { item in Label { Text(item.0) } icon: { if item.0 == "Vehicles" { truckMark.resizable().scaledToFit().frame(width: 20, height: 20) } else { Image(systemName: item.1) } }.tag(item.0).padding(.vertical, 4) }
                 }.listStyle(.sidebar)
-                VStack(alignment: .leading, spacing: 5) { Label("Your data stays on this Mac", systemImage: "lock.shield").font(.caption); Text("Discovery and simulation · v0.3.1").font(.caption2).foregroundStyle(.secondary) }.padding(18)
+                VStack(alignment: .leading, spacing: 5) { Label("Your data stays on this Mac", systemImage: "lock.shield").font(.caption); Text("Discovery and simulation · v0.4.0").font(.caption2).foregroundStyle(.secondary) }.padding(18)
             }.navigationSplitViewColumnWidth(min: 200, ideal: 218, max: 260)
         } detail: {
             VStack(spacing: 0) {
@@ -55,6 +59,7 @@ struct ContentView: View {
         case "Updates": updates
         case "Backups": backups
         case "Reports": reports
+        case "Storage & Recovery": storageAndRecovery
         case "Activity": activity
         default: settings
         }
@@ -69,9 +74,10 @@ struct ContentView: View {
             heading("Your garage. A clearer view.", "Prepare a USB, discover your SYNC system, and bring the results straight back here.")
             HStack(spacing: 20) {
                 card("Discover your SYNC", symbol: "externaldrive.badge.plus") { Text("Insert a spare USB drive. Manager chooses the discovery package, protects earlier results, verifies every file and safely ejects it.").foregroundStyle(.secondary); Button("Prepare Discovery USB") { model.section = "USB Preparation" }.buttonStyle(.borderedProminent).tint(.teal).controlSize(.large) }
-                card("Explore the touchscreen", symbol: "display") { Text("Try Home, Configuration, Services, Diagnostics and customizable Gauges with a simulated vehicle.").foregroundStyle(.secondary); Button("Launch Simulator") { model.launchSimulator() }.controlSize(.large) }
+                card("Explore the touchscreen", symbol: "display") { Text("Try Configuration, Services, Diagnostics, Gauges and Radio Enhancements with a simulated vehicle.").foregroundStyle(.secondary); Button("Launch Simulator") { model.launchSimulator() }.controlSize(.large) }
             }
             card("At a glance", symbol: "checkmark.shield") { HStack { small("Vehicles", "\(model.profiles.count) profiles"); small("USB drives", "\(model.drives.count) connected"); small("Discovery", "\(model.imports.count) archived") }; Divider(); Label(model.components, systemImage: "shippingbox").font(.caption).foregroundStyle(.secondary) }
+            card("Change History and Recovery", symbol: "clock.arrow.circlepath") { Text("Review storage evidence, previous changes, recovery eligibility and radio capabilities in one place.").foregroundStyle(.secondary); Button("Open Storage & Recovery") { model.section = "Storage & Recovery" } }
             if let latest = model.imports.first { importCard(latest) }
             card("Qualification stays visible", symbol: "info.circle") { Text("The Mac workflow and simulator are locally tested. Native APIM access, original OBDLink MX communication and the SYNC notification path still need physical qualification. Simulator success never enables a vehicle operation.").font(.callout).foregroundStyle(.secondary) }
         }
@@ -87,6 +93,7 @@ struct ContentView: View {
                 card("Insert a spare USB drive", symbol: "externaldrive.badge.plus") { Text("Manager will show its name, capacity, filesystem and recommended action. Internal disks and disk images cannot be preparation targets.").foregroundStyle(.secondary) }
             }
             ForEach(Array(model.drives.enumerated()), id: \.offset) { _, drive in driveCard(drive) }
+            Text("Preparation asks you to authorize bounded cleanup of this collection's own USB and RAM scratch files. Internal storage cleanup is skipped until a specific procedure is qualified.").font(.caption).foregroundStyle(.secondary)
             Button(model.drive?["needs_format"] as? Bool == true ? "Erase and Prepare Discovery USB…" : "Prepare Discovery USB") { model.prepareUSB() }.buttonStyle(.borderedProminent).tint(.teal).controlSize(.large).disabled(model.busy || model.drive?["eligible"] as? Bool != true || model.selectedProfile.isEmpty)
             if let ready = model.ready {
                 card("Ready for the vehicle", symbol: "checkmark.circle.fill") { Text(ready["instructions"] as? String ?? "").fixedSize(horizontal: false, vertical: true); Label("The drive has been safely ejected", systemImage: "eject.fill").foregroundStyle(.teal) }
@@ -121,7 +128,7 @@ struct ContentView: View {
     private var emulator: some View {
         VStack(alignment: .leading, spacing: 22) {
             heading("Develop without the driveway.", "Application simulation, QNX runtime compatibility and APIM hardware emulation are separate environments.")
-            card("Application simulator", symbol: "display") { Text("Bundled and ready. Both reference profiles, failure scenarios, configuration backups, deterministic replay and the five touchscreen menus."); Button("Launch Simulator") { model.launchSimulator() }.buttonStyle(.borderedProminent).tint(.teal); Button("Open Standalone Simulator") { model.openStandaloneSimulator() }; Button("Replay Sensor Recording…") { model.chooseReplay() }; Text(model.simulatorStatus).font(.caption).foregroundStyle(.secondary) }
+            card("Application simulator", symbol: "display") { Text("Bundled and ready. Vehicle profiles, deterministic failure scenarios, configuration backups, recorded replay and the six touchscreen menus."); Button("Launch Simulator") { model.launchSimulator() }.buttonStyle(.borderedProminent).tint(.teal); Button("Open Standalone Simulator") { model.openStandaloneSimulator() }; Button("Replay Sensor Recording…") { model.chooseReplay() }; Text(model.simulatorStatus).font(.caption).foregroundStyle(.secondary) }
             card("Matching QNX runtime", symbol: "cpu") { Text("Manager records the discovered QNX version and architecture in the development handoff. A lawful matching compiler/runtime image is required before target binaries can run. No proprietary image is downloaded.").foregroundStyle(.secondary) }
             card("APIM hardware emulation", symbol: "memorychip") { Text("No Ford APIM board model is implemented. QEMU availability does not establish CIP/VIP, graphics, CAN or Bluetooth hardware fidelity.").foregroundStyle(.secondary); Button("Inspect Emulator Environments") { model.inspectEmulation() }.disabled(model.busy) }
         }
@@ -140,7 +147,7 @@ struct ContentView: View {
     private var updates: some View {
         VStack(alignment: .leading, spacing: 22) {
             heading("Maintain with confidence.", "Application maintenance never runs vehicle coding, module programming or service routines.")
-            card("SyncScan Manager 0.3.1", symbol: "shippingbox") { Text(model.components).foregroundStyle(.secondary); Button("Verify Bundled Components") { model.verifyComponents() }; Button("Repair / Apply Validated Local Build") { model.repairApplication() }; Text("Local builds are signature-checked before replacement. Vehicle application and definition updates remain gated by discovered target compatibility.").font(.caption).foregroundStyle(.secondary) }
+            card("SyncScan Manager 0.4.0", symbol: "shippingbox") { Text(model.components).foregroundStyle(.secondary); Button("Verify Bundled Components") { model.verifyComponents() }; Button("Repair / Apply Validated Local Build") { model.repairApplication() }; Text("Local builds are signature-checked before replacement. Vehicle application and definition updates remain gated by discovered target compatibility.").font(.caption).foregroundStyle(.secondary) }
             card("Deployment history", symbol: "clock.arrow.circlepath") { if model.preparations.isEmpty { Text("No USB preparations yet").foregroundStyle(.secondary) }; ForEach(model.preparations.indices, id: \.self) { i in let p = model.preparations[i]; HStack { Text("Discovery"); Spacer(); Text(p["state"] as? String ?? "Unknown").foregroundStyle(.secondary); Text(p["created"] as? String ?? "").font(.caption2) } } }
         }
     }
@@ -181,6 +188,126 @@ struct ContentView: View {
             ForEach(model.history.indices, id: \.self) { i in let event = model.history[i]; card(event["title"] as? String ?? "Activity", symbol: "clock") { Text(event["detail"] as? String ?? "").font(.callout); Text(event["created"] as? String ?? "").font(.caption2).foregroundStyle(.secondary) } }
         }
     }
+    private var storageAndRecovery: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            heading("Protect space. Preserve the way back.", "Storage evidence, change history and recovery plans stay distinct from physical qualification.")
+            HStack {
+                Button("Inspect Storage and Recovery") { model.inspectStorageAndRecovery() }.buttonStyle(.borderedProminent).tint(.teal).disabled(model.busy)
+                if !model.assuranceReport.isEmpty { Button("Advanced Report") { model.showAssuranceDetail(model.assuranceReport) } }
+            }
+            storageInventory
+            card("Storage safeguards and release budget", symbol: "checkmark.shield") {
+                Text("Each partition needs its own qualified reserve. Installation planning includes extraction, replacement, recovery, journal and peak simultaneous use. Unknown layouts cannot authorize target writes.").foregroundStyle(.secondary)
+                reportFacts(model.assuranceReport["policy"] as? [String: Any] ?? [:])
+                reportFacts(model.assuranceReport["budgets"] as? [String: Any] ?? [:])
+            }
+            optimizationRecommendations
+            changeHistory
+            recoveryPlanning
+            card("Audio hardware and Radio Enhancements", symbol: "slider.horizontal.3") {
+                Text("Factory preset selection and adjustable equalization are separate capabilities. Controls need matching amplifier, source, gain limits and a qualified restore path. Advanced adjustment stays locked outside verified Park.").foregroundStyle(.secondary)
+                reportFacts(model.assuranceReport["audio"] as? [String: Any] ?? [:])
+                if model.assuranceReport["audio"] == nil { Text("No measured audio hardware report is available yet.").font(.caption).foregroundStyle(.secondary) }
+            }
+        }
+    }
+    private var storageInventory: some View {
+        let storage = model.assuranceReport["storage"] as? [String: Any] ?? [:]
+        let partitions = storage["partitions"] as? [[String: Any]] ?? []
+        return card("Storage Manager", symbol: "internaldrive") {
+            if partitions.isEmpty { Text("No measured partition inventory is available yet. Return the revised discovery USB to inspect this vehicle's storage.").foregroundStyle(.secondary) }
+            ForEach(partitions.indices, id: \.self) { i in
+                let partition = partitions[i]
+                VStack(alignment: .leading, spacing: 7) {
+                    Text(partition["mount"] as? String ?? partition["path"] as? String ?? partition["name"] as? String ?? "Observed partition").font(.subheadline.bold())
+                    reportFacts(partition)
+                }
+                if i + 1 < partitions.count { Divider() }
+            }
+        }
+    }
+    private var optimizationRecommendations: some View {
+        let recommendations = model.assuranceReport["optimization"] as? [[String: Any]] ?? []
+        return card("Storage optimization", symbol: "list.bullet.clipboard") {
+            Text("Recommendations describe expected functionality and restoration requirements. Estimated savings are not measured recovered space. Factory packages are never removed automatically.").foregroundStyle(.secondary)
+            ForEach(recommendations.indices, id: \.self) { i in
+                let item = recommendations[i]
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(item["title"] as? String ?? "Recommendation").font(.subheadline.bold())
+                    Text(item["description"] as? String ?? "").font(.callout)
+                    Text(item["reason"] as? String ?? item["status"] as? String ?? "Awaiting qualification").font(.caption).foregroundStyle(.secondary)
+                    Button("Review Recommendation") { model.showAssuranceDetail(item) }
+                }
+                if i + 1 < recommendations.count { Divider() }
+            }
+            if recommendations.isEmpty { Text("Inspect storage and recovery to load the evidence-based catalog.").font(.caption).foregroundStyle(.secondary) }
+        }
+    }
+    private var changeHistory: some View {
+        let history = model.assuranceReport["history"] as? [[String: Any]] ?? []
+        let modules = Array(Set(history.compactMap { $0["module"] as? String })).sorted()
+        let operations = Array(Set(history.compactMap { $0["operation"] as? String })).sorted()
+        let outcomes = Array(Set(history.compactMap { $0["state"] as? String ?? $0["status"] as? String })).sorted()
+        let filtered = history.filter { event in
+            let module = event["module"] as? String ?? ""
+            let operation = event["operation"] as? String ?? ""
+            let outcome = event["state"] as? String ?? event["status"] as? String ?? ""
+            let text = [event["description"] as? String ?? "", module, operation, outcome].joined(separator: " ")
+            return (changeSearch.isEmpty || text.localizedCaseInsensitiveContains(changeSearch)) && (changeModule == "All modules" || module == changeModule) && (changeOperation == "All operations" || operation == changeOperation) && (changeState == "All outcomes" || outcome == changeState)
+        }
+        return card("Change History and Undo", symbol: "clock.arrow.circlepath") {
+            TextField("Search changes", text: $changeSearch)
+            HStack {
+                Picker("Module", selection: $changeModule) { Text("All modules").tag("All modules"); ForEach(modules, id: \.self) { Text($0).tag($0) } }
+                Picker("Operation", selection: $changeOperation) { Text("All operations").tag("All operations"); ForEach(operations, id: \.self) { Text($0).tag($0) } }
+                Picker("Outcome", selection: $changeState) { Text("All outcomes").tag("All outcomes"); ForEach(outcomes, id: \.self) { Text($0).tag($0) } }
+            }
+            if history.isEmpty { Text("No archived production transactions are available. Simulator history stays explicitly simulated. Undo restores a recorded previous state; factory restoration is a separate operation.").foregroundStyle(.secondary) }
+            ForEach(filtered.indices, id: \.self) { i in
+                let event = filtered[i]
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text(event["description"] as? String ?? event["operation"] as? String ?? "Recorded change").font(.subheadline.bold())
+                        Text("\(event["module"] as? String ?? "Target recorded in advanced view") · \(event["state"] as? String ?? event["status"] as? String ?? "Outcome unavailable")").font(.caption).foregroundStyle(.secondary)
+                        Text(event["timestamp"] as? String ?? event["created"] as? String ?? "Clock confidence recorded in transaction").font(.caption2).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button("Review Change and Recovery") { model.showAssuranceDetail(event) }
+                }
+            }
+            if !history.isEmpty && filtered.isEmpty { Text("No changes match these filters.").foregroundStyle(.secondary) }
+        }
+    }
+    private var recoveryPlanning: some View {
+        card("SyncScan Rescue", symbol: "lifepreserver") {
+            Text("Independent recovery must be qualified before radio installation or factory integration. The current rescue plan records compatibility and evidence requirements; it does not authorize physical restoration.").foregroundStyle(.secondary)
+            reportFacts(model.assuranceReport["recovery"] as? [String: Any] ?? [:])
+            Picker("Vehicle profile", selection: $model.selectedProfile) { ForEach(model.profiles.indices, id: \.self) { i in Text(model.profiles[i]["model"] as? String ?? "Vehicle").tag(model.profiles[i]["id"] as? String ?? "") } }.frame(maxWidth: 420)
+            Picker("USB drive", selection: $model.selectedDevice) { Text("Select external USB").tag(""); ForEach(model.drives.indices, id: \.self) { i in Text(model.drives[i]["name"] as? String ?? "USB").tag(model.drives[i]["device"] as? String ?? "") } }.frame(maxWidth: 420)
+            Button("Prepare Rescue Audit USB") { model.prepareUSB(kind: "rescue-audit") }.disabled(model.busy || model.selectedProfile.isEmpty || model.selectedDevice.isEmpty)
+            Button("Prepare SyncScan Rescue Plan") { model.prepareRescuePlan() }.disabled(model.busy || model.selectedProfile.isEmpty)
+            Text("USB recovery depends on QNX, USB services and the supported installer still running. It cannot repair failed eMMC, hardware or an unbootable operating system.").font(.caption).foregroundStyle(.secondary)
+        }
+    }
+    @ViewBuilder private func reportFacts(_ values: [String: Any]) -> some View {
+        let keys = values.keys.sorted().filter { values[$0] is String || values[$0] is NSNumber }
+        ForEach(keys, id: \.self) { key in
+            HStack(alignment: .firstTextBaseline) {
+                Text(key.replacingOccurrences(of: "_", with: " ").capitalized).font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                Text(reportValue(values[key], key: key)).font(.callout).multilineTextAlignment(.trailing).textSelection(.enabled)
+            }
+        }
+    }
+    private func reportValue(_ value: Any?, key: String) -> String {
+        if let number = value as? NSNumber {
+            if CFGetTypeID(number) == CFBooleanGetTypeID() { return number.boolValue ? "Yes" : "No" }
+            if key.contains("bytes") { return bytes(number) }
+            return number.stringValue
+        }
+        return value as? String ?? "Unavailable"
+    }
+
     private var settings: some View {
         VStack(alignment: .leading, spacing: 22) {
             heading("Ready when you are.", "Bundled components, optional background imports and precise troubleshooting.")

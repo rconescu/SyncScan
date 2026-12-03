@@ -10,7 +10,7 @@ Consolidation retains the working Manager, collectors, parsers and touchscreen U
 |---|---|---|
 | A: SyncScan Manager | `manager/Sources/SyncScanManager`, `ManagerShared`, `SyncScanAgent`; installed `/Applications/SyncScan Manager.app` | SwiftUI/AppKit native GUI, lifecycle, dialogs, Disk Arbitration events, SMAppService helper and typed worker orchestration. Bundled Python performs disk policy, SQLite state, packaging, ingestion, reports, XML and development handoff. No HTTP server for ordinary Manager use. |
 | B: SYNC 3 Simulator | `manager/Sources/SyncScanSimulator`, `apps/simulator/main.c`, `simulator/web`, `tools/syncscan/model.py`; native app and `syncscan_simulator` headless executable | Independent SwiftUI/WebKit shell, shared SimulatorSession lifecycle, bundled Python loopback presentation/storage and C99 production engine. Both integrated and standalone GUI use the same web assets, engine and host bridge. |
-| C: SyncScan | `apps/syncscan/main.c`, `core`, `platforms/portable`, `platforms/qnx`; `syncscan_app` | Portable C99 application entry point, five-menu view model, platform render/release contract and shared diagnostic/application engine. Host console/view-model skeleton is buildable now. QNX graphics/input and live providers are absent and unqualified. |
+| C: SyncScan | `apps/syncscan/main.c`, `core`, `platforms/portable`, `platforms/qnx`; `syncscan_app` | Portable C99 application entry point, six-menu view model, platform render/release contract and shared diagnostic/application engine. Host console/view-model skeleton is buildable now. QNX graphics/input and live providers are absent and unqualified. |
 
 Manager exposes **Build Portable SyncScan and Simulator** and **Open Standalone
 Simulator**. These are native actions; the Owner does not use a build command.
@@ -89,3 +89,10 @@ implemented by guessing an IPC message or borrowing MX+ specifications.
 - Full FORScan parity, broad real definitions, native graphics, actual scans/PIDs,
   freeze frames, self-tests, selective restoration and real service executors remain
   tracked objectives. This milestone establishes their shared application host.
+
+## Storage/recovery/driving extension
+
+The shared native assurance engine and host durability adapters are detailed in
+[STORAGE-RECOVERY.md](STORAGE-RECOVERY.md), with evidence and platform limits.
+Manager now includes Storage & Recovery; Radio Enhancements is the sixth native
+view-model area. No physical mutation adapter was added.

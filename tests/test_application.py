@@ -98,7 +98,7 @@ class SharedApplicationTests(unittest.TestCase):
 
     def test_snapshot_capacity_and_menu_validation(self):
         self.app.navigate(4); self.assertEqual(self.app.snapshot()["menu"], "Gauges")
-        with self.assertRaises(ValueError): self.app.navigate(5)
+        with self.assertRaises(ValueError): self.app.navigate(6)
         buffer = C.create_string_buffer(2)
         self.assertEqual(self.app.lib.ss_app_snapshot(self.app.handle, buffer, 2), 0)
 

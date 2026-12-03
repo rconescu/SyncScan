@@ -11,7 +11,7 @@ import shutil
 import tempfile
 import time
 
-from .integrity import atomic_json, cksum, unique_object, sync_directory
+from .integrity import bundle_entries, atomic_json, cksum, unique_object, sync_directory
 
 PROBES = {
     "os", "release", "version", "architecture", "resources", "cpu", "processes",
@@ -70,7 +70,7 @@ def _validate_v1(root, _include_data=False):
     if root.is_symlink() or any(p.is_symlink() for p in root.parents):
         raise ValueError("symlinked discovery root")
     root = root.resolve(strict=True)
-    paths = list(root.rglob("*"))
+    paths = bundle_entries(root)
     if len(paths) > 64:
         raise ValueError("too many discovery entries")
     expected = FILES | {"CHECKSUMS.cksum", "COMPLETE.txt"}
@@ -150,6 +150,56 @@ def _validate_v1(root, _include_data=False):
     return root, manifest, entries, rows
 
 
+
+STORAGE_MOUNTS = {"/", "/proc/boot", "/fs/mp", "/fs/rwdata", "/fs/images", "/fs/Nuance", "/fs/tmpfs"}
+
+
+def storage_inventory(blobs):
+    """Normalize only bounded, reported metadata. Paths never become operations."""
+    def parse(name):
+        partitions, duplicates = {}, set()
+        for line in blobs.get(name, b"").decode(errors="replace").splitlines()[:128]:
+            fields = line.split()
+            if len(fields) < 5 or fields[-1] not in STORAGE_MOUNTS:
+                continue
+            mount = fields[-1]
+            if mount in partitions:
+                duplicates.add(mount)
+                continue
+            if (not re.fullmatch(r"[A-Za-z0-9_./:+-]{1,128}", fields[0])
+                    or any(not re.fullmatch(r"[0-9]{1,15}", v) for v in fields[1:4])):
+                continue
+            total, used, available = (int(v) * 1024 for v in fields[1:4])
+            if not 0 < total <= 2**63 - 1 or not 0 <= used <= total or not 0 <= available <= total:
+                continue
+            partitions[mount] = {"mount": mount, "source": fields[0], "total_bytes": total,
+                                 "used_bytes": used, "available_bytes": available, "filesystem": "unknown",
+                                 "writable": "unknown", "protected": "unknown", "shared": "unknown",
+                                 "qualification": "reported metadata; no cleanup/install authority"}
+        return {k: v for k, v in partitions.items() if k not in duplicates}
+    before, after = parse("probes/storage.txt"), parse("probes/storage_after.txt")
+    # Filesystem strings are accepted only from the fixed allowlist mount output,
+    # not inferred from APIM model year or a similarly named Unix directory.
+    for line in blobs.get("probes/storage_mounts.txt", b"").decode(errors="replace").splitlines()[:128]:
+        match = re.search(r" on (/fs/(?:rwdata|images|Nuance|mp|tmpfs)|/proc/boot) (?:type )?\(?([A-Za-z0-9_-]{1,24})(?:[ ,)]|$)", line)
+        if match:
+            for inventory in (before, after):
+                if match[1] in inventory:
+                    inventory[match[1]]["filesystem"] = match[2]
+    partitions = []
+    for mount in sorted(before.keys() | after.keys()):
+        original, final = before.get(mount), after.get(mount)
+        comparable = original and final and original["source"] == final["source"] and original["total_bytes"] == final["total_bytes"]
+        partitions.append({"mount": mount, "before": original, "after": final,
+                           "available_change_bytes": final["available_bytes"] - original["available_bytes"] if comparable else None,
+                           "recovered_by_syncscan_bytes": 0})
+    return {"partitions": partitions, "cleanup": "skipped: no platform-qualified deletion rules",
+            "internal_deleted_files": 0, "internal_cleanup_enabled": False,
+            "private_file_contents_collected": False,
+            "directory_scans": "not performed; bounded platform-specific scanner qualification required",
+            "package_sizes": "unknown; filenames and free-space changes are not installed package-size measurements",
+            "storage_authority": "read-only metadata; partition policy remains qualification gated"}
+
 def ingest(root, output):
     root, manifest, hashes, rows, blobs = validate_run(root, _include_data=True)
     # Preserve the exact validated snapshot; never reread a changing USB.
@@ -214,6 +264,8 @@ def ingest(root, output):
         "homebrew_versions": homebrew,
         "interface_inventory": {name: names(name) for name in ("devices", "ipc", "libraries", "executables")},
         "screen_feedback": {"mechanism": manifest.get("feedback", "not collected"), "hardware_validated": False},
+        "storage_inventory": storage_inventory(blobs),
+        "storage_preflight": json.loads(blobs["storage-preflight.json"], object_pairs_hook=unique_object) if "storage-preflight.json" in blobs else {"status": "not collected by legacy package", "internal_cleanup_enabled": False},
         "hardware_inventory": {"apim_part_number": "unknown", "cip_version": "unknown", "vip_version": "unknown"},
         "module_inventory": [],
         "module_inventory_note": "No vehicle diagnostic requests were made; absence of entries is not proof of absent modules.",

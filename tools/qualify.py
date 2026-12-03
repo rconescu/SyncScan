@@ -65,6 +65,8 @@ def main():
     perf = ROOT / "var/qa/performance.json"
     if perf.is_file() and results[-1]["command"][-1] == "tools/benchmark.py" and results[-1]["exit_code"] == 0:
         output["host_measurement"] = json.loads(perf.read_text())
+    resources=ROOT/"var/qa/resource-budget.json"
+    if resources.is_file():output["resource_budget"]=json.loads(resources.read_text())
     atomic_json(ROOT / "docs/verification.json", output)
     print(f"Qualification {output['result']}: docs/verification.json", flush=True)
     return 0 if output["result"] == "passed" else 1

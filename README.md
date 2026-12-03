@@ -15,7 +15,7 @@ prerequisites or launch scripts.
 Insert a spare USB drive and click **Prepare Discovery USB**. Manager handles
 storage checks, explicit erasure confirmation if needed, verified package copying
 and safe ejection. Returned discovery results import automatically. The app also
-includes vehicle profiles, the five-menu touchscreen simulator, offline As-Built
+includes vehicle profiles, the six-menu touchscreen simulator, offline As-Built
 comparison, recording replay, reports, history and development continuation.
 Read [the short vehicle guide](docs/USB-GUIDE.md) before the first physical pass.
 
@@ -46,3 +46,7 @@ and `tools/qualify.py` run regression qualification. Legacy scripts, collector,
 tests and commits remain preserved; the historical manual guide is superseded.
 Private vehicle data and generated artifacts remain in ignored `var/`, `dist/`,
 `build/` or Application Support, outside Git. Imported data never enables live I/O.
+
+Storage, transaction/recovery and driving policies are specified in
+[STORAGE-RECOVERY.md](docs/STORAGE-RECOVERY.md). Radio Enhancements and Storage
+Manager execute shared policy in host fixtures; physical controls remain gated.

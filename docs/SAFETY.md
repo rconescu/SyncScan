@@ -1,6 +1,6 @@
 # Safety and privacy contract
 
-Live vehicle I/O is unavailable in versions 0.1.0 and 0.2.0. Both live mode values are
+Live vehicle I/O remains unavailable through version 0.4.0. Both live mode values are
 rejected by the C safety and transport boundaries, regardless of authorization
 fields. The HTTP server contains simulation actions only and binds to loopback.
 It requires the exact Host/Origin, JSON and a custom header for mutation. It has
@@ -53,3 +53,9 @@ authenticity; host SHA-256 identities do not prove a claimed target's identity.
 Manager disk, archival, authorization and completion invariants are documented in
 [MANAGER.md](MANAGER.md). Corrupt/incomplete data is archived as unverified and
 never promoted to a valid discovery session or live capability.
+
+Shared Park/freshness, partition budgets, durable transaction gates, scoped Undo,
+warning dismissal and radio capability safeguards are specified in
+[STORAGE-RECOVERY.md](STORAGE-RECOVERY.md). Discovery internal cleanup remains
+empty/unqualified. Rescue media is audit-only; no physical restoration executor
+is provided. No simulated or host receipt authorizes actual vehicle modifications.

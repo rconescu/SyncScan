@@ -63,3 +63,19 @@ def sync_directory(path):
         os.fsync(fd)
     finally:
         os.close(fd)
+
+
+def bundle_entries(root,limit=64):
+    """At most one probes directory and bounded entries; never recursive walk."""
+    root=Path(root);result=[]
+    def scan(folder,probes=False):
+        with os.scandir(folder) as entries:
+            for entry in entries:
+                if len(result)>=limit:raise ValueError('Too many collection entries')
+                path=Path(entry.path)
+                if entry.is_symlink():raise ValueError('Collection symlinks forbidden')
+                result.append(path)
+                if entry.is_dir(follow_symlinks=False):
+                    if probes or entry.name!='probes':raise ValueError('Unexpected collection directory')
+                    scan(path,True)
+    scan(root);return result

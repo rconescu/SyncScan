@@ -23,6 +23,17 @@ def run(args):
     subprocess.run(args, check=True, cwd=ROOT)
 
 
+def bundle_budget(app):
+    files=[p for p in app.rglob('*') if p.is_file() and not p.is_symlink()]
+    apparent=sum(p.stat().st_size for p in files)
+    ceiling=json.loads((ROOT/'data/storage.json').read_text())['budgets']['native_bundle_ceiling_bytes']
+    if apparent>ceiling:raise RuntimeError('Native application exceeds its release storage budget')
+    return {'release':'0.4.0','product':app.name,'apparent_installed_bytes':apparent,
+            'allocated_blocks_bytes_estimate':sum(p.stat().st_blocks*512 for p in files),
+            'ceiling_bytes':ceiling,'files':len(files),'hardware_validated':False,
+            'physical_qnx_footprint':'unavailable; native runtime/graphics and target ABI unqualified'}
+
+
 def build(install=False, product="manager"):
     executable = "SyncScanManager" if product == "manager" else "SyncScanSimulator"
     application_name = "SyncScan Manager" if product == "manager" else "SYNC 3 Simulator"
@@ -63,7 +74,7 @@ def build(install=False, product="manager"):
     run(["/usr/bin/xcrun", "swift", "manager/Icon.swift", str(resources / "ManagerIcon.icns"), str(ROOT / "assets/syncscan-truck.svg"), product])
     shutil.copy2(binary_dir / executable, contents / "MacOS" / executable)
     with (contents / "Info.plist").open("wb") as stream:
-        plistlib.dump({"CFBundleIdentifier": identifier, "CFBundleExecutable": executable, "CFBundleName": application_name, "CFBundleDisplayName": application_name, "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "0.3.1", "CFBundleVersion": "4", "LSMinimumSystemVersion": "14.0", "NSHighResolutionCapable": True, "NSRemovableVolumesUsageDescription": "SyncScan Manager prepares the USB drive you select and archives returned vehicle discovery data.", "NSLocalNetworkUsageDescription": "SyncScan Manager hosts its application simulator on this Mac's loopback interface only.", "CFBundleIconFile": "ManagerIcon"}, stream)
+        plistlib.dump({"CFBundleIdentifier": identifier, "CFBundleExecutable": executable, "CFBundleName": application_name, "CFBundleDisplayName": application_name, "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "0.4.0", "CFBundleVersion": "5", "LSMinimumSystemVersion": "14.0", "NSHighResolutionCapable": True, "NSRemovableVolumesUsageDescription": "SyncScan Manager prepares the USB drive you select and archives returned vehicle discovery data.", "NSLocalNetworkUsageDescription": "SyncScan Manager hosts its application simulator on this Mac's loopback interface only.", "CFBundleIconFile": "ManagerIcon"}, stream)
     runtime = resources / "runtime"
     runtime.mkdir()
     with tarfile.open(archive) as tar:
@@ -104,7 +115,7 @@ def build(install=False, product="manager"):
         (agent / "Resources").mkdir()
         shutil.copy2(resources / "ManagerIcon.icns", agent / "Resources/AgentIcon.icns")
         with (agent / "Info.plist").open("wb") as stream:
-            plistlib.dump({"CFBundleIdentifier": "com.syncscan.manager.agent", "CFBundleExecutable": "SyncScanAgent", "CFBundleName": "SyncScan Import Agent", "CFBundlePackageType": "APPL", "CFBundleVersion": "4", "CFBundleIconFile": "AgentIcon", "LSUIElement": True, "LSMinimumSystemVersion": "14.0"}, stream)
+            plistlib.dump({"CFBundleIdentifier": "com.syncscan.manager.agent", "CFBundleExecutable": "SyncScanAgent", "CFBundleName": "SyncScan Import Agent", "CFBundlePackageType": "APPL", "CFBundleVersion": "5", "CFBundleIconFile": "AgentIcon", "LSUIElement": True, "LSMinimumSystemVersion": "14.0"}, stream)
     (resources / "dependency-receipt.json").write_text(json.dumps({"python_version": "3.13.18", "architecture": "aarch64-apple-darwin", "source": URL, "archive_sha256": SHA256, "redistribution": "CPython and bundled dependency license notices retained in runtime"}, indent=2) + "\n")
     # Re-sign relocated native components; no Gatekeeper or quarantine bypass.
     signed = set()
@@ -129,6 +140,8 @@ def build(install=False, product="manager"):
     (resources / "components.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     run(["/usr/bin/codesign", "--force", "--sign", "-", str(app)])
     run(["/usr/bin/codesign", "--verify", "--deep", "--strict", str(app)])
+    footprint=bundle_budget(app)
+    (output/(app.name+'.budget.json')).write_text(json.dumps(footprint,indent=2,sort_keys=True)+'\n')
     target = output / app.name
     if target.exists():
         backup = output / ("." + application_name + ".previous.app")
@@ -140,6 +153,12 @@ def build(install=False, product="manager"):
         applications = Path("/Applications") if os.access("/Applications", os.W_OK) else Path.home() / "Applications"
         applications.mkdir(parents=True, exist_ok=True)
         destination = applications / target.name
+        # Existing installations/backups already occupy measured used space.
+        # Count new staging and cross-filesystem backup copying at peak.
+        backup_home=ROOT/'var';backup_home.mkdir(exist_ok=True)
+        backup_copy=bundle_budget(destination)['apparent_installed_bytes'] if destination.exists() and destination.stat().st_dev!=backup_home.stat().st_dev else 0
+        if shutil.disk_usage(applications).free<footprint['apparent_installed_bytes']+backup_copy+4194304:
+            raise RuntimeError('Insufficient Mac application staging/recovery capacity; installed app preserved')
         staging = applications / ("." + application_name + ".installing.app")
         if staging.exists(): shutil.rmtree(staging)
         shutil.copytree(target, staging, symlinks=True)

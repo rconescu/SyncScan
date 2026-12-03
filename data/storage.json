@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "release": "0.4.0",
+  "physical_profiles": [],
+  "policy": {
+    "description": "Per-partition measured capacity plus evidence-qualified reserve; unknown physical profiles deny installation and cleanup.",
+    "internal_cleanup": "No qualified internal deletion rules",
+    "recovery_records": "Never evict unresolved records; block new mutations at capacity",
+    "logging": "Normal minimal, 32 KiB per file, three files; verbose explicitly enabled for at most 300 seconds",
+    "recording": "64 receive samples in C; 4096 sanitized simulator events; external extended recording only",
+    "journals": "256 transactions, 16 KiB initial record, 32 transitions per transaction, 3 MiB total data",
+    "factory_priority": "Camera, warnings, calls, navigation, climate and emergency interface preempt SyncScan"
+  },
+  "budgets": {
+    "native_bundle_ceiling_bytes": 536870912,
+    "portable_binary_ceiling_bytes": 1048576,
+    "application_state_ceiling_bytes": 32768,
+    "runtime_logs_maximum_bytes": 98304,
+    "journal_maximum_bytes": 4194304,
+    "discovery_usb_output_bytes": 1048576,
+    "discovery_private_ram_bytes": 65536,
+    "physical_installation_budget": "Unavailable until target filesystem/ABI, measured installed footprint and qualified recovery reserve are established"
+  },
+  "optimization": [
+    {"title":"Gracenote music information","description":"Supplies local artist/album information and artwork where supported. Removing it can reduce media information; it does not remove navigation maps.","status":"documented; execution blocked","reason":"Installed consumption and lawful matching restore package must be verified; archive size is not measured savings.","measured_recoverable_bytes":null,"restoration":"Compatible licensed package and peak installation capacity required","essential":false},
+    {"title":"Northeastern navigation","description":"Research candidate: matching North America common, extension and northeast packages, required voice and authorized license; Canada may require an additional package.","status":"experimental planning only","reason":"No state-level package or exact New England/New York coverage/minimum combination verified. No APIM reformat or individual map deletion.","measured_recoverable_bytes":null,"restoration":"Licensed full compatible map set and qualified installation path required"},
+    {"title":"Smaller voice packages","description":"May change supported languages, recognition or navigation guidance.","status":"documented; execution blocked","reason":"Preserve required languages and accessibility; matching dependency, restoration and measured footprint required.","measured_recoverable_bytes":null},
+    {"title":"Factory logs and crash dumps","description":"Can accumulate on shared writable partitions; collect bounded metadata, never private log contents.","status":"blocked","reason":"No exact inactive-file deletion rule is qualified. Ford cleaner license/scope and hardware compatibility unverified.","measured_recoverable_bytes":null},
+    {"title":"Abandoned SyncScan temporary files","description":"Only exact identity-verified regular owned temporary files, not active or unresolved recovery data.","status":"host fixture qualified; physical executor unavailable","reason":"Record before/after partition capacity; symlinks, unknown files and active files are protected.","measured_recoverable_bytes":null},
+    {"title":"Clear user partition or remove map files directly","description":"Risk of lost personal data, broken dependencies and factory functionality.","status":"unsafe; unavailable","reason":"Excluded from discovery and generic storage optimization.","measured_recoverable_bytes":null}
+  ]
+}

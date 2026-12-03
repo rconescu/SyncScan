@@ -20,6 +20,8 @@ class Store:
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=FULL")
+        self.db.execute("PRAGMA wal_autocheckpoint=64")
+        self.db.execute("PRAGMA journal_size_limit=1048576")
         self.db.execute("PRAGMA foreign_keys=ON")
         self.db.executescript("""
         CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -54,7 +56,8 @@ class Store:
 
     def event(self, title, detail=""):
         with self.db:
-            self.db.execute("INSERT INTO activity(created,title,detail) VALUES(?,?,?)", (now(), title, detail))
+            self.db.execute("INSERT INTO activity(created,title,detail) VALUES(?,?,?)", (now(), title[:256], detail[:4096]))
+            self.db.execute("DELETE FROM activity WHERE id NOT IN (SELECT id FROM activity ORDER BY id DESC LIMIT 4096)")
 
     def rows(self, table, limit=100):
         if table not in ("profiles", "imports", "preparations", "activity", "reviews"):

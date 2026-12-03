@@ -7,6 +7,7 @@ import Combine
     @Published public private(set) var status = "Stopped"
     public var changed: (() -> Void)?
     private var process: Process?
+    private var errors: Pipe?
     private var output: Pipe?
     private var generation = UUID()
     public init() {}
@@ -15,16 +16,19 @@ import Combine
         if process?.isRunning == true { return }
         _ = try runtime.verify()
         let lifetime = UUID(); generation = lifetime
-        let task = Process(), pipe = Pipe()
-        let log = runtime.home.appendingPathComponent("simulator.log")
-        FileManager.default.createFile(atPath: log.path, contents: nil)
+        let task = Process(), pipe = Pipe(), errorPipe = Pipe()
+        let log = try DiagnosticLog(root: runtime.home, name: "simulator.log")
+        errorPipe.fileHandleForReading.readabilityHandler = { handle in
+            let bytes = handle.availableData
+            if !bytes.isEmpty { try? log.append(bytes) }
+        }
         task.executableURL = runtime.python
         task.arguments = ["-I", "-B", runtime.worker.path, "--home", runtime.home.path, "--simulator"]
         if let profile { task.arguments! += ["--profile", profile] }
         task.currentDirectoryURL = runtime.home
         task.environment = ["PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": FileManager.default.homeDirectoryForCurrentUser.path]
         task.standardInput = FileHandle.nullDevice; task.standardOutput = pipe
-        task.standardError = try FileHandle(forWritingTo: log)
+        task.standardError = errorPipe
         let buffer = SimulatorLineBuffer()
         pipe.fileHandleForReading.readabilityHandler = { [weak self] handle in
             let data = handle.availableData
@@ -44,13 +48,14 @@ import Combine
                 self.changed?()
             }
         }
-        try task.run(); process = task; output = pipe; status = "Starting bundled simulator"; changed?()
+        try task.run(); process = task; output = pipe; errors = errorPipe; status = "Starting bundled simulator"; changed?()
     }
     public func stop() {
         generation = UUID()
         output?.fileHandleForReading.readabilityHandler = nil
+        errors?.fileHandleForReading.readabilityHandler = nil
         if process?.isRunning == true { process?.terminate() }
-        process = nil; output = nil; url = nil; status = "Stopped"; changed?()
+        process = nil; output = nil; errors = nil; url = nil; status = "Stopped"; changed?()
     }
 }
 

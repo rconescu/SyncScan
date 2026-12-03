@@ -10,7 +10,7 @@ import time
 import uuid
 
 from . import discovery
-from .integrity import atomic_json, read_json, sync_directory
+from .integrity import bundle_entries, atomic_json, read_json, sync_directory
 from .manager_disks import DiskError, MacDisks, compatible_volumes, fingerprint, guard, prepare
 from .manager_package import payload
 from .manager_store import Store, now
@@ -83,12 +83,30 @@ class Manager:
             pass
         return None
 
+    @staticmethod
+    def package_roots(mount):
+        mount=Path(mount);roots=[mount/'SyncMyMod'];history=mount/'.SyncScan-history'
+        if roots[0].is_symlink():raise DiskError('Symlinked package is protected')
+        if history.is_symlink():raise DiskError('Symlinked package history is protected')
+        if history.exists():
+            with os.scandir(history) as entries:
+                for count,entry in enumerate(entries):
+                    if count>=128:raise DiskError('Too many package history entries')
+                    if entry.is_symlink() or not entry.is_dir(follow_symlinks=False):raise DiskError('Unknown package history entry is protected')
+                    roots.append(Path(entry.path))
+        return roots
+
     def runs(self, mount):
-        mount = Path(mount)
-        result = list(mount.glob("SyncMyMod/SyncScan-results/run-*"))
-        result += list(mount.glob(".SyncScan-history/*/SyncScan-results/run-*"))
-        if len(result) > 128:
-            raise DiskError("Too many collection folders; preserve this drive for review")
+        result=[]
+        for package in self.package_roots(mount):
+            folder=package/'SyncScan-results'
+            if folder.is_symlink():raise DiskError('Symlinked discovery results are protected')
+            if folder.exists():
+                with os.scandir(folder) as entries:
+                    for entry in entries:
+                        if len(result)>=128:raise DiskError('Too many collection folders; preserve this drive')
+                        if not entry.name.startswith('run-'):raise DiskError('Unknown discovery result is protected')
+                        result.append(Path(entry.path))
         return result
 
     def protect_results(self, disk):
@@ -97,6 +115,8 @@ class Manager:
                 raise DiskError("A volume is locked or not mounted. macOS must unlock it before its contents can be protected.")
             if not volume["mount"]:
                 continue
+            for rescue in self.rescue_runs(volume['mount']):
+                self.protect_rescue(rescue)
             for run in self.runs(volume["mount"]):
                 try:
                     _, manifest, hashes, _ = discovery.validate_run(run)
@@ -124,7 +144,7 @@ class Manager:
             for volume in disk.get("volumes", []):
                 if volume.get("mount"):
                     disk["existing_package"] |= (Path(volume["mount"]) / "SyncMyMod").exists()
-                    disk["results"] += [str(p) for p in self.runs(volume["mount"])]
+                    disk["results"] += [str(p) for p in self.runs(volume["mount"]) + self.rescue_runs(volume["mount"])]
             fat = compatible_volumes(disk)
             known = len(fat) == 1 and self.known_package(fat[0]["mount"]) is not None
             occupied = len(fat) == 1 and (Path(fat[0]["mount"]) / "SyncMyMod").exists()
@@ -135,7 +155,9 @@ class Manager:
             disk["compatibility"] = "FAT32 storage compatible; target FMods prerequisite still requires qualification" if not disk["needs_format"] else "Storage preparation required"
         return disks
 
-    def plan(self, device, profile):
+    def plan(self, device, profile, housekeeping_authorized=False, kind="discovery"):
+        if housekeeping_authorized is not True or kind not in ("discovery","rescue-audit"):
+            raise DiskError("Explicit bounded housekeeping authorization is required")
         self.profile(profile)
         disk = self.disks.snapshot(device)
         identity = guard(disk)
@@ -146,7 +168,7 @@ class Manager:
         if len(fat) > 1:
             raise DiskError("This disk has multiple FAT32 volumes; Manager will not choose an ambiguous target")
         plan = {"id": str(uuid.uuid4()), "device": device, "fingerprint": identity, "profile": profile,
-                "needs_format": needs_format, "disk": disk, "expires": time.time() + 300}
+                "kind": kind, "housekeeping_authorized": True, "needs_format": needs_format, "disk": disk, "expires": time.time() + 300}
         with self.store.db:
             self.store.db.execute("INSERT INTO plans VALUES(?,?,?)", (plan["id"], time.time(), json.dumps(plan)))
         return plan
@@ -164,7 +186,9 @@ class Manager:
             raise DiskError("Earlier USB history already occupies this collection identifier")
         (Path(mount) / "SyncMyMod").rename(target)
 
-    def prepare(self, plan_id, erase_authorized=False, already_formatted=False):
+    def prepare(self, plan_id, erase_authorized=False, already_formatted=False, housekeeping_authorized=False):
+        if housekeeping_authorized is not True:
+            raise DiskError("Bounded housekeeping was not authorized")
         if type(erase_authorized) is not bool or type(already_formatted) is not bool:
             raise DiskError("Formatting authorization must be explicit")
         valid_id(plan_id)
@@ -173,13 +197,18 @@ class Manager:
             if row is None:
                 raise DiskError("Preparation authorization is missing or already used")
             plan = json.loads(row["body"])
+            if plan.get("housekeeping_authorized") is not True:
+                raise DiskError("Bounded housekeeping approval is missing")
             if time.time() > plan["expires"]:
                 raise DiskError("The device confirmation expired. Select the USB drive again.")
             if plan["needs_format"] and erase_authorized is not True:
                 raise DiskError("Explicit formatting authorization is required")
             db.execute("DELETE FROM plans WHERE id=?", (plan_id,))
         self.profile(plan["profile"])
-        files, package = payload(plan["profile"])
+        if plan.get('kind')=='rescue-audit':
+            from .recovery import rescue_payload
+            files, package=rescue_payload(plan['profile'])
+        else:files, package = payload(plan["profile"])
         collection = package["collection_id"]
         with self.store.db:
             self.store.db.execute("INSERT INTO preparations VALUES(?,?,?,?,?,?,?,?)", (collection, plan["profile"], package["package_id"], plan["device"], plan["fingerprint"], "preparing", now(), json.dumps(package)))
@@ -191,7 +220,8 @@ class Manager:
                 self.store.db.execute("UPDATE preparations SET state='ready' WHERE id=?", (collection,))
             self.store.event("Discovery USB ready", f"{self.profile(plan['profile'])['model']} · {result['volume']} · safely ejected")
             return {**result, "collection_id": collection, "profile": self.profile(plan["profile"]),
-                    "instructions": "Park, set the parking brake, keep the engine running outdoors and let SYNC start. Insert this USB. Leave the original MX unplugged for this pass. Follow the SYNC screen; remove the USB only after its final completion message. Screen feedback is documented but not yet hardware qualified on your APIM."}
+                    "package_kind": plan.get("kind","discovery"),
+                    "instructions": "Rescue audit media only: no physical restoration executor is qualified. It exports a refusal receipt if supported FMods can run. It cannot recover an unbootable APIM." if plan.get("kind")=="rescue-audit" else "Park, set the parking brake, keep the engine running outdoors and let SYNC start. Insert this USB. Leave the original MX unplugged for this pass. Follow the SYNC screen; remove the USB only after its final completion message. Screen feedback is documented but not yet hardware qualified on your APIM."}
         except BaseException as error:
             with self.store.db:
                 self.store.db.execute("UPDATE preparations SET state='interrupted' WHERE id=?", (collection,))
@@ -292,7 +322,7 @@ class Manager:
         run = Path(run)
         if run.is_symlink() or any(p.is_symlink() for p in run.parents):
             raise ValueError("Symlinked incomplete collection")
-        paths = list(run.rglob("*"))
+        paths = bundle_entries(run)
         if len(paths) > 64:
             raise ValueError("Too many incomplete collection files")
         blobs = {}
@@ -353,6 +383,9 @@ class Manager:
             for volume in disk.get("volumes", []):
                 if not volume.get("mount"):
                     continue
+                for rescue in self.rescue_runs(volume['mount']):
+                    try:result.append(self.import_rescue(rescue))
+                    except (OSError,ValueError) as error:result.append({'state':'needs-review','reason':str(error),'original_protected':True})
                 for run in self.runs(volume["mount"]):
                     try:
                         result.append(self.import_run(run))
@@ -365,7 +398,7 @@ class Manager:
 
     def state(self):
         imports = [json.loads(r["report"]) for r in self.store.rows("imports")]
-        return {"version": "0.3.1", "profiles": self.profiles(), "drives": self.inspect_drives(),
+        return {"version": "0.4.0", "profiles": self.profiles(), "drives": self.inspect_drives(),
                 "imports": imports, "reviews": self.store.rows("reviews"), "recovery_issue": self.recovery_issue, "next_passes": self.next_passes(),
                 "preparations": self.store.rows("preparations"), "activity": self.store.rows("activity"),
                 "handoff": str(self.home / "development-handoff.json") if (self.home / "development-handoff.json").exists() else None,
@@ -373,3 +406,77 @@ class Manager:
                 "capabilities": {"app_simulator": "ready", "qnx_runtime": "Matching licensed image and target ABI required", "apim_emulation": "No APIM board model is implemented", "vehicle_installation": "Awaiting target discovery and native runtime qualification", "original_mx": "Bluetooth Classic/SPP and read-only diagnostics remain unqualified", "screen_feedback": "Documented FMods mechanism; physical validation pending"},
                 "catalog": [{"kind": kind, "available": kind == "Discovery", "reason": "Ready for first system/interface discovery" if kind == "Discovery" else "Requires discovered target compatibility, package evidence and a separately qualified operation"}
                             for kind in ("Discovery", "Capability probes", "Initial installation", "Application update", "Vehicle definitions", "Diagnostic definitions", "Service definitions", "Backup export", "Recovery", "Uninstall", "Rollback")]}
+
+    def rescue_runs(self,mount):
+        found=[]
+        for root in self.package_roots(mount):
+            result=root/'Rescue-results'
+            if result.exists() or result.is_symlink():
+                if len(found)>=128:raise DiskError('Too many rescue results; preserve this drive')
+                found.append(result)
+        return found
+
+    def import_rescue(self,folder):
+        from .recovery import rescue_result
+        blobs=rescue_result(folder)
+        identity=hashlib.sha256(b''.join(blobs[k] for k in sorted(blobs))).hexdigest()
+        package_path=Path(folder).parent/'SyncScan-package.json'
+        from .assurance import bounded_read
+        manifest=bounded_read(package_path,32768)
+        if manifest.get('kind')!='syncscan-rescue-audit-package' or manifest.get('physical_restore_enabled') is not False:raise ValueError('Unsupported rescue package')
+        prepared=self.store.db.execute('SELECT * FROM preparations WHERE id=?',(manifest.get('collection_id'),)).fetchone()
+        if prepared is None or prepared['package']!=manifest.get('package_id') or prepared['profile']!=manifest.get('profile_id'):raise ValueError('Unknown recovery media association')
+        identity=hashlib.sha256((identity+manifest['collection_id']).encode()).hexdigest()
+        archive=self.home/'recovery-archives'/identity
+        archive.mkdir(parents=True,exist_ok=True)
+        for name,raw in blobs.items():
+            path=archive/name
+            if path.is_symlink():raise ValueError('Unsafe rescue archive')
+            if not path.exists():
+                with path.open('xb') as f:f.write(raw);f.flush();os.fsync(f.fileno())
+            if path.read_bytes()!=raw:raise ValueError('Rescue archive integrity failure')
+        summary={'id':identity,'state':'restoration-unavailable','profile':prepared['profile'],'description':'Rescue audit returned; no physical restoration executed','hardware_validated':False,'sha256':{n:hashlib.sha256(v).hexdigest() for n,v in blobs.items()}}
+        atomic_json(archive/'report.json',summary)
+        sync_directory(archive.parent)
+        with self.store.db:self.store.db.execute("INSERT OR IGNORE INTO reviews VALUES(?,?,?,?)",(identity,now(),summary['description'],str((archive/'report.json').relative_to(self.home))))
+        return summary
+
+    def protect_rescue(self,folder):
+        from .recovery import rescue_result
+        from .assurance import bounded_read
+        try:
+            blobs=rescue_result(folder)
+            manifest=bounded_read(Path(folder).parent/'SyncScan-package.json',32768)
+            identity=hashlib.sha256(b''.join(blobs[k] for k in sorted(blobs))).hexdigest()
+            identity=hashlib.sha256((identity+valid_id(manifest.get('collection_id'))).encode()).hexdigest()
+            row=self.store.db.execute('SELECT path FROM reviews WHERE id=?',(identity,)).fetchone()
+            if row is None:raise DiskError('Unarchived rescue results are protected')
+            path=self.home/row['path'];data=bounded_read(path)
+            if data.get('sha256')!={n:hashlib.sha256(v).hexdigest() for n,v in blobs.items()} or any((path.parent/n).is_symlink() or (path.parent/n).read_bytes()!=v for n,v in blobs.items()):raise DiskError('Recovery archive failed verification')
+        except (ValueError,OSError,TypeError) as e:raise DiskError('Incomplete, corrupt or unarchived rescue results are protected') from e
+
+    def assurance_report(self):
+        catalog=read_json(ROOT/'data/storage.json')
+        partitions=[]
+        for item in self.store.rows('imports'):
+            report=read_json(self.home/json.loads(item['report'])['report_path'])
+            for partition in report.get('storage_inventory',{}).get('partitions',[]):
+                partitions.append({'profile':item['profile'],**partition,**(partition.get('after') or {})})
+        history=[]
+        ledger=self.home/'simulator/state.json.assurance'
+        if (ledger/'transactions.json').exists():
+            from .assurance import Ledger
+            history=Ledger(ledger).records
+        return {'release':'0.4.0','storage':{'partitions':partitions,'status':'measured imported metadata only; filesystem policies unqualified'},'policy':catalog['policy'],'budgets':catalog['budgets'],'optimization':catalog['optimization'],'history':history,'recovery':{'status':'Host isolated version-pointer recovery tested; physical executor unavailable','media':'SyncScan Rescue audit media only; no APIM restoration','authentication':'Host-authenticated manifests do not establish target authorization','independent_path':'QNX and FMods USB execution must remain available'},'audio':{'status':'No qualified hardware control interface','sources':'AM/FM, Bluetooth, USB, CarPlay and Android Auto separately unqualified','factory_controls':'Tone/occupancy profiles do not establish programmable equalization'}}
+
+    def rescue_plan(self,profile):
+        self.profile(profile)
+        from .recovery import rescue_payload
+        files,manifest=rescue_payload(profile)
+        folder=self.home/'rescue-plans'/profile
+        if (folder/'plan.json').is_file():return read_json(folder/'plan.json')
+        folder.mkdir(parents=True,exist_ok=True)
+        for name,raw in files.items():
+            path=folder/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
+        result={'product':'SyncScan Rescue','profile':profile,'state':'audit-media-prepared','physical_restore_enabled':False,'reason':'Exact target, baseline, known-good backups and independent restore executor remain unqualified','files':manifest['files'],'package':str(folder),'next_action':'Use Prepare Rescue Audit USB to deploy this bounded non-mutating package; restoration is unavailable'}
+        atomic_json(folder/'plan.json',result);self.store.event('SyncScan Rescue audit plan prepared',result['reason']);return result

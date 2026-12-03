@@ -5,7 +5,9 @@ Terminal command, prerequisite download or separate importer is needed.
 
 1. Insert a spare USB drive. Open **USB Preparation**, select the vehicle and,
    if several drives are present, select the intended drive by name and capacity.
-2. Click **Prepare Discovery USB**. Manager reuses compatible FAT32 storage.
+2. Click **Prepare Discovery USB**. Authorize only this collection’s own bounded
+   USB/RAM scratch housekeeping. No internal cleanup is qualified or performed.
+   Manager reuses compatible FAT32 storage.
    If erasure is required, a single confirmation names the exact disk, volumes
    and capacity. Approve only the spare drive you intend to erase. macOS may
    additionally request its administrator authorization.
@@ -72,3 +74,14 @@ phone databases, credentials, general logs or process arguments are collected.
 The imported findings may identify a later native-interface or original-MX
 Bluetooth Classic/SPP pass; that pass is not yet executable and is shown as
 awaiting qualification. MX+ is not a substitute for the original MX requirement.
+
+## Storage-aware 0.4.0 pass
+
+The collector verifies the originating USB and collection identity, write access
+and capacity before bounded read-only storage inventory. It records per-partition
+before/after measurements, skips internal cleanup and reduces collection when
+RAM/internal storage cannot be established safely. Output streams directly to
+USB with size/time limits; USB loss cannot redirect logs to internal storage.
+Do not use Rescue audit media for the first discovery pass: actual APIM recovery
+is unavailable. Factory cleanup, Gracenote/maps/voice removal and audio changes
+remain disabled until separately qualified and authorized.

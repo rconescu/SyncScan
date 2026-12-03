@@ -1,104 +1,88 @@
 # Current development status — 2026-12-03
 
-Architecture consolidation establishes three products, preserves the existing
-`codex/discovery-foundation` history and turnkey USB workflow, and retains all
-original FORScan-parity objectives. Baseline `2859fa8` was independently verified;
-audit `7a22956`, shared-engine milestone `9337462` and native packaging milestone
-`e76168d` were pushed to origin. The final branding/visual-validation milestone
-is identified by the commit containing this status and checkpoint.
+Release **0.4.0** extends the preserved three products with storage protection,
+durable history/recovery, driving policy and Radio Enhancements. Baseline
+`aa2de8c64a67535570e7867c79c118a7e2292b29` independently matched origin before work.
+No vehicle operation or Owner USB erase was performed. Original FORScan parity,
+iPhone Hotspot and original OBDLink MX objectives remain unchanged.
 
-## Products and installed artifacts
+## Products and architecture
 
-- **SyncScan Manager 0.3.1** is built and installed at
-  `/Applications/SyncScan Manager.app`. SwiftUI/AppKit is the native interface,
-  application lifecycle and removable-volume event layer. Bundled Python handles
-  disk policy, SQLite, packaging, import/archives, reports, XML and handoff. No
-  Python installation or ordinary-operation HTTP server is required by the Owner.
-- **SYNC 3 Simulator 0.3.1** is independently built and installed at
-  `/Applications/SYNC 3 Simulator.app`, with an independent headless C executable.
-  Its native shell shares SimulatorSession/WKWebView with Manager; host Python
-  owns storage/presentation boundaries and C99 owns production application state.
-- **SyncScan** has a distinct `apps/syncscan` source tree and working portable
-  `syncscan_app` executable. It supplies five-menu state, platform render/release
-  interfaces and the same diagnostic/application engine. This is a console/view-
-  model application skeleton, not a completed QNX touchscreen application.
-  QNX graphics/input, target storage and live vehicle adapters remain unqualified.
+- Manager: native SwiftUI/AppKit, Disk Arbitration and typed bundled Python
+  utilities; ordinary operation has no HTTP server. Storage & Recovery adds
+  measured inventory, policy/budgets, optimization plans, history filters,
+  audio reports and Rescue media workflow.
+- Independent Simulator: native SwiftUI/WebKit shell with JavaScript rendering,
+  Python persistence and the same production C99 engine; GUI/headless targets.
+- SyncScan: buildable portable C99 target with six primary areas including Radio
+  Enhancements. Native QNX renderer, physical storage/transport adapters and ABI
+  qualification remain pending measured hardware and lawful matching SDK.
 
-Canonical source/build locations are in [ARCHITECTURE.md](ARCHITECTURE.md).
-`tools/build_products.py --install` is the engineering reproduction entry point;
-Manager's native **Build Portable SyncScan and Simulator** action is the Owner UI.
-The repository owns all independently authored code. Builds use Apple SDKs and
-hash-pinned third-party CPython runtime/license artifacts, not committed binaries.
+Source/build ownership is in ARCHITECTURE.md. Shared `assurance.c` implements
+partition budget arithmetic, vehicle-state guards, transition/Undo policy,
+warning bounds and audio limits. Native configuration/audio/synthetic-service
+execution requires durable pre-change journal acknowledgement. Host adapters use
+bounded HMAC/fsync records and isolated version-pointer recovery fixtures.
 
-## Shared logic and fidelity
+## Implemented host/simulation behavior
 
-The C engine owns menu/scenario state, definition-selected virtual ECUs and
-HS/MS routes, production ISO-TP/PID/DTC/safety handling, configuration validation,
-backup/revision/ticket gates, transaction result/reconciliation state, a synthetic
-service procedure and bounded sensor-response records. GUI, headless simulator
-and the portable application are compared using complete native snapshots.
-Python keeps durable host intents/history, safe XML boundaries, replay envelopes,
-archives and versioned data automation. No independent Python PID/scenario/
-transaction executor is used for the new core transitions.
+Per-partition install planning accounts for extraction/replacement/rollback,
+journal, filesystem/runtime overhead and reserves. Unknown physical profiles deny
+modifications. Logs/recordings/presets/journals are bounded; unresolved recovery
+is preserved and blocks new mutations. Undo restores previous scoped state,
+checks dependencies/intervening changes and creates its own transaction.
 
-Ford/Explorer and a restricted Lincoln fixture demonstrate data-selected modules,
-PIDs and configuration masks. They are authored fixtures, not qualified vehicle
-support. Machine-readable vehicle/module/firmware and QNX compatibility contracts
-are present. Version strings/library names never enable execution.
+Fresh coherent Park plus stationary speed is required at native dispatch, with
+ignition, factory priority and operation-specific guards. Unknown/stale/contradictory
+gear locks controls. Drive selects Gauges; Reverse and factory priorities yield
+the display. Warnings remain observed states, separate from DTCs; a driving tap
+only dismisses the SyncScan notice. No physical signals are qualified.
 
-A paused generic QEMU ARM/CTU dual-CAN model was instantiated and checked through
-QMP with no OS image, guest execution, networking or host CAN connection. This is
-supporting peripheral research. Matching QNX execution, partial APIM hardware,
-full APIM hardware and physical qualification remain separate unachieved levels.
-Original OBDLink MX Bluetooth Classic/SPP remains required and unqualified; MX+
-is never substituted. Stock deployment research found an AppLink/SDL candidate
-subject to Ford permissions; no native third-party signing/distribution channel
-has been established. See RESEARCH.md and EMULATION.md.
+Radio fixtures provide three graphic or five parametric USB-only bands, bounded
+headroom/gain/frequency/Q, custom presets and conditional previous-setting Undo.
+APIM/ACM/DSP/amplifier interfaces and AM/FM/Bluetooth/CarPlay/Android Auto routes
+are unqualified. This is not an all-source factory audio implementation.
 
-## Qualification
+## Discovery and recovery limits
 
-Source-bound `verification.json` and `manager-verification.json` record passing
-120 Python tests, 6 CTest targets, 6 sanitizer targets, 15 browser checks and 4
-Swift tests. Both native bundles pass signature/component checks. Packaged C
-products pass shared-engine equivalence and isolated bundled-worker tests.
-Disk Arbitration tests use disposable images; no Owner USB has been formatted.
-The native-packaging commit also passed GitHub Linux/macOS CI, including Swift
-tests (run 47099418500).
-Later synchronization/CI receipts are recorded as they complete, not inferred.
+Manager package **0.4.0/schema 2** adds storage preflight, bounded USB-first output,
+per-partition before/after reports and reduced collection when storage/RAM facts
+cannot be established. It pins USB source/mount and all three session IDs. Output
+is capped at 1 MiB, each probe at 32 KiB, duration at 180 seconds; private RAM
+staging must fit 64 KiB. No internal cleanup is qualified or performed. Previous
+0.2.0/schema 2 and legacy imports remain supported.
 
-**Native visual validation passed after the Owner unlocked the Mac.** Manager
-0.3.1 was opened from Applications: its original pickup artwork is visible in the
-sidebar, bundled verification passes, the build action produces the two portable
-products, and work without measured stages uses an indeterminate indicator.
-The standalone simulator was launched from Manager, rendered the shared engine,
-restarted successfully and displayed gauges. The three-stage synthetic service
-was advanced and verified through its native window; the integrated simulator
-also rendered and stopped. These are Mac application checks. No QNX binary,
-vehicle diagnostic path or actual radio notification is qualified.
+Rescue audit media uses guarded prepare/verify/flush/eject and automatic receipt
+archival independently of the SyncScan GUI. It exports restoration-unavailable
+evidence only. Actual startup repair, APIM file/config restoration and automatic
+physical rollback are disabled pending exact compatibility, authenticated baseline
+and independent executor qualification. USB cannot repair failed eMMC or run if
+QNX/USB/FMods cannot start. See STORAGE-RECOVERY.md and STORAGE-RESEARCH.md.
 
-Original front-view pickup artwork in `assets/syncscan-truck.svg` supplies both
-application/Dock icons, the optional helper icon, Manager vehicle branding and
-the simulator logo/favicon. The watermarked reference is not bundled or traced.
+CyanLabs documents RWData cleaning, Gracenote/voice utilities and regional maps;
+none is silently installed or removed. Download size is not measured reclaimed
+space. Exact New England/NY coverage, smallest licensed regional package set and
+safe non-reformat replacement remain unqualified. No proprietary payload acquired.
 
-## Discovery and next physical action
+## Qualification and next action
 
-The Manager collector/package stays at schema 2 / version 0.2.0 and is unchanged
-from `2859fa8`. Preparation, result protection, manifests, completed-work progress,
-RAM-only gated final notification and automatic import tests pass. The first pass
-remains non-mutating system/interface metadata; the original MX stays unplugged.
-No physical discovery results or licensed matching QNX SDK/image are present.
+Current source-bound host receipt passes **173 Python tests, 7 CTest targets,
+7 sanitizer targets and 18 browser checks**. Eight Swift tests passed including
+bounded native logs and disposable Disk Arbitration images. Both native apps were rebuilt, installed, signature/component checked and
+visually validated. Native audio confirmation, cancellation, separate Undo,
+Drive dashboard, Reverse priority and simulator restart passed. Manager was left
+on Home; optional login importing remains disabled. No vehicle was modified.
 
-With the installed Manager open, insert a spare USB and click
-**Prepare Discovery USB**. Approve
-erasure only if it identifies the intended spare drive. Follow USB-GUIDE.md in
-the parked vehicle, then return the drive with Manager open for automatic import.
-The on-radio FMods daemon, graphical progress/final dialog, launcher/storage
-release and factory-function coexistence still require that physical pass.
-No timed wait or USB light is proof of completion. No re-jailbreak/firmware action
-is introduced to bootstrap missing homebrew.
+Measured Mac bundles: Manager 64,772,023 bytes; Simulator 62,057,935 bytes. Native
+state is 5,824 bytes; dynamic portable target plus core is 88,672 bytes. The
+accelerated 43,200-tick engine probe used 0.021887 CPU seconds and 1,687,552-byte
+child peak RSS on this Mac. These exclude QNX graphics/drivers and do not establish
+embedded suitability. Release ceilings, actual package metrics and source hashes
+are recorded in qualification receipts; physical installation is still blocked.
 
-Imported facts remain untrusted private data in Application Support and ignored
-`var/manager` handoffs. They update compatibility and the next source-bound native/
-MX qualification task without Codex being open. Live scans, native graphics,
-selective restoration, real service procedures, target installation/update and
-full FORScan parity remain tracked future work, not claimed completed features.
+When home, open Manager, insert a spare USB and choose **Prepare Discovery USB**.
+Authorize only the defined own-scratch housekeeping and, if necessary, exact-drive
+erasure. Follow USB-GUIDE.md outdoors in the parked vehicle; original MX remains
+unplugged for the metadata pass. Return the USB with Manager running for automatic
+import. This first pass must qualify FMods touchscreen/progress/final removal and
+storage behavior before any deeper physical procedure is considered.

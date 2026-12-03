@@ -23,7 +23,7 @@ const char *ss_guard_message(int code) {
         "Vehicle and module identity must match", "Firmware applicability must match",
         "Voltage must be known and within 12.2–15.0 V (simulation policy)",
         "Vehicle must be confirmed stationary", "Ignition must be on",
-        "Verify a pre-change backup", "Restore a stable connection", "Operation unavailable"};
-    if (code < 0 || code > SS_UNSUPPORTED) return "Unknown safety result";
+        "Verify a pre-change backup", "Restore a stable connection", "Operation unavailable", "Verified fresh Park, stationary and factory interface priority are required", "Partition storage and recovery budget cannot be satisfied"};
+    if (code < 0 || code > SS_STORAGE_BLOCKED) return "Unknown safety result";
     return text[code];
 }

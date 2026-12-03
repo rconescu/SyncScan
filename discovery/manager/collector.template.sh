@@ -10,27 +10,34 @@ launcher=$2
 RAM=$3
 case "$BASE" in /fs/usb[0-9]/SyncMyMod) ;; *) exit 64 ;; esac
 cd "$RAM"
-ROOT="$BASE/SyncScan-results"
-[ ! -L "$ROOT" ] || exit 73
-mkdir -p "$ROOT"
-mkdir "$ROOT/run-001" 2>/dev/null || exit 0
-OUT="$ROOT/run-001"
-mkdir "$OUT/probes"
+start=$(date +%s 2>/dev/null || printf 0)
+case "$start" in ''|*[!0-9]*) exit 69 ;; esac
+output_bytes=0
+{
+    read expected_collection
+    read expected_package
+    read expected_profile
+} < "$RAM/identity"
+@STORAGE_FUNCTIONS@
+OUT=
 child=
 timer=
 gui=
+deadline=
 method=unavailable
 completed=0
-total=15
-start=0
-if command -v date >/dev/null 2>&1; then start=$(date +%s 2>/dev/null || printf 0); fi
-case "$start" in ''|*[!0-9]*) start=0 ;; esac
-printf 'SyncScan Manager discovery started. No vehicle commands.\n' > "$OUT/STARTED.txt"
-printf 'name\texit_code\tbytes\tcrc\tpath\n' > "$OUT/index.tsv"
-printf 'completed\ttotal\tactivity\telapsed_seconds\n' > "$OUT/status.tsv"
+total=18
+
 cleanup() {
     [ -z "$child" ] || kill -TERM "$child" 2>/dev/null || :
     [ -z "$timer" ] || kill -TERM "$timer" 2>/dev/null || :
+}
+stop_deadline() {
+    if [ -n "$deadline" ]; then
+        kill -TERM "$deadline" 2>/dev/null || :
+        wait "$deadline" 2>/dev/null || :
+        deadline=
+    fi
 }
 stop_gui() {
     if [ -n "$gui" ]; then
@@ -48,15 +55,27 @@ notify_finish() {
 failure() {
     trap - 0
     cleanup
+    stop_deadline
     stop_gui
     wait
-    printf '%s\n' 'Collection failed. Return this USB to SyncScan Manager. No vehicle requests were made.' > "$OUT/FAILED.txt" 2>/dev/null || :
+    if [ -n "$OUT" ] && usb_space; then printf '%s\n' 'Collection failed. Return this USB to SyncScan Manager. No vehicle requests were made.' > "$OUT/FAILED.txt" 2>/dev/null || :; fi
     sync 2>/dev/null || :
     notify_finish failed
     exit 1
 }
 trap failure 0
 trap 'exit 130' INT TERM HUP
+collector_pid=$$
+(
+    sleeper=
+    trap - 0
+    trap '[ -z "$sleeper" ] || kill -TERM "$sleeper" 2>/dev/null || :; [ -z "$sleeper" ] || wait "$sleeper" 2>/dev/null || :; exit 0' TERM INT HUP
+    sleep "$MAX_SECONDS" &
+    sleeper=$!
+    wait "$sleeper"
+    kill -TERM "$collector_pid" 2>/dev/null || :
+) </dev/null >/dev/null 2>&1 &
+deadline=$!
 if command -v instutility >/dev/null 2>&1 && [ ! -L /fs/tmpfs/status ] && { [ ! -e /fs/tmpfs/status ] || [ -f /fs/tmpfs/status ]; }; then
     printf 'DEV SyncScan Discovery\n' > /fs/tmpfs/status
     (cd "$RAM"; exec instutility) </dev/null >/dev/null 2>&1 &
@@ -68,7 +87,18 @@ elif command -v utserviceutility >/dev/null 2>&1; then
     utserviceutility popup "$RAM/starting.txt" </dev/null >/dev/null 2>&1 &
     gui=$!
 fi
+usb_space || exit 74
+ROOT="$BASE/SyncScan-results"
+[ ! -L "$ROOT" ] || exit 73
+mkdir -p "$ROOT"
+mkdir "$ROOT/run-001" 2>/dev/null || exit 0
+OUT="$ROOT/run-001"
+mkdir "$OUT/probes"
+printf 'SyncScan Manager discovery started. No vehicle commands.\n' > "$OUT/STARTED.txt"
+printf 'name\texit_code\tbytes\tcrc\tpath\n' > "$OUT/index.tsv"
+printf 'completed\ttotal\tactivity\telapsed_seconds\n' > "$OUT/status.tsv"
 phase() {
+    check_budget || exit 74
     elapsed=unavailable
     if [ "$start" -gt 0 ]; then
         current=$(date +%s 2>/dev/null || printf 0)
@@ -82,11 +112,30 @@ phase() {
 }
 phase 'SyncScan starting'
 phase 'Checking system compatibility'
-for needed in cksum awk mkdir mv sleep kill head rm sync; do command -v "$needed" >/dev/null 2>&1 || exit 69; done
+for needed in cksum awk mkdir mv sleep kill head rm sync date df cat; do command -v "$needed" >/dev/null 2>&1 || exit 69; done
 [ "$(printf '12' | head -c 1)" = 1 ] || exit 69
 
 @PROBE_FUNCTION@
 
+phase 'Checking USB capacity and write accessibility'
+probe storage_usb df -k "$BASE"
+# A small USB write is necessary to establish write accessibility. It never
+# falls back to persistent internal storage. All ordinary output streams to USB.
+printf 'USB write verified\n' > "$OUT/usb-write-check.txt"
+rm -f "$OUT/usb-write-check.txt"
+phase 'Inventorying internal storage before comprehensive discovery'
+probe storage df -k / /proc/boot /fs/mp /fs/rwdata /fs/images /fs/Nuance /fs/tmpfs
+probe storage_mounts mount
+# No internal deletion rule is qualified for any physical APIM. The authorized
+# housekeeping set is deliberately empty. No logs or personal data are archived.
+phase 'Safe housekeeping unavailable — preserving all internal files'
+comprehensive=true
+# Critical/unknown private RAM capacity blocks comprehensive collection. No
+# universal rwdata threshold is asserted for a read-only metadata pass.
+inventory_safe "$OUT/probes/storage.txt" || comprehensive=false
+probe storage_after df -k / /proc/boot /fs/mp /fs/rwdata /fs/images /fs/Nuance /fs/tmpfs
+inventory_safe "$OUT/probes/storage_after.txt" || comprehensive=false
+printf '{"schema_version":1,"policy":"metadata-only-0.4","safe_housekeeping_authorized":true,"cleanup":"skipped-unqualified","deleted_files":0,"recovered_bytes":0,"before_after_measured":true,"max_output_bytes":1048576,"max_file_bytes":32768,"max_seconds":180,"usb_reserve_kib":2048,"comprehensive":%s}\n' "$comprehensive" > "$OUT/storage-preflight.json"
 phase 'Gathering system information'
 probe os uname -s
 probe release uname -r
@@ -95,7 +144,6 @@ probe architecture uname -m
 phase 'Gathering hardware information'
 probe resources pidin info
 probe cpu pidin syspage=cpuinfo
-probe storage df -k / /proc/boot /fs/mp /fs/rwdata /fs/images
 phase 'Discovering vehicle communication interfaces'
 probe devices ls -1 /dev
 probe ipc ls -1 /dev/name/local
@@ -113,6 +161,7 @@ probe graphics ls -1 /usr/lib/graphics /usr/photon /dev/screen
 probe integration ls -d /fs/mp/fordhmi/qml/hmicustomapps /fs/mp/fordhmi/qml/hmicustomapps/apps.json /fs/mp/scripts/startup_gf.sh
 phase 'Checking installed homebrew prerequisites'
 probe prerequisites awk '/^(FMODS_TOOLS|FMODS_INSTALLER|CUSTOM_APPS_LOADER)_[0-9.]+$/ {print}' /fs/rwdata/dev/mods_tools.txt /fs/mp/etc/installed_mods.txt
+check_budget || exit 74
 printf '' > "$OUT/capabilities.tsv"
 for utility in bluetooth btconfig io-bluetooth io-bt btspp rfcomm sdptool hcitool io-pkt-v4-hc io-net curl wget openssl nslookup host ping usb nicinfo dev-can canctl screen qcc ldd readelf use utserviceutility instutility; do
     if command -v "$utility" >/dev/null 2>&1; then available=true; else available=false; fi
@@ -135,20 +184,22 @@ fi
 for required in os release architecture; do
     awk -F '\t' -v name="$required" '$1 == name && $2 == 0 {ok=1} END {exit !ok}' "$OUT/index.tsv" || outcome=failed
 done
-printf '%s\n' 'Metadata presence is not a diagnostic capability qualification. No CAN or adapter requests were sent.' 'Bluetooth pairing, SPP/RFCOMM, vehicle routing, HTTPS/TLS and native graphics still need separate qualification.' 'Screen feedback uses documented FMods interfaces and has not been hardware validated on this APIM.' > "$OUT/limitations.txt"
+printf '%s\n' 'Metadata presence is not a diagnostic capability qualification. No CAN or adapter requests were sent.' 'Bluetooth pairing, SPP/RFCOMM, vehicle routing, HTTPS/TLS and native graphics still need separate qualification.' 'Internal cleanup skipped: no platform-qualified disposable files. No logs, dumps or private databases copied.' 'Internal storage thresholds remain platform qualification gated; metadata is read-only.' 'Screen feedback uses documented FMods interfaces and has not been hardware validated on this APIM.' > "$OUT/limitations.txt"
+check_budget || exit 74
 phase 'Verifying collected results'
-printf '{"schema_version":2,"package_version":"0.2.0","kind":"system-metadata","run_id":"run-001","collection_id":"%s","package_id":"%s","profile_id":"%s","vehicle_requests":0,"persistent_changes":false,"hardware_validated":false,"integrity":"posix-cksum","completion":"%s","feedback":"%s"}\n' "$collection" "$package" "$profile" "$outcome" "$method" > "$OUT/manifest.json"
+printf '{"schema_version":2,"package_version":"0.4.0","kind":"system-metadata","run_id":"run-001","collection_id":"%s","package_id":"%s","profile_id":"%s","vehicle_requests":0,"persistent_changes":false,"hardware_validated":false,"integrity":"posix-cksum","completion":"%s","feedback":"%s"}\n' "$collection" "$package" "$profile" "$outcome" "$method" > "$OUT/manifest.json"
 phase 'Finalizing collection'
 # No collector child or watchdog may remain when files are frozen.
 phase 'Stopping background collection processes'
 cleanup
+stop_deadline
 stop_gui
 wait
 phase 'Collection finalized — notification waits for USB launcher exit'
-printf '{"schema_version":2,"collection_id":"%s","outcome":"%s","required_probes":18,"finished_probes":18,"background_collection_finished":true,"integrity_required":true,"flush_required":true,"notification_gate":"launcher-and-collector-exit","hardware_validated":false}\n' "$collection" "$outcome" > "$OUT/completion.json"
+printf '{"schema_version":2,"collection_id":"%s","outcome":"%s","required_probes":21,"finished_probes":21,"background_collection_finished":true,"integrity_required":true,"flush_required":true,"notification_gate":"launcher-and-collector-exit","hardware_validated":false}\n' "$collection" "$outcome" > "$OUT/completion.json"
 (
     cd "$OUT"
-    cksum manifest.json completion.json index.tsv capabilities.tsv limitations.txt STARTED.txt status.tsv probes/*.txt > CHECKSUMS.cksum
+    cksum manifest.json completion.json storage-preflight.json index.tsv capabilities.tsv limitations.txt STARTED.txt status.tsv probes/*.txt > CHECKSUMS.cksum
 )
 while read crc bytes path; do
     set -- $(cksum "$OUT/$path")

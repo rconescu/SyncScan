@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(SyncScan VERSION 0.3.1 LANGUAGES C)
+project(SyncScan VERSION 0.4.0 LANGUAGES C)
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
@@ -17,7 +17,7 @@ add_custom_command(OUTPUT "${CATALOG}"
   COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_catalog.py" "${CATALOG}"
   DEPENDS tools/generate_catalog.py data/application.json data/knowledge.json)
 add_library(syncscan SHARED core/src/protocol.c core/src/safety.c core/src/transport.c
-  core/src/application.c platforms/simulation/virtual_vehicle.c "${CATALOG}")
+  core/src/assurance.c core/src/application.c platforms/simulation/virtual_vehicle.c "${CATALOG}")
 target_include_directories(syncscan PUBLIC core/include)
 target_include_directories(syncscan PRIVATE platforms/simulation)
 target_compile_options(syncscan PRIVATE -Wall -Wextra -Wpedantic -Werror)
@@ -54,3 +54,11 @@ target_compile_options(malformed_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
 add_test(NAME malformed COMMAND malformed_tests)
 add_executable(core_benchmark core/benchmark.c)
 target_link_libraries(core_benchmark PRIVATE syncscan)
+
+add_executable(assurance_tests core/tests/test_assurance.c)
+target_link_libraries(assurance_tests PRIVATE syncscan)
+target_compile_options(assurance_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+add_test(NAME assurance COMMAND assurance_tests)
+
+add_executable(resource_probe core/resource_probe.c)
+target_link_libraries(resource_probe PRIVATE syncscan)

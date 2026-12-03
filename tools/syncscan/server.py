@@ -90,6 +90,24 @@ def create_server(port, model=None):
                         result = model.replay(body["recording"])
                     elif self.path == "/api/service" and set(body) == {"id", "authorized"}:
                         result = model.simulate_service(body["id"], body["authorized"])
+                    elif self.path == "/api/undo" and set(body)=={"id"}:
+                        result=model.undo(body['id'])
+                    elif self.path == "/api/assurance/scenario" and set(body)=={"name"}:
+                        result=model.assurance.scenario(body['name'])
+                    elif self.path == "/api/assurance/execute" and set(body)=={"operation"}:
+                        result=model.assurance.execute(body['operation'])
+                    elif self.path == "/api/audio/hardware" and set(body)=={"bands"}:
+                        model.application.audio_hardware(body['bands']);result=model.state()
+                    elif self.path == "/api/audio/preset/save" and set(body)=={"name"}:
+                        result=model.save_audio_preset(body['name'])
+                    elif self.path == "/api/audio/preset/apply" and set(body)=={"name"}:
+                        result=model.apply_audio_preset(body['name'])
+                    elif self.path == "/api/audio/apply" and set(body)=={"frequencies","gains","q","preamp"}:
+                        model.application.audio_apply(body['frequencies'],body['gains'],body['q'],body['preamp']);result=model.state()
+                    elif self.path == "/api/warning" and set(body)=={"id","active"}:
+                        model.application.warning(body['id'],body['active']);result=model.state()
+                    elif self.path == "/api/warning/dismiss" and set(body)=={"id"}:
+                        model.application.dismiss_warning(body['id']);result=model.state()
                     elif self.path == "/api/menu" and set(body) == {"name"}:
                         menus = model.application.snapshot()["menus"]
                         if body["name"] not in menus: raise ValueError("Unknown application menu")

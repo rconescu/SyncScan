@@ -22,7 +22,7 @@ from syncscan.manager_package import payload
 from syncscan.package import ROOT
 
 
-def fixture_v2(base, identifiers=None, graphics=True, break_integrity=False):
+def fixture_v2(base, identifiers=None, graphics=True, break_integrity=False, df_script=None, expected_code=None, transform=None):
     base = Path(base).resolve()
     usb = base / "USB/SyncMyMod"
     ram = base / "RAM"
@@ -30,14 +30,17 @@ def fixture_v2(base, identifiers=None, graphics=True, break_integrity=False):
     usb.mkdir(parents=True)
     ram.mkdir(); bins.mkdir()
     files, manifest = payload(*(identifiers or (str(uuid.uuid4()),)))
+    (ram / "identity").write_text("\n".join(manifest[k] for k in ("collection_id","package_id","profile_id"))+"\n")
     for name, raw in files.items():
         path = usb.parent / name
         path.parent.mkdir(parents=True, exist_ok=True); path.write_bytes(raw)
     scripts = {
         "uname": '#!/bin/sh\ncase "$1" in -s) echo QNX;; -r) echo 6.5.0;; -m) echo armle-v7;; *) echo fixture-build;; esac\n',
         "pidin": '#!/bin/sh\necho VS_CANShadow\n', "ls": '#!/bin/sh\nprintf "%s\\n" libNS_CoreUnified.so libQtCore.so can0\n',
-        "df": '#!/bin/sh\necho fixture-storage\n', "sync": '#!/bin/sh\nexit 0\n'
+        "df": '#!/bin/sh\nif [ "$#" -eq 2 ]; then printf "fixture-usb 65536 100 65436 %s\\n" "${2%/SyncMyMod}"; else printf "fixture-ram 1024 100 924 /fs/tmpfs\\nfixture-data 1024 100 924 /fs/rwdata\\n"; fi\n' , "sync": '#!/bin/sh\nexit 0\n'
     }
+    if df_script is not None:
+        scripts["df"] = df_script
     if graphics:
         scripts["instutility"] = '#!/bin/sh\nexec sleep 100\n'
         scripts["utserviceutility"] = '#!/bin/sh\ncp "$2" "' + str(ram / "observed-notification.txt") + '"\n'
@@ -51,6 +54,8 @@ def fixture_v2(base, identifiers=None, graphics=True, break_integrity=False):
     script = script.replace('/fs/usb[0-9]/SyncMyMod)', f'"{usb}")')
     script = script.replace('/fs/tmpfs/status', str(ram / "status"))
     script = script.replace('/fs/mp/Version.inf', str(version)).replace('/fs/rwdata/dev/mods_tools.txt', str(prereq)).replace('/fs/mp/etc/installed_mods.txt', str(mods))
+    if transform is not None:
+        script = transform(script)
     if break_integrity:
         script = script.replace('while read crc bytes path; do', 'printf corrupt >> "$OUT/probes/os.txt"\nwhile read crc bytes path; do')
     (ram / "collector.sh").write_text(script)
@@ -59,7 +64,7 @@ def fixture_v2(base, identifiers=None, graphics=True, break_integrity=False):
     wrapper.write_text(f'#!/bin/sh\nsh "{ram / "collector.sh"}" "{usb}" "$$" "{ram}"\n')
     proc = subprocess.Popen(["sh", str(wrapper)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     stdout, stderr = proc.communicate(timeout=40)
-    if proc.returncode != (1 if break_integrity else 0):
+    if proc.returncode != (expected_code if expected_code is not None else (1 if break_integrity else 0)):
         raise AssertionError((proc.returncode, stdout, stderr))
     if graphics:
         deadline = time.monotonic() + 8
@@ -196,7 +201,7 @@ class ManagerCollectionTests(unittest.TestCase):
     def test_target_progress_integrity_and_ram_completion(self):
         _, manifest, _, rows = validate_run(self.fixture)
         self.assertEqual(manifest["schema_version"], 2); self.assertEqual(manifest["completion"], "partial")
-        self.assertEqual(len(rows), 18)
+        self.assertEqual(len(rows), 21)
         text = (self.ram / "observed-notification.txt").read_text()
         self.assertIn("Safe to remove USB", text); self.assertIn("With Limitations", text)
         self.assertNotIn("PRIVATE", (self.fixture / "probes/prerequisites.txt").read_text())
@@ -224,7 +229,7 @@ class ManagerCollectionTests(unittest.TestCase):
         self.assertEqual((run / "manifest.json").read_bytes(), original)
     def test_unimported_corrupt_and_partial_results_block_erase(self):
         run = self.copy_run()
-        with self.assertRaises(DiskError): self.manager.plan("disk99", self.manager.profiles()[0]["id"])
+        with self.assertRaises(DiskError): self.manager.plan("disk99", self.manager.profiles()[0]["id"], housekeeping_authorized=True)
         (run / "probes/os.txt").write_text("corrupt")
         with self.assertRaises(DiskError): self.manager.protect_results(self.disks.disk)
         self.assertEqual(self.disks.calls, [])
@@ -293,8 +298,8 @@ class ManagerCollectionTests(unittest.TestCase):
         self.assertEqual(self.manager.store.rows("imports"), [])
 
     def test_nonboolean_format_authorization_is_rejected(self):
-        plan = self.manager.plan("disk99", self.manager.profiles()[0]["id"])
-        with self.assertRaises(DiskError): self.manager.prepare(plan["id"], "true")
+        plan = self.manager.plan("disk99", self.manager.profiles()[0]["id"], housekeeping_authorized=True)
+        with self.assertRaises(DiskError): self.manager.prepare(plan["id"], "true", housekeeping_authorized=True)
         self.assertEqual(self.disks.calls, [])
 
     def test_graphical_prerequisite_failure_is_not_success(self):
@@ -326,20 +331,20 @@ class ManagerCollectionTests(unittest.TestCase):
             atomic = transform(read_json(run / filename)); (run / filename).write_text(json.dumps(atomic)); self.resign(run)
             with self.assertRaises(ValueError): validate_run(run)
     def test_prepare_plan_is_one_use_and_fingerprint_bound(self):
-        plan = self.manager.plan("disk99", self.manager.profiles()[0]["id"])
+        plan = self.manager.plan("disk99", self.manager.profiles()[0]["id"], housekeeping_authorized=True)
         self.disks.disk["registry_id"] += 1
-        with self.assertRaises(DiskError): self.manager.prepare(plan["id"])
-        with self.assertRaises(DiskError): self.manager.prepare(plan["id"])
+        with self.assertRaises(DiskError): self.manager.prepare(plan["id"], housekeeping_authorized=True)
+        with self.assertRaises(DiskError): self.manager.prepare(plan["id"], housekeeping_authorized=True)
         self.assertEqual(self.disks.calls, [])
     def test_empty_usb_preparation_and_history(self):
-        plan = self.manager.plan("disk99", self.manager.profiles()[0]["id"])
-        result = self.manager.prepare(plan["id"])
+        plan = self.manager.plan("disk99", self.manager.profiles()[0]["id"], housekeeping_authorized=True)
+        result = self.manager.prepare(plan["id"], housekeeping_authorized=True)
         self.assertTrue(result["ready"]); self.assertEqual(self.manager.store.rows("preparations")[0]["state"], "ready")
         self.disks.ejected = False
         self.assertIn("no collection results yet", self.manager.inspect_drives()[0]["recommendation"])
     def test_preparation_collection_import_and_reuse_lifecycle(self):
         profile = self.manager.profiles()[0]["id"]
-        prepared = self.manager.prepare(self.manager.plan("disk99", profile)["id"])
+        prepared = self.manager.prepare(self.manager.plan("disk99", profile, housekeeping_authorized=True)["id"], housekeeping_authorized=True)
         package = read_json(self.disks.root / "SyncMyMod/SyncScan-package.json")
         run, _, _ = fixture_v2(self.base / "vehicle-fixture", (profile, package["collection_id"], package["package_id"]))
         self.disks.ejected = False
@@ -349,7 +354,7 @@ class ManagerCollectionTests(unittest.TestCase):
         self.assertEqual(results[0]["profile"], profile)
         self.manager.protect_results(self.disks.disk)
         # Re-preparation preserves the original archived USB session in history.
-        again = self.manager.prepare(self.manager.plan("disk99", profile)["id"])
+        again = self.manager.prepare(self.manager.plan("disk99", profile, housekeeping_authorized=True)["id"], housekeeping_authorized=True)
         self.assertTrue(again["ready"])
         self.assertTrue((self.disks.root / ".SyncScan-history" / prepared["collection_id"] / "SyncScan-results/run-001/COMPLETE.txt").is_file())
 

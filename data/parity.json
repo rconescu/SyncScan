@@ -2982,6 +2982,252 @@
       "evidence": [],
       "scope": "No capability claim.",
       "hardware_validated": false
+    },
+    {
+      "id": "R24-001",
+      "section": "Storage, recovery, driving and Radio Enhancements directive",
+      "feature": "Per-partition storage inventory, budgets and growth protection",
+      "state": "simulator validated",
+      "evidence": [
+        "core/src/assurance.c",
+        "tests/test_assurance.py"
+      ],
+      "scope": "Measured host/fixture policy; physical reserves unknown",
+      "hardware_validated": false
+    },
+    {
+      "id": "R24-002",
+      "section": "Storage, recovery, driving and Radio Enhancements directive",
+      "feature": "Discovery storage preflight before comprehensive metadata",
+      "state": "simulator validated",
+      "evidence": [
+        "discovery/manager/storage-preflight.sh",
+        "tests/test_discovery_storage.py"
+      ],
+      "scope": "USB/RAM-only, zero internal cleanup; APIM execution unqualified",
+      "hardware_validated": false
+    },
+    {
+      "id": "R24-003",
+      "section": "Storage, recovery, driving and Radio Enhancements directive",
+      "feature": "Bounded USB-first output, disconnect/session protection and completion",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/manager_package.py",
+        "tests/test_discovery_storage.py"
+      ],
+      "scope": "Collector fixtures qualify byte/time/identity bounds; real filesystem behavior pending",
+      "hardware_validated": false
+    },
+    {
+      "id": "R24-004",
+      "section": "Storage, recovery, driving and Radio Enhancements directive",
+      "feature": "Targeted factory log and crash cleanup",
+      "state": "blocked",
+      "evidence": [
+        "docs/STORAGE-RESEARCH.md",
+        "data/storage.json"
+      ],
+      "scope": "No platform-qualified exact deletion rules; private logs never archived",
+      "hardware_validated": false
+    },
+    {
+      "id": "R24-005",
+      "section": "Storage, recovery, driving and Radio Enhancements directive",
+      "feature": "Gracenote removal and restoration",
+      "state": "documented",
+      "evidence": [
+        "docs/STORAGE-RESEARCH.md",
+        "data/storage.json"
+      ],
+      "scope": "Recommendation only; actual installed/recoverable capacity and restore path unknown",
+      "hardware_validated": false
+    },
+    {
+      "id": "R24-006",
+      "section": "Storage, recovery, driving and Radio Enhancements directive",
+      "feature": "Northeastern/New England map reduction",
+      "state": "documented",
+      "evidence": [
+        "docs/STORAGE-RESEARCH.md",
+        "data/storage.json"
+      ],
+      "scope": "Candidate NA package set; exact state coverage/license/non-reformat path unqualified",
+      "hardware_validated": false
+    },
+    {
+      "id": "R24-007",
+      "section": "Storage, recovery, driving and Radio Enhancements directive",
+      "feature": "Voice and optional package optimization",
+      "state": "documented",
+      "evidence": [
+        "docs/STORAGE-RESEARCH.md",
+        "data/storage.json"
+      ],
+      "scope": "Preserve languages/accessibility and factory resources; no executable removal",
+      "hardware_validated": false
+    },
+    {
+      "id": "R24-008",
+      "section": "Storage, recovery, driving and Radio Enhancements directive",
+      "feature": "Central durable change transactions and integrity history",
+      "state": "simulator validated",
+      "evidence": [
+        "core/src/application.c",
+        "tools/syncscan/assurance.py"
+      ],
+      "scope": "Native journal-before-dispatch with fsync/HMAC host adapter; QNX adapter unqualified",
+      "hardware_validated": false
+    },
+    {
+      "id": "R24-009",
+      "section": "Storage, recovery, driving and Radio Enhancements directive",
+      "feature": "Scoped Undo to actual previous state and conflict detection",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/model.py",
+        "tests/test_assurance.py"
+      ],
+      "scope": "Configuration and conditional audio fixtures only; not factory restoration",
+      "hardware_validated": false
+    },
+    {
+      "id": "R24-010",
+      "section": "Storage, recovery, driving and Radio Enhancements directive",
+      "feature": "Change History and Recovery native Manager interface",
+      "state": "implemented",
+      "evidence": [
+        "manager/Sources/SyncScanManager/ContentView.swift",
+        "tools/syncscan/manager.py"
+      ],
+      "scope": "Native reports and search/module/type/status filters; physical records absent",
+      "hardware_validated": false
+    },
+    {
+      "id": "R24-011",
+      "section": "Storage, recovery, driving and Radio Enhancements directive",
+      "feature": "Recovery-first version activation and independent rollback",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/recovery.py",
+        "tests/test_assurance.py"
+      ],
+      "scope": "Private host version-pointer fixture with healthy baseline, authentication and idempotency",
+      "hardware_validated": false
+    },
+    {
+      "id": "R24-012",
+      "section": "Storage, recovery, driving and Radio Enhancements directive",
+      "feature": "SyncScan Rescue USB creation, validation and automatic import",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/recovery.py",
+        "tests/test_manager_assurance.py"
+      ],
+      "scope": "Non-mutating audit media only; physical recovery executor absent",
+      "hardware_validated": false
+    },
+    {
+      "id": "R24-013",
+      "section": "Storage, recovery, driving and Radio Enhancements directive",
+      "feature": "Independent APIM startup/application/configuration restoration",
+      "state": "blocked",
+      "evidence": [
+        "docs/STORAGE-RECOVERY.md",
+        "docs/STORAGE-RESEARCH.md"
+      ],
+      "scope": "Requires exact target, known-good baseline, authenticated executor and independent physical path",
+      "hardware_validated": false
+    },
+    {
+      "id": "R24-014",
+      "section": "Storage, recovery, driving and Radio Enhancements directive",
+      "feature": "Verified fresh Park, speed and factory-priority lockout",
+      "state": "simulator validated",
+      "evidence": [
+        "core/src/assurance.c",
+        "core/tests/test_assurance.c"
+      ],
+      "scope": "Shared native/backend checks; no trusted physical signal sources yet",
+      "hardware_validated": false
+    },
+    {
+      "id": "R24-015",
+      "section": "Storage, recovery, driving and Radio Enhancements directive",
+      "feature": "Automatic Drive dashboard and Reverse/factory display handoff",
+      "state": "simulator validated",
+      "evidence": [
+        "core/src/application.c",
+        "tests/ui.cjs"
+      ],
+      "scope": "Shared view-model and simulator rendering; real factory UI arbitration absent",
+      "hardware_validated": false
+    },
+    {
+      "id": "R24-016",
+      "section": "Storage, recovery, driving and Radio Enhancements directive",
+      "feature": "Passive bounded warning notification and dismiss-only driving tap",
+      "state": "simulator validated",
+      "evidence": [
+        "core/src/assurance.c",
+        "tests/ui.cjs"
+      ],
+      "scope": "Observed fixture warnings separate from DTCs; physical signal definitions unqualified",
+      "hardware_validated": false
+    },
+    {
+      "id": "R24-017",
+      "section": "Storage, recovery, driving and Radio Enhancements directive",
+      "feature": "Radio Enhancements sixth primary functional area",
+      "state": "implemented",
+      "evidence": [
+        "core/src/application.c",
+        "simulator/web/app.js"
+      ],
+      "scope": "Portable view-model plus simulator interface; native QNX renderer remains discovery gated",
+      "hardware_validated": false
+    },
+    {
+      "id": "R24-018",
+      "section": "Storage, recovery, driving and Radio Enhancements directive",
+      "feature": "Capability-driven graphic and parametric EQ, presets and previous settings",
+      "state": "simulator validated",
+      "evidence": [
+        "core/src/assurance.c",
+        "tests/test_assurance.py"
+      ],
+      "scope": "Three/five-band USB-only fixtures; actual APIM/ACM/DSP/source routes unqualified",
+      "hardware_validated": false
+    },
+    {
+      "id": "R24-019",
+      "section": "Storage, recovery, driving and Radio Enhancements directive",
+      "feature": "All-source advanced audio and factory EQ/reset controls",
+      "state": "blocked",
+      "evidence": [
+        "docs/STORAGE-RESEARCH.md",
+        "data/storage.json"
+      ],
+      "scope": "No authorized matching programmable API or physical baseline established",
+      "hardware_validated": false
+    },
+    {
+      "id": "R24-020",
+      "section": "Storage, recovery, driving and Radio Enhancements directive",
+      "feature": "Bounded native/runtime logs and resource/size regressions",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/resource_budget.py",
+        "manager/Tests/ManagerSharedTests/DiagnosticLogTests.swift"
+      ],
+      "scope": "Accelerated 12-hour host native probe and bounds; physical long-duration validation pending",
+      "hardware_validated": false
+    }
+  ],
+  "additional_sources": [
+    {
+      "path": "docs/STORAGE-RECOVERY.md",
+      "sha256": "b65787083c6d7c2d2a29514d32881ffa171b5025909d9b58ad3f5549eb3da788"
     }
   ]
 }

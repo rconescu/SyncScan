@@ -28,7 +28,7 @@ async function ready(){for(let i=0;i<100;i++){try{const r=await fetch(origin+'/a
     const viewport=await page.locator('.display').boundingBox();
     assert.equal(viewport.width,800);assert.equal(viewport.height,480);
     check('800 × 480 viewport and explicit simulation status');
-    for(const name of ['Configuration','Services','Diagnostics','Gauges','Home']){
+    for(const name of ['Configuration','Services','Diagnostics','Gauges','Radio Enhancements','Home']){
       await page.locator('nav').getByRole('button',{name,exact:true}).click();
       assert.equal(await page.locator('nav button[aria-current=page]').count(),1);
       assert.ok(await page.locator('#page h2').textContent());
@@ -36,7 +36,7 @@ async function ready(){for(let i=0;i<100;i++){try{const r=await fetch(origin+'/a
       const smallTargets=await page.locator('.display button,.display input,.display select,.display a,.display summary').evaluateAll(elements=>elements.filter(e=>e.getClientRects().length).filter(e=>{const r=e.getBoundingClientRect();return r.width<44||r.height<44;}).map(e=>e.getAttribute('aria-label')||e.textContent));
       assert.deepEqual(smallTargets,[],name+' has undersized touch targets');
     }
-    check('All five primary menus load without horizontal overflow');
+    check('All six primary menus load without horizontal overflow');
     check('Visible touchscreen controls are at least 44 × 44 pixels');
     await page.getByLabel('Switch day and night theme').click();
     assert.ok(await page.locator('.display.night').count());
@@ -60,8 +60,8 @@ async function ready(){for(let i=0;i<100;i++){try{const r=await fetch(origin+'/a
     assert.equal(await page.getByLabel('Welcome lighting',{exact:true}).isChecked(),false);
     check('Search, mandatory backup, scoped preview and verified simulated change');
     await page.getByLabel('Vehicle scenario',{exact:true}).selectOption('driving');
-    await page.getByLabel('Welcome lighting',{exact:true}).waitFor({state:'visible'});
-    await page.waitForFunction(()=>document.querySelector('[data-change="welcome_lighting"]').disabled);
+    await page.getByRole('heading',{name:'Gauges',exact:true}).waitFor();
+    assert.equal(await page.getByLabel('Welcome lighting',{exact:true}).count(),0);
     await page.locator('nav').getByRole('button',{name:'Gauges',exact:true}).click();
     assert.equal(await page.getByRole('button',{name:'Save new page'}).isEnabled(),false);
     check('Driving locks configuration and dashboard editing');
@@ -115,6 +115,7 @@ async function ready(){for(let i=0;i<100;i++){try{const r=await fetch(origin+'/a
     await page.getByRole('button',{name:'Apply simulated change',exact:true}).click();
     await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('Transaction unknown'));
     await page.getByLabel('Vehicle scenario',{exact:true}).selectOption('parked');
+    await page.locator('nav').getByRole('button',{name:'Configuration',exact:true}).click();
     await page.getByRole('button',{name:'Read back / reconcile'}).click();
     await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('reconciliation complete'));
     check('Interrupted writes remain unknown until explicit read-back reconciliation');
@@ -145,6 +146,48 @@ async function ready(){for(let i=0;i<100;i++){try{const r=await fetch(origin+'/a
     assert.match(await page.locator('[data-gauge="coolant"]').textContent(),/—/);
     check('Definition-selected Lincoln fixture hides unsupported configuration and PID values');
     await page.getByLabel('Reference fixture',{exact:true}).selectOption('sim-f150-2016');
+    await page.locator('nav').getByRole('button',{name:'Home',exact:true}).click();
+    await page.locator('nav').getByRole('button',{name:'Radio Enhancements',exact:true}).click();
+    await page.getByLabel('Audio hardware fixture',{exact:true}).selectOption('3');
+    await page.getByLabel('Band 1 gain',{exact:true}).waitFor();
+    assert.equal(await page.locator('[data-gain]').count(),3);
+    await page.getByLabel('Band 1 gain',{exact:true}).fill('2');
+    page.once('dialog',d=>d.accept());
+    await page.getByRole('button',{name:'Preview and Apply Fixture Equalizer',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('equalizer verified'));
+    await page.getByRole('button',{name:'Change History and Recovery',exact:true}).click();
+    await page.getByRole('heading',{name:'Change History and Recovery',exact:true}).waitFor();
+    await page.getByLabel('Search change history',{exact:true}).fill('audio');
+    assert.ok(await page.locator('.change-event:visible').count()>0);
+    check('Radio capability-selected bands execute shared audio policy and durable history');
+    await page.getByRole('button',{name:'Storage Manager',exact:true}).click();
+    await page.getByLabel('Storage failure scenario',{exact:true}).selectOption('full-images');
+    await page.waitForFunction(()=>document.querySelector('#page').textContent.includes('Installation blocked'));
+    await page.getByRole('button',{name:'Test Isolated Installation',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('Peak partition budget refused'));
+    await page.getByLabel('Storage failure scenario',{exact:true}).selectOption('normal');
+    await page.getByRole('button',{name:'Test Isolated Installation',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('#page pre').textContent.includes('completed'));
+    await page.getByRole('button',{name:'Test Independent Recovery',exact:true}).click();
+    check('Storage Manager refuses full partition and runs isolated recovery through shared transaction policy');
+    await page.getByLabel('Vehicle scenario',{exact:true}).selectOption('reverse');
+    await page.getByRole('heading',{name:'Factory interface has priority',exact:true}).waitFor();
+    await page.getByLabel('Vehicle scenario',{exact:true}).selectOption('driving');
+    await page.getByRole('heading',{name:'Gauges',exact:true}).waitFor();
+    const direct=await page.evaluate(async()=>{
+      const post=async(path,body)=>fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-SyncScan':'simulator'},body:JSON.stringify(body)});
+      const r=await post('audio/hardware',{bands:5});
+      await post('warning',{id:1,active:true});
+      return r.status;
+    });
+    assert.equal(direct,400);
+    await page.reload();
+    await page.getByRole('button',{name:/Vehicle warning detected/}).waitFor();
+    await page.getByRole('button',{name:/Vehicle warning detected/}).click();
+    await page.getByRole('button',{name:/Vehicle warning detected/}).waitFor({state:'hidden'});
+    await page.getByRole('heading',{name:'Gauges',exact:true}).waitFor();
+    check('Drive dashboard, reverse-camera yield, direct backend audio lockout and dismiss-only warning');
+    await page.getByLabel('Vehicle scenario',{exact:true}).selectOption('parked');
     await page.locator('nav').getByRole('button',{name:'Home',exact:true}).click();
     fs.mkdirSync(path.join(root,'var/qa'),{recursive:true});
     await page.locator('.display').screenshot({path:path.join(root,'var/qa/home.png')});

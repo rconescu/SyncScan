@@ -21,18 +21,23 @@ async function refresh(render=true) {
   $('clock').textContent = 'Tick '+state.tick+' · '+(running?'running at 2 Hz':'paused');
   $('scenario').value = state.scenario;
   $('profile').value = state.profile_id;
+  const production=state.production_application;
+  if(production.vehicle_state.surface!==0)page='Gauges';
+  const warning=production.warnings.filter(w=>w.active&&!w.dismissed&&w.notified!==false).sort((a,b)=>b.priority-a.priority)[0];
+  $('warning-notice').innerHTML=warning?`<button data-dismiss-warning="${warning.id}">Vehicle warning detected. Park safely to view diagnostic information. Dismiss</button>`:'';
   if (render) renderPage();
 }
 function heading(title,subtitle,extra='') { return `<div class="page-heading"><div><h2>${title}</h2><p>${subtitle}</p></div>${extra}</div>`; }
+function secondaryLinks(){return '<div class="toolbar"><button data-view="History">Change History and Recovery</button><button data-view="Storage">Storage Manager</button></div>';}
 function home() {
   const sensors=state.sensors, value=(key,digits=0)=>sensors.available?(Number.isFinite(sensors[key])?Number(sensors[key]).toFixed(digits):'—'):'—';
-  return heading('Vehicle overview','Everything you need, at a glance.','<span class="status-pill">Synthetic reference vehicle</span>')+(state.target_context?`<div class="card"><p class="eyebrow">IMPORTED SYSTEM CONTEXT</p><p>${escapeHTML(state.target_context.vehicle)} · ${escapeHTML(state.target_context.system.release)} · ${escapeHTML(state.target_context.system.architecture)}</p><p class="subtle">${escapeHTML(state.target_context.scope)}</p></div>`:'')+`
+  return secondaryLinks()+heading('Vehicle overview','Everything you need, at a glance.','<span class="status-pill">Synthetic reference vehicle</span>')+(state.target_context?`<div class="card"><p class="eyebrow">IMPORTED SYSTEM CONTEXT</p><p>${escapeHTML(state.target_context.vehicle)} · ${escapeHTML(state.target_context.system.release)} · ${escapeHTML(state.target_context.system.architecture)}</p><p class="subtle">${escapeHTML(state.target_context.scope)}</p></div>`:'')+`
   <div class="overview"><div class="card vehicle-card"><p class="eyebrow">REFERENCE PROFILE / SIMULATED</p><h3>${escapeHTML(state.profile.split(' · ')[0])}</h3><p class="subtle">Authored development fixture · no real VIN</p><div class="vehicle-line"><span>Deterministic simulator</span><span>${state.conditions.stationary?'PARKED':'DRIVING'}</span></div></div>
   <div class="stats"><div class="card stat"><div class="value">${value('voltage',1)} <span class="unit">V</span></div><div class="label">Battery voltage</div></div><div class="card stat"><div class="value">${sensors.available?state.modules.length:'—'} <span class="unit">/ ${state.modules.length}</span></div><div class="label">Synthetic modules</div></div><div class="card stat"><div class="value">${state.dtcs.length} <span class="unit">fixture</span></div><div class="label">Fault code example</div></div><div class="card stat"><div class="value">${state.journal.length}</div><div class="label">Simulated changes</div></div></div></div>
   <div class="quick-links">${[['Configuration','Explore recognized features'],['Services','Check procedure availability'],['Diagnostics','Review synthetic faults'],['Gauges','Open your dashboard']].map(([name,sub])=>`<button data-go="${name}">${name}<small>${sub}</small></button>`).join('')}</div>`;
 }
 function configuration() {
-  return heading('Configuration','SIM-BCM · synthetic definitions · firmware SIM-1',`<span class="subtle">Revision ${state.revision}</span>`)+`
+  return secondaryLinks()+ heading('Configuration','SIM-BCM · synthetic definitions · firmware SIM-1',`<span class="subtle">Revision ${state.revision}</span>`)+`
   <div class="toolbar"><input id="feature-search" placeholder="Search features or categories" aria-label="Search configuration"><button id="backup">Create backup</button><button id="reconcile">Read back / reconcile</button></div>
   <table><thead><tr><th>Feature</th><th>Fixture baseline</th><th>Current</th><th>Change</th></tr></thead><tbody>${state.definitions.map(d=>`<tr data-feature="${escapeHTML((d.title+' '+d.category).toLowerCase())}"><td><span class="feature-title">${escapeHTML(d.title)}</span><span class="feature-category">${d.category}${state.factory[d.id]!==state.config[d.id]?' · <span class="difference">Changed from fixture baseline</span>':''}</span></td><td>${escapeHTML(pretty(state.factory[d.id]))}</td><td>${escapeHTML(pretty(state.config[d.id]))}</td><td>${featureEditor(d)}</td></tr>`).join('')}</tbody></table>
   <p class="subtle">${state.backups.length} verified simulator backup(s). A fresh backup and an explicit preview are required for every change. Live As-Built writes are unavailable.</p>`;
@@ -85,21 +90,48 @@ function gauges() {
   ${gaugeEditor(layout)}
   <div class="dashboard-editor"><input id="layout-name" placeholder="Dashboard name" maxlength="32" aria-label="Dashboard name"${state.editing_allowed?'':' disabled'}><select id="layout-preset" aria-label="Dashboard layout"${state.editing_allowed?'':' disabled'}><option value="all">Four gauges</option><option value="engine">Engine and temperature</option><option value="road">Speed and voltage</option></select><button id="save-layout"${state.editing_allowed?'':' disabled'}>Save new page</button></div>`;
 }
+function storageManager(){
+  const rig=state.assurance;
+  return secondaryLinks()+heading('Storage Manager','Authored partitions · shared production policies · no physical cleanup')+`<div class="toolbar"><select id="assurance-scenario" aria-label="Storage failure scenario">${['normal','low-rwdata','full-images','usb-removed','active-log','obsolete-log','interrupted-cleanup','extraction-full','storage-exhaustion','interrupted-replacement','readback','reboot','startup','factory-interface','dependency','new-dtc'].map(n=>`<option${n===rig.scenario?' selected':''}>${n}</option>`).join('')}</select></div><div class="module-list">${rig.partitions.map(p=>`<article class="card"><h3>${escapeHTML(p.mount)}</h3><p>${(p.available/1048576).toFixed(1)} MiB available / ${(p.total/1048576).toFixed(1)} MiB total</p><p>${p.budget.allowed?'Peak budget fits with reserves':'Installation blocked: peak budget or reserve unavailable'}</p></article>`).join('')}</div><p>Navigation, voice and Gracenote are simulated installed resources. No factory package removal is enabled.</p><div class="toolbar"><button data-assurance="install"${state.editing_allowed?'':' disabled'}>Test Isolated Installation</button><button data-assurance="restore"${state.editing_allowed?'':' disabled'}>Test Independent Recovery</button><button data-assurance="cleanup"${state.editing_allowed?'':' disabled'}>Test Owned Temporary Cleanup</button></div><pre>${escapeHTML(JSON.stringify(rig.last_cleanup||rig.installation||{status:'No fixture operation yet'},null,2))}</pre>`;
+}
+function changeHistory(){
+  const history=[...new Map([...state.change_history,...state.assurance.recovery_transactions].map(r=>[r.id,r])).values()].sort((a,b)=>b.timestamp-a.timestamp);
+  return secondaryLinks()+heading('Change History and Recovery','Undo restores the recorded previous state; factory restoration is separate.')+`<div class="toolbar"><input id="history-search" aria-label="Search change history" placeholder="Search module, operation or outcome"></div>${history.map(r=>`<details class="card change-event" data-history="${escapeHTML((r.module+' '+r.operation+' '+r.state).toLowerCase())}"><summary>${escapeHTML(r.description)} · ${escapeHTML(r.module)} · ${escapeHTML(r.state)}</summary><p>${escapeHTML(new Date(r.timestamp*1000).toLocaleString())} · clock confidence: ${escapeHTML(r.clock_confidence)} · ${escapeHTML(r.reversibility)}</p><p>Before: ${escapeHTML(JSON.stringify(r.before))}</p><p>Intended: ${escapeHTML(JSON.stringify(r.intended))}</p><p>Verification: ${escapeHTML(JSON.stringify(r.verification))}</p>${r.undo_available?`<button data-undo="${r.id}"${state.editing_allowed?'':' disabled'}>Review and Undo Previous State</button>`:'<p>Automatic Undo unavailable; operation-specific recovery review required.</p>'}<details><summary>Advanced technical record</summary><pre>${escapeHTML(JSON.stringify(r,null,2))}</pre></details></details>`).join('')||'<p>No recorded changes.</p>'}`;
+}
+function radioEnhancements(){
+  const audio=state.production_application.audio;
+  return secondaryLinks()+heading('Radio Enhancements','Capabilities must match the actual amplifier and audio source.')+`<div class="card"><p>Physical APIM, ACM and DSP control interfaces are unqualified. Factory EQ presets are not a programmable equalizer.</p><label>Audio hardware fixture<select id="audio-hardware" aria-label="Audio hardware fixture"${state.editing_allowed?'':' disabled'}>${[[0,'Unqualified factory hardware'],[3,'Three-band graphic fixture · USB only'],[5,'Five-band parametric fixture · USB only']].map(([n,title])=>`<option value="${n}"${n===audio.bands?' selected':''}>${title}</option>`).join('')}</select></label></div>${audio.bands?`<div class="card"><p>USB fixture only. AM/FM, Bluetooth, CarPlay and Android Auto remain unavailable. Factory chimes, emergency, navigation and telephone audio are outside this fixture path.</p>${audio.gains.map((g,i)=>`<div class="audio-band"><label>Band ${i+1} frequency<input type="number" data-frequency="${i}" aria-label="Band ${i+1} frequency" min="20" max="20000" step="0.01" value="${audio.frequencies[i]}"${audio.bands===3||!state.editing_allowed?' disabled':''}></label><label>Gain dB<input type="number" data-gain="${i}" aria-label="Band ${i+1} gain" min="-6" max="6" step="0.5" value="${g}"${state.editing_allowed?'':' disabled'}></label><label>Q<input type="number" data-q="${i}" aria-label="Band ${i+1} Q" min="0.3" max="4" step="0.1" value="${audio.q[i]}"${audio.bands===3||!state.editing_allowed?' disabled':''}></label></div>`).join('')}<p>Summed positive boost is compensated conservatively with preamp attenuation. Settings are bounded again by the shared engine and journaled before application.</p><button id="audio-apply"${state.editing_allowed?'':' disabled'}>Preview and Apply Fixture Equalizer</button><button id="audio-flat"${state.editing_allowed?'':' disabled'}>Flat Fixture Response</button><div class="toolbar"><input id="audio-preset-name" aria-label="Audio preset name" maxlength="32" placeholder="Custom preset name"><button id="audio-preset-save"${state.editing_allowed?'':' disabled'}>Save Audio Preset</button><select id="audio-preset" aria-label="Saved audio preset">${Object.keys(state.audio_presets).map(n=>`<option>${escapeHTML(n)}</option>`).join('')}</select><button id="audio-preset-apply"${state.editing_allowed&&Object.keys(state.audio_presets).length?'':' disabled'}>Apply Audio Preset</button></div><p>Restore previous: use its transaction recovery record. Verified factory reset is unavailable until an actual baseline and adapter are qualified.</p></div>`:''}`;
+}
 function renderPage() {
   const editor=$('gauge-editor');if(editor)gaugeEditorOpen=editor.open;
-  $('page').innerHTML=({Home:home,Configuration:configuration,Services:services,Diagnostics:diagnostics,Gauges:gauges}[page])();
+  if(state.production_application.vehicle_state.surface===2){$('page').innerHTML=heading('Factory interface has priority','SyncScan yields to reverse camera, parking, calls, navigation, climate and emergency functions.')+'<p>This simulator models display release; it is not a factory camera implementation.</p>';return;}
+  $('page').innerHTML=({Home:home,Configuration:configuration,Services:services,Diagnostics:diagnostics,Gauges:gauges,'Radio Enhancements':radioEnhancements,History:changeHistory,Storage:storageManager}[page]||home)();
   document.querySelectorAll('nav button').forEach(button=>button.setAttribute('aria-current',button.dataset.page===page?'page':'false'));
 }
-function navigate(name) { if(!state.production_application.menus.includes(name))return; page=name;renderPage();$('page').scrollTop=0; api('menu',{name}).catch(error=>notify(error.message,true)); }
+async function navigate(name) {try {await api('menu',{name});await refresh(false);page=state.production_application.menu;renderPage();$('page').scrollTop=0;} catch(error){notify(error.message,true);} }
 async function handleAction(action) {
   try { await action(); }
   catch(error) { notify(error.message,true); }
 }
 document.addEventListener('click',event=>{
   const button=event.target.closest('button');if(!button)return;
+  if(button.dataset.dismissWarning)return handleAction(async()=>{await api('warning/dismiss',{id:Number(button.dataset.dismissWarning)});await refresh();});
+  if(button.dataset.view){if(!state.editing_allowed){notify('Verified Park is required to review this area.',true);return;}page=button.dataset.view;renderPage();return;}
   if(button.dataset.page)return navigate(button.dataset.page);
   if(button.dataset.go)return navigate(button.dataset.go);
   handleAction(async()=>{
+    if(button.dataset.undo){if(confirm('Restore only this transaction’s previous values? Intervening changes and identity are checked before execution.')){await api('undo',{id:button.dataset.undo});await refresh();}}
+    if(button.dataset.assurance){await api('assurance/execute',{operation:button.dataset.assurance});await refresh();}
+    if(button.id==='audio-preset-save'){await api('audio/preset/save',{name:$('audio-preset-name').value});await refresh();}
+    if(button.id==='audio-preset-apply'){if(confirm('Apply this saved fixture preset? Previous settings will be journaled.')){await api('audio/preset/apply',{name:$('audio-preset').value});await refresh();}}
+    if(button.id==='audio-apply'||button.id==='audio-flat'){
+      const controls=state.production_application.audio;
+      const frequencies=Array.from(document.querySelectorAll('[data-frequency]'),e=>Number(e.value));
+      const gains=button.id==='audio-flat'?controls.gains.map(()=>0):Array.from(document.querySelectorAll('[data-gain]'),e=>Number(e.value));
+      const q=Array.from(document.querySelectorAll('[data-q]'),e=>Number(e.value));
+      const preamp=-gains.reduce((s,v)=>s+Math.max(0,v),0);
+      if(confirm('Apply these simulated USB equalizer settings? A durable previous-state record will be saved first.')){await api('audio/apply',{frequencies,gains,q,preamp});await refresh();notify('Fixture equalizer verified by shared state readback. No physical audio changed.');}
+    }
     if(button.id==='simulate-service') {await api('service',{id:'virtual-indicator-check',authorized:true});await refresh();}
     if(button.id==='theme') {const night=document.querySelector('.display').classList.toggle('night');localStorage.setItem('syncscan-theme',night?'night':'day');}
     if(button.id==='step') {await api('step',{count:1});await sample();}
@@ -186,3 +218,9 @@ handleAction(async()=>{
   $('profile').value=state.profile_id;
   $('scenario').value=state.scenario;renderPage();
 });
+
+document.addEventListener('input',event=>{if(event.target.id==='history-search'){const text=event.target.value.toLowerCase();document.querySelectorAll('[data-history]').forEach(e=>e.hidden=!e.dataset.history.includes(text));}});
+document.addEventListener('change',event=>{handleAction(async()=>{
+ if(event.target.id==='assurance-scenario'){await api('assurance/scenario',{name:event.target.value});await refresh();}
+ if(event.target.id==='audio-hardware'){await api('audio/hardware',{bands:Number(event.target.value)});await refresh();}
+});});
