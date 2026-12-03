@@ -10,16 +10,16 @@ struct ContentView: View {
     var body: some View {
         NavigationSplitView {
             VStack(alignment: .leading, spacing: 22) {
-                HStack(spacing: 10) { Image(systemName: "car.circle.fill").font(.system(size: 34)).foregroundStyle(.teal); VStack(alignment: .leading) { Text("SyncScan").font(.title2.bold()); Text("MANAGER").font(.system(size: 9, weight: .semibold)).tracking(3).foregroundStyle(.secondary) } }.padding(.horizontal, 14).padding(.top, 16)
+                HStack(spacing: 10) { truckMark.resizable().scaledToFit().padding(3).frame(width: 42, height: 42).background(.teal, in: RoundedRectangle(cornerRadius: 11)).accessibilityLabel("SyncScan pickup front"); VStack(alignment: .leading) { Text("SyncScan").font(.title2.bold()); Text("MANAGER").font(.system(size: 9, weight: .semibold)).tracking(3).foregroundStyle(.secondary) } }.padding(.horizontal, 14).padding(.top, 16)
                 List(selection: Binding<String?>(get: { model.section }, set: { if let value = $0 { model.section = value } })) {
-                    ForEach(sections, id: \.0) { item in Label(item.0, systemImage: item.1).tag(item.0).padding(.vertical, 4) }
+                    ForEach(sections, id: \.0) { item in Label { Text(item.0) } icon: { if item.0 == "Vehicles" { truckMark.resizable().scaledToFit().frame(width: 20, height: 20) } else { Image(systemName: item.1) } }.tag(item.0).padding(.vertical, 4) }
                 }.listStyle(.sidebar)
-                VStack(alignment: .leading, spacing: 5) { Label("Your data stays on this Mac", systemImage: "lock.shield").font(.caption); Text("Discovery and simulation · v0.3.0").font(.caption2).foregroundStyle(.secondary) }.padding(18)
+                VStack(alignment: .leading, spacing: 5) { Label("Your data stays on this Mac", systemImage: "lock.shield").font(.caption); Text("Discovery and simulation · v0.3.1").font(.caption2).foregroundStyle(.secondary) }.padding(18)
             }.navigationSplitViewColumnWidth(min: 200, ideal: 218, max: 260)
         } detail: {
             VStack(spacing: 0) {
                 if model.busy {
-                    VStack(alignment: .leading, spacing: 7) { Text(model.activity).font(.callout); ProgressView(value: model.completed, total: model.total) }.padding(16).background(.quaternary.opacity(0.4))
+                    VStack(alignment: .leading, spacing: 7) { Text(model.activity).font(.callout); if model.progressIsDeterminate { ProgressView(value: model.completed, total: model.total) } else { ProgressView().progressViewStyle(.linear) } }.padding(16).background(.quaternary.opacity(0.4))
                 }
                 if !model.message.isEmpty {
                     HStack(alignment: .top) { Image(systemName: model.failed ? "exclamationmark.triangle.fill" : "checkmark.circle.fill").foregroundStyle(model.failed ? Color.orange : Color.teal); Text(model.message).font(.callout).textSelection(.enabled); Spacer(); Button { model.message = "" } label: { Image(systemName: "xmark") }.buttonStyle(.plain).accessibilityLabel("Dismiss message") }.padding(16).background(model.failed ? Color.orange.opacity(0.08) : Color.teal.opacity(0.08))
@@ -39,6 +39,12 @@ struct ContentView: View {
         .sheet(isPresented: $model.showingReport) { VStack(alignment: .leading) { HStack { Text("Diagnostic report").font(.title2); Spacer(); Button("Done") { model.showingReport = false } }; ScrollView { Text(model.reportText).font(.system(.caption, design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) } }.padding(24).frame(width: 800, height: 600) }
     }
 
+    private var truckMark: Image {
+        let resources = model.runtime?.resources ?? Bundle.main.resourceURL!
+        let image = NSImage(contentsOf: resources.appendingPathComponent("TruckMark.png")) ?? NSImage(size: NSSize(width: 512, height: 512))
+        return Image(nsImage: image).renderingMode(.original)
+    }
+
     @ViewBuilder private var content: some View {
         switch model.section {
         case "Home": home
@@ -55,7 +61,7 @@ struct ContentView: View {
     }
     private func heading(_ title: String, _ subtitle: String) -> some View { VStack(alignment: .leading, spacing: 8) { Text(title).font(.system(size: 31, weight: .semibold)); Text(subtitle).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) } }
     private func card<Content: View>(_ title: String, symbol: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 16) { Label(title, systemImage: symbol).font(.headline); content() }.padding(22).frame(maxWidth: .infinity, alignment: .leading).background(.background, in: RoundedRectangle(cornerRadius: 15)).overlay(RoundedRectangle(cornerRadius: 15).stroke(.quaternary))
+        VStack(alignment: .leading, spacing: 16) { Label { Text(title) } icon: { if symbol == "car" { truckMark.resizable().scaledToFit().frame(width: 22, height: 22) } else { Image(systemName: symbol) } }.font(.headline); content() }.padding(22).frame(maxWidth: .infinity, alignment: .leading).background(.background, in: RoundedRectangle(cornerRadius: 15)).overlay(RoundedRectangle(cornerRadius: 15).stroke(.quaternary))
     }
     private func small(_ title: String, _ value: String) -> some View { VStack(alignment: .leading, spacing: 7) { Text(title.uppercased()).font(.caption2.weight(.semibold)).foregroundStyle(.secondary); Text(value).font(.title3.weight(.medium)) }.frame(maxWidth: .infinity, alignment: .leading) }
     private var home: some View {
@@ -134,7 +140,7 @@ struct ContentView: View {
     private var updates: some View {
         VStack(alignment: .leading, spacing: 22) {
             heading("Maintain with confidence.", "Application maintenance never runs vehicle coding, module programming or service routines.")
-            card("SyncScan Manager 0.3.0", symbol: "shippingbox") { Text(model.components).foregroundStyle(.secondary); Button("Verify Bundled Components") { model.verifyComponents() }; Button("Repair / Apply Validated Local Build") { model.repairApplication() }; Text("Local builds are signature-checked before replacement. Vehicle application and definition updates remain gated by discovered target compatibility.").font(.caption).foregroundStyle(.secondary) }
+            card("SyncScan Manager 0.3.1", symbol: "shippingbox") { Text(model.components).foregroundStyle(.secondary); Button("Verify Bundled Components") { model.verifyComponents() }; Button("Repair / Apply Validated Local Build") { model.repairApplication() }; Text("Local builds are signature-checked before replacement. Vehicle application and definition updates remain gated by discovered target compatibility.").font(.caption).foregroundStyle(.secondary) }
             card("Deployment history", symbol: "clock.arrow.circlepath") { if model.preparations.isEmpty { Text("No USB preparations yet").foregroundStyle(.secondary) }; ForEach(model.preparations.indices, id: \.self) { i in let p = model.preparations[i]; HStack { Text("Discovery"); Spacer(); Text(p["state"] as? String ?? "Unknown").foregroundStyle(.secondary); Text(p["created"] as? String ?? "").font(.caption2) } } }
         }
     }

@@ -365,7 +365,7 @@ class Manager:
 
     def state(self):
         imports = [json.loads(r["report"]) for r in self.store.rows("imports")]
-        return {"version": "0.3.0", "profiles": self.profiles(), "drives": self.inspect_drives(),
+        return {"version": "0.3.1", "profiles": self.profiles(), "drives": self.inspect_drives(),
                 "imports": imports, "reviews": self.store.rows("reviews"), "recovery_issue": self.recovery_issue, "next_passes": self.next_passes(),
                 "preparations": self.store.rows("preparations"), "activity": self.store.rows("activity"),
                 "handoff": str(self.home / "development-handoff.json") if (self.home / "development-handoff.json").exists() else None,

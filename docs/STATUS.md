@@ -3,16 +3,18 @@
 Architecture consolidation establishes three products, preserves the existing
 `codex/discovery-foundation` history and turnkey USB workflow, and retains all
 original FORScan-parity objectives. Baseline `2859fa8` was independently verified;
-audit `7a22956` and shared-engine milestone `9337462` were pushed to origin.
+audit `7a22956`, shared-engine milestone `9337462` and native packaging milestone
+`e76168d` were pushed to origin. The final branding/visual-validation milestone
+is identified by the commit containing this status and checkpoint.
 
 ## Products and installed artifacts
 
-- **SyncScan Manager 0.3.0** is built and installed at
+- **SyncScan Manager 0.3.1** is built and installed at
   `/Applications/SyncScan Manager.app`. SwiftUI/AppKit is the native interface,
   application lifecycle and removable-volume event layer. Bundled Python handles
   disk policy, SQLite, packaging, import/archives, reports, XML and handoff. No
   Python installation or ordinary-operation HTTP server is required by the Owner.
-- **SYNC 3 Simulator 0.3.0** is independently built and installed at
+- **SYNC 3 Simulator 0.3.1** is independently built and installed at
   `/Applications/SYNC 3 Simulator.app`, with an independent headless C executable.
   Its native shell shares SimulatorSession/WKWebView with Manager; host Python
   owns storage/presentation boundaries and C99 owns production application state.
@@ -60,14 +62,23 @@ Source-bound `verification.json` and `manager-verification.json` record passing
 Swift tests. Both native bundles pass signature/component checks. Packaged C
 products pass shared-engine equivalence and isolated bundled-worker tests.
 Disk Arbitration tests use disposable images; no Owner USB has been formatted.
-The shared-engine commit also passed GitHub Linux/macOS CI (run 47096856267).
+The native-packaging commit also passed GitHub Linux/macOS CI, including Swift
+tests (run 47099418500).
 Later synchronization/CI receipts are recorded as they complete, not inferred.
 
-**Native visual validation of 0.3.0 remains pending:** computer use reported a
-locked Mac; the Owner said they would return in about ten minutes. Build, install,
-backend and browser qualification do not substitute for opening the updated
-native windows. The preceding 0.2.0 native UI was visually tested historically.
-No QNX binary, vehicle diagnostic path or actual radio notification is qualified.
+**Native visual validation passed after the Owner unlocked the Mac.** Manager
+0.3.1 was opened from Applications: its original pickup artwork is visible in the
+sidebar, bundled verification passes, the build action produces the two portable
+products, and work without measured stages uses an indeterminate indicator.
+The standalone simulator was launched from Manager, rendered the shared engine,
+restarted successfully and displayed gauges. The three-stage synthetic service
+was advanced and verified through its native window; the integrated simulator
+also rendered and stopped. These are Mac application checks. No QNX binary,
+vehicle diagnostic path or actual radio notification is qualified.
+
+Original front-view pickup artwork in `assets/syncscan-truck.svg` supplies both
+application/Dock icons, the optional helper icon, Manager vehicle branding and
+the simulator logo/favicon. The watermarked reference is not bundled or traced.
 
 ## Discovery and next physical action
 
@@ -77,8 +88,8 @@ RAM-only gated final notification and automatic import tests pass. The first pas
 remains non-mutating system/interface metadata; the original MX stays unplugged.
 No physical discovery results or licensed matching QNX SDK/image are present.
 
-First unlock the Mac and confirm it is available for native launch validation.
-Then open Manager, insert a spare USB and click **Prepare Discovery USB**. Approve
+With the installed Manager open, insert a spare USB and click
+**Prepare Discovery USB**. Approve
 erasure only if it identifies the intended spare drive. Follow USB-GUIDE.md in
 the parked vehicle, then return the drive with Manager open for automatic import.
 The on-radio FMods daemon, graphical progress/final dialog, launcher/storage

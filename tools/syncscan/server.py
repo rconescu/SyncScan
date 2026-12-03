@@ -45,6 +45,8 @@ def create_server(port, model=None):
             if path == "/api/report":
                 with lock:
                     return self.reply(200, {"kind": "simulation-report", "state": model.state()})
+            if path == "/brand.svg":
+                return self.reply(200, (ROOT / "assets/syncscan-truck.svg").read_bytes(), "image/svg+xml")
             assets = {"/": ("index.html", "text/html; charset=utf-8"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css")}
             if path not in assets:
                 return self.reply(404, {"error": "Not found"})

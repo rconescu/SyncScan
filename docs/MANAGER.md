@@ -1,4 +1,4 @@
-# SyncScan Manager — turnkey companion, 0.3.0
+# SyncScan Manager — turnkey companion, 0.3.1
 
 ## Product and scope
 
@@ -136,3 +136,16 @@ USB was erased, no APIM was contacted and no additional Codex run was started.
 Disposable-image FAT32 formatting and native Disk Arbitration insertion/removal
 are separately tested. Hardware/GUI acceptance remains pending regardless of
 host success. See USB-GUIDE.md for the exact next physical action and recovery.
+
+
+## Original truck branding
+
+`assets/syncscan-truck.svg` is the canonical, independently drawn front-view
+pickup mark, using broad F-150 proportions requested by the Owner. The reference
+was a watermarked Etsy image supplied by the Owner; no image pixels, watermark,
+Ford badge or traced paths are incorporated. Manager Dock/sidebar/vehicle marks
+and simulator branding share that source. Functional navigation/status symbols
+retain their meanings. `manager/Icon.swift` renders both app icons and the native
+PNG directly from the vector, with distinct Manager/simulator background colors.
+The reference bitmap stays only in ignored local QA storage and is not packaged.
+Branding does not restrict the vehicle-agnostic engine to an F-150.

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="SyncScan pickup front">
+  <!-- Original geometric artwork. Broad F-150 front proportions are a reference;
+       no third-party image, watermark, Ford badge or traced paths are included. -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M108 204 143 89Q149 72 169 72H343Q363 72 369 89L404 204Z" fill="#fff"/>
+    <path d="m151 108-26 85h262l-26-85Z" fill="#092b3d"/>
+    <path d="M47 173H81Q91 173 91 183V217H32V188Q32 173 47 173ZM431 173H465Q480 173 480 188V217H421V183Q421 173 431 173Z" fill="#fff"/>
+    <path d="M86 216 119 193H393L426 216 447 271V401H65V271Z" fill="#fff"/>
+    <path d="m119 209 59 20h156l59-20M92 339h328" fill="none" stroke="#092b3d" stroke-width="9"/>
+    <rect x="150" y="242" width="212" height="92" rx="15" fill="#092b3d"/>
+    <path d="M171 260h170M171 287h170M171 314h170" fill="none" stroke="#fff" stroke-width="10"/>
+    <rect x="79" y="245" width="62" height="86" rx="10" fill="#092b3d"/>
+    <rect x="371" y="245" width="62" height="86" rx="10" fill="#092b3d"/>
+    <path d="M127 260H94v55h33M385 260h33v55h-33" fill="none" stroke="#fff" stroke-width="10"/>
+    <path d="M80 353h352v36H80Z" fill="#092b3d"/>
+    <path d="M98 369h91M323 369h91" fill="none" stroke="#fff" stroke-width="9"/>
+    <rect x="211" y="354" width="90" height="29" rx="5" fill="#fff"/>
+    <path d="M84 401h65v40q0 10-10 10H94q-10 0-10-10ZM363 401h65v40q0 10-10 10h-45q-10 0-10-10Z" fill="#fff"/>
+    <path d="M172 410h168" fill="none" stroke="#fff" stroke-width="10"/>
+  </g>
+</svg>

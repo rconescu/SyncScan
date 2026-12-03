@@ -8,11 +8,13 @@ import Combine
     public var changed: (() -> Void)?
     private var process: Process?
     private var output: Pipe?
+    private var generation = UUID()
     public init() {}
 
     public func launch(runtime: Runtime, profile: String? = nil) throws {
         if process?.isRunning == true { return }
         _ = try runtime.verify()
+        let lifetime = UUID(); generation = lifetime
         let task = Process(), pipe = Pipe()
         let log = runtime.home.appendingPathComponent("simulator.log")
         FileManager.default.createFile(atPath: log.path, contents: nil)
@@ -28,19 +30,24 @@ import Combine
             let data = handle.availableData
             guard !data.isEmpty else { return }
             if let line = buffer.append(data), let address = dictionary(line)["url"] as? String, let url = URL(string: address), url.host == "127.0.0.1" {
-                Task { @MainActor [weak self] in self?.url = url; self?.status = "Shared production engine · virtual vehicle"; self?.changed?() }
+                Task { @MainActor [weak self] in
+                    guard let self, self.generation == lifetime else { return }
+                    self.url = url; self.status = "Shared production engine · virtual vehicle"; self.changed?()
+                }
             }
         }
         task.terminationHandler = { [weak self] process in
             Task { @MainActor [weak self] in
-                self?.url = nil
-                self?.status = process.terminationStatus == 0 || process.terminationReason == .uncaughtSignal ? "Stopped" : "Simulator stopped; inspect its diagnostic log"
-                self?.changed?()
+                guard let self, self.generation == lifetime else { return }
+                self.url = nil
+                self.status = process.terminationStatus == 0 || process.terminationReason == .uncaughtSignal ? "Stopped" : "Simulator stopped; inspect its diagnostic log"
+                self.changed?()
             }
         }
         try task.run(); process = task; output = pipe; status = "Starting bundled simulator"; changed?()
     }
     public func stop() {
+        generation = UUID()
         output?.fileHandleForReading.readabilityHandler = nil
         if process?.isRunning == true { process?.terminate() }
         process = nil; output = nil; url = nil; status = "Stopped"; changed?()

@@ -14,6 +14,7 @@ import ManagerShared
     @Published var activity = "Starting SyncScan Manager"
     @Published var completed = 0.0
     @Published var total = 1.0
+    @Published var progressIsDeterminate = false
     @Published var message = ""
     @Published var failed = false
     @Published var ready: [String: Any]?
@@ -65,7 +66,7 @@ import ManagerShared
     func scan() {
         guard let runtime else { return }
         if busy { needsScan = true; return }
-        busy = true; activity = "Checking connected USB drives and returned collections"; completed = 0; total = 1
+        busy = true; progressIsDeterminate = false; activity = "Checking connected USB drives and returned collections"; completed = 0; total = 1
         Task {
             defer { busy = false; if needsScan { needsScan = false; scan() } }
             do {
@@ -85,7 +86,7 @@ import ManagerShared
 
     func prepareUSB() {
         guard let runtime, !selectedDevice.isEmpty, !selectedProfile.isEmpty, !busy else { return }
-        busy = true; ready = nil; activity = "Checking device identity and protecting existing results"; completed = 0; total = 7
+        busy = true; progressIsDeterminate = true; ready = nil; activity = "Checking device identity and protecting existing results"; completed = 0; total = 7
         Task {
             defer { busy = false; scan() }
             do {
@@ -145,7 +146,7 @@ import ManagerShared
     }
     func buildNativeProducts() {
         guard let runtime, !busy else { return }
-        busy = true; activity = "Building the portable SyncScan application and headless simulator"
+        busy = true; progressIsDeterminate = false; activity = "Building the portable SyncScan application and headless simulator"
         Task {
             defer { busy = false }
             do { let result = try await runtime.run(["action": "build-products"]); reportText = prettyJSON(result); showingReport = true; show("Portable SyncScan and simulator built and smoke-tested. This does not qualify a QNX binary.") }
@@ -154,7 +155,7 @@ import ManagerShared
     }
     func inspectEmulation() {
         guard let runtime, !busy else { return }
-        busy = true; activity = "Inspecting the isolated generic QEMU peripheral model"
+        busy = true; progressIsDeterminate = false; activity = "Inspecting the isolated generic QEMU peripheral model"
         Task {
             defer { busy = false }
             do { reportText = prettyJSON(try await runtime.run(["action": "emulation-probe"])); showingReport = true }
@@ -242,7 +243,7 @@ import ManagerShared
     }
     func repairApplication() {
         guard let runtime, !busy else { return }
-        busy = true; activity = "Verifying the local application build"
+        busy = true; progressIsDeterminate = false; activity = "Verifying the local application build"
         Task {
             defer { busy = false }
             do {

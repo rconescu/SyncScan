@@ -9,8 +9,8 @@
         "manager"
       ],
       "exit_code": 0,
-      "stderr": "Building for debugging...\n[Computing dependencies]\n[2\u2009/\u200918]\n[3\u2009/\u200919] ManagerShared\n[5\u2009/\u200920] ManagerShared\n[7\u2009/\u200916]\n[7\u2009/\u20097] SyncScanSimulator-product\nBuild complete! (4.39 sec)\n",
-      "stdout": "Test Suite 'All tests' started at 2026-12-03 06:43:21.679.\nTest Suite 'ManagerSharedTests.xctest' started at 2026-12-03 06:43:21.682.\nTest Suite 'RuntimeTests' started at 2026-12-03 06:43:21.682.\nTest Case '-[ManagerSharedTests.RuntimeTests testBackgroundAndForegroundUseSameApplicationSupport]' started.\nTest Case '-[ManagerSharedTests.RuntimeTests testBackgroundAndForegroundUseSameApplicationSupport]' passed (0.005 seconds).\nTest Case '-[ManagerSharedTests.RuntimeTests testBoundedJSONResponseShape]' started.\nTest Case '-[ManagerSharedTests.RuntimeTests testBoundedJSONResponseShape]' passed (0.001 seconds).\nTest Case '-[ManagerSharedTests.RuntimeTests testBundledIntegrityDetectsCorruptionAndTraversal]' started.\nTest Case '-[ManagerSharedTests.RuntimeTests testBundledIntegrityDetectsCorruptionAndTraversal]' passed (0.006 seconds).\nTest Suite 'RuntimeTests' passed at 2026-12-03 06:43:21.695.\n\t Executed 3 tests, with 0 failures (0 unexpected) in 0.012 (0.013) seconds\nTest Suite 'VolumeMonitorTests' started at 2026-12-03 06:43:21.695.\nTest Case '-[ManagerSharedTests.VolumeMonitorTests testDisposableImageInsertionAndRemovalEvents]' started.\nTest Case '-[ManagerSharedTests.VolumeMonitorTests testDisposableImageInsertionAndRemovalEvents]' passed (4.969 seconds).\nTest Suite 'VolumeMonitorTests' passed at 2026-12-03 06:43:26.664.\n\t Executed 1 test, with 0 failures (0 unexpected) in 4.969 (4.969) seconds\nTest Suite 'ManagerSharedTests.xctest' passed at 2026-12-03 06:43:26.664.\n\t Executed 4 tests, with 0 failures (0 unexpected) in 4.981 (4.982) seconds\nTest Suite 'All tests' passed at 2026-12-03 06:43:26.665.\n\t Executed 4 tests, with 0 failures (0 unexpected) in 4.981 (4.986) seconds\n\u25c7 Test run started.\n\u21b3 Testing Library Version: 2403\n\u21b3 Target Platform: arm64e-apple-macos14.0\n\u2714 Test run with 0 tests in 0 suites passed after 0.001 seconds.\n"
+      "stderr": "Building for debugging...\n[Computing dependencies]\n[2\u2009/\u200920]\n[3\u2009/\u200921] ManagerShared\n[5\u2009/\u200922] ManagerShared\n[8\u2009/\u200912] SyncScanManager-product\n[10\u2009/\u200914] SyncScanManager-product\n[11\u2009/\u200914] SyncScanManager-product\n[12\u2009/\u200915] SyncScanManager-product\n[14\u2009/\u200915] SyncScanManager-product\nBuild complete! (14.48 sec)\n",
+      "stdout": "Test Suite 'All tests' started at 2026-12-03 07:08:39.986.\nTest Suite 'ManagerSharedTests.xctest' started at 2026-12-03 07:08:39.988.\nTest Suite 'RuntimeTests' started at 2026-12-03 07:08:39.988.\nTest Case '-[ManagerSharedTests.RuntimeTests testBackgroundAndForegroundUseSameApplicationSupport]' started.\nTest Case '-[ManagerSharedTests.RuntimeTests testBackgroundAndForegroundUseSameApplicationSupport]' passed (0.011 seconds).\nTest Case '-[ManagerSharedTests.RuntimeTests testBoundedJSONResponseShape]' started.\nTest Case '-[ManagerSharedTests.RuntimeTests testBoundedJSONResponseShape]' passed (0.001 seconds).\nTest Case '-[ManagerSharedTests.RuntimeTests testBundledIntegrityDetectsCorruptionAndTraversal]' started.\nTest Case '-[ManagerSharedTests.RuntimeTests testBundledIntegrityDetectsCorruptionAndTraversal]' passed (0.009 seconds).\nTest Suite 'RuntimeTests' passed at 2026-12-03 07:08:40.010.\n\t Executed 3 tests, with 0 failures (0 unexpected) in 0.021 (0.022) seconds\nTest Suite 'VolumeMonitorTests' started at 2026-12-03 07:08:40.010.\nTest Case '-[ManagerSharedTests.VolumeMonitorTests testDisposableImageInsertionAndRemovalEvents]' started.\nTest Case '-[ManagerSharedTests.VolumeMonitorTests testDisposableImageInsertionAndRemovalEvents]' passed (14.839 seconds).\nTest Suite 'VolumeMonitorTests' passed at 2026-12-03 07:08:54.850.\n\t Executed 1 test, with 0 failures (0 unexpected) in 14.839 (14.840) seconds\nTest Suite 'ManagerSharedTests.xctest' passed at 2026-12-03 07:08:54.850.\n\t Executed 4 tests, with 0 failures (0 unexpected) in 14.861 (14.862) seconds\nTest Suite 'All tests' passed at 2026-12-03 07:08:54.850.\n\t Executed 4 tests, with 0 failures (0 unexpected) in 14.861 (14.865) seconds\n\u25c7 Test run started.\n\u21b3 Testing Library Version: 2403\n\u21b3 Target Platform: arm64e-apple-macos14.0\n\u2714 Test run with 0 tests in 0 suites passed after 0.001 seconds.\n"
     },
     {
       "command": [
@@ -21,8 +21,8 @@
         "--install"
       ],
       "exit_code": 0,
-      "stderr": "<repository>/dist/.manager-build-k87amop1/SyncScan Manager.app/Contents/Library/LoginItems/SyncScan Import Agent.app: replacing existing signature\n<repository>/dist/.manager-build-k87amop1/SyncScan Manager.app: replacing existing signature\n<repository>/dist/.manager-build-6000jt37/SYNC 3 Simulator.app: replacing existing signature\n",
-      "stdout": "Building for production...\n[Starting]\n[2\u2009/\u20096] ManagerShared\n[2\u2009/\u20099]\n[3\u2009/\u200910] ManagerShared\n[5\u2009/\u200911] ManagerShared\nBuild complete! (5.63 sec)\nBuilding for production...\n[1\u2009/\u20094]\nBuild complete! (1.86 sec)\nBuilding for production...\n[1\u2009/\u20094]\nBuild complete! (1.89 sec)\nInstalled: /Applications/SyncScan Manager.app\n<repository>/dist/SyncScan Manager.app\nInstalled: /Applications/SYNC 3 Simulator.app\n<repository>/dist/SYNC 3 Simulator.app\n"
+      "stderr": "<repository>/dist/.manager-build-sug_8aox/SyncScan Manager.app/Contents/Library/LoginItems/SyncScan Import Agent.app: replacing existing signature\n<repository>/dist/.manager-build-sug_8aox/SyncScan Manager.app: replacing existing signature\n<repository>/dist/.manager-build-subttxiq/SYNC 3 Simulator.app: replacing existing signature\n",
+      "stdout": "Building for production...\n[Starting]\n[2\u2009/\u20099]\n[3\u2009/\u200910] ManagerShared\n[5\u2009/\u200911] ManagerShared\n[8\u2009/\u200911] SyncScanManager-product\n[9\u2009/\u200912] SyncScanManager-product\n[11\u2009/\u200912] SyncScanManager-product\n[12\u2009/\u200912] SyncScanManager-product\n[14\u2009/\u200914] SyncScanManager-product\nBuild complete! (16.63 sec)\nBuilding for production...\n[1\u2009/\u20094]\nBuild complete! (1.20 sec)\nBuilding for production...\n[1\u2009/\u20094]\nBuild complete! (1.45 sec)\nInstalled: /Applications/SyncScan Manager.app\n<repository>/dist/SyncScan Manager.app\nInstalled: /Applications/SYNC 3 Simulator.app\n<repository>/dist/SYNC 3 Simulator.app\n"
     },
     {
       "command": [
@@ -54,12 +54,12 @@
     },
     {
       "check": "standalone-simulator-components",
-      "count": 1263,
+      "count": 1265,
       "exit_code": 0
     },
     {
       "check": "installed-component-sha256",
-      "count": 1263,
+      "count": 1265,
       "exit_code": 0
     },
     {
@@ -108,10 +108,23 @@
   "kind": "native-manager-host-qualification",
   "login_item_enabled_by_qualification": false,
   "native_ui_validation": {
-    "backend_and_browser_results_do_not_substitute_for_native_visual_validation": true,
-    "blocking_observation": "Computer-use tool reported locked Mac; Owner was away and estimated about ten minutes before returning",
-    "current_gui_version": "0.3.0",
-    "status": "pending Owner unlock"
+    "hardware_validated": false,
+    "login_item_enabled": false,
+    "method": "computer-use native accessibility inspection and screenshots after Owner unlock",
+    "observed": [
+      "Manager Home shows original pickup artwork, version 0.3.1, two profiles and verified bundled components",
+      "No USB attached: preparation unavailable and first-pass MX-off guidance visible",
+      "Native portable-product build action completes and displays arm64 product report; QNX build and hardware qualification false",
+      "Unmeasured native build work uses indeterminate progress",
+      "Manager launches independent installed simulator; Home and Gauges render the shared production engine",
+      "Standalone simulator restart changes owned loopback session and renders gauges again",
+      "Synthetic service advances through actual simulated work: 0/3, 1/3, 2/3, verified 3/3; real service inventory unavailable",
+      "Manager integrated simulator renders and stops",
+      "Manager sidebar and vehicle icon show original pickup artwork after explicit bundled PNG loading"
+    ],
+    "owner_usb_formatted": false,
+    "result": "passed",
+    "version": "0.3.1"
   },
   "owner_usb_formatted": false,
   "result": "passed",
@@ -119,12 +132,13 @@
   "source_sha256": {
     ".github/workflows/check.yml": "86eff14d2d884b72a064d3beba63be2de816abf6bc33ebea863cbc4c7dbc07d7",
     "AGENTS.md": "6aa5aad61596b9b8f0a6291b3ff718f803bb075d454f19c3c35a0b2228c87345",
-    "CMakeLists.txt": "866970cce6f48d5fc3a6495de493af2edc3621264f40171b8361d38eba236372",
+    "CMakeLists.txt": "4c9e21cb91676e32d6a75c5a20cb288c435904d696b742c7634370c627c0a4c5",
     "README.md": "8db77f1f2a148fcc36b4f8220bd9a336aa319ae5f319d28a3c97be79a4eb98fd",
     "Start Simulator.command": "eac54520131454a64c20e0db1c67db590217bc361c6c41398e0569f67d7fc9c5",
     "Start USB Import.command": "b140fe615df683e3fcc238c3fc4ab9a98a139fa3a2aa7d85019c309ae15cbf9d",
     "apps/simulator/main.c": "ac7a8f71e8e44dd9cc7b92ea2c1a8cece4deec07b08af98e0a2b7143f1a23162",
     "apps/syncscan/main.c": "552a757702e5942f732c12d97de36c6045897642b29125c4705aa07bb5e60824",
+    "assets/syncscan-truck.svg": "a13d88a1e3155e3051e00553c6538723b2de9fdea9d22134f410cfbae345cc95",
     "cmake/qnx.cmake": "5c2721ea221cb55df5eb63536417067f00482dee488efe9521a9f2dc008b80d2",
     "core/benchmark.c": "bb316b39a64610f3c8c1ccca3368863488e82d7260a692b0b8349513050a6524",
     "core/include/syncscan/application.h": "31f5fc2e1b8471e29ec356e86b53db088c130c3214b76383ee27af7b6961fb93",
@@ -151,16 +165,16 @@
     "discovery/manager/SyncMyMod/finish.sh": "53b354d9ed27648a3371ad507716576481fc21246e9624550d7090221f63a882",
     "discovery/manager/collector.template.sh": "3f5c20051c19f234d3591c616143b9f0b1836021bcb11a25f118690a5c03d38c",
     "docs/USB-GUIDE.md": "6add408201e43cee88b9d28229299a1df203c597b913655ff94864c10708fe39",
-    "manager/Icon.swift": "a27c7c13761c69520207d74d8b7b7eb0a5647451d21a3d67b60c5a4a3b16a3a0",
+    "manager/Icon.swift": "3511c593a52921702ce5fa8d475bec4c052eae4440386ab074e4027bb13b04ed",
     "manager/Package.swift": "97475b9d415c5ba35186b183d9f1fd5a3d0b8805fce56e308baa1aedc06f7ec5",
     "manager/Sources/ManagerShared/Runtime.swift": "07c682890ea8bb8b57bbf466c286344f4543547711720e506484fa3b214f841a",
-    "manager/Sources/ManagerShared/SimulatorSession.swift": "e710ffa41890219b7f54320d6ac1098105d0ea41b4580ff25c9c396b97b26eda",
+    "manager/Sources/ManagerShared/SimulatorSession.swift": "af82910b771687c54f4cf43cad5e4fb095b471decf957d0bd88f817b1e6850f6",
     "manager/Sources/ManagerShared/SimulatorView.swift": "3e213fb41d5369e80b240695da5b832c50b7b947a1a43a02d0a60bbe41e47aa4",
     "manager/Sources/ManagerShared/VolumeMonitor.swift": "e41dd55bb4c9269055ad9d525a3a5fa28688a88a05743bb8b9c9987ccd88431e",
     "manager/Sources/SyncScanAgent/AgentApp.swift": "68009571c2ec6c39663ace5e070f037108b181eeb44bf03314c7efb341e5a3bb",
     "manager/Sources/SyncScanManager/App.swift": "116bc5110384500f88dae73c6193571383acc04fa7fb7cb14cb98696ea749fb7",
-    "manager/Sources/SyncScanManager/ContentView.swift": "1b4a6e1f7aa353623be1bc2e0df3374298dfef5b271fbaf3d16867d5a4c3812d",
-    "manager/Sources/SyncScanManager/ManagerModel.swift": "23c82c1d4d14e31bbb858fe34dd94eac62748abd1650cb9ec201286c45a9cfc0",
+    "manager/Sources/SyncScanManager/ContentView.swift": "81a4662712e4ea737ac38badbf6714cd881a13cdb27277040fa09a9d8090390b",
+    "manager/Sources/SyncScanManager/ManagerModel.swift": "54b2fd117e5ace0592ba89a7bdcd12182368bbfe1f9d55ffc147498b7f0d79a4",
     "manager/Sources/SyncScanSimulator/App.swift": "a03c71a696974299d67fce1118ba8a3101613e21ab1d23a9637fed89d59c2cd6",
     "manager/Tests/ManagerSharedTests/RuntimeTests.swift": "27f1f094619bbe8a2dd3bc340bbd2f181f284f0fbbe820d4ab666a1bac4f1745",
     "manager/Tests/ManagerSharedTests/VolumeMonitorTests.swift": "f4c684aef38607241ed1df0ede58d37ef597e0345c2772d9b09bc15355279dba",
@@ -170,7 +184,7 @@
     "platforms/simulation/virtual_vehicle.c": "64015f611af855b9fb21efd42a1050e90de6ec8c9495d99c005738f8ac53880b",
     "platforms/simulation/virtual_vehicle.h": "2f97f27196c57a1e553beca94c7db6ae759035df3bf4bca2ba235312a5aa4319",
     "simulator/web/app.js": "97e50c725c3cf42fb75449a030feef52d17255370f3197c4c05c61ae6858a579",
-    "simulator/web/index.html": "f91f37cd3ac49c64ecaaf3b507cf094798f0ca3f04a792aa1bd35e8a69746b51",
+    "simulator/web/index.html": "f2af6a6e974e6f8485877caf1b6c7fe3a185ac6e858006687db137a88ecd9e3c",
     "simulator/web/style.css": "ac26c3112793d55592865d2c80daa54b26c0af6da518f50537b846897d8496a9",
     "tests/fixtures/receive-capture.json": "3fc78ea20d702567562398eb715d8fca1571ec764beac5bb399eb59822fa1897",
     "tests/test_application.py": "27a6c63c9219f06fefe769071a0f0b2f96c10a852a2ee005f081102b7546d097",
@@ -185,13 +199,13 @@
     "tests/test_server.py": "f27f129c7ac1f29f67016e69852ba49bfc736b3e495f64119f79b5841792e016",
     "tests/ui.cjs": "306b4545cf5a89d2d38c0560a0a7effaf6bc8ff1f0dfc15060094c595aca5770",
     "tools/benchmark.py": "99512dff089c9188be899c94788a0dc159307a059e48595bdd26fd27d7844481",
-    "tools/build_manager.py": "e38beb6666a528ec816ca5f67232959f1f1eef2121f5ae2df22baa27ec22c33e",
+    "tools/build_manager.py": "7c943f4d80ea657c75a202fd60b76357901cacc7c8d981098e3b1a7505c0a140",
     "tools/build_products.py": "b3033886849f98d1f4300dde00d441e952f89072b25bb7aac6eeb09fbb2e52fc",
     "tools/check.sh": "149e159619ee73b92ada5c811b28dfa895f19975d15516c273183b400d9ba5e2",
     "tools/feature_inventory.py": "92e24c08776654ea37a48c2ad9eb698133e4a69dbf90cc0b627033ed61c54de8",
     "tools/generate_catalog.py": "73d1b67bd89974650aeef5b78025bdc11aebc2ada58a0517e0f405e5d0bf46e4",
     "tools/manager_worker.py": "63dd759aaba547d407ed6c414fa238e849baa8d0ed5fa45b0756db5a1eebad02",
-    "tools/qualify.py": "a6a270c3c08ce11e661de3d1a08a23b1c8352134b0df631229d3aabff722ef39",
+    "tools/qualify.py": "6f071ff6665a35f04c76ae5bff159fef0438860498b027faee9115dc5ceef2b0",
     "tools/qualify_manager.py": "bf2fe418db6061d54c6873766e8b02c1ddb4469e218df818bf2f9876f8f83ee6",
     "tools/syncscan.py": "c47cf0b8fe1757614c49f01f40f939600a4168cdeb90d16120ef6483dc518469",
     "tools/syncscan/__init__.py": "3e16ce734f608bde12a9d40f876753a33613a48c55dc93e5230e2632d69e577f",
@@ -204,14 +218,14 @@
     "tools/syncscan/discovery_v2.py": "24152675c52461f2155d788ce8a836d1574c19429ca1ded3c3769f533b4f1f7c",
     "tools/syncscan/emulation.py": "7c3346c485ab0d0e322c55b770a1c0938dcc5f042c2a6ef6d06b89cc9be8f961",
     "tools/syncscan/integrity.py": "a26c02e7a8ce2799517c5dbf29feb28ae6dc2e5630cf987afcb90991eaf3ba25",
-    "tools/syncscan/manager.py": "5495d82837ebd05af247833eeff57b47c2886c5e5271d7ed460404baecbc4418",
+    "tools/syncscan/manager.py": "ad2337e131c17055297386998e7326fa59a07fddd0d3410bdefbcce11032e889",
     "tools/syncscan/manager_disks.py": "167f052224c8e97a336ef1bca04da3d45571082b366fa328f974e55786eafbdd",
     "tools/syncscan/manager_package.py": "067c061114f2cc4ef16a562762239ff850299c17beaf697f1565031c11da4d4a",
     "tools/syncscan/manager_store.py": "26f9a0b91095066e61ac8a0ef3c120737522ac5b5816e96d34696613e721ce64",
     "tools/syncscan/model.py": "fc6c062ce8a5d16cf9450b55cefab0d3bfd52dfebdab21505fa2c1268cfc2c8b",
     "tools/syncscan/native.py": "bba3a2dff1a4fc409c6d3e6505592117c3eeae23b55b66cd803a1117453001b4",
     "tools/syncscan/package.py": "2073c52b9b1f6cb0ce311c2e0fbb9185206d971e672b4a5fda65d06d7d0b70fd",
-    "tools/syncscan/server.py": "fa231a8f8e9f81cda1dbaf3c0009f81a6281df159a0fa495e2bc245c2ce1008b"
+    "tools/syncscan/server.py": "8a828e2e89aa7f3807918f204e8ffcd62f88fbe880722f8b6321203816d975d4"
   },
   "sources_unchanged_during_checks": true,
   "sync_screen_qualification": "documented mechanism; physical APIM qualification pending"

@@ -60,10 +60,10 @@ def build(install=False, product="manager"):
     resources = contents / "Resources"
     (contents / "MacOS").mkdir(parents=True)
     resources.mkdir()
-    run(["/usr/bin/xcrun", "swift", "manager/Icon.swift", str(resources / "ManagerIcon.icns")])
+    run(["/usr/bin/xcrun", "swift", "manager/Icon.swift", str(resources / "ManagerIcon.icns"), str(ROOT / "assets/syncscan-truck.svg"), product])
     shutil.copy2(binary_dir / executable, contents / "MacOS" / executable)
     with (contents / "Info.plist").open("wb") as stream:
-        plistlib.dump({"CFBundleIdentifier": identifier, "CFBundleExecutable": executable, "CFBundleName": application_name, "CFBundleDisplayName": application_name, "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "0.3.0", "CFBundleVersion": "3", "LSMinimumSystemVersion": "14.0", "NSHighResolutionCapable": True, "NSRemovableVolumesUsageDescription": "SyncScan Manager prepares the USB drive you select and archives returned vehicle discovery data.", "NSLocalNetworkUsageDescription": "SyncScan Manager hosts its application simulator on this Mac's loopback interface only.", "CFBundleIconFile": "ManagerIcon"}, stream)
+        plistlib.dump({"CFBundleIdentifier": identifier, "CFBundleExecutable": executable, "CFBundleName": application_name, "CFBundleDisplayName": application_name, "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "0.3.1", "CFBundleVersion": "4", "LSMinimumSystemVersion": "14.0", "NSHighResolutionCapable": True, "NSRemovableVolumesUsageDescription": "SyncScan Manager prepares the USB drive you select and archives returned vehicle discovery data.", "NSLocalNetworkUsageDescription": "SyncScan Manager hosts its application simulator on this Mac's loopback interface only.", "CFBundleIconFile": "ManagerIcon"}, stream)
     runtime = resources / "runtime"
     runtime.mkdir()
     with tarfile.open(archive) as tar:
@@ -92,7 +92,7 @@ def build(install=False, product="manager"):
         content = subprocess.check_output(["/usr/bin/tar", "-xOf", str(full), "python/" + relative])
         (notices / Path(relative).name).write_bytes(content)
     engine = resources / "engine"
-    for name in ("tools", "core", "data", "discovery", "simulator", "docs", "apps", "platforms", "cmake"):
+    for name in ("tools", "core", "data", "discovery", "simulator", "docs", "apps", "platforms", "cmake", "assets"):
         shutil.copytree(ROOT / name, engine / name, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "verification.json"))
     shutil.copy2(ROOT / "CMakeLists.txt", engine / "CMakeLists.txt")
     from build_products import build_portable
@@ -101,8 +101,10 @@ def build(install=False, product="manager"):
         agent = contents / "Library/LoginItems/SyncScan Import Agent.app/Contents"
         (agent / "MacOS").mkdir(parents=True)
         shutil.copy2(binary_dir / "SyncScanAgent", agent / "MacOS/SyncScanAgent")
+        (agent / "Resources").mkdir()
+        shutil.copy2(resources / "ManagerIcon.icns", agent / "Resources/AgentIcon.icns")
         with (agent / "Info.plist").open("wb") as stream:
-            plistlib.dump({"CFBundleIdentifier": "com.syncscan.manager.agent", "CFBundleExecutable": "SyncScanAgent", "CFBundleName": "SyncScan Import Agent", "CFBundlePackageType": "APPL", "CFBundleVersion": "3", "LSUIElement": True, "LSMinimumSystemVersion": "14.0"}, stream)
+            plistlib.dump({"CFBundleIdentifier": "com.syncscan.manager.agent", "CFBundleExecutable": "SyncScanAgent", "CFBundleName": "SyncScan Import Agent", "CFBundlePackageType": "APPL", "CFBundleVersion": "4", "CFBundleIconFile": "AgentIcon", "LSUIElement": True, "LSMinimumSystemVersion": "14.0"}, stream)
     (resources / "dependency-receipt.json").write_text(json.dumps({"python_version": "3.13.18", "architecture": "aarch64-apple-darwin", "source": URL, "archive_sha256": SHA256, "redistribution": "CPython and bundled dependency license notices retained in runtime"}, indent=2) + "\n")
     # Re-sign relocated native components; no Gatekeeper or quarantine bypass.
     signed = set()
