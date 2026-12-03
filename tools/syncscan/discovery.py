@@ -11,7 +11,7 @@ import shutil
 import tempfile
 import time
 
-from .integrity import atomic_json, cksum, unique_object
+from .integrity import atomic_json, cksum, unique_object, sync_directory
 
 PROBES = {
     "os", "release", "version", "architecture", "resources", "cpu", "processes",
@@ -53,6 +53,19 @@ def _snapshot(root, names):
 
 
 def validate_run(root, _include_data=False):
+    candidate = Path(root)
+    if candidate.is_symlink() or any(p.is_symlink() for p in candidate.parents):
+        raise ValueError("symlinked discovery root")
+    # Dispatch on a bounded, non-following manifest read. Never execute input.
+    manifest = _snapshot(candidate, {"manifest.json"})["manifest.json"]
+    envelope = json.loads(manifest, object_pairs_hook=unique_object)
+    if isinstance(envelope, dict) and envelope.get("schema_version") == 2:
+        from .discovery_v2 import validate
+        return validate(candidate, _include_data)
+    return _validate_v1(root, _include_data)
+
+
+def _validate_v1(root, _include_data=False):
     root = Path(root)
     if root.is_symlink() or any(p.is_symlink() for p in root.parents):
         raise ValueError("symlinked discovery root")
@@ -155,8 +168,14 @@ def ingest(root, output):
         try:
             (staging / "probes").mkdir()
             for name, raw in blobs.items():
-                (staging / name).write_bytes(raw)
+                with (staging / name).open("wb") as stream:
+                    stream.write(raw)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+            sync_directory(staging / "probes")
+            sync_directory(staging)
             staging.rename(archive)
+            sync_directory(sources)
         finally:
             if staging.exists():
                 shutil.rmtree(staging)
@@ -170,6 +189,14 @@ def ingest(root, output):
 
     libraries = blobs["probes/libraries.txt"].decode(errors="replace")
     processes = blobs["probes/processes.txt"].decode(errors="replace")
+    homebrew = {}
+    for line in blobs.get("probes/prerequisites.txt", b"").decode(errors="replace").splitlines():
+        match = re.fullmatch(r"(FMODS_TOOLS|FMODS_INSTALLER|CUSTOM_APPS_LOADER)_([0-9.]{1,24})", line)
+        if match:
+            homebrew[match[1]] = match[2]
+    def names(probe):
+        return [line for line in blobs[f"probes/{probe}.txt"].decode(errors="replace").splitlines()
+                if re.fullmatch(r"[A-Za-z0-9_./:+-]{1,128}", line)][:1024]
     utility_presence = {name: value == "true" for name, value in (line.split("\t") for line in blobs["capabilities.tsv"].decode().splitlines())}
     clues = {
         "ford_ns_library_named": bool(re.search(r"^libNS_CoreUnified\.so$", libraries, re.M)),
@@ -178,10 +205,15 @@ def ingest(root, output):
     }
     report = {
         "schema_version": 1, "kind": "discovery-analysis", "package": manifest["package_version"],
+        "collection_outcome": manifest["completion"], "collection_id": manifest.get("collection_id"),
+        "package_id": manifest.get("package_id"), "profile_id": manifest.get("profile_id"),
         "source_archive": str(archive.relative_to(Path(output).parent)),
         "source_sha256": hashes, "system": {n: scalar(n) for n in ("os", "release", "architecture", "version")},
         "evidence_clues": clues, "failed_probes": [r for r in rows if r["exit_code"] != "0"],
         "utility_presence": utility_presence,
+        "homebrew_versions": homebrew,
+        "interface_inventory": {name: names(name) for name in ("devices", "ipc", "libraries", "executables")},
+        "screen_feedback": {"mechanism": manifest.get("feedback", "not collected"), "hardware_validated": False},
         "hardware_inventory": {"apim_part_number": "unknown", "cip_version": "unknown", "vip_version": "unknown"},
         "module_inventory": [],
         "module_inventory_note": "No vehicle diagnostic requests were made; absence of entries is not proof of absent modules.",

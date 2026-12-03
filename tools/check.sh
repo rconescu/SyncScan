@@ -5,6 +5,9 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ctest --test-dir build --output-on-failure
 sh -n discovery/SyncMyMod/autoinstall.sh
+sh -n discovery/manager/SyncMyMod/autoinstall.sh
+sh -n discovery/manager/SyncMyMod/finish.sh
+sh -n discovery/manager/collector.template.sh
 python3 -m unittest discover -s tests -v
 node --check simulator/web/app.js
 python3 tools/feature_inventory.py --check

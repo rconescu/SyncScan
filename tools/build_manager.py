@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Reproducible local Manager build, bundled prerequisites and atomic install."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import plistlib
+import shutil
+import subprocess
+import tarfile
+import tempfile
+import urllib.request
+
+ROOT = Path(__file__).resolve().parents[1]
+URL = "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.13.18%2B20261201-aarch64-apple-darwin-install_only_stripped.tar.gz"
+SHA256 = "268742d897c489ab565f7d6d00079ddf27cf5960abae4901dfb9abe51a774474"
+FULL_URL = "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.13.18%2B20261201-aarch64-apple-darwin-pgo%2Blto-full.tar.zst"
+FULL_SHA256 = "f0c9f1fd14eb4d934d5c7630a9003eabdcc6002ccaa82347709725ac0d7d10ed"
+
+
+def run(args):
+    subprocess.run(args, check=True, cwd=ROOT)
+
+
+def build(install=False):
+    if os.uname().machine != "arm64":
+        raise RuntimeError("This Manager build targets Apple Silicon")
+    cache = ROOT / "var/dependencies"
+    cache.mkdir(parents=True, exist_ok=True)
+    archive = cache / "cpython-3.13.18-aarch64.tar.gz"
+    if not archive.exists():
+        temporary = archive.with_suffix(".download")
+        urllib.request.urlretrieve(URL, temporary)
+        if hashlib.sha256(temporary.read_bytes()).hexdigest() != SHA256:
+            temporary.unlink()
+            raise RuntimeError("Bundled Python download failed its pinned SHA-256")
+        temporary.rename(archive)
+    if hashlib.sha256(archive.read_bytes()).hexdigest() != SHA256:
+        raise RuntimeError("Cached Python archive failed verification; preserving it for review")
+    full = cache / "cpython-3.13.18-full.tar.zst"
+    if not full.exists():
+        urllib.request.urlretrieve(FULL_URL, full.with_suffix(".download"))
+        full.with_suffix(".download").rename(full)
+    if hashlib.sha256(full.read_bytes()).hexdigest() != FULL_SHA256:
+        raise RuntimeError("Runtime licensing metadata failed its pinned SHA-256")
+    metadata = json.loads(subprocess.check_output(["/usr/bin/tar", "-xOf", str(full), "python/PYTHON.json"]))
+    run(["/usr/bin/xcrun", "swift", "build", "--package-path", "manager", "-c", "release"])
+    binary_dir = Path(subprocess.check_output(["/usr/bin/xcrun", "swift", "build", "--package-path", "manager", "-c", "release", "--show-bin-path"], cwd=ROOT, text=True).strip())
+    output = ROOT / "dist"
+    output.mkdir(exist_ok=True)
+    stage = Path(tempfile.mkdtemp(prefix=".manager-build-", dir=output))
+    app = stage / "SyncScan Manager.app"
+    contents = app / "Contents"
+    resources = contents / "Resources"
+    (contents / "MacOS").mkdir(parents=True)
+    resources.mkdir()
+    run(["/usr/bin/xcrun", "swift", "manager/Icon.swift", str(resources / "ManagerIcon.icns")])
+    shutil.copy2(binary_dir / "SyncScanManager", contents / "MacOS/SyncScanManager")
+    with (contents / "Info.plist").open("wb") as stream:
+        plistlib.dump({"CFBundleIdentifier": "com.syncscan.manager", "CFBundleExecutable": "SyncScanManager", "CFBundleName": "SyncScan Manager", "CFBundleDisplayName": "SyncScan Manager", "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "0.2.0", "CFBundleVersion": "2", "LSMinimumSystemVersion": "14.0", "NSHighResolutionCapable": True, "NSRemovableVolumesUsageDescription": "SyncScan Manager prepares the USB drive you select and archives returned vehicle discovery data.", "NSLocalNetworkUsageDescription": "SyncScan Manager hosts its application simulator on this Mac's loopback interface only.", "CFBundleIconFile": "ManagerIcon"}, stream)
+    runtime = resources / "runtime"
+    runtime.mkdir()
+    with tarfile.open(archive) as tar:
+        tar.extractall(runtime, filter="data")
+    # Pip and its vendored build tools are unnecessary runtime dependencies.
+    for path in (runtime / "python/lib/python3.13/site-packages").glob("pip*"):
+        if path.is_dir(): shutil.rmtree(path)
+    for path in (runtime / "python/bin").glob("pip*"):
+        path.unlink()
+    notices = resources / "licenses"
+    notices.mkdir()
+    (notices / "PYTHON.json").write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n")
+    license_paths = set()
+    def find_licenses(node):
+        if isinstance(node, dict):
+            value = node.get("license_path", [])
+            for name in [value] if isinstance(value, str) else value:
+                if not name.startswith("licenses/") or ".." in name:
+                    raise RuntimeError("Unexpected runtime license path")
+                license_paths.add(name)
+            for value in node.values(): find_licenses(value)
+        elif isinstance(node, list):
+            for value in node: find_licenses(value)
+    find_licenses(metadata)
+    for relative in sorted(license_paths):
+        content = subprocess.check_output(["/usr/bin/tar", "-xOf", str(full), "python/" + relative])
+        (notices / Path(relative).name).write_bytes(content)
+    engine = resources / "engine"
+    for name in ("tools", "core", "data", "discovery", "simulator", "docs"):
+        shutil.copytree(ROOT / name, engine / name, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "verification.json"))
+    (engine / "build").mkdir()
+    run(["/usr/bin/xcrun", "clang", "-std=c99", "-O2", "-Wall", "-Wextra", "-Werror", "-dynamiclib", "-I", "core/include", "core/src/protocol.c", "core/src/safety.c", "core/src/transport.c", "-o", str(engine / "build/libsyncscan.dylib")])
+    agent = contents / "Library/LoginItems/SyncScan Import Agent.app/Contents"
+    (agent / "MacOS").mkdir(parents=True)
+    shutil.copy2(binary_dir / "SyncScanAgent", agent / "MacOS/SyncScanAgent")
+    with (agent / "Info.plist").open("wb") as stream:
+        plistlib.dump({"CFBundleIdentifier": "com.syncscan.manager.agent", "CFBundleExecutable": "SyncScanAgent", "CFBundleName": "SyncScan Import Agent", "CFBundlePackageType": "APPL", "CFBundleVersion": "2", "LSUIElement": True, "LSMinimumSystemVersion": "14.0"}, stream)
+    (resources / "dependency-receipt.json").write_text(json.dumps({"python_version": "3.13.18", "architecture": "aarch64-apple-darwin", "source": URL, "archive_sha256": SHA256, "redistribution": "CPython and bundled dependency license notices retained in runtime"}, indent=2) + "\n")
+    # Re-sign relocated native components; no Gatekeeper or quarantine bypass.
+    signed = set()
+    for path in app.rglob("*"):
+        if path.is_file() and not path.is_symlink():
+            with path.open("rb") as stream: magic = stream.read(4)
+            if magic in (b"\xcf\xfa\xed\xfe", b"\xfe\xed\xfa\xcf", b"\xca\xfe\xba\xbe") and path.resolve() not in signed:
+                subprocess.run(["/usr/bin/codesign", "--force", "--sign", "-", str(path)], check=True, capture_output=True)
+                signed.add(path.resolve())
+    run(["/usr/bin/codesign", "--force", "--sign", "-", str(agent.parent)])
+    manifest = {str(path.relative_to(resources)): hashlib.sha256(path.read_bytes()).hexdigest() for path in resources.rglob("*") if path.is_file()}
+    (resources / "components.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+    run(["/usr/bin/codesign", "--force", "--sign", "-", str(app)])
+    run(["/usr/bin/codesign", "--verify", "--deep", "--strict", str(app)])
+    target = output / app.name
+    if target.exists():
+        backup = output / ".SyncScan Manager.previous.app"
+        if backup.exists(): shutil.rmtree(backup)
+        target.rename(backup)
+    app.rename(target)
+    shutil.rmtree(stage)
+    if install:
+        applications = Path("/Applications") if os.access("/Applications", os.W_OK) else Path.home() / "Applications"
+        applications.mkdir(parents=True, exist_ok=True)
+        destination = applications / target.name
+        staging = applications / ".SyncScan Manager.installing.app"
+        if staging.exists(): shutil.rmtree(staging)
+        shutil.copytree(target, staging, symlinks=True)
+        run(["/usr/bin/codesign", "--verify", "--deep", "--strict", str(staging)])
+        if destination.exists():
+            backup = ROOT / "var/manager-install-backup.app"
+            if backup.exists(): shutil.rmtree(backup)
+            shutil.move(str(destination), str(backup))
+        staging.rename(destination)
+        run(["/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister", "-f", str(destination)])
+        print("Installed:", destination)
+    return target
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--install", action="store_true")
+    args = parser.parse_args()
+    print(build(args.install))

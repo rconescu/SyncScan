@@ -1,6 +1,6 @@
 # Safety and privacy contract
 
-Live vehicle I/O is unavailable in version 0.1.0. Both live mode values are
+Live vehicle I/O is unavailable in versions 0.1.0 and 0.2.0. Both live mode values are
 rejected by the C safety and transport boundaries, regardless of authorization
 fields. The HTTP server contains simulation actions only and binds to loopback.
 It requires the exact Host/Origin, JSON and a custom header for mutation. It has
@@ -13,7 +13,11 @@ occur. No firmware, bootloader, VIP, startup script, root partition, homebrew
 application or persistent service is modified. No private databases or generic
 system logs are read. Process names are collected without arguments/environment.
 
-The script only creates its fixed results directory inside its own USB package.
+The legacy script only creates its fixed results directory inside its own USB package.
+Manager discovery additionally stages its own scripts and notification text in
+its private volatile `/fs/tmpfs/syncscan-<collection-id>` folder, and uses the
+documented `/fs/tmpfs/status` graphical surface. These limited RAM writes do not
+authorize persistent APIM modifications.
 The production script refuses a non-QNX OS and a non-`/fs/usbN/SyncMyMod` path.
 It does not prove mount provenance against an actively compromised APIM; that
 requires an authenticated trust chain beyond the discovery package's scope.
@@ -45,3 +49,7 @@ factory files local and outside Git. The ingestion format rejects extra files,
 symlinks, special files, oversized output, duplicate entries, path traversal,
 corruption and incomplete runs. POSIX cksum detects accidental corruption, not
 authenticity; host SHA-256 identities do not prove a claimed target's identity.
+
+Manager disk, archival, authorization and completion invariants are documented in
+[MANAGER.md](MANAGER.md). Corrupt/incomplete data is archived as unverified and
+never promoted to a valid discovery session or live capability.

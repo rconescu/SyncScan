@@ -1,84 +1,85 @@
-# Current development status — 2026-12-02
+# Current development status — 2026-12-03
 
-First development checkpoint; production SyncScan and full FORScan parity are
-not complete. No vehicle, APIM binary or real adapter connection has been tested.
-All live transport modes remain unavailable.
+SyncScan Manager 0.2.0 is implemented and installed at
+`/Applications/SyncScan Manager.app` on Apple Silicon. The same
+`codex/discovery-foundation` branch and all earlier commits/tests are preserved.
+This completes the independently executable Mac companion implementation;
+**the requested end-to-end vehicle experience is not physically accepted yet**.
+No real APIM, original MX or vehicle diagnostic transport has been exercised.
 
-## Deliverables
+## Delivered
 
-- `dist/SyncScan-discovery-0.1.0.zip`: reproducible FMods-convention one-shot
-  system-metadata collector. Fixed probes, byte limits, watchdogs, integrity
-  receipts and completion marker; no CAN/adapter requests or persistent install.
-- Mac strict USB ingestion and foreground automatic importer. Outputs constrained
-  target facts, unknown/qualified distinctions, Bluetooth report and per-network /
-  per-transport diagnostic capability matrix. Nothing can enable vehicle commands.
-- Allocation-free portable C99 protocol/safety core with provider isolation and
-  polling limits. This is host-compiled, not a QNX build.
-- Five-menu touchscreen simulator, both synthetic reference profiles, day/night,
-  backups/previews/read-back, fault examples, saved dashboard pages, full-screen
-  gauges and failure scenarios. It uses the shared C decoder.
-- Follow-on dashboard implementation: five display types, custom titles, metric /
-  imperial units, ranges, colors, warning thresholds, gauge widths/order and
-  sampled min/peak indicators. Dashboard definitions persist and migrate old
-  preset pages; validation and browser tests cover driving restrictions.
-- Offline strict Motorcraft XML subset import and block comparison. No live write,
-  checksum repair, feature mapping or direct authenticated retrieval.
-- Deterministic simulation-event replay and sanitized mode-01 receive-payload
-  replay. The latter rejects VIN, requests, arbitrary frames and routine payloads.
-- 310 directive-derived inventory rows in `data/parity.json`, rendered in
-  `docs/PARITY.md`. This does not assert an exhaustive per-module FORScan release
-  catalog. Real module/service definitions and vehicle compatibility remain open.
+- Native SwiftUI app with Home, USB Preparation, Vehicles, Emulator, Installation,
+  Updates, Backups, Reports, Activity and Settings.
+- Bundled pinned Python and built native C core, retained runtime license notices,
+  signed bundle, component integrity checks and validated local-build repair.
+- Native event-based USB monitoring; optional login helper off by default.
+- Exact-device USB plans, internal/system/virtual disk protection, result protection,
+  FAT32/MBR reuse or explicit erase confirmation plus native OS authorization,
+  staged verified copying, flushed writes and safe-eject readiness.
+- Schema-2 metadata collector with 18 bounded probes, objective 15-stage progress,
+  documented FMods notification integration and RAM-only gated final dialog.
+  Legacy collector and strict schema-1 ingestion remain preserved.
+- Automatic validated archival/import, trustworthy vehicle association, duplicate
+  detection, failure quarantine, restart recovery and machine-readable development
+  handoffs. Corrupt/unarchived data cannot be overwritten to prepare another pass.
+- Embedded five-menu simulator with configurable dashboards, both reference
+  profiles, offline replay and backup journal; measured target context is distinct
+  from synthetic behavior. Offline As-Built comparison is accessible in the app.
+- Evidence-based next-pass recommendations. Original OBDLink MX Bluetooth Classic/
+  SPP qualification remains explicit; MX+ is not substituted.
 
 ## Verification
 
-Final host qualification: 71 Python tests, three native suites and thirteen browser
-checks passed. Native suites also passed ASan/UBSan. See `docs/verification.json`
-for source-bound receipts. Tests include
-strict discovery input, actual collector-shell fixtures, time/byte caps, protocol
-and safety tests, 100,000 malformed frames, maximum ISO-TP payload/sequence rollover,
-simulation failures, persistence, replay, XML and real-browser interaction. Native
-tests also run with ASan/UBSan. Screenshots are in `var/qa/`.
+Read `docs/verification.json` and `docs/manager-verification.json` for actual
+source-bound test/build/signature outputs. 103 Python tests, 3 native C suites,
+3 sanitizer suites, 13 browser checks and 4 Swift tests passed. The prior 71 Python tests and native
+suites are preserved; additional Manager coverage exercises authorization, storage,
+identity swaps, multiple drives, copy/ejection failures, complete/partial/failed
+collection paths, integrity-gated notification, full fixture preparation/import/
+reuse, archive corruption, interrupted import, duplicate and restart recovery.
+Native Swift tests cover dependency integrity and actual Disk Arbitration events
+using disposable mounted images. A separate disposable FAT32/MBR format passed.
+No Owner USB was formatted. Host fixtures do not establish physical qualification.
 
-QNX source review caught unsupported `ulimit -f` before release; collector output
-is instead bounded by the documented `head -c` option. Host mocks validate this
-implementation, not the actual installed shell/daemon/firmware.
+The installed app was launched and its Home/USB screens, embedded simulator and
+bundled Python/native-core verification were exercised. The optional login item
+remains disabled; no extra Codex development run was launched during testing.
 
-## Resource evidence
+## Exact next Owner action
 
-One Release host run: native library 34,416 bytes; receive ISO-TP state 4,128 bytes;
-poll-budget state 2,320 bytes; one million C PID decodes used 0.004186 CPU seconds.
-The host simulation benchmark's peak process RSS was 31,866,880 bytes and a fresh
-server's initial HTTP response took 0.203 seconds. These are **Mac measurements**,
-with warm filesystem caches possible; they are not APIM performance promises.
-`tools/benchmark.py` reproduces the method; the final ZIP size/hash are recorded
-separately because packaging text can change them.
+Open **SyncScan Manager**, insert a spare USB drive and click **Prepare Discovery
+USB** for the desired vehicle. Approve erasure only if the app identifies the
+intended spare disk and says it is necessary. Follow the in-app instructions and
+[the vehicle guide](USB-GUIDE.md). Leave the original MX disconnected for pass one.
+Return the drive with Manager open for automatic import. No extraction, commands,
+manual dependency installation or separate import action is required.
 
-## Next actionable work
+The first APIM pass must qualify the existing FMods Installer execution path,
+instutility/popup display, final dialog persistence, launcher/daemon storage
+behavior and normal radio/phone/camera coexistence. Existing jailbreak status
+alone does not establish the Installer prerequisite. Missing or incompatible
+homebrew cannot yet be repaired with a licensed/version-qualified automatic
+bootstrap; Manager does not silently flash or re-jailbreak to work around that.
+A blank screen or unexpected restart is never proof of completion: follow the
+normal vehicle shutdown/retrieval recovery in the guide.
 
-**Physical dependency:** run the USB package using [the guide](USB-GUIDE.md), return
-the drive, and use `Start USB Import.command`. The original MX stays disconnected
-for this pass. Do not request another authorization for this non-mutating
-metadata collection; consequential physical testing remains separately scoped.
+## Continuing the original product
 
-**Then:** inspect validated target facts and actual errors, qualify an available
-native receive interface and original-MX SPP independently, choose a licensed
-matching QNX toolchain/runtime, and implement the smallest compatible native UI
-host. Do not infer a transmit path from CANShadow metadata.
+Imported data updates ignored `var/manager` handoffs and the application reports;
+Reports exposes a supported explicit Codex CLI continuation action. No active
+chat injection is assumed. Measured OS/ABI, interface/library and Bluetooth facts
+must guide the next bounded native receive/SPP qualification procedure and lawful
+matching QNX runtime choice. No matching runtime image/compiler or actual APIM
+board emulator is supplied; the application simulator is not either of those.
 
-**Remaining independent product work:** dashboard favorites and richer layout management,
-protocol coverage, data/definition schemas and scoped service framework, real
-recording adapters, richer configuration comparisons/history, signed installation
-preflights/recovery and broader regression scenarios. These remain tracked work,
-not falsely completed features. Native installation paths, service executors and
-physical configuration restoration depend on evidence not yet present.
+Native SYNC installation/update/rollback and definition/service package types are
+represented in the lifecycle catalog with qualification blockers. They are not
+executable vehicle deployment tools yet. Live As-Built retrieval through iPhone
+internet sharing, module scans, restoration, native gauges, service routines and
+long-term FORScan parity remain original objectives, not claimed completed work.
+The portable C safety core, strict factory XML comparison, deterministic replay,
+310-row parity inventory and comprehensive synthetic UI are preserved.
 
-## Known limits
-
-No target UI, installation/update/uninstall, full APIM emulation, module discovery,
-real scans, active tests, fault clearing, live configuration or service execution.
-Service cards are unavailable inventory entries. QEMU board candidates exist, but
-no matching lawful QNX image/compiler is supplied and no target binary has run.
-FMods may show its own screen or reboot outside the collector; installed-daemon
-behavior is unvalidated. First-pass metadata intentionally leaves hardware IDs,
-part numbers, networking/TLS/SPP and vehicle topology unknown if no safe source is
-available. Raw captured CAN framing and extended-address ISO-TP remain unsupported.
+See [Manager coverage and architecture](MANAGER.md), [safety](SAFETY.md),
+[the roadmap](ROADMAP.md) and the structured checkpoint for remaining work.

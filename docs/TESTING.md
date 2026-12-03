@@ -96,3 +96,16 @@ restoration operation is available. See `tools/syncscan.py --help` for all comma
 Every receipt must identify source revision, profile/definition revision, target
 firmware/module, transport, test procedure, bounds, observed outcome and limitations.
 Hardware validation may never be inferred from compiler or simulator success.
+
+## Manager qualification
+
+`python3 tools/qualify_manager.py` runs native Swift tests, builds and installs the
+app, verifies signatures and bundled component hashes, and exercises the bundled
+worker with isolated state. Its source-bound receipt is docs/manager-verification.json.
+The standard Python suite also covers Manager disk guards, exact formatting
+authorization, identity changes, multiple drives, interrupted copy/import, archive
+protection, safe ejection, full fixture lifecycle, duplicate/restart recovery,
+graphical prerequisite failure and final notification integrity. Native tests
+attach/detach only newly created test images to exercise Disk Arbitration events.
+A separate bounded FAT32 image-format check passed; no Owner USB is erased.
+The legacy manual guide remains as historical evidence, not an Owner procedure.

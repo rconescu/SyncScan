@@ -32,8 +32,9 @@ def digest(value):
 
 
 class Simulator:
-    def __init__(self, storage=None):
+    def __init__(self, storage=None, target_context=None):
         self.native = Native()
+        self.target_context = copy.deepcopy(target_context)
         self.storage = Path(storage) if storage else None
         self.tick = 0
         self.scenario = "parked"
@@ -266,6 +267,7 @@ class Simulator:
         conditions = self.conditions()
         sensor = self.sensors()
         return {"schema_version": 1, "mode": "SIMULATED", "hardware_validated": False,
+                "target_context": copy.deepcopy(self.target_context),
                 "profile": self.profile, "identity": "SIMULATION ONLY · no real VIN", "transport": "Deterministic simulator",
                 "profile_id": self.profile_id, "profiles": KNOWLEDGE["profiles"],
                 "scenario": self.scenario, "scenarios": SCENARIOS, "tick": self.tick, "conditions": conditions,

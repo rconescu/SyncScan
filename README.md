@@ -1,44 +1,45 @@
 # SyncScan
 
 An independent Ford diagnostic, configuration, service and instrumentation
-platform being developed for the factory SYNC 3 touchscreen. FORScan parity
-is the objective; **no live vehicle capability is qualified yet**.
+platform for the factory SYNC 3 touchscreen. Comprehensive vehicle support and
+long-term FORScan functional parity remain the objectives. No live diagnostic
+transport, configuration write or service procedure is qualified yet.
 
-The first deliverable is a nonpersistent, metadata-only FMods discovery USB.
-It sends no vehicle or adapter requests. The host simulator uses authored
-fixtures and is not a native SYNC release.
+## Open SyncScan Manager
 
-## Use the current deliverables
+The native Apple Silicon application is installed at
+**`/Applications/SyncScan Manager.app`**. Launch it using Spotlight, Finder or the
+Dock. It bundles its Python runtime and native core; the Owner does not install
+prerequisites or launch scripts.
 
-- Build the USB ZIP: `python3 tools/syncscan.py package`. Read
-  [USB preparation and vehicle instructions](docs/USB-GUIDE.md) before use.
-- Double-click `Start USB Import.command` to watch for returned USB results.
-- Double-click `Start Simulator.command` to build and open the five-menu
-  application simulator at `http://127.0.0.1:8765`.
-- Run `./tools/check.sh` for C, Python, shell, package and emulation checks.
+Insert a spare USB drive and click **Prepare Discovery USB**. Manager handles
+storage checks, explicit erasure confirmation if needed, verified package copying
+and safe ejection. Returned discovery results import automatically. The app also
+includes vehicle profiles, the five-menu touchscreen simulator, offline As-Built
+comparison, recording replay, reports, history and development continuation.
+Read [the short vehicle guide](docs/USB-GUIDE.md) before the first physical pass.
 
-Requirements on the Mac: Python 3.10+, CMake 3.16+, a C99 compiler, Node for
-JavaScript syntax checking. No third-party Python runtime packages are needed.
-Python and the browser UI are host tools; neither is imposed on the APIM.
+The Mac workflow is locally tested. SYNC touchscreen feedback uses documented
+FMods interfaces and **still needs qualification on the actual APIM**. An existing
+FMods Installer is required. The app does not install a jailbreak, flash firmware
+or distribute proprietary prerequisites. The first pass inventories metadata;
+it does not send native CAN or original OBDLink MX commands.
 
-## Engineering state
+## Engineering references
 
-Start with [current status and next tasks](docs/STATUS.md) and
-[structured checkpoint](docs/checkpoint.json). The complete Owner request is
-preserved in [the master directive](docs/MASTER-DIRECTIVE.md).
+- [Current status and remaining work](docs/STATUS.md)
+- [Machine-readable checkpoint](docs/checkpoint.json)
+- [Original master directive](docs/MASTER-DIRECTIVE.md)
+- [Manager design, qualification and requirement coverage](docs/MANAGER.md)
+- [Architecture](docs/ARCHITECTURE.md), [safety](docs/SAFETY.md),
+  [discovery](docs/DISCOVERY.md), [research](docs/RESEARCH.md)
+- [Emulation boundaries](docs/EMULATION.md), [tests](docs/TESTING.md),
+  [feature inventory](docs/PARITY.md), [roadmap](docs/ROADMAP.md)
 
-| Reference | Purpose |
-|---|---|
-| [Architecture and decisions](docs/ARCHITECTURE.md) | Component boundaries, target-selection gates |
-| [Safety](docs/SAFETY.md) | Execution constraints, failure states, privacy |
-| [Discovery](docs/DISCOVERY.md) | Allowlisted probes, output contract, ingestion |
-| [Research](docs/RESEARCH.md) | Primary sources, licensing and uncertainties |
-| [Emulation](docs/EMULATION.md) | Application, QNX and APIM fidelity boundaries |
-| [Qualification](docs/TESTING.md) | Checks, hardware acceptance and benchmark method |
-| [Feature inventory](docs/PARITY.md) | Evidence-based development coverage |
-| [Compatibility](docs/COMPATIBILITY.md) | Vehicle, adapter and runtime qualification |
-| [Roadmap and Owner actions](docs/ROADMAP.md) | Ordered work and external dependencies |
-
-Build products, recordings, local imports and reports live in ignored `build/`,
-`dist/` and `var/`. They are reproducible from source. Do not commit private
-vehicle data, firmware images, credentials or downloaded proprietary databases.
+All application source lives in `manager/`; shared lifecycle code is in
+`tools/syncscan/manager*.py`. `python3 tools/build_manager.py --install` is an
+engineering build/install entry point, not an Owner setup step. `tools/check.sh`
+and `tools/qualify.py` run regression qualification. Legacy scripts, collector,
+tests and commits remain preserved; the historical manual guide is superseded.
+Private vehicle data and generated artifacts remain in ignored `var/`, `dist/`,
+`build/` or Application Support, outside Git. Imported data never enables live I/O.

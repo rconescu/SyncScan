@@ -14,9 +14,9 @@ from syncscan.package import ROOT
 
 def inputs():
     paths = {ROOT / name for name in ("CMakeLists.txt", "AGENTS.md", "README.md", "Start Simulator.command", "Start USB Import.command", "docs/USB-GUIDE.md", ".github/workflows/check.yml")}
-    for folder in ("core", "cmake", "data", "discovery", "simulator", "tools", "tests"):
+    for folder in ("core", "cmake", "data", "discovery", "simulator", "tools", "tests", "manager"):
         for path in (ROOT / folder).rglob("*"):
-            if path.is_file() and "__pycache__" not in path.parts:
+            if path.is_file() and not {"__pycache__", ".build", ".swiftpm"}.intersection(path.parts):
                 paths.add(path)
     return {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in sorted(paths)}
 

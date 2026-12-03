@@ -2,8 +2,8 @@
 
 ## Current development sequence
 
-1. Deliver a reproducible, nonpersistent USB metadata collector and strict Mac
-   ingestion path. Collect exact target facts before selecting an ABI/framework.
+1. Maintain the installed SyncScan Manager turnkey USB preparation and automatic
+   ingestion path, with nonpersistent graphical metadata discovery. Collect exact target facts before selecting an ABI/framework.
 2. Maintain shared native protocols, a safe provider contract, deterministic
    simulation, failure scenarios and the five-menu UI throughout discovery.
 3. Use returned results to design bounded, individually qualified native IPC and
@@ -40,7 +40,8 @@ work. A passing fixture does not validate vehicle applicability.
 
 ## Open defects / debt
 
-The native UI and target integration are unimplemented. Actual source-version
+The native SYNC UI and target integration are unimplemented; the native Mac
+Manager is installed and integrates the existing host tools. Actual source-version
 compatibility is unknown. Initial discovery does not establish hardware serials,
 APIM part numbers, full mount layout, Bluetooth functionality, internet/TLS or bus
 access. Source-restricted metadata is preferable to sweeping private storage.

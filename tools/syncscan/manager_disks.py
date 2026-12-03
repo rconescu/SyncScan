@@ -1,0 +1,248 @@
+"""Removable-media policy and identity-bound deployment. No implicit erasure."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import plistlib
+import re
+import shutil
+import subprocess
+import tempfile
+import time
+
+from .integrity import atomic_json, read_json
+
+
+class DiskError(ValueError):
+    pass
+
+
+def fingerprint(disk):
+    keys = ("device", "registry_id", "tree_path", "capacity", "media_name", "protocol")
+    if not disk.get("registry_id") or not disk.get("tree_path"):
+        raise DiskError("macOS did not provide a stable device identity. Reconnect this USB drive.")
+    return hashlib.sha256(json.dumps({k: disk.get(k) for k in keys}, sort_keys=True).encode()).hexdigest()
+
+
+def guard(disk, expected=None):
+    if not re.fullmatch(r"disk[0-9]+", disk.get("device", "")):
+        raise DiskError("A whole physical disk is required.")
+    if (disk.get("internal") is not False or disk.get("physical") is not True
+            or disk.get("protocol") != "USB" or disk.get("writable") is not True
+            or disk.get("protected") is not False or disk.get("ejectable") is not True):
+        raise DiskError("This device is internal, protected, virtual, read-only, or not an ejectable USB disk.")
+    if type(disk.get("capacity")) is not int or not 32_000_000 <= disk["capacity"] <= 2_000_000_000_000:
+        raise DiskError("This disk's capacity is not supported for discovery preparation.")
+    if not disk.get("inventory_complete"):
+        raise DiskError("All volumes must be visible before Manager can safely prepare this disk.")
+    identity = fingerprint(disk)
+    if expected is not None and identity != expected:
+        raise DiskError("The USB device identity changed. Nothing further will be written. Select the drive again.")
+    return identity
+
+
+def compatible_volumes(disk):
+    # Conservative supported installer layout; do not assume GPT/FAT16 works.
+    if disk.get("scheme") != "FDisk_partition_scheme":
+        return []
+    return [v for v in disk.get("volumes", []) if v.get("fat32") is True and v.get("mount") and v.get("writable")]
+
+
+class MacDisks:
+    def run(self, args, timeout=30):
+        result = subprocess.run(args, capture_output=True, timeout=timeout)
+        if result.returncode:
+            raise DiskError(result.stderr.decode(errors="replace").strip()[:1200] or result.stdout.decode(errors="replace")[:1200] or "macOS disk operation failed")
+        return result.stdout
+
+    def plist(self, args):
+        raw = self.run(["/usr/sbin/diskutil", *args])
+        if len(raw) > 8_000_000:
+            raise DiskError("Unexpected disk inventory size")
+        return plistlib.loads(raw)
+
+    def registry(self):
+        tree = plistlib.loads(self.run(["/usr/sbin/ioreg", "-a", "-r", "-c", "IOMedia", "-w", "0"]))
+        result = {}
+        def visit(node):
+            if "BSD Name" in node:
+                result[node["BSD Name"]] = node.get("IORegistryEntryID")
+            for child in node.get("IORegistryEntryChildren", []):
+                visit(child)
+        for item in tree:
+            visit(item)
+        return result
+
+    def snapshot(self, device):
+        if not re.fullmatch(r"disk[0-9]+", device):
+            raise DiskError("Invalid disk identifier")
+        listing = self.plist(["list", "-plist"])
+        row = next((r for r in listing.get("AllDisksAndPartitions", []) if r.get("DeviceIdentifier") == device), None)
+        if row is None:
+            raise DiskError("The selected USB drive is no longer connected.")
+        info = self.plist(["info", "-plist", device])
+        root = self.plist(["info", "-plist", "/"])
+        root_stores = {p.get("APFSPhysicalStore") for p in root.get("APFSPhysicalStores", [])}
+        protected = info.get("Internal") is not False or root.get("ParentWholeDisk") == device or any(str(p).startswith(device + "s") for p in root_stores)
+        registry = self.registry()
+        volumes = []
+        complete = True
+        partitions = row.get("Partitions", []) or [row]
+        for partition in partitions:
+            content = partition.get("Content", "")
+            if content == "EFI":
+                continue
+            if content == "Apple_APFS":
+                try:
+                    containers = self.plist(["apfs", "list", "-plist"]).get("Containers", [])
+                    matches = [c for c in containers if any(p.get("DeviceIdentifier") == partition["DeviceIdentifier"] for p in c.get("PhysicalStores", []))]
+                    if not matches:
+                        complete = False
+                    for container in matches:
+                        for volume in container.get("Volumes", []):
+                            if volume.get("Roles"):
+                                protected = True
+                            volumes.append(self.volume(volume["DeviceIdentifier"]))
+                except (DiskError, KeyError):
+                    complete = False
+            else:
+                try:
+                    volume = self.volume(partition["DeviceIdentifier"])
+                    if volume.get("bootable") or content in ("Apple_Boot", "Apple_Recovery", "Apple_APFS_Recovery", "Apple_APFS_ISC"):
+                        protected = True
+                    volumes.append(volume)
+                except (DiskError, KeyError):
+                    complete = False
+        for volume in volumes:
+            if volume["mount"]:
+                mount = Path(volume["mount"])
+                if (mount / "Backups.backupdb").exists() or (mount / ".com.apple.timemachine.supported").exists():
+                    protected = True
+        return {"device": device, "registry_id": registry.get(device), "tree_path": info.get("DeviceTreePath"),
+                "capacity": info.get("TotalSize", info.get("Size", 0)), "media_name": info.get("MediaName", "USB storage"),
+                "protocol": info.get("BusProtocol"), "internal": info.get("Internal"),
+                "physical": device in self.plist(["list", "-plist", "external", "physical"]).get("WholeDisks", []),
+                "writable": info.get("WritableMedia", info.get("Writable")),
+                "ejectable": info.get("Ejectable"), "protected": protected, "inventory_complete": complete,
+                "scheme": info.get("Content", row.get("Content", "Unknown")), "volumes": volumes}
+
+    def volume(self, device):
+        info = self.plist(["info", "-plist", device])
+        filesystem = info.get("FilesystemType", "unformatted")
+        label = info.get("FilesystemName", info.get("FilesystemUserVisibleName", ""))
+        return {"device": device, "name": info.get("VolumeName", info.get("MediaName", device)),
+                "mount": info.get("MountPoint"), "filesystem": filesystem, "filesystem_label": label,
+                "fat32": filesystem == "msdos" and ("FAT32" in label.upper().replace(" ", "") or info.get("Content") in ("DOS_FAT_32", "Windows_FAT_32")),
+                "free": info.get("VolumeFreeSpace", info.get("FreeSpace", 0)), "uuid": info.get("VolumeUUID"),
+                "writable": info.get("WritableVolume", False), "bootable": info.get("Bootable", False)}
+
+    def list(self):
+        rows = self.plist(["list", "-plist", "external", "physical"]).get("AllDisksAndPartitions", [])
+        result = []
+        for row in rows:
+            try:
+                disk = self.snapshot(row["DeviceIdentifier"])
+                try:
+                    disk["fingerprint"] = guard(disk)
+                    disk["eligible"] = True
+                except DiskError as error:
+                    disk["eligible"] = False
+                    disk["reason"] = str(error)
+                result.append(disk)
+            except (DiskError, OSError, KeyError) as error:
+                result.append({"device": row.get("DeviceIdentifier", "unknown"), "eligible": False, "reason": str(error), "volumes": []})
+        return result
+
+    def format(self, device, expected):
+        guard(self.snapshot(device), expected)
+        self.run(["/usr/sbin/diskutil", "unmountDisk", device])
+        guard(self.snapshot(device), expected)
+        # macOS Disk Arbitration performs the authorization check. No sudo,
+        # shell interpolation, stored password or privileged persistent helper.
+        self.run(["/usr/sbin/diskutil", "eraseDisk", "FAT32", "SYNCSCAN", "MBRFormat", device], timeout=180)
+
+    def eject(self, device, expected):
+        guard(self.snapshot(device), expected)
+        self.run(["/usr/sbin/diskutil", "eject", device])
+
+    def flush(self):
+        self.run(["/bin/sync"])
+
+
+def source_hashes(files):
+    return {name: hashlib.sha256(raw).hexdigest() for name, raw in sorted(files.items())}
+
+
+def prepare(system, device, expected, files, result_guard, erase_authorized=False, progress=lambda *_: None, force_format=False, retire_existing=None):
+    """Every boundary rechecks the device; writes stage before an atomic rename."""
+    disk = system.snapshot(device)
+    guard(disk, expected)
+    result_guard(disk)
+    progress(1, 7, "Verified the selected USB device and protected existing results")
+    compatible = compatible_volumes(disk)
+    if not compatible or force_format:
+        if erase_authorized is not True:
+            raise DiskError("Formatting requires explicit authorization for this exact USB device.")
+        system.format(device, expected)
+        disk = system.snapshot(device)
+        guard(disk, expected)
+        compatible = compatible_volumes(disk)
+        if not compatible:
+            raise DiskError("Formatting did not produce a mounted FAT32 volume.")
+    if len(compatible) != 1:
+        raise DiskError("Multiple FAT32 volumes are present. Manager cannot choose one safely.")
+    volume = compatible[0]
+    mount = Path(volume["mount"])
+    if mount.is_symlink() or not mount.is_dir():
+        raise DiskError("The selected volume is not safely mounted.")
+    if shutil.disk_usage(mount).free < sum(map(len, files.values())) + 16_000_000:
+        raise DiskError("This USB drive needs at least 16 MB of free space.")
+    progress(2, 7, "Validated FAT32 storage and free space")
+    if ((mount / "SyncMyMod").exists() or (mount / "SyncMyMod").is_symlink()) and retire_existing is None:
+        raise DiskError("An existing SyncMyMod package is preserved. Use an empty spare USB drive; Manager will not overwrite another mod or earlier discovery.")
+    staging = Path(tempfile.mkdtemp(prefix=".syncscan-preparing-", dir=mount))
+    try:
+        for name, raw in files.items():
+            path = staging / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("xb") as stream:
+                stream.write(raw)
+                stream.flush()
+                os.fsync(stream.fileno())
+        progress(3, 7, "Copied the verified discovery components")
+        for name, raw in files.items():
+            if (staging / name).read_bytes() != raw:
+                raise DiskError("USB verification failed. The package is not ready.")
+        progress(4, 7, "Verified every staged file against its source SHA-256")
+        guard(system.snapshot(device), expected)
+        result_guard(system.snapshot(device))
+        if retire_existing is not None and (mount / "SyncMyMod").exists():
+            retire_existing(mount)
+        if (mount / "SyncMyMod").exists() or (mount / "SyncMyMod").is_symlink():
+            raise DiskError("The drive contents changed during preparation.")
+        (staging / "SyncMyMod").rename(mount / "SyncMyMod")
+        marker = mount / "DONTINDX.MSA"
+        if marker.is_symlink():
+            raise DiskError("Unexpected symlink on USB")
+        if not marker.exists():
+            marker.write_bytes(b"")
+        for name, raw in files.items():
+            if (mount / name).is_symlink() or (mount / name).read_bytes() != raw:
+                raise DiskError("Installed package verification failed. Leave the drive connected and retry after review.")
+        guard(system.snapshot(device), expected)
+        shutil.rmtree(staging)
+        progress(5, 7, "Verified the installed package and recorded its manifest")
+        guard(system.snapshot(device), expected)
+        system.flush()
+        progress(6, 7, "Flushed pending USB writes")
+        system.eject(device, expected)
+        progress(7, 7, "USB safely ejected — ready for the vehicle")
+        return {"ready": True, "device": device, "fingerprint": expected, "volume": volume["name"], "hashes": source_hashes(files)}
+    finally:
+        # If removal interrupted copying, do not create a directory on a vanished
+        # mountpoint. Only clean a still-mounted, same-device temporary directory.
+        try:
+            if staging.exists() and guard(system.snapshot(device), expected):
+                shutil.rmtree(staging)
+        except (OSError, DiskError):
+            pass

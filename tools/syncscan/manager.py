@@ -1,0 +1,373 @@
+"""Integrated companion lifecycle. All imported information remains data only."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import tempfile
+import time
+import uuid
+
+from . import discovery
+from .integrity import atomic_json, read_json, sync_directory
+from .manager_disks import DiskError, MacDisks, compatible_volumes, fingerprint, guard, prepare
+from .manager_package import payload
+from .manager_store import Store, now
+from .package import ROOT
+
+
+def valid_id(value):
+    if not isinstance(value, str) or str(uuid.UUID(value)) != value:
+        raise ValueError("Invalid identifier")
+    return value
+
+
+class Manager:
+    def __init__(self, home, repository=None, disks=None, progress=lambda *_: None):
+        self.store = Store(home)
+        self.home = self.store.root
+        self.repository = Path(repository).expanduser().resolve() if repository else None
+        self.disks = disks or MacDisks()
+        self.progress = progress
+        self.recovery_issue = None
+        self.recover_handoff()
+
+    def recover_handoff(self):
+        rows = self.store.rows("imports", 1)
+        if not rows:
+            return
+        try:
+            summary = json.loads(rows[0]["report"])
+            local = self.home / "development-handoff.json"
+            existing = read_json(local) if local.is_file() else {}
+            missing_repository = self.repository and (self.repository / ".git").exists() and not (self.repository / "var/manager/development-handoff.json").is_file()
+            if existing.get("import", {}).get("id") != summary["id"] or missing_repository:
+                report_file = self.home / summary["report_path"]
+                report = read_json(report_file)
+                discovery.validate_run(report_file.parent / report["source_archive"])
+                self.handoff(summary, report)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            self.recovery_issue = "Archived discovery requires review: " + str(error)
+
+    def profiles(self):
+        return self.store.rows("profiles")
+
+    def profile(self, identifier):
+        valid_id(identifier)
+        row = self.store.db.execute("SELECT * FROM profiles WHERE id=?", (identifier,)).fetchone()
+        if row is None:
+            raise ValueError("Select a known vehicle profile")
+        return dict(row)
+
+    def save_profile(self, name, model, identifier=None):
+        if not all(isinstance(x, str) and 1 <= len(x.strip()) <= 80 and not any(ord(c) < 32 for c in x) for x in (name, model)):
+            raise ValueError("Enter a short vehicle name and model")
+        identifier = valid_id(identifier) if identifier else str(uuid.uuid4())
+        with self.store.db:
+            self.store.db.execute("INSERT OR REPLACE INTO profiles VALUES(?,?,?)", (identifier, name.strip(), model.strip()))
+        self.store.event("Vehicle profile saved", model)
+        return self.profiles()
+
+    def known_package(self, mount):
+        package = Path(mount) / "SyncMyMod/SyncScan-package.json"
+        if not package.is_file() or package.is_symlink():
+            return None
+        try:
+            data = read_json(package, 32768)
+            collection = valid_id(data.get("collection_id"))
+            row = self.store.db.execute("SELECT * FROM preparations WHERE id=?", (collection,)).fetchone()
+            if row and row["package"] == data.get("package_id") and row["profile"] == data.get("profile_id"):
+                return dict(row)
+        except (OSError, ValueError, AttributeError):
+            pass
+        return None
+
+    def runs(self, mount):
+        mount = Path(mount)
+        result = list(mount.glob("SyncMyMod/SyncScan-results/run-*"))
+        result += list(mount.glob(".SyncScan-history/*/SyncScan-results/run-*"))
+        if len(result) > 128:
+            raise DiskError("Too many collection folders; preserve this drive for review")
+        return result
+
+    def protect_results(self, disk):
+        for volume in disk["volumes"]:
+            if volume["filesystem"] != "unformatted" and not volume["mount"]:
+                raise DiskError("A volume is locked or not mounted. macOS must unlock it before its contents can be protected.")
+            if not volume["mount"]:
+                continue
+            for run in self.runs(volume["mount"]):
+                try:
+                    _, manifest, hashes, _ = discovery.validate_run(run)
+                    identity = self.import_id(manifest, hashes)
+                    imported = self.store.db.execute("SELECT report FROM imports WHERE id=? AND state IN ('imported','partial','failed')", (identity,)).fetchone()
+                    if not imported:
+                        raise DiskError("This drive contains unimported discovery results. Manager must archive and verify them before preparation or formatting.")
+                    report = json.loads(imported["report"])
+                    archive = self.home / report["report_path"]
+                    stored = read_json(archive)
+                    _, _, archived_hashes, _ = discovery.validate_run(archive.parent / stored["source_archive"])
+                    if hashes != archived_hashes:
+                        raise DiskError("The local discovery archive no longer matches. The USB copy is protected.")
+                except (ValueError, OSError, KeyError) as error:
+                    if isinstance(error, DiskError):
+                        raise
+                    raise DiskError("Incomplete, corrupted or unsupported discovery data is protected. It will not be erased or overwritten.") from error
+
+    def inspect_drives(self):
+        disks = self.disks.list()
+        for disk in disks:
+            disk["name"] = next((v["name"] for v in disk.get("volumes", []) if v.get("mount")), disk.get("media_name", disk["device"]))
+            disk["results"] = []
+            disk["existing_package"] = False
+            for volume in disk.get("volumes", []):
+                if volume.get("mount"):
+                    disk["existing_package"] |= (Path(volume["mount"]) / "SyncMyMod").exists()
+                    disk["results"] += [str(p) for p in self.runs(volume["mount"])]
+            fat = compatible_volumes(disk)
+            known = len(fat) == 1 and self.known_package(fat[0]["mount"]) is not None
+            occupied = len(fat) == 1 and (Path(fat[0]["mount"]) / "SyncMyMod").exists()
+            disk["needs_format"] = not fat or (occupied and not known)
+            disk["recommendation"] = "Import returned results automatically" if disk["results"] else "Prepare system discovery" if not disk["needs_format"] else "Confirm erase and prepare FAT32"
+            if known and not disk["results"]:
+                disk["recommendation"] = "Prepared discovery package found; no collection results yet. If this drive has returned from the vehicle, the FMods startup path needs review."
+            disk["compatibility"] = "FAT32 storage compatible; target FMods prerequisite still requires qualification" if not disk["needs_format"] else "Storage preparation required"
+        return disks
+
+    def plan(self, device, profile):
+        self.profile(profile)
+        disk = self.disks.snapshot(device)
+        identity = guard(disk)
+        self.protect_results(disk)
+        fat = compatible_volumes(disk)
+        existing = len(fat) == 1 and (Path(fat[0]["mount"]) / "SyncMyMod").exists()
+        needs_format = not fat or (existing and self.known_package(fat[0]["mount"]) is None)
+        if len(fat) > 1:
+            raise DiskError("This disk has multiple FAT32 volumes; Manager will not choose an ambiguous target")
+        plan = {"id": str(uuid.uuid4()), "device": device, "fingerprint": identity, "profile": profile,
+                "needs_format": needs_format, "disk": disk, "expires": time.time() + 300}
+        with self.store.db:
+            self.store.db.execute("INSERT INTO plans VALUES(?,?,?)", (plan["id"], time.time(), json.dumps(plan)))
+        return plan
+
+    def retire(self, mount):
+        known = self.known_package(mount)
+        if not known:
+            raise DiskError("An unrelated package appeared. Preparation stopped.")
+        root = Path(mount) / ".SyncScan-history"
+        if root.is_symlink():
+            raise DiskError("Unexpected history symlink")
+        root.mkdir(exist_ok=True)
+        target = root / known["id"]
+        if target.exists():
+            raise DiskError("Earlier USB history already occupies this collection identifier")
+        (Path(mount) / "SyncMyMod").rename(target)
+
+    def prepare(self, plan_id, erase_authorized=False, already_formatted=False):
+        if type(erase_authorized) is not bool or type(already_formatted) is not bool:
+            raise DiskError("Formatting authorization must be explicit")
+        valid_id(plan_id)
+        with self.store.transaction() as db:
+            row = db.execute("SELECT body FROM plans WHERE id=?", (plan_id,)).fetchone()
+            if row is None:
+                raise DiskError("Preparation authorization is missing or already used")
+            plan = json.loads(row["body"])
+            if time.time() > plan["expires"]:
+                raise DiskError("The device confirmation expired. Select the USB drive again.")
+            if plan["needs_format"] and erase_authorized is not True:
+                raise DiskError("Explicit formatting authorization is required")
+            db.execute("DELETE FROM plans WHERE id=?", (plan_id,))
+        self.profile(plan["profile"])
+        files, package = payload(plan["profile"])
+        collection = package["collection_id"]
+        with self.store.db:
+            self.store.db.execute("INSERT INTO preparations VALUES(?,?,?,?,?,?,?,?)", (collection, plan["profile"], package["package_id"], plan["device"], plan["fingerprint"], "preparing", now(), json.dumps(package)))
+        try:
+            result = prepare(self.disks, plan["device"], plan["fingerprint"], files, self.protect_results,
+                             erase_authorized=erase_authorized, force_format=plan["needs_format"] and not already_formatted,
+                             progress=self.progress, retire_existing=self.retire)
+            with self.store.db:
+                self.store.db.execute("UPDATE preparations SET state='ready' WHERE id=?", (collection,))
+            self.store.event("Discovery USB ready", f"{self.profile(plan['profile'])['model']} · {result['volume']} · safely ejected")
+            return {**result, "collection_id": collection, "profile": self.profile(plan["profile"]),
+                    "instructions": "Park, set the parking brake, keep the engine running outdoors and let SYNC start. Insert this USB. Leave the original MX unplugged for this pass. Follow the SYNC screen; remove the USB only after its final completion message. Screen feedback is documented but not yet hardware qualified on your APIM."}
+        except BaseException as error:
+            with self.store.db:
+                self.store.db.execute("UPDATE preparations SET state='interrupted' WHERE id=?", (collection,))
+            self.store.event("USB preparation stopped", str(error))
+            raise
+
+    @staticmethod
+    def import_id(manifest, hashes):
+        return hashlib.sha256(json.dumps({"collection": manifest.get("collection_id"), "hashes": hashes}, sort_keys=True).encode()).hexdigest()
+
+    def import_run(self, run):
+        _, manifest, hashes, _ = discovery.validate_run(run)
+        identity = self.import_id(manifest, hashes)
+        old = self.store.db.execute("SELECT * FROM imports WHERE id=?", (identity,)).fetchone()
+        if old:
+            # Validate archival storage again; a database row alone is not proof.
+            summary = json.loads(old["report"])
+            stored = read_json(self.home / summary["report_path"])
+            discovery.validate_run((self.home / summary["report_path"]).parent / stored["source_archive"])
+            self.handoff(summary, stored)
+            return {**summary, "duplicate": True}
+        profile = manifest.get("profile_id")
+        collection = manifest.get("collection_id")
+        prepared = self.store.db.execute("SELECT * FROM preparations WHERE id=?", (collection,)).fetchone() if collection else None
+        association = bool(prepared and prepared["profile"] == profile and prepared["package"] == manifest.get("package_id"))
+        if not association:
+            profile = None  # Never guess vehicle identity from a returned filename.
+        output = self.home / "imports" / identity / "analysis.json"
+        report = discovery.ingest(run, output)
+        archived = output.parent / report["source_archive"]
+        _, _, archive_hashes, _ = discovery.validate_run(archived)
+        if archive_hashes != hashes:
+            raise ValueError("Archive verification failed; original USB data remains protected")
+        state = {"complete": "imported", "partial": "partial", "failed": "failed"}[manifest["completion"]]
+        summary = {"id": identity, "collection": collection or "legacy", "profile": profile,
+                   "vehicle": self.profile(profile)["model"] if profile else "Unassigned collection — vehicle identity unknown",
+                   "state": state, "created": now(), "report_path": str(output.relative_to(self.home)),
+                   "system": report["system"], "failed_probes": len(report["failed_probes"]), "hardware_validated": False,
+                   "summary": "System metadata archived and verified. Live transports remain unqualified.",
+                   "next_milestone": "Inspect the measured QNX/ABI and named native/Bluetooth interfaces; prepare a source-bound qualification procedure before any new active pass."}
+        if manifest.get("feedback") == "unavailable":
+            summary["summary"] = "Discovery failed its graphical prerequisite check. Available metadata is archived; FMods notification utilities were unavailable. No vehicle requests were made."
+        elif state == "failed":
+            summary["summary"] = "Discovery failed a required system or graphical check. Available metadata is archived; inspect probe failures and screen behavior before another pass. No vehicle requests were made."
+        with self.store.transaction() as db:
+            db.execute("INSERT OR IGNORE INTO imports VALUES(?,?,?,?,?,?)", (identity, summary["collection"], profile, state, summary["created"], json.dumps(summary)))
+            if prepared:
+                db.execute("UPDATE preparations SET state='returned' WHERE id=?", (collection,))
+        self.handoff(summary, report)
+        self.store.event("Discovery imported" if state == "imported" else "Discovery imported with " + ("limitations" if state == "partial" else "failure report"), summary["vehicle"])
+        return summary
+
+    def handoff(self, summary, report):
+        value = {"schema_version": 1, "kind": "syncscan-development-handoff", "import": summary,
+                 "inventory": report, "source_archive": str((self.home / summary["report_path"]).parent / report["source_archive"]),
+                 "emulator_requirements": report["system"], "bluetooth_investigation": report["bluetooth_capability_report"],
+                 "transport_qualification": report["transport_qualification"], "live_transmit_enabled": False,
+                 "next_milestone": summary["next_milestone"], "additional_pass": "Requires review of the measured interfaces; an active Bluetooth/diagnostic pass is not yet qualified",
+                 "codex_integration": "Durable handoff; active-session injection is not assumed"}
+        atomic_json(self.home / "development-handoff.json", value)
+        if self.repository and (self.repository / ".git").exists():
+            atomic_json(self.repository / "var/manager/development-handoff.json", value)
+            atomic_json(self.repository / "var/manager/target-facts.json", {"schema_version": 1, "system": report["system"], "live_transmit_enabled": False})
+            atomic_json(self.repository / "var/manager/development-status.json", {"status": "discovery imported", "next_milestone": summary["next_milestone"], "handoff": "var/manager/development-handoff.json"})
+        return value
+
+    def next_passes(self):
+        result = []
+        for profile in self.profiles():
+            imported = next((json.loads(row["report"]) for row in self.store.rows("imports") if row["profile"] == profile["id"]), None)
+            collected = imported is not None and imported["state"] in ("imported", "partial")
+            result.append({"profile": profile["id"], "pass": "interface-qualification" if collected else "system-metadata",
+                           "available": not collected,
+                           "reason": "System metadata is already archived. Review measured native and Bluetooth interfaces before preparing another pass; original MX pairing/SPP and read-only request procedures still require implementation and qualification." if collected else "Initial metadata pass: leave the original MX unplugged. No vehicle or adapter commands are sent.",
+                           "original_mx": "Original OBDLink MX Bluetooth Classic adapter; MX+ is not substituted",
+                           "physical_action": "None until Manager offers a qualified adapter pass" if collected else "Insert the prepared USB into the parked vehicle"})
+        return result
+
+    def simulation_context(self, profile=None):
+        if profile:
+            self.profile(profile)
+        row = next((r for r in self.store.rows("imports") if r["profile"] == profile), None) if profile else None
+        if not row:
+            return None
+        summary = json.loads(row["report"])
+        path = self.home / summary["report_path"]
+        report = read_json(path)
+        discovery.validate_run(path.parent / report["source_archive"])
+        return {"kind": "imported-system-metadata", "vehicle": self.profile(profile)["model"],
+                "collection": summary["collection"], "system": report["system"],
+                "interfaces": report.get("interface_inventory", {}), "live_execution": False,
+                "scope": "Measured system context only. Sensor, module and configuration behavior remain synthetic."}
+
+    def quarantine(self, run, reason):
+        """Archive incomplete/error data without interpreting it or marking valid."""
+        run = Path(run)
+        if run.is_symlink() or any(p.is_symlink() for p in run.parents):
+            raise ValueError("Symlinked incomplete collection")
+        paths = list(run.rglob("*"))
+        if len(paths) > 64:
+            raise ValueError("Too many incomplete collection files")
+        blobs = {}
+        for path in paths:
+            name = path.relative_to(run).as_posix()
+            if path.is_symlink() or not re.fullmatch(r"[A-Za-z0-9_./-]{1,100}", name):
+                raise ValueError("Unsafe incomplete collection entry")
+            if path.is_dir():
+                if name != "probes":
+                    raise ValueError("Unexpected collection directory")
+                continue
+            if not path.is_file() or path.stat().st_size > 262144:
+                raise ValueError("Unsafe incomplete collection file")
+            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            with os.fdopen(fd, "rb") as stream:
+                raw = stream.read(262145)
+            if len(raw) > 262144:
+                raise ValueError("Incomplete collection file exceeds limit")
+            blobs[name] = raw
+        identity = hashlib.sha256(json.dumps({n: hashlib.sha256(v).hexdigest() for n, v in blobs.items()}, sort_keys=True).encode()).hexdigest()
+        destination = self.home / "quarantine" / identity
+        duplicate = destination.exists()
+        metadata = {"state": "unverified", "reason": reason, "sha256": {n: hashlib.sha256(v).hexdigest() for n, v in blobs.items()}}
+        if not destination.exists():
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            staging = Path(tempfile.mkdtemp(prefix=".archiving-", dir=destination.parent))
+            try:
+                for name, raw in blobs.items():
+                    path = staging / "payload" / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    with path.open("wb") as stream:
+                        stream.write(raw)
+                        stream.flush()
+                        os.fsync(stream.fileno())
+                    if path.read_bytes() != raw:
+                        raise OSError("Incomplete collection archival failed verification")
+                atomic_json(staging / "manager-review.json", metadata)
+                for folder in sorted((p for p in staging.rglob("*") if p.is_dir()), reverse=True):
+                    sync_directory(folder)
+                sync_directory(staging)
+                staging.rename(destination)
+                sync_directory(destination.parent)
+            finally:
+                if staging.exists(): shutil.rmtree(staging)
+        stored = read_json(destination / "manager-review.json")
+        if stored["sha256"] != metadata["sha256"] or any((destination / "payload" / name).is_symlink() or hashlib.sha256((destination / "payload" / name).read_bytes()).hexdigest() != digest for name, digest in metadata["sha256"].items()):
+            raise ValueError("Quarantined data failed archive verification; USB is protected")
+        with self.store.db:
+            self.store.db.execute("INSERT OR IGNORE INTO reviews VALUES(?,?,?,?)", (identity, now(), reason, str((destination / "manager-review.json").relative_to(self.home))))
+        if not self.store.setting("review-notified-" + identity, False):
+            self.store.event("Collection needs attention", reason)
+            self.store.set_setting("review-notified-" + identity, True)
+        return {"state": "needs-review", "reason": reason, "archive": str(destination), "original_protected": True, "duplicate": duplicate}
+
+    def auto_import(self):
+        result = []
+        for disk in self.disks.list():
+            for volume in disk.get("volumes", []):
+                if not volume.get("mount"):
+                    continue
+                for run in self.runs(volume["mount"]):
+                    try:
+                        result.append(self.import_run(run))
+                    except (OSError, ValueError, KeyError, TypeError) as error:
+                        try:
+                            result.append(self.quarantine(run, str(error)))
+                        except (OSError, ValueError) as nested:
+                            result.append({"state": "needs-review", "reason": str(nested), "original_protected": True})
+        return result
+
+    def state(self):
+        imports = [json.loads(r["report"]) for r in self.store.rows("imports")]
+        return {"version": "0.2.0", "profiles": self.profiles(), "drives": self.inspect_drives(),
+                "imports": imports, "reviews": self.store.rows("reviews"), "recovery_issue": self.recovery_issue, "next_passes": self.next_passes(),
+                "preparations": self.store.rows("preparations"), "activity": self.store.rows("activity"),
+                "handoff": str(self.home / "development-handoff.json") if (self.home / "development-handoff.json").exists() else None,
+                "storage": str(self.home), "repository": str(self.repository) if self.repository else None,
+                "capabilities": {"app_simulator": "ready", "qnx_runtime": "Matching licensed image and target ABI required", "apim_emulation": "No APIM board model is implemented", "vehicle_installation": "Awaiting target discovery and native runtime qualification", "original_mx": "Bluetooth Classic/SPP and read-only diagnostics remain unqualified", "screen_feedback": "Documented FMods mechanism; physical validation pending"},
+                "catalog": [{"kind": kind, "available": kind == "Discovery", "reason": "Ready for first system/interface discovery" if kind == "Discovery" else "Requires discovered target compatibility, package evidence and a separately qualified operation"}
+                            for kind in ("Discovery", "Capability probes", "Initial installation", "Application update", "Vehicle definitions", "Diagnostic definitions", "Service definitions", "Backup export", "Recovery", "Uninstall", "Rollback")]}

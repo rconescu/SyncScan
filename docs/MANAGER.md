@@ -1,0 +1,135 @@
+# SyncScan Manager — turnkey companion, 0.2.0
+
+## Product and scope
+
+The turnkey directive supersedes manual USB preparation, archive extraction,
+fixed-time completion and manual import. SwiftUI provides the permanent native
+Mac interface, not a collection of user-launched shell scripts. A bundled private
+JSON worker coordinates storage, transactional state, discovery, ingestion,
+As-Built comparison and the existing simulator. The original comprehensive Ford,
+five-menu native SYNC, gauges, services, configuration, factory comparison and
+original OBDLink MX objectives remain tracked in the original directive/parity
+inventory. Companion implementation is not full SyncScan vehicle completion.
+
+| Requested area | Implemented behavior | Remaining qualification or implementation |
+|---|---|---|
+| Native Mac application | SwiftUI sidebar, Home, USB, Vehicles, Emulator, Installation, Updates, Backups, Reports, Activity, Settings; installed in Applications | Broader macOS versions, notarized distribution |
+| Prerequisites | Pinned SHA-256 Apple Silicon CPython; licenses; built C core; signed resources; verification and local-build repair | Automatic remote update distribution requires a trusted release channel |
+| USB monitoring | Native Disk Arbitration, debounced mount/unmount/property events; optional SMAppService login helper; no permanent polling | Real removable USB permission and device diversity |
+| USB preparation | Identity-bound one-use plan, FAT32 reuse, single exact-drive erase confirmation, native administrator dialog, MBR/FAT32 format, staged copy, hashes, flush, safe eject | Real Owner drive formatting is intentionally not performed in development |
+| Result protection | Refuses overwrite of unknown mod; refuses erasure of unarchived or invalid results; retains earlier own packages under USB history | Corrupt/incomplete archives require review before drive reuse |
+| Discovery | New schema-2 envelope, IDs, 18 bounded probes, 15 measured activity stages; legacy schema-1 importer preserved | Actual APIM/QNX execution and storage behavior |
+| Screen feedback | Existing instutility RAM status surface, popup final dialog, RAM-only completion notifier after both shells exit | Physical graphics/daemon behavior, persistence and factory UI coexistence |
+| Automatic import | Checksums/schema limits, no-follow snapshots, content-addressed archives, trusted profile association, duplicate detection, incomplete-data quarantine, restart handoff recovery | No authentic hardware attestation is claimed |
+| Development continuation | Application Support and repository var/manager JSON checkpoints; one explicit supported codex exec action with confirmation | No undocumented active-session injection or unattended new agent |
+| Simulator | Bundled native-core app simulator in WKWebView, profiles, layouts, scenarios, replay, backup journal; selected imported target context is shown separately | Matching licensed QNX runtime and actual APIM board model absent |
+| Deployment lifecycle | Typed catalog and preparation history cover discovery/probes/install/update/definitions/backups/recovery/uninstall/rollback | Vehicle operations unavailable until target ABI, executors, recovery and compatibility are qualified |
+| Original MX | Explicit Bluetooth Classic/SPP investigation; next-pass recommendation uses associated prior evidence | Pairing, communication and read-only diagnostic pass need actual measured interfaces and bounded implementation |
+
+## Architecture and disk safeguards
+
+The Swift app verifies bundled component hashes before worker execution. Its
+isolated Python subprocess receives structured data over stdin, never imported
+commands. Worker actions serialize through an Application Support file lock;
+SQLite transactions store plans, profiles, imports, preparations, reviews and
+history. The optional helper shares the same state and is disabled by default.
+It listens for native storage events and requests notification permission only
+when the Owner enables background importing. It does not create a daemon that
+polls indefinitely. In-app notices work without notification permission.
+
+Disk selection uses diskutil property lists and native I/O Registry identity.
+Eligibility requires a whole external physical USB disk, writable/ejectable
+media, a complete mounted inventory, bounded capacity, stable I/O Registry entry
+and device-tree path. Internal/root physical stores, APFS roles, boot/recovery
+partitions and Time Machine indicators are protected. Disk images are excluded
+from production preparation. Tests may create and format their own disposable
+image, never substitute it into the production physical-disk check.
+
+A five-minute plan binds a selected profile to device identity. Formatting needs
+both the exact-drive confirmation and macOS's administrator authorization when
+required. The narrowly scoped privileged worker rechecks expiry, physical
+identity and result protection before unmount; disk identity is checked again
+immediately before erase. The normal worker then revalidates and copies without
+formatting a second time. No persistent privileged service or password storage
+is installed. File-copy interruptions and ejection failure cannot produce Ready.
+
+## Collection and completion
+
+Only SyncScan's scripts enter `/fs/tmpfs/syncscan-<UUID>`; results remain in the
+USB package. Native utility availability is recorded, not interpreted as proof
+of functioning graphics. instutility reads the documented `/fs/tmpfs/status`
+surface. Its exit before collection finalization causes failed outcome. The
+fallback popup gives starting/final notices; ongoing status-detail behavior is
+not established on physical hardware. Fixed probes have time/byte bounds and
+independent errors; all remaining achievable inventory still runs.
+
+The first inventory pass is partial even with all metadata probes passing:
+vehicle transports remain unqualified. Required system probes or missing display
+prerequisites fail the collection. A complete/partial removal notice is possible
+only after probes finish, owned children/watchdogs stop, checksum verification
+passes, completion files are finalized, sync succeeds, and launcher+collector
+exit. A RAM-only notifier then opens a RAM-only dialog; no USB descriptor or
+path is retained. The notifier's bounded process wait produces failure on expiry.
+It never treats elapsed time as success. No reboot command is sent.
+
+A returned receipt is evidence about collector finalization, not a hardware
+attestation or proof that the user saw a final screen. POSIX cksum detects
+accidental corruption. Local SHA-256 archive identities also do not authenticate
+an untrusted APIM. Imported strings are escaped for simulator rendering; the
+live transport remains disabled independent of imported content.
+
+## FMods research and prerequisite decision
+
+The [FMods getting-started manual](https://syncdb.fmods.net/manuals/getting-started)
+is the workflow reference (the site may present an automated-access challenge).
+The [Enhanced Camera Control source](https://github.com/Trist0ne/enhanced-camera-control)
+provides an inspectable MIT-licensed installer example using instutility and RAM
+status, and documents FAT32 and existing FMods Tools prerequisites. It is used as
+interface research; its camera patches are not included or executed. The
+[Quake SYNC 3 source](https://github.com/bigunclemax/ford_s3_quake_mod) illustrates popup
+usage; no unlicensed binary, asset or implementation is copied.
+
+The existing FMods daemon is the bootstrap interpreter; a USB file cannot make a
+missing daemon execute itself. Tools utilities and version markers are inspected
+once code is running. No independently licensed, version-qualified bootstrap
+package has been established for this APIM, so this campaign does not bundle or
+automatically install FMods/Custom Apps Loader or re-jailbreak the radio. Custom
+Apps Loader is not needed merely to run the documented installer notification
+path; it remains a possible future native application host, pending ABI and
+compatibility qualification. Native Qt/Photon/Screen libraries are inventoried
+before selecting that host. Missing prerequisites remain explicit blockers.
+
+## Durable records and updates
+
+Application Support holds manager.sqlite3, imports/<content-id>, quarantine,
+reports, simulator state and development-handoff.json. Original USB data is never
+erased automatically. Profile association requires a locally recorded matching
+package/collection/profile triple. Unknown data remains unassigned. Both the
+foreground app and optional agent can import without Codex. The repository gets
+var/manager/development-handoff.json, target-facts.json and development-status.json.
+These remain ignored, private inputs and do not overwrite canonical source docs.
+The handoff contains OS/ABI, library/interface inventory, qualification matrix,
+Bluetooth investigation, emulator requirements and next milestone. The app shows
+which follow-up pass is needed; an unimplemented active pass is not offered as
+ready. Continue Development invokes the installed supported Codex CLI only on
+explicit action, streams status to local logs and does not pretend to control
+an already active Codex chat.
+
+Repair/Apply Validated Local Build checks the signature and component manifest
+of a known local build, replaces the app with a rollback copy and displays the outcome.
+This is local maintenance, not a claim of an available remote release service.
+Vehicle maintenance packages remain disabled until their operation-specific
+qualification exists. No module programming, vehicle coding or service procedure
+is included in companion maintenance.
+
+## Qualification evidence
+
+Run the preserved host suite plus Manager tests, native Swift tests and installed
+bundle smoke checks. The source-bound receipts live in docs/verification.json and
+docs/manager-verification.json. Native UI was opened through the installed app:
+Home, USB empty-state safety, embedded five-menu simulator and runtime/core
+verification were exercised. The optional login item was left disabled, no real
+USB was erased, no APIM was contacted and no additional Codex run was started.
+Disposable-image FAT32 formatting and native Disk Arbitration insertion/removal
+are separately tested. Hardware/GUI acceptance remains pending regardless of
+host success. See USB-GUIDE.md for the exact next physical action and recovery.

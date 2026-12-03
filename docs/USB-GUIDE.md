@@ -1,94 +1,74 @@
-# SyncScan metadata discovery USB — 0.1.0
+# Discovery with SyncScan Manager
 
-This is the first discovery pass, not an application installation. It has been
-host-tested with controlled QNX-command fixtures; it has NOT run on your APIM.
-It sends zero vehicle/adapter commands and makes no persistent APIM changes.
+Open **SyncScan Manager** from Applications, Spotlight or the Dock. No archive,
+Terminal command, prerequisite download or separate importer is needed.
 
-## Prerequisites and preparation on the Mac
+1. Insert a spare USB drive. Open **USB Preparation**, select the vehicle and,
+   if several drives are present, select the intended drive by name and capacity.
+2. Click **Prepare Discovery USB**. Manager reuses compatible FAT32 storage.
+   If erasure is required, a single confirmation names the exact disk, volumes
+   and capacity. Approve only the spare drive you intend to erase. macOS may
+   additionally request its administrator authorization.
+3. Wait for **Ready for the vehicle**. That state requires copied-file verification,
+   flushed writes and successful safe ejection. If preparation fails, the drive
+   is not reported ready. Existing unarchived, incomplete or corrupt discovery
+   data blocks erasure and replacement; Manager preserves it for review.
+4. Park outdoors, set the parking brake, keep the engine running for stable power
+   and let SYNC finish starting. Leave the original OBDLink MX disconnected for
+   this metadata pass. Insert the prepared drive into the SYNC data USB port.
+5. Follow the touchscreen progress. This first pass should finish **with
+   limitations**, because native vehicle and MX diagnostic access are not yet
+   qualified. Remove the USB only after the final message explicitly permits it.
+6. Return the drive to the Mac with Manager open. Results are automatically
+   validated, archived, associated with the prepared vehicle and shown in Reports.
+   The original USB files remain intact. No file selection or import script is
+   needed. Settings optionally enables the native background import login item.
+7. Reports shows the findings and next milestone. **Continue Development** starts
+   an explicit supported Codex CLI run against the durable repository handoff;
+   it asks before starting potentially competing development. Import itself
+   does not depend on Codex running.
 
-1. Use a spare, empty USB drive already formatted **FAT32 (MS-DOS FAT)**, with
-   at least 32 MB free. exFAT is described by FMods, but FAT32 is the conservative
-   first-pass choice. Formatting erases a drive: use Disk Utility only if needed,
-   and carefully select the spare USB, never your Mac's internal disk.
-2. Verify that the existing jailbreak includes **FMods Installer/Daemon**. A
-   jailbreak alone does not establish that it is installed. This package does
-   not install or repair the jailbreak, daemon, Tools or Custom Apps Loader.
-3. In Finder, open `SyncScan-discovery-0.1.0.zip`. Copy its contents directly to
-   the USB root. The USB must contain `DONTINDX.MSA`, `SyncMyMod/autoinstall.sh`,
-   `SHA256SUMS.txt`, and `SYNC-SCAN-READ-ME.txt`. Do not nest these inside another
-   folder. Do not combine this with Ford updates or another FMods package.
-4. Optional host integrity check, in Terminal after opening the extracted folder:
-   `shasum -a 256 -c SHA256SUMS.txt`.
+## First physical qualification is still required
 
-## Vehicle execution
+The Mac application has been tested locally. Its graphical collector uses the
+FMods `instutility` status surface and `utserviceutility popup`; those mechanisms
+are documented in homebrew source, **not yet validated on this APIM**. The FMods
+Installer/daemon must already be able to execute `SyncMyMod/autoinstall.sh`.
+Jailbreak status alone does not prove that. Missing Tools/daemon cannot be fixed
+by merely copying their names onto USB. No Ford/QNX/FMods binary is redistributed,
+no firmware is flashed and no jailbreak is repeated.
 
-1. Park safely, select Park, set the parking brake, and keep the vehicle stationary.
-   Run the engine outdoors in a well-ventilated location to keep power stable;
-   never run it in an enclosed garage. No vehicle coding or service procedure is
-   performed. Do not do this while driving or with a weak battery.
-2. Allow SYNC to finish starting. Plug the USB into the vehicle's working SYNC
-   data USB port. FMods Installer should discover `SyncMyMod/autoinstall.sh`.
-   Do not enter an update/reformat menu or accept a firmware installation.
-3. Wait **three minutes**, then wait for any USB activity light to stop before
-   removing the drive. Normal probes have four-second timeouts plus a one-second
-   termination grace; 17 probes plus USB overhead are expected to finish within
-   this wait, but target timing is unvalidated. SyncScan does not launch popups,
-   take over the display, signal factory services or request a reboot. The
-   existing Installer may show its own screen or restart SYNC; that behavior is
-   outside this collector and must be verified on the installed daemon.
-4. The definitive completion indication is on the USB after returning to the Mac:
-   `SyncMyMod/SyncScan-results/run-001/COMPLETE.txt`. A `STARTED.txt` without
-   `COMPLETE.txt` is a partial run. Keep it for inspection; never label it complete.
+If the screen stays blank, an error appears, or SYNC unexpectedly restarts, do
+not infer completion from elapsed time or a USB light. Shut the parked vehicle
+down normally before retrieving the drive, then return it to Manager. It archives
+available failure data and displays the limitation. If no collector ever ran,
+there may be no failure files to import; note the observed screen behavior in
+Manager's diagnostic report for the next qualification step. Do not enter a
+Ford update/reformat menu to run this package.
 
-**OBDLink MX:** leave it disconnected for this first pass. Do not pair it to SYNC
-yet. The utility inventories Bluetooth-related metadata without discovery,
-pairing, RFCOMM opening, network scanning, adapter commands or CAN traffic.
-The iPhone may remain paired normally; a hotspot connection is not required.
+Successful removal confirmation is generated from RAM only after checksums and
+the completion receipt have been written, `sync` succeeds, owned background
+collection has stopped, and both the collector and USB launcher have exited.
+The final dialog does not retain a USB path or descriptor. A timeout can only
+produce a failure warning, never a completion state. Native dialog persistence,
+FMods daemon behavior, resource use and normal radio/phone/camera interaction
+still require the physical pass.
 
-## Return and automatically analyze
+## Data and recovery
 
-The repository includes `Start USB Import.command`. Double-click it on the Mac
-before reinserting the USB. It runs a visible foreground watcher and imports
-complete valid results from `/Volumes` into `var/discovery/imports/<content-id>/`.
-It writes `analysis.json`, constrained `target-facts.json`, and a content-addressed
-`sources/` archive of the complete validated bundle; Ctrl-C stops it.
-The watcher installs no background service. Keep the original USB results until
-review is complete. Raw files are not executed or uploaded.
+Manager stores archives, reports, profiles and activity under
+`~/Library/Application Support/SyncScan Manager`. Use **Reports**, **Activity**
+and **Settings** to inspect them; you do not need to locate files yourself.
+Corrupt or incomplete sessions are preserved separately, never marked qualified,
+and remain protected against reuse. Reinsert after an interrupted import: content
+identities prevent duplicate records, and a committed import's development
+handoff is recovered at restart. Unknown or mismatched vehicle associations remain
+unassigned instead of guessing from filenames.
 
-Alternatively, run the explicit import (replace `USBNAME` with the actual name):
-
-```sh
-cd /Users/richardconescu/git/SyncScan
-python3 tools/syncscan.py ingest "/Volumes/USBNAME/SyncMyMod/SyncScan-results/run-001"
-```
-
-Tell Codex the resulting analysis path in the next session. Physical return is
-the external dependency; a chat cannot watch a USB indefinitely after it stops.
-
-## Limits and recovery
-
-- Known output: OS/build/architecture, bounded resource/CPU metadata, names of
-  executables/libraries/device nodes/IPC registrations, filesystem usage for
-  fixed system paths, named integration paths and utility availability.
-- APIM part numbers, CIP/VIP versions, USB layout, graphics resolution, SPP,
-  internet/TLS and diagnostic access may remain unknown. No probing by guessed
-  IPC messages, diagnostic requests or arbitrary device reads is attempted.
-- Phone databases, logs, VIN, hardware serials, Wi-Fi settings, credentials,
-  process arguments and process environments are excluded by design. Fixed
-  inventory commands may still reveal generic hardware/software metadata.
-- Checksums detect corruption, not a maliciously replaced collector. The ZIP
-  SHA-256 is checked on the Mac; returned QNX results use POSIX cksum and receive
-  host SHA-256 identities after validation. The collector does not authenticate
-  the target or claim the reported firmware is genuine.
-- If no results appear, verify FMods Installer is actually installed, the USB
-  filesystem/port is supported, and the folder is at the root. Do not install
-  unrelated mods, reformat SYNC, remount partitions or alter the bootloader.
-- A run is single-use. Repeated execution on the same drive returns without
-  overwriting it. Use a fresh extracted package on an empty spare USB for a retry;
-  preserve previous results first. Never merge two vehicles' run folders.
-- Removing the USB stops further useful collection; partial output is rejected
-  by ingestion. Nothing is installed, so there is no APIM uninstall or rollback.
-  Remove only the package/results from the spare USB when no longer needed.
-  Normal ignition shutdown is sufficient after collection; no master reset is
-  requested. If factory operation is affected, stop testing and document what
-  happened before attempting any modification.
+Metadata includes OS/release/architecture, fixed resource inventory, device,
+library, executable and IPC names, and allowlisted homebrew version strings.
+No vehicle or adapter requests, CAN transmissions, Bluetooth pairing, private
+phone databases, credentials, general logs or process arguments are collected.
+The imported findings may identify a later native-interface or original-MX
+Bluetooth Classic/SPP pass; that pass is not yet executable and is shown as
+awaiting qualification. MX+ is not a substitute for the original MX requirement.

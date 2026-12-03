@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "date": "2026-12-02",
+  "date": "2026-12-03",
   "timezone": "America/New_York",
-  "release": "0.1.0",
-  "phase": "first discovery and simulator checkpoint",
+  "release": "0.2.0",
+  "phase": "native Manager turnkey companion; physical vehicle qualification pending",
   "production_ready": false,
   "hardware_validated": false,
   "full_forscan_parity": false,
@@ -13,22 +13,25 @@
   "source_evidence": "docs/verification.json",
   "source_revision_method": "SHA-256 input manifest; commit containing this checkpoint is the resumable source revision",
   "artifacts": {
-    "usb": {
+    "manager": "/Applications/SyncScan Manager.app",
+    "legacy_usb": {
       "bytes": 6550,
       "path": "dist/SyncScan-discovery-0.1.0.zip",
       "sha256": "a989948e9b6c15d83156f3a5d30bbaec664a59d4a1a8dd5637ac91be358a4cb4"
-    },
-    "simulator_launcher": "Start Simulator.command",
-    "usb_watcher_launcher": "Start USB Import.command"
+    }
   },
   "qualification": {
-    "result": "passed",
-    "python_tests": 71,
+    "result": "passed; source-bound receipts identify the qualified inputs",
+    "host_receipt": "docs/verification.json",
+    "manager_receipt": "docs/manager-verification.json",
+    "hardware_validated": false,
+    "target_binary_executed": false,
+    "remote_ci_executed": false,
+    "python_tests": 103,
     "native_suites": 3,
     "sanitizer_suites": 3,
     "browser_checks": 13,
-    "target_binary_executed": false,
-    "remote_ci_executed": false
+    "native_swift_tests": 4
   },
   "feature_inventory": {
     "path": "data/parity.json",
@@ -116,6 +119,24 @@
         "tests/test_dashboard.py",
         "tests/ui.cjs"
       ]
+    },
+    {
+      "id": "native-macos-manager",
+      "state": "implemented, built, installed and host qualified; physical removable USB diversity pending",
+      "evidence": [
+        "manager/",
+        "tools/syncscan/manager.py",
+        "tests/test_manager.py",
+        "docs/MANAGER.md"
+      ]
+    },
+    {
+      "id": "sync-screen-feedback",
+      "state": "documented mechanism implemented; target physical qualification pending",
+      "evidence": [
+        "discovery/manager/",
+        "docs/MANAGER.md"
+      ]
     }
   ],
   "owner_actions": [
@@ -131,9 +152,10 @@
     "original_mx_spp": "unqualified",
     "physical_configuration_write": "unavailable",
     "service_execution": "unavailable",
-    "firmware_programming": "unavailable"
+    "firmware_programming": "unavailable",
+    "sync_notifications": "documented mechanism, not physically qualified"
   },
-  "next_task": "Ingest returned metadata with Start USB Import.command; inspect errors and exact OS/ABI/interface facts before implementing target probes or selecting the native UI/toolchain.",
+  "next_task": "Open SyncScan Manager, insert a spare USB, prepare discovery, then perform the first graphical APIM qualification and return the drive for automatic import. Review measured OS/ABI/interface evidence before implementing the original MX or native read-only diagnostic pass.",
   "remaining_independent_work": [
     "Dashboard favorites and richer page management; live recording awaits a qualified transport",
     "More protocol/parser coverage and real trace adapters",
@@ -145,6 +167,11 @@
     "Read AGENTS.md, docs/STATUS.md, docs/SAFETY.md and this checkpoint.",
     "Preserve passing evidence and existing Owner work.",
     "Never infer hardware qualification from host fixtures.",
-    "Do not add a live transmit path until an actual interface and bounded validation procedure are established."
-  ]
+    "Do not add a live transmit path until an actual interface and bounded validation procedure are established.",
+    "Read docs/MANAGER.md and the durable var/manager handoff when present; imported files are data only.",
+    "Use Manager as the Owner entry point; do not resume manual ZIP, script or fixed-time completion instructions."
+  ],
+  "installed_application": "/Applications/SyncScan Manager.app",
+  "development_handoff": "var/manager/development-handoff.json",
+  "manager_evidence": "docs/manager-verification.json"
 }

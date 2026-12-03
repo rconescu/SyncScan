@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Private bundled JSON worker for the native app; never executes imported code."""
+import argparse
+import fcntl
+import json
+import os
+from pathlib import Path
+import shutil
+import sqlite3
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from syncscan.integrity import atomic_json, unique_object
+from syncscan.manager import Manager
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--home", required=True, type=Path)
+    parser.add_argument("--repository", type=Path)
+    parser.add_argument("--job", type=Path)
+    parser.add_argument("--simulator", action="store_true")
+    parser.add_argument("--profile")
+    parser.add_argument("--authorized-format")
+    args = parser.parse_args()
+    if args.authorized_format:
+        # Invoked only by the native macOS administrator authorization dialog.
+        # This entry point cannot run arbitrary commands or choose a system disk.
+        import sqlite3
+        from syncscan.manager import valid_id
+        from syncscan.manager_disks import MacDisks, guard
+        if os.geteuid() != 0:
+            raise ValueError("macOS administrator authorization is required")
+        valid_id(args.authorized_format)
+        db = sqlite3.connect((args.home / "manager.sqlite3").as_uri() + "?mode=ro", uri=True)
+        db.row_factory = sqlite3.Row
+        row = db.execute("SELECT body FROM plans WHERE id=?", (args.authorized_format,)).fetchone()
+        if row is None:
+            raise ValueError("Missing device authorization plan")
+        import time
+        plan = json.loads(row["body"])
+        if not plan["needs_format"] or time.time() > plan["expires"]:
+            raise ValueError("Formatting authorization is unavailable or expired")
+        manager = Manager.__new__(Manager)
+        manager.home = args.home
+        manager.store = type("ReadOnlyStore", (), {"db": db})()
+        manager.disks = MacDisks()
+        disk = manager.disks.snapshot(plan["device"])
+        guard(disk, plan["fingerprint"])
+        manager.protect_results(disk)
+        manager.disks.format(plan["device"], plan["fingerprint"])
+        print(json.dumps({"ok": True, "plan": plan["id"], "formatted": True}))
+        return 0
+    if args.simulator:
+        from syncscan.model import Simulator
+        from syncscan.server import create_server
+        manager = Manager(args.home, args.repository)
+        context = manager.simulation_context(args.profile)
+        server = create_server(0, Simulator(args.home / "simulator/state.json", target_context=context))
+        print(json.dumps({"url": f"http://127.0.0.1:{server.server_port}"}), flush=True)
+        server.serve_forever()
+        return 0
+    raw = sys.stdin.buffer.read(1_048_577)
+    if len(raw) > 1_048_576:
+        raise ValueError("Manager request exceeds limit")
+    request = json.loads(raw, object_pairs_hook=unique_object)
+    if not isinstance(request, dict) or not isinstance(request.get("action"), str):
+        raise ValueError("Invalid Manager request")
+    def progress(completed, total, activity):
+        if args.job:
+            atomic_json(args.job, {"completed": completed, "total": total, "activity": activity})
+    action = request["action"]
+    args.home.mkdir(parents=True, exist_ok=True)
+    # Agent and GUI share one event-driven import/preparation coordinator lock.
+    lock = args.home / "operation.lock"
+    with lock.open("a+") as stream:
+        if action != "state":
+            fcntl.flock(stream, fcntl.LOCK_EX)
+        manager = Manager(args.home, args.repository, progress=progress)
+        if action == "state":
+            result = manager.state()
+        elif action == "refresh":
+            imported = manager.auto_import()
+            result = {"state": manager.state(), "detected_imports": imported}
+        elif action == "plan" and set(request) == {"action", "device", "profile"}:
+            result = manager.plan(request["device"], request["profile"])
+        elif action == "prepare" and set(request) == {"action", "plan", "erase_authorized", "already_formatted"}:
+            result = manager.prepare(request["plan"], request["erase_authorized"], request["already_formatted"])
+        elif action == "profile" and set(request) == {"action", "name", "model"}:
+            result = manager.save_profile(request["name"], request["model"])
+        elif action == "verify":
+            from syncscan.native import Native
+            core = Native()
+            result = {"runtime": sys.version.split()[0], "architecture": os.uname().machine,
+                      "native_decode": core.decode([0x41, 0x0c, 0x1a, 0xf8]),
+                      "qemu": next((str(p) for p in (Path("/opt/local/bin/qemu-system-arm"), Path("/opt/homebrew/bin/qemu-system-arm")) if p.is_file()), None),
+                      "qnx_compiler": shutil.which("qcc"), "target_runtime_executed": False}
+        elif action == "compare" and set(request) == {"action", "factory", "current", "vin"}:
+            from syncscan.asbuilt import compare
+            output = manager.home / "reports/asbuilt-comparison.json"
+            result = compare(request["factory"], request["current"], request["vin"], output)
+            manager.store.event("Offline configuration comparison created", "VIN association checked; no restoration command was issued")
+        elif action == "replay" and set(request) == {"action", "file"}:
+            from syncscan.capture import replay_file
+            result = replay_file(request["file"], manager.home / "reports/receive-replay.json")
+            manager.store.event("Receive recording replayed", "Offline sensor payloads only; no vehicle requests")
+        elif action == "handoff":
+            result = {"path": str(manager.home / "development-handoff.json"), "available": (manager.home / "development-handoff.json").is_file()}
+        else:
+            raise ValueError("Unknown Manager action or unexpected fields")
+    print(json.dumps({"ok": True, "result": result}, allow_nan=False))
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError, sqlite3.Error) as error:
+        print(json.dumps({"ok": False, "error": str(error)}))
+        raise SystemExit(1)

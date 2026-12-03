@@ -6,4 +6,6 @@ __pycache__/
 .DS_Store
 .venv/
 node_modules/
+manager/.build/
+manager/.swiftpm/
 test-results/
