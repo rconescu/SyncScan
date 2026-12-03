@@ -4,7 +4,7 @@
 
 Implemented on the Mac: deterministic ticks, synthetic modules/topology, OBD PID
 payloads decoded by shared C, configuration snapshots/transactions, diagnostic
-fixtures, live-value gauges and five primary touch menus. Scenarios cover parked,
+fixtures, live-value gauges and six primary touch menus. Scenarios cover parked,
 driving, low voltage, ignition off, disconnection, timeout, malformed responses,
 interrupted writes and read-back mismatch. Sanitized event recording/replay accepts
 only scenario changes and bounded ticks; no arbitrary command events are allowed.
@@ -36,6 +36,77 @@ Use TCG for 32-bit ARM guests; do not assume Apple virtualization can execute an
 arbitrary older ARM image. Verify a minimal core-test binary before graphics.
 A lawful newer x86 QNX guest can exercise portability but cannot establish target
 binary compatibility. Images stay outside Git and are never redistributed.
+
+### Exact native compile blocker and portable build boundary
+
+The 2026-12-03 host probe found no `qcc` on PATH, no `QNX_HOST` and no
+`QNX_TARGET`. An actual CMake configure against `cmake/qnx.cmake` in an isolated
+temporary build directory exited 1 with the required licensed-qcc/SDK diagnostic,
+before any target source compiled. The supplied compiler variant in that refusal
+probe was only a syntactic test value; it does not identify the Owner's ABI.
+`var/emulation.json` independently records `qnx_compiler: null` and
+`actual_target_binary_executed: false`.
+
+The build gate requires the measured variant, an actual `qcc` executable and
+matching SDK directories. CMake then checks the QNX compiler environment; a
+Linux/Apple host compiler cannot become a qualified QNX compiler by being
+renamed. Native ABI, graphics libraries, startup/storage integration and actual
+radio execution remain discovery/licensing dependent. Public Alpine and Zig
+artifacts described below grant no QNX or Ford entitlement.
+
+## ARM Linux reference execution — an independent intermediate level
+
+Native Lab now has an executable ARM/Linux reference pipeline, separate from
+both application simulation and matching QNX emulation. It uses the repository's
+production C target compiled as ARMv7 Linux musl EABI hard-float, a pinned Alpine
+3.23.8 kernel/root filesystem and a pinned Zig 0.14.1 cross compiler. Package
+identities, exact byte counts, SHA-256 values, provenance and license descriptors
+are in `data/providers.json`. Only the specifically authorized public reference
+artifacts are acquired; no Ford, FMods or proprietary QNX binary is included.
+
+The locally authenticated receipt `35df9c73-e387-4ec5-80e3-055cdc31fcc2` recorded
+an actual successful ARM guest run on QEMU 10.1.2: instructions and 16MiB memory
+probe, loopback-forwarded guest networking, virtual FAT USB installation, actual
+production executable, snapshot restore, USB removal/reinsertion, update and
+interrupted activation, repeated recovery, low-storage refusal, export,
+uninstallation and clean guest shutdown. Production QNX discovery refused Linux
+with exit 64. The APIM-only target made zero external-provider exchanges.
+This is historical source-bound evidence; later source changes need a new run.
+
+That run used one virtual Cortex-A15 CPU and 256MiB guest RAM. Its measured guest
+wall time was 13.604s, overall qualification wall time 29.935s, retained run files
+83,193,230 bytes and sampled QEMU peak RSS 559,464,448 bytes. The RSS is a sampled
+host QEMU measurement, not the target application's standalone requirement or
+an APIM performance certification. It booted Linux, not QNX; the ARM ELF ISA
+does not establish the QNX ABI. Factory SYNC/FMods execution and physical
+hardware flags remain false.
+
+### Linux continuous qualification
+
+`.github/workflows/check.yml` adds an independent **Actual ARM Linux reference
+execution** job using `tools/qualify_native_lab.py`. It builds the host policy
+library, exercises the archive/control host tests, acquires reviewed Alpine/Zig
+artifacts and executes the real guest. The job fails on missing prerequisites,
+failed acceptance markers, absent reports or a receipt claiming QNX/APIM/Ford
+qualification. It never replaces a failed guest run with a simulation receipt.
+
+Host dependencies are Python 3.13, a normal C/CMake build environment,
+`qemu-system-arm`, `qemu-img` (`qemu-utils`) and `bsdtar` (`libarchive-tools`).
+The explicit Ubuntu 26.04 x64 image is an available
+[GitHub runner label](https://github.com/actions/runner-images#available-images).
+CI verifies the `virt-10.1` machine before acquisition because an older QEMU
+cannot satisfy that pinned virtual board. TCG is used; no KVM, privileged guest,
+physical disk, host CAN adapter or external vehicle network is required.
+
+The job is bounded to 20 minutes, with a 12-minute guest-qualification step and
+Native Lab's own guest, output and storage limits. Each run gets a fresh private
+runner-temporary Manager home; downloaded objects, compiler trees, disks,
+keys and serial logs are not uploaded or cached by Actions. Only a sanitized
+JSON receipt of at most 64KiB is retained for seven days, containing the source
+commit, source-manifest digest, stage outcomes, resource measurements and explicit
+fidelity exclusions. No Owner home, vehicle archive or private discovery data
+is read by this CI job. A configured workflow is not evidence of a passing Linux
+guest run until its actual remote receipt is observed.
 
 ## C — full or partial APIM emulation
 

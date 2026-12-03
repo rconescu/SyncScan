@@ -122,6 +122,21 @@ def _xml(raw):
     return root
 
 
+def _year_filter(value,*,debug=False):
+    if not isinstance(value,dict) or set(value)-{'from','to','years'}:raise ValueError('Unsupported upstream year constraint')
+    for key in ('from','to'):
+        if key in value and (type(value[key]) is not int or not 1900<=value[key]<=2100):raise ValueError('Invalid upstream year bound')
+    if not debug and 'from' in value and 'to' in value and value['from']>value['to']:raise ValueError('Reversed upstream year bounds')
+    if 'years' in value and (not isinstance(value['years'],list) or len(value['years'])>128 or any(type(year) is not int or not 1900<=year<=2100 for year in value['years']) or len(set(value['years']))!=len(value['years'])):raise ValueError('Invalid upstream year list')
+    return value
+
+
+def _source_constraints(value):
+    if not isinstance(value,dict) or set(value)!={'year_filter','debug_year_filter','debug_only'} or type(value['debug_only']) is not bool:raise ValueError('Upstream constraints are explicit metadata')
+    _year_filter(value['year_filter']);_year_filter(value['debug_year_filter'],debug=True)
+    return value
+
+
 def validate_definition(value,*,external=False):
     if not isinstance(value,dict):raise ValueError('Knowledge definition object required')
     required={'id','title','kind','applicability','modules','fields','dependencies','conflicts',
@@ -189,20 +204,25 @@ def validate_definition(value,*,external=False):
     rights['license']=short(rights['license'],80)
     if d['kind']=='pid':
         r=d.get('read')
-        if not isinstance(r,dict) or set(r)!={'module','request_id','response_id','service','identifier','network','protocol','format'}:raise ValueError('PID read metadata required')
+        if not isinstance(r,dict) or not {'module','request_id','response_id','service','identifier','network','protocol','format'}<=set(r) or set(r)-{'module','request_id','response_id','service','identifier','network','protocol','format','source_constraints'}:raise ValueError('PID read metadata required')
         r['module']=module_name(r['module'])
         for key,length in (('request_id',3),('response_id',3),('service',2),('identifier',4)):
             if not isinstance(r[key],str) or not re.fullmatch('[0-9A-F]{'+str(length)+'}',r[key]):raise ValueError('Invalid diagnostic identifier')
         if r['service'] not in ('01','22'):raise ValueError('Only documented read requests may be research metadata')
         if r['module'] not in d['modules']:raise ValueError('PID module mismatch')
         fmt=r['format']
-        if not isinstance(fmt,dict) or set(fmt)!={'bits','bit_offset','scale_numerator','scale_denominator','add','minimum','maximum','unit'}:raise ValueError('PID format required')
+        if not isinstance(fmt,dict) or not {'bits','bit_offset','scale_numerator','scale_denominator','add','minimum','maximum','unit'}<=set(fmt) or set(fmt)-{'bits','bit_offset','scale_numerator','scale_denominator','add','minimum','maximum','unit','signed','null_minimum','null_maximum'}:raise ValueError('PID format required')
         if type(fmt['bits']) is not int or not 1<=fmt['bits']<=64 or type(fmt['bit_offset']) is not int or not 0<=fmt['bit_offset']<=512 or type(fmt['scale_denominator']) not in (int,float) or fmt['scale_denominator']<=0:raise ValueError('PID format out of range')
         for k in ('scale_numerator','add','minimum','maximum'):
             if type(fmt[k]) not in (int,float):raise ValueError('PID scalar required')
         if not all(math.isfinite(fmt[k]) for k in ('scale_numerator','scale_denominator','add','minimum','maximum')) or fmt['minimum']>fmt['maximum']:raise ValueError('PID bounds invalid')
         r['network']=short(r['network'],80);r['protocol']=short(r['protocol'],160)
         fmt['unit']=short(fmt['unit'],40)
+        if 'signed' in fmt and type(fmt['signed']) is not bool:raise ValueError('PID signed flag must be Boolean')
+        for key in ('null_minimum','null_maximum'):
+            if key in fmt and (type(fmt[key]) not in (int,float) or not math.isfinite(fmt[key])):raise ValueError('PID null boundary must be finite')
+        if 'null_minimum' in fmt and 'null_maximum' in fmt and fmt['null_minimum']>=fmt['null_maximum']:raise ValueError('PID null boundaries reversed')
+        if 'source_constraints' in r:_source_constraints(r['source_constraints'])
     if d['kind']=='dtc':
         dtc=d.get('dtc')
         if not isinstance(dtc,dict) or set(dtc)!={'code','description','module','manufacturer_specific'} or not isinstance(dtc['code'],str) or not re.fullmatch(r'[PBCU][0-3][0-9A-F]{3}',dtc['code']) or type(dtc['manufacturer_specific']) is not bool:raise ValueError('Explicit DTC identity required')
@@ -222,7 +242,9 @@ def validate_definition(value,*,external=False):
 
 
 def semantic_key(d):
-    return digest({k:d[k] for k in ('kind','applicability','modules','fields','dependencies','conflicts','ordering','security')}|{k:d[k] for k in ('read','dtc','service') if k in d})
+    body={k:d[k] for k in ('kind','applicability','modules','fields','dependencies','conflicts','ordering','security')}|{k:d[k] for k in ('read','dtc','service') if k in d}
+    if d['kind'] in ('capability','module'):body['factual_claim']=d.get('description',d['title'])
+    return digest(body)
 
 
 def scopes_overlap(a,b):
@@ -236,10 +258,13 @@ def detect_conflicts(definitions):
     # Compare only fields sharing an address. Stop at a fixed work bound rather
     # than letting an untrusted broad applicability catalog exhaust the host.
     if len(definitions)>MAX_ROWS*2:raise ValueError('Conflict catalog bound exceeded')
-    conflicts=[];by_id={};groups={};work=0
+    conflicts=[];by_id={};groups={};pid_groups={};work=0
     for d in definitions:
         by_id.setdefault(d['id'],[]).append(d)
         for f in d['fields']:groups.setdefault((f['module'],f['address']),[]).append((d,f))
+        if d['kind']=='pid':
+            r=d['read'];f=r['format'];key=tuple(r[k] for k in ('module','request_id','response_id','service','identifier'))+(f['bit_offset'],f['bits'])
+            pid_groups.setdefault(key,[]).append(d)
     seen=set()
     for left in definitions:
         for target in left['conflicts']:
@@ -256,6 +281,13 @@ def detect_conflicts(definitions):
                 overlap=int(l['mask'],16)&int(r['mask'],16)
                 if overlap and (l['width_bytes']!=r['width_bytes'] or {v['id']:int(v['value'],16)&overlap for v in l['values']}!={v['id']:int(v['value'],16)&overlap for v in r['values']}):
                     conflicts.append({'left':left['id'],'right':right['id'],'module':module,'address':label,'mask':format(overlap,'X'),'reason':'potentially overlapping applicability and contradictory masked values'})
+    for key,rows in pid_groups.items():
+        for i,left in enumerate(rows):
+            for right in rows[i+1:]:
+                work+=1
+                if work>100000:raise ValueError('Conflict analysis complexity exceeded; split catalog by profile')
+                if scopes_overlap(left['applicability'],right['applicability']) and left['read']['format']!=right['read']['format']:
+                    conflicts.append({'left':left['id'],'right':right['id'],'module':key[0],'identifier':key[4],'reason':'same diagnostic response field has contradictory scalar decoding'})
     return conflicts
 
 
@@ -332,9 +364,13 @@ class KnowledgeBase:
         self.conflicted_ids={c[k] for c in self.conflicts for k in ('left','right')}
     def definitions(self):return copy.deepcopy(self.rows)
     def statistics(self):
-        states={state:0 for state in STATES}
+        states={state:0 for state in STATES};models={};manufacturers={}
+        for d in self.rows:
+            if d['kind']=='pid':
+                for make in d['applicability']['manufacturers']:manufacturers[make]=manufacturers.get(make,0)+1
+                for model in d['applicability']['models']:models[model]=models.get(model,0)+1
         for d in self.rows:states['conflicting' if d['id'] in self.conflicted_ids else d['validation']['state']]+=1
-        return {'unique_normalized_definitions':sum(d['kind'] in ('pid','configuration','combination','dtc','service') and 'Synthetic' not in d['applicability']['manufacturers'] for d in self.rows),'total_research_records':sum('Synthetic' not in d['applicability']['manufacturers'] for d in self.rows),'research_notes':sum(d['kind'] in ('capability','module') for d in self.rows),'normalized_pids':sum(d['kind']=='pid' for d in self.rows),'configuration_field_definitions':sum(bool(d['fields']) and 'Synthetic' not in d['applicability']['manufacturers'] for d in self.rows),'duplicates':len(self.duplicates),'conflicted':len(self.conflicted_ids),'simulator_validated':states['simulator validated'],'synthetic_fixture_count':sum('Synthetic' in d['applicability']['manufacturers'] for d in self.rows),'hardware_qualified':sum(d['validation']['hardware_qualified'] for d in self.rows),'production_qualified':sum(self.deployment_eligible(d,{}) for d in self.rows),'states':states,'source_count':len(self.sources),'physical_execution':False}
+        return {'unique_normalized_definitions':sum(d['kind'] in ('pid','configuration','combination','dtc','service') and 'Synthetic' not in d['applicability']['manufacturers'] for d in self.rows),'total_research_records':sum('Synthetic' not in d['applicability']['manufacturers'] for d in self.rows),'research_notes':sum(d['kind'] in ('capability','module') for d in self.rows),'normalized_pids':sum(d['kind']=='pid' for d in self.rows),'configuration_field_definitions':sum(bool(d['fields']) and 'Synthetic' not in d['applicability']['manufacturers'] for d in self.rows),'duplicates':len(self.duplicates),'conflicted':len(self.conflicted_ids),'simulator_validated':states['simulator validated'],'synthetic_fixture_count':sum('Synthetic' in d['applicability']['manufacturers'] for d in self.rows),'hardware_qualified':sum(d['validation']['hardware_qualified'] for d in self.rows),'production_qualified':sum(self.deployment_eligible(d,{}) for d in self.rows),'states':states,'source_count':len(self.sources),'pid_definitions_by_model':models,'pid_definitions_by_manufacturer':manufacturers,'physical_execution':False}
     def deployment_eligible(self,d,profile):
         return d['id'] in PRODUCTION_QUALIFIED_IDS and d['id'] not in self.conflicted_ids and d['validation']['state']=='production qualified' and d['validation']['hardware_qualified'] is True and d['validation']['production_qualified'] is True and d['rights']['redistribution']=='allowed-under-license' and d['security']['classification'] not in PROHIBITED|{'unknown','authorized-key-programming'} and profile_match(d,profile,strict=True)['matches']
     def report(self,query='',platform=None,module=None,hardware=None,firmware=None,model=None,manufacturer=None,year=None):
@@ -351,10 +387,12 @@ class KnowledgeBase:
             if firmware and firmware not in a['firmware']:continue
             found.append({**copy.deepcopy(d),'effective_state':'conflicting' if d['id'] in self.conflicted_ids else d['validation']['state'],'physical_execution':False,'availability':'Research only; no executable production registration'})
         return {'name':'SyncScan Ford Knowledge Base','schema_version':1,'statistics':self.statistics(),'definitions':found,'sources':list(self.sources.values()),'conflicts':self.conflicts,'limitations':['No physical definition is qualified','Imported definitions cannot register executors','Unknown hardware/firmware never establishes compatibility']}
-    def ingest(self,path,format,source_id,*,authorized=False):
+    def ingest(self,path,format,source_id,*,authorized=False,signal_ids=None):
         if authorized is not True or source_id not in self.sources:raise ValueError('Owner-authorized source association required')
         raw=bounded_file(path);sha=hashlib.sha256(raw).hexdigest();source=self.sources[source_id]
-        if format in ('json','structured-json'):
+        if format=='obdb-json':
+            rows=normalize_obdb(json_data(raw),source,signal_ids=signal_ids)
+        elif format in ('json','structured-json'):
             envelope=json_data(raw);rows=envelope.get('definitions') if isinstance(envelope,dict) else None
         elif format in ('csv','google-sheets-csv'):
             text=raw.decode('utf-8-sig');reader=csv.DictReader(io.StringIO(text))
@@ -445,6 +483,54 @@ class KnowledgeBase:
             after=f'{changed:0{field["width_bytes"]*2}X}';working[key]=after
             result.append({'order':index,'module':field['module'],'address':field['address'],'mask':field['mask'],'before':original,'after':after,'preserved_unmasked_bits':True})
         return {'definition':d['id'],'changes':result,'simulated':True,'physical_execution':False,'executable':False,'reason':'Offline shared-native masked planning only; transaction authorization/dispatch remains separate'}
+
+
+def normalize_obdb(document,source,*,signal_ids):
+    """Normalize explicitly selected licensed read metadata; never register I/O.
+
+    No network is used. Source ownership, the license grant and applicability
+    still need review independently of the local import authorization.
+    """
+    if not isinstance(source,dict) or source.get('license')!='CC-BY-SA-4.0' or not isinstance(source.get('vehicle'),dict) or set(source['vehicle'])!={'manufacturer','model'}:raise ValueError('Reviewed OBDb license and vehicle association required')
+    vehicle=source['vehicle']
+    if vehicle['manufacturer'] not in ('Ford','Lincoln'):raise ValueError('Unsupported source manufacturer')
+    short(vehicle['model'],100)
+    if not isinstance(signal_ids,list) or not 1<=len(signal_ids)<=256 or any(not isinstance(x,str) or not re.fullmatch(r'[A-Za-z0-9_]{1,100}',x) for x in signal_ids) or len(set(signal_ids))!=len(signal_ids):raise ValueError('An explicit bounded unique signal selection is required')
+    if not isinstance(document,dict) or not isinstance(document.get('commands'),list) or len(document['commands'])>2048:raise ValueError('Bounded OBDb commands required')
+    selected=set(signal_ids);found=set();rows=[];count=0
+    modules={'720':'IPC','726':'BCM','7E0':'PCM','7E1':'TCM'}
+    for command in document['commands']:
+        if not isinstance(command,dict) or not isinstance(command.get('signals'),list) or len(command['signals'])>256:raise ValueError('Bounded OBDb signals required')
+        count+=len(command['signals'])
+        if count>MAX_ROWS:raise ValueError('OBDb signal count bound exceeded')
+        for signal in command['signals']:
+            if not isinstance(signal,dict) or not isinstance(signal.get('id'),str):raise ValueError('Malformed OBDb signal')
+            if signal.get('id') not in selected:continue
+            signal_id=signal['id']
+            if signal_id in found:raise ValueError('Duplicate selected upstream signal ID')
+            found.add(signal_id)
+            if re.search(r'(?:^|_)(?:VIN|ODO|ODOMETER|PATS|KEY|IMMO|IMMOBILIZER|SECURITY)(?:_|$)',signal_id):raise ValueError('Private/security metadata outside curated adapter scope')
+            request=command.get('hdr');response=command.get('rax');cmd=command.get('cmd')
+            if not isinstance(request,str) or request not in modules or not isinstance(response,str) or not re.fullmatch(r'[0-9A-F]{3}',response) or not isinstance(cmd,dict) or len(cmd)!=1 or '22' not in cmd or not isinstance(cmd['22'],str) or not re.fullmatch(r'[0-9A-F]{4}',cmd['22']) or cmd['22'].startswith('F18') or cmd['22']=='F190':raise ValueError('Explicit permitted read identity and response required')
+            fmt=signal.get('fmt')
+            if not isinstance(fmt,dict) or set(fmt)-{'len','bix','min','max','mul','div','add','unit','sign','nullmin','nullmax'} or not {'len','max','unit'}<=set(fmt):raise ValueError('Unsupported upstream format; maps/expressions require separate review')
+            constraints={'year_filter':copy.deepcopy(command.get('filter',{})),'debug_year_filter':copy.deepcopy(command.get('dbgfilter',{})),'debug_only':command.get('dbg',False)};_source_constraints(constraints)
+            if constraints['debug_only']:raise ValueError('Debug-only signal is not an ordinary curated definition')
+            app={'manufacturers':[vehicle['manufacturer']],'models':[vehicle['model']],'platforms':[],'model_years':{'from':constraints['year_filter'].get('from'),'to':constraints['year_filter'].get('to')},'hardware':[],'firmware':[],'equipment':[]}
+            # An explicit disjoint year list is retained as source evidence. A
+            # broad interval alone must never silently assert exact coverage.
+            outfmt={'bits':fmt['len'],'bit_offset':fmt.get('bix',0),'scale_numerator':fmt.get('mul',1),'scale_denominator':fmt.get('div',1),'add':fmt.get('add',0),'minimum':fmt.get('min',0),'maximum':fmt['max'],'unit':fmt['unit'],'signed':fmt.get('sign',False)}
+            for original,target in (('nullmin','null_minimum'),('nullmax','null_maximum')):
+                if original in fmt:outfmt[target]=fmt[original]
+            row={'id':'obdb.'+signal_id.lower(),'title':signal.get('name',signal_id),'kind':'pid','applicability':app,'modules':[modules[request]],'fields':[],'dependencies':[],'conflicts':[],'ordering':[],
+                'security':{'classification':'read-only','operation':'unregistered-research-pid'},'recovery':{'classification':'not-applicable','qualified':False,'method':'No physical request or recovery operation enabled'},
+                'validation':{'state':'normalized','confidence':'Single licensed community source; applicability and transport unqualified','evidence':['Pinned upstream metadata only; no hardware receipts'],'hardware_qualified':False,'production_qualified':False},
+                'provenance':[{'source_id':source['id'],'revision':source.get('revision','owner-local-unpinned'),'locator':'signalsets/v3/default.json#'+signal_id,'attribution':source['attribution'],'license':source['license'],'changes':'Selected scalar read metadata independently normalized; source filters and null/signed semantics retained; no execution qualification'}],
+                'rights':{'redistribution':'allowed-under-license','license':source['license']},'read':{'module':modules[request],'request_id':request,'response_id':response,'service':'22','identifier':cmd['22'],'network':'unqualified','protocol':'UDS read-data identifier (research only)','format':outfmt,'source_constraints':constraints},
+                'notes':['Source year/debug filters are evidence only. No discovery, safety signal or transport is qualified by this record.']}
+            rows.append(validate_definition(row,external=True))
+    if found!=selected:raise ValueError('Requested upstream signal unavailable; no silent substitution')
+    return rows
 
 
 def xlsx_rows(raw):

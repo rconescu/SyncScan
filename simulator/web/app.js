@@ -116,10 +116,19 @@ function renderPage() {
   $('page').innerHTML=({Home:home,Configuration:configuration,Services:services,Diagnostics:diagnostics,Gauges:gauges,'Radio Enhancements':radioEnhancements,History:changeHistory,Storage:storageManager,Knowledge:knowledgeExplorer}[page]||home)();
   document.querySelectorAll('nav button').forEach(button=>button.setAttribute('aria-current',button.dataset.page===page?'page':'false'));
 }
-async function navigate(name) {try {await api('menu',{name});await refresh(false);page=state.production_application.menu;renderPage();$('page').scrollTop=0;} catch(error){notify(error.message,true);} }
-async function handleAction(action) {
+async function navigate(name) {return handleAction(async()=>{await api('menu',{name});await refresh(false);page=state.production_application.menu;renderPage();$('page').scrollTop=0;});}
+let pendingInteractions=0;
+let pendingControls=[];
+async function handleAction(action,interactive=true) {
+  // Keep a pending navigation/refresh from replacing controls being edited.
+  // Telemetry sampling remains noninteractive; production backend safety is separate.
+  if(interactive){
+    if(pendingInteractions===0){pendingControls=Array.from(document.querySelectorAll('.bench button,.bench input,.bench select,.bench textarea'),element=>[element,element.disabled]);pendingControls.forEach(([element])=>element.disabled=true);}
+    pendingInteractions++;document.querySelector('.bench').inert=true;
+  }
   try { await action(); }
   catch(error) { notify(error.message,true); }
+  finally {if(interactive){pendingInteractions--;if(pendingInteractions===0){pendingControls.forEach(([element,disabled])=>{if(element.isConnected)element.disabled=disabled;});pendingControls=[];}document.querySelector('.bench').inert=pendingInteractions>0;}}
 }
 document.addEventListener('click',event=>{
   const button=event.target.closest('button');if(!button)return;
@@ -194,7 +203,7 @@ document.addEventListener('change',event=>handleAction(async()=>{
       $('confirmation').showModal();
     } finally {renderPage();}
   }
-}));
+},['scenario','profile','replay'].includes(event.target.id)||Boolean(event.target.dataset.change)));
 document.addEventListener('toggle',event=>{
   if(event.target===$('gauge-editor')) {
     gaugeEditorOpen=event.target.open;
@@ -217,7 +226,7 @@ async function sample() {
 setInterval(()=>handleAction(async()=>{
   if(!running||busy||$('confirmation').open)return;
   busy=true;try{await api('step',{count:1});await sample();}catch(error){running=false;$('play').textContent='Run';throw error;}finally{busy=false;}
-}),500);
+},false),500);
 handleAction(async()=>{
   if(localStorage.getItem('syncscan-theme')==='night')document.querySelector('.display').classList.add('night');
   await refresh(false);
@@ -231,4 +240,4 @@ document.addEventListener('input',event=>{if(event.target.id==='history-search')
 document.addEventListener('change',event=>{handleAction(async()=>{
  if(event.target.id==='assurance-scenario'){await api('assurance/scenario',{name:event.target.value});await refresh();}
  if(event.target.id==='audio-hardware'){await api('audio/hardware',{bands:Number(event.target.value)});await refresh();}
-});});
+},['assurance-scenario','audio-hardware'].includes(event.target.id));});

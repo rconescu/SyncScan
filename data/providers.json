@@ -2,14 +2,197 @@
   "schema_version": 1,
   "revision": "2026-12-03.1",
   "providers": [
-    {"id":"local","kind":"local","status":"available for explicitly authorized import","hosts":[],"authorization":"Owner-selected local file; inert inspection only","download_enabled":false},
-    {"id":"ford","kind":"vendor","status":"authorization required","hosts":[],"authorization":"Exact vehicle/package entitlement and an authorized Ford distribution interface required","download_enabled":false},
-    {"id":"cyanlabs","kind":"api","status":"authorization required","hosts":[],"authorization":"CyanLabs-issued backend integration authorization/bearer and permitted scopes/terms; Generator Key is separate","download_enabled":false},
-    {"id":"fmods-source","kind":"https","status":"source-only research available","hosts":["raw.githubusercontent.com"],"authorization":"Explicitly pinned MIT source artifacts only; not FMods Installer/Tools or radio executable packages","download_enabled":true},
-    {"id":"qnx","kind":"vendor","status":"account and license acceptance required","hosts":[],"authorization":"myQNX/QSC entitlement; no matching licensed runtime currently supplied","download_enabled":false}
+    {
+      "id": "local",
+      "kind": "local",
+      "status": "available for explicitly authorized import",
+      "hosts": [],
+      "authorization": "Owner-selected local file; inert inspection only",
+      "download_enabled": false
+    },
+    {
+      "id": "ford",
+      "kind": "vendor",
+      "status": "authorization required",
+      "hosts": [],
+      "authorization": "Exact vehicle/package entitlement and an authorized Ford distribution interface required",
+      "download_enabled": false
+    },
+    {
+      "id": "cyanlabs",
+      "kind": "api",
+      "status": "authorization required",
+      "hosts": [],
+      "authorization": "CyanLabs-issued backend integration authorization/bearer and permitted scopes/terms; Generator Key is separate",
+      "download_enabled": false
+    },
+    {
+      "id": "fmods-source",
+      "kind": "https",
+      "status": "source-only research available",
+      "hosts": [
+        "raw.githubusercontent.com"
+      ],
+      "authorization": "Explicitly pinned MIT source artifacts only; not FMods Installer/Tools or radio executable packages",
+      "download_enabled": true
+    },
+    {
+      "id": "qnx",
+      "kind": "vendor",
+      "status": "account and license acceptance required",
+      "hosts": [],
+      "authorization": "myQNX/QSC entitlement; no matching licensed runtime currently supplied",
+      "download_enabled": false
+    },
+    {
+      "id": "alpine-reference",
+      "kind": "reference-os",
+      "status": "authorized open-source reference guest",
+      "hosts": [
+        "dl-cdn.alpinelinux.org"
+      ],
+      "authorization": "Alpine Linux redistributable distribution; package-specific licenses retained. ARM Linux only, no QNX/Ford rights implied.",
+      "download_enabled": true
+    },
+    {
+      "id": "zig-toolchain",
+      "kind": "build-tool",
+      "status": "authorized open-source compiler",
+      "hosts": [
+        "ziglang.org"
+      ],
+      "authorization": "Official pinned Zig distribution, MIT/compiler component notices; only reviewed cross-build driver executes on host.",
+      "download_enabled": true
+    }
   ],
   "packages": [
-    {"id":"research-ecc-license","version":"f5e56a6a5dc488b05cf1366237ddac5bf644e7c4","provider":"fmods-source","part_number":null,"kind":"source","url":"https://raw.githubusercontent.com/Trist0ne/enhanced-camera-control/f5e56a6a5dc488b05cf1366237ddac5bf644e7c4/LICENSE","bytes":1065,"sha256":"0d7b5ae5f5d1382c1a8039c9ed523d70039574866b2df6a7e0a7a174854e73e5","license":"MIT","redistribution":true,"entitlement":"open-source","dependencies":[],"compatibility":{"purpose":"inert-source-research"},"provenance":"Pinned upstream MIT license; reviewed over HTTPS; no vendor signature claimed"},
-    {"id":"research-ecc-header","version":"f5e56a6a5dc488b05cf1366237ddac5bf644e7c4","provider":"fmods-source","part_number":null,"kind":"source","url":"https://raw.githubusercontent.com/Trist0ne/enhanced-camera-control/f5e56a6a5dc488b05cf1366237ddac5bf644e7c4/program/mc.h","bytes":1010,"sha256":"ed964e5f7d21b24e3048963eda246845e29ab4b7f3d1a18b1c86b707ca955dec","license":"MIT","redistribution":true,"entitlement":"open-source","dependencies":["research-ecc-license"],"compatibility":{"purpose":"inert-source-research"},"provenance":"Independent pinned source-only acquisition probe, Trist0ne 2026; never compiled or executed and not a QNX/FMods runtime"}
+    {
+      "id": "research-ecc-license",
+      "version": "f5e56a6a5dc488b05cf1366237ddac5bf644e7c4",
+      "provider": "fmods-source",
+      "part_number": null,
+      "kind": "source",
+      "url": "https://raw.githubusercontent.com/Trist0ne/enhanced-camera-control/f5e56a6a5dc488b05cf1366237ddac5bf644e7c4/LICENSE",
+      "bytes": 1065,
+      "sha256": "0d7b5ae5f5d1382c1a8039c9ed523d70039574866b2df6a7e0a7a174854e73e5",
+      "license": "MIT",
+      "redistribution": true,
+      "entitlement": "open-source",
+      "dependencies": [],
+      "compatibility": {
+        "purpose": "inert-source-research"
+      },
+      "provenance": "Pinned upstream MIT license; reviewed over HTTPS; no vendor signature claimed"
+    },
+    {
+      "id": "research-ecc-header",
+      "version": "f5e56a6a5dc488b05cf1366237ddac5bf644e7c4",
+      "provider": "fmods-source",
+      "part_number": null,
+      "kind": "source",
+      "url": "https://raw.githubusercontent.com/Trist0ne/enhanced-camera-control/f5e56a6a5dc488b05cf1366237ddac5bf644e7c4/program/mc.h",
+      "bytes": 1010,
+      "sha256": "ed964e5f7d21b24e3048963eda246845e29ab4b7f3d1a18b1c86b707ca955dec",
+      "license": "MIT",
+      "redistribution": true,
+      "entitlement": "open-source",
+      "dependencies": [
+        "research-ecc-license"
+      ],
+      "compatibility": {
+        "purpose": "inert-source-research"
+      },
+      "provenance": "Independent pinned source-only acquisition probe, Trist0ne 2026; never compiled or executed and not a QNX/FMods runtime"
+    },
+    {
+      "id": "alpine-virt-armv7-3.23.8",
+      "version": "3.23.8",
+      "provider": "alpine-reference",
+      "part_number": null,
+      "kind": "reference-guest",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.23/releases/armv7/alpine-virt-3.23.8-armv7.iso",
+      "bytes": 50892800,
+      "sha256": "d710340e16717181cafd82ed2fd6ec27c0dc525f0d51dbdfa776a662a56750f5",
+      "license": "Alpine-per-package-licenses",
+      "redistribution": true,
+      "entitlement": "open-source",
+      "dependencies": [],
+      "compatibility": {
+        "purpose": "isolated-linux-arm-reference-lab"
+      },
+      "provenance": "Pinned official HTTPS distribution and published checksum; no issuer signature claimed"
+    },
+    {
+      "id": "alpine-root-armv7-3.23.8",
+      "version": "3.23.8",
+      "provider": "alpine-reference",
+      "part_number": null,
+      "kind": "reference-guest",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.23/releases/armv7/alpine-minirootfs-3.23.8-armv7.tar.gz",
+      "bytes": 3182133,
+      "sha256": "ef53a3a88f1a4d1ff7c3487b2d388ad55b192e3d59cb250e2e24731422a58c5c",
+      "license": "Alpine-per-package-licenses",
+      "redistribution": true,
+      "entitlement": "open-source",
+      "dependencies": [],
+      "compatibility": {
+        "purpose": "isolated-linux-arm-reference-lab"
+      },
+      "provenance": "Pinned official HTTPS distribution and published checksum; no issuer signature claimed"
+    },
+    {
+      "id": "zig-macos-arm64-0.14.1",
+      "version": "0.14.1",
+      "provider": "zig-toolchain",
+      "part_number": null,
+      "kind": "cross-compiler",
+      "url": "https://ziglang.org/download/0.14.1/zig-aarch64-macos-0.14.1.tar.xz",
+      "bytes": 45903552,
+      "sha256": "39f3dc5e79c22088ce878edc821dedb4ca5a1cd9f5ef915e9b3cc3053e8faefa",
+      "license": "Zig-MIT-and-components",
+      "redistribution": true,
+      "entitlement": "open-source",
+      "dependencies": [],
+      "compatibility": {
+        "purpose": "managed-cross-compilation"
+      },
+      "provenance": "Pinned official HTTPS distribution and published checksum; no issuer signature claimed"
+    },
+    {
+      "id": "zig-linux-x86_64-0.14.1",
+      "version": "0.14.1",
+      "provider": "zig-toolchain",
+      "part_number": null,
+      "kind": "cross-compiler",
+      "url": "https://ziglang.org/download/0.14.1/zig-x86_64-linux-0.14.1.tar.xz",
+      "bytes": 49086504,
+      "sha256": "24aeeec8af16c381934a6cd7d95c807a8cb2cf7df9fa40d359aa884195c4716c",
+      "license": "Zig-MIT-and-components",
+      "redistribution": true,
+      "entitlement": "open-source",
+      "dependencies": [],
+      "compatibility": {
+        "purpose": "managed-cross-compilation"
+      },
+      "provenance": "Pinned official HTTPS Zig0.14.1 index checksum"
+    },
+    {
+      "id": "zig-linux-arm64-0.14.1",
+      "version": "0.14.1",
+      "provider": "zig-toolchain",
+      "part_number": null,
+      "kind": "cross-compiler",
+      "url": "https://ziglang.org/download/0.14.1/zig-aarch64-linux-0.14.1.tar.xz",
+      "bytes": 44954692,
+      "sha256": "f7a654acc967864f7a050ddacfaa778c7504a0eca8d2b678839c21eea47c992b",
+      "license": "Zig-MIT-and-components",
+      "redistribution": true,
+      "entitlement": "open-source",
+      "dependencies": [],
+      "compatibility": {
+        "purpose": "managed-cross-compilation"
+      },
+      "provenance": "Pinned official HTTPS Zig0.14.1 index checksum"
+    }
   ]
 }

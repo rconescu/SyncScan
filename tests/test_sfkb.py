@@ -11,7 +11,7 @@ import unittest
 import zipfile
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from syncscan.knowledge import (KnowledgeBase,SharedKnowledgePolicy,validate_definition,semantic_key,
-    detect_conflicts,profile_match,pattern_facts,import_snapshot,compare_snapshots,xlsx_rows,bounded_file,verify_database,plan_database_transition)
+    detect_conflicts,profile_match,pattern_facts,import_snapshot,compare_snapshots,xlsx_rows,bounded_file,verify_database,plan_database_transition,normalize_obdb)
 
 PROFILE={'manufacturer':'Synthetic','model':'Fixture','platform':'virtual-network-v1','year':2026,
          'hardware':'fixture-hw1','firmware':'fixture-fw1','equipment':['virtual-modules']}
@@ -23,12 +23,12 @@ class KnowledgeTests(unittest.TestCase):
     def file(self,content,name='input.json'):
         p=self.root/name;p.write_bytes(content.encode() if isinstance(content,str) else content);return p
     def test_registry_and_licensed_research_counts(self):
-        stats=self.kb.statistics();self.assertEqual(stats['unique_normalized_definitions'],6)
+        stats=self.kb.statistics();self.assertEqual(stats['unique_normalized_definitions'],113)
         self.assertEqual(stats['hardware_qualified'],0);self.assertEqual(stats['production_qualified'],0)
         self.assertEqual(stats['simulator_validated'],0);self.assertEqual(stats['conflicted'],0)
-        self.assertEqual(stats['source_count'],17)
+        self.assertEqual(stats['source_count'],22)
         for d in self.kb.definitions():self.assertFalse(d['validation']['hardware_qualified'])
-        self.assertEqual(len(self.kb.report(module='BDYCM')['definitions']),6)
+        self.assertEqual(len(self.kb.report(module='BDYCM')['definitions']),35)
     def test_definitions_copied_and_unknown_hardware_not_compatible(self):
         d=self.kb.definitions()[0];d['title']='Changed';self.assertNotEqual(self.kb.definitions()[0]['title'],'Changed')
         self.assertFalse(profile_match(d,{'manufacturer':'Ford','model':'F-150','year':2016},strict=True)['matches'])
@@ -134,9 +134,9 @@ class KnowledgeTests(unittest.TestCase):
         with self.assertRaises(ValueError):validate_definition(d)
     def test_database_integrity_budget_and_empty_physical_catalog(self):
         out=self.root/'research.sqlite3';result=self.kb.build_database(out)
-        self.assertEqual(result['definition_count'],12);self.assertLess(result['bytes'],262144)
+        self.assertEqual(result['definition_count'],124);self.assertLess(result['bytes'],16*1024*1024)
         db=sqlite3.connect(out)
-        try:self.assertEqual(db.execute('PRAGMA integrity_check').fetchone()[0],'ok');self.assertEqual(db.execute('SELECT COUNT(*) FROM definitions').fetchone()[0],12)
+        try:self.assertEqual(db.execute('PRAGMA integrity_check').fetchone()[0],'ok');self.assertEqual(db.execute('SELECT COUNT(*) FROM definitions').fetchone()[0],124)
         finally:db.close()
         self.assertEqual(result['sha256'],hashlib.sha256(out.read_bytes()).hexdigest())
         deployed=self.kb.build_database(self.root/'deployment.sqlite3',PROFILE,deployment=True)
@@ -162,7 +162,7 @@ class KnowledgeTests(unittest.TestCase):
         result=compare_snapshots({'7D0-01-01':'AABB'},{'7D0-01-01':'AAAB'})
         self.assertEqual(result['changes'][0]['different_bits'],'0010');self.assertFalse(result['restoration_available']);self.assertIn('no causal',result['changes'][0]['interpretation'])
     def test_source_change_diff_and_research_note_counts(self):
-        stats=self.kb.statistics();self.assertEqual(stats['research_notes'],6);self.assertEqual(stats['normalized_pids'],6);self.assertEqual(stats['configuration_field_definitions'],0);self.assertEqual(stats['total_research_records'],12)
+        stats=self.kb.statistics();self.assertEqual(stats['research_notes'],11);self.assertEqual(stats['normalized_pids'],113);self.assertEqual(stats['configuration_field_definitions'],0);self.assertEqual(stats['total_research_records'],124)
         kb=KnowledgeBase(include_fixtures=True);raw=json.dumps({'definitions':[self.fixture]});p=self.file(raw)
         kb.sources['syncscan-authored']['content_sha256']=hashlib.sha256(raw.encode()).hexdigest()
         result=kb.ingest(p,'json','syncscan-authored',authorized=True)
@@ -217,7 +217,7 @@ class KnowledgeTests(unittest.TestCase):
             self.assertFalse(self.kb.deployment_eligible(imported,PROFILE))
             with self.subTest(classification=classification),self.assertRaises(ValueError):self.kb.plan_combination(imported,{'BCM:726-01-01':'AAFE','APIM:7D0-01-01':'55CF'},PROFILE,simulated=True)
         stats=self.kb.statistics()
-        self.assertEqual(stats['unique_normalized_definitions'],6);self.assertEqual(stats['normalized_pids'],6);self.assertEqual(stats['research_notes'],6);self.assertEqual(stats['configuration_field_definitions'],0);self.assertEqual(stats['total_research_records'],12)
+        self.assertEqual(stats['unique_normalized_definitions'],113);self.assertEqual(stats['normalized_pids'],113);self.assertEqual(stats['research_notes'],11);self.assertEqual(stats['configuration_field_definitions'],0);self.assertEqual(stats['total_research_records'],124)
         self.assertEqual(stats['production_qualified'],0);self.assertEqual(stats['hardware_qualified'],0)
     def test_native_registry_and_strict_planning_mode_fail_closed(self):
         policy=SharedKnowledgePolicy()
@@ -227,6 +227,73 @@ class KnowledgeTests(unittest.TestCase):
         for mode in ('1',True,4,-1):self.assertFalse(policy.operation_allowed('configuration',mode))
         for simulated in ('false',1,[],None):
             with self.assertRaises(ValueError):self.kb.plan_combination(self.fixture,{},PROFILE,simulated=simulated)
+    def test_broader_pinned_licensed_coverage_and_curation_manifest(self):
+        stats=self.kb.statistics()
+        self.assertEqual(stats['pid_definitions_by_model'],{'F-150':22,'Explorer':19,'MKZ':24,'Navigator':24,'Focus':24})
+        self.assertEqual(stats['pid_definitions_by_manufacturer'],{'Ford':65,'Lincoln':48})
+        selection=json.loads((self.kb.root/'curation.json').read_text())
+        self.assertEqual(sum(r['definition_count'] for r in selection['source_selections']),113)
+        for row in selection['source_selections']:
+            source=self.kb.sources[row['source_id']]
+            self.assertEqual(source['license'],'CC-BY-SA-4.0');self.assertEqual(len(source['revision']),40)
+            self.assertIn(source['revision'],row['input_url']);self.assertEqual(row['input_sha256'],source['content_sha256'])
+            self.assertEqual(len(set(row['selected_signal_ids'])),row['definition_count'])
+            self.assertEqual(source['license_sha256'],hashlib.sha256((self.kb.root/'LICENSE-CC-BY-SA-4.0.txt').read_bytes()).hexdigest())
+        for d in self.kb.definitions():
+            if d['kind']=='pid':
+                self.assertEqual(d['rights']['redistribution'],'allowed-under-license')
+                self.assertEqual(d['read']['service'],'22');self.assertIn('source_constraints',d['read'])
+                self.assertFalse(d['validation']['hardware_qualified']);self.assertFalse(self.kb.deployment_eligible(d,PROFILE))
+    def obdb(self):
+        return {'commands':[{'hdr':'726','rax':'72E','cmd':{'22':'4029'},'filter':{'from':2009,'to':2020},'dbgfilter':{'to':2010,'from':2027,'years':[2016]},'signals':[{'id':'TEST_TEMP','name':'Synthetic source temperature','fmt':{'len':16,'min':-512,'max':511,'div':64,'sign':True,'nullmin':-512,'nullmax':511,'unit':'celsius'}}]}]}
+    def test_authorized_obdb_adapter_preserves_signed_null_and_debug_evidence(self):
+        source=self.kb.sources['obdb-ford-f-150'];doc=self.obdb()
+        result=self.kb.ingest(self.file(json.dumps(doc)),'obdb-json',source['id'],authorized=True,signal_ids=['TEST_TEMP'])
+        d=result['definitions'][0];fmt=d['read']['format']
+        self.assertTrue(fmt['signed']);self.assertEqual(fmt['null_minimum'],-512);self.assertEqual(fmt['null_maximum'],511)
+        self.assertEqual(d['read']['source_constraints']['debug_year_filter'],doc['commands'][0]['dbgfilter'])
+        self.assertEqual(d['applicability']['model_years'],{'from':2009,'to':2020});self.assertEqual(d['applicability']['hardware'],[])
+        self.assertEqual(d['rights']['redistribution'],'owner-local-only');self.assertFalse(result['production_promotion'])
+        # Debug exclusion-style from/to may be disjoint; never interpret them as
+        # positive compatibility ranges or use them to qualify actual hardware.
+        self.assertFalse(profile_match(d,{'manufacturer':'Ford','model':'F-150','year':2016},strict=True)['matches'])
+    def test_obdb_adapter_selection_rights_identity_and_untrusted_shapes(self):
+        source=self.kb.sources['obdb-ford-f-150'];doc=self.obdb()
+        for ids in (None,[],['TEST_TEMP','TEST_TEMP'],['MISSING']):
+            with self.assertRaises(ValueError):normalize_obdb(doc,source,signal_ids=ids)
+        for src in (dict(source,license='unknown'),dict(source,vehicle={'manufacturer':'Other','model':'Other'})):
+            with self.assertRaises(ValueError):normalize_obdb(doc,src,signal_ids=['TEST_TEMP'])
+        cases=[]
+        for key,value in [('rax',None),('cmd',{'2E':'4029'}),('cmd',{'22':'F190'}),('cmd',{'22':1234}),('dbg',True),('hdr','7D0'),('hdr',[])]:
+            d=copy.deepcopy(doc);d['commands'][0][key]=value;cases.append(d)
+        d=copy.deepcopy(doc);d['commands']*=2;cases.append(d)
+        d=copy.deepcopy(doc);d['commands'][0]['signals'][0]['id']=[];cases.append(d)
+        d=copy.deepcopy(doc);d['commands'][0]['signals'][0]['fmt']['map']={'0':'instruction'};cases.append(d)
+        d=copy.deepcopy(doc);d['commands'][0]['filter']['years']=[[]];cases.append(d)
+        d=copy.deepcopy(doc);d['commands'][0]['signals'][0]['fmt']['sign']='yes';cases.append(d)
+        for d in cases:
+            with self.subTest(d=d),self.assertRaises(ValueError):normalize_obdb(d,source,signal_ids=['TEST_TEMP'])
+        d=copy.deepcopy(doc);d['commands'][0]['signals'][0]['id']='TEST_VIN'
+        with self.assertRaises(ValueError):normalize_obdb(d,source,signal_ids=['TEST_VIN'])
+    def test_pid_conflicts_respect_same_field_and_vehicle_applicability(self):
+        left=self.kb.definitions()[0];right=copy.deepcopy(left);right['id']='different.source.claim'
+        right['read']['format']['scale_denominator']*=2
+        conflicts=detect_conflicts([left,right]);self.assertEqual(len(conflicts),1);self.assertIn('scalar decoding',conflicts[0]['reason'])
+        right['applicability']['models']=['Unrelated'];self.assertEqual(detect_conflicts([left,right]),[])
+        right['applicability']=copy.deepcopy(left['applicability']);right['read']['format']['bit_offset']=64
+        self.assertEqual(detect_conflicts([left,right]),[])
+        right=copy.deepcopy(left);right['id']='source.with.no.value.disagreement';right['provenance'][0]['revision']='new review'
+        self.assertEqual(semantic_key(left),semantic_key(right));self.assertEqual(detect_conflicts([left,right]),[])
+    def test_pid_signed_null_and_source_constraint_validation(self):
+        for changes in ({'signed':'true'},{'null_minimum':float('inf')},{'null_minimum':5,'null_maximum':1}):
+            d=copy.deepcopy(self.kb.definitions()[0]);d['read']['format'].update(changes)
+            with self.assertRaises(ValueError):validate_definition(d)
+        d=copy.deepcopy(self.kb.definitions()[0]);d['read']['source_constraints']['year_filter']={'from':2020,'to':2009}
+        with self.assertRaises(ValueError):validate_definition(d)
+    def test_independent_factual_notes_do_not_collapse_into_one_recipe(self):
+        notes=[d for d in self.kb.definitions() if d['kind']=='capability']
+        self.assertEqual(len(notes),11);self.assertEqual(len({semantic_key(d) for d in notes}),11)
+        self.assertTrue(all(not d['fields'] for d in notes));self.assertTrue(all(d['rights']['redistribution']=='references-only' for d in notes))
     def test_unknown_wildcards_are_not_values(self):
         self.assertEqual(pattern_facts('x1?F')['known_mask'],'0F0F');self.assertFalse(pattern_facts('x1?F')['mutation_available'])
         for p in ('*1','x','AAZZ'):

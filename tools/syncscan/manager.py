@@ -54,9 +54,25 @@ class Manager:
         from .digital_twin import DigitalTwins
         return DigitalTwins(self.home)
 
+    def vehicle_onboarding(self,profile,vin=None,authorized=False):
+        self.profile(profile)
+        from .vehicle_onboarding import onboard,status,historical_reference
+        if vin is None:
+            result=status(self.home,profile)
+            result['historical']=historical_reference(self.home,profile)
+            return result
+        result=onboard(self.home,profile,vin,authorized=authorized)
+        result['historical']=historical_reference(self.home,profile)
+        self.store.event('Vehicle manufacturer information updated','Official read-only metadata; factory and current configuration remain separate; no physical writes')
+        return result
+
     def digital_twin_report(self):
         twins=self.twins()
-        try:return twins.report()
+        try:
+            value=twins.report();value["reference_packages"]=self.store.setting("provider-package-reports",[])
+            from .vehicle_onboarding import historical_reference
+            value['historical_references']=[{'profile':p['id'],'reference':history,'comparison':'current discovery pending; no equivalence inferred'} for p in self.store.rows('profiles') if (history:=historical_reference(self.home,p['id']))]
+            return value
         finally:twins.cache.close()
 
     def digital_twin_build(self,profile,environment='stock',acquire=False):
@@ -92,11 +108,75 @@ class Manager:
             return result
         finally:twins.cache.close()
 
-    def package_import(self,path):
+    def package_import(self,path,inventory=None):
         from .packages import PackageCache
+        from .reference_packages import inspect_reference_package,analyze_sync_package
+        import tarfile
         cache=PackageCache(self.home/'package-cache')
-        try:return cache.import_local(path,authorized=True)
+        try:
+            source=Path(path)
+            # Validate a complete stream before publishing provider downloads.
+            if inventory is None:
+                try:inventory=inspect_reference_package(source,authorization='Owner-authorized local inert inspection',max_expanded=4*1024**3)
+                except (ValueError,OSError,tarfile.TarError) as error:inventory={'status':'unsupported-or-incomplete','reason':str(error),'executed':False}
+            entry=cache.import_local(source,authorized=True)
+            if inventory.get('sha256') and inventory['sha256']!=entry['sha256']:raise ValueError('Package changed between inspection and archival')
+            cache.reference('owner-local-package-index',entry['sha256'],'build')
+            analysis={'outer':inventory,'status':'archive-inspected' if inventory.get('sha256') else 'indexed-only','executed':False}
+            if re.fullmatch(r'[A-Z0-9]{4}-14G381-[A-Z0-9]{2,4}',inventory.get('package_part_number') or ''):
+                expected=3*1024**3
+                destination=cache.root/'inspection'/('ford-reference-'+entry['sha256'][:12])
+                # Reserve expansion as well as the compressed object. Existing
+                # analyses are revalidated without duplicating their image.
+                required=64*1048576 if (destination/'analysis.json').is_file() else expected
+                if not cache.forecast([{'sha256':'0'*64,'bytes':required}])['allowed']:raise ValueError('Reference analysis expansion quota refused; source retained')
+                # Idempotent analyzer reuses its verified immutable source/flat artifacts.
+                available=4*1024**3 if (destination/'analysis.json').is_file() else min(4*1024**3,cache.quota-cache.usage()-64*1048576)
+                analysis=analyze_sync_package(cache.path(entry['sha256']),destination,authorized=True,expected_sha256=entry['sha256'],storage_budget=available)
+                analysis['status']='inert-factory-reference-analyzed'
+            value={**entry,'filename':source.name,'status':'indexed-untrusted','analysis':analysis,'analysis_status':analysis['status'],'physical_execution':False}
+            atomic_json(self.home/'reports/packages'/(entry['sha256']+'.json'),value)
+            reports=self.store.setting('provider-package-reports',[])
+            summary={k:value[k] for k in ('sha256','filename','status','analysis_status','bytes')}
+            reports=[summary]+[r for r in reports if r.get('sha256')!=summary['sha256']]
+            self.store.set_setting('provider-package-reports',reports[:128])
+            self.store.event('Software package indexed locally',source.name+'; inert inspection only, no execution or deployment qualification')
+            return value
         finally:cache.close()
+
+    def import_provider_downloads(self):
+        from .reference_packages import inspect_reference_package
+        from .assurance import private_root
+        import stat,tarfile
+        root=private_root(self.home/'provider-inbox');found=[];count=0
+        def scan(folder,depth=0):
+            nonlocal count
+            if depth>4:raise ValueError('Provider inbox nesting limit exceeded')
+            with os.scandir(folder) as entries:
+                for entry in entries:
+                    count+=1
+                    if count>512:raise ValueError('Provider inbox file count exceeded')
+                    if entry.is_symlink():continue
+                    if entry.is_dir(follow_symlinks=False):scan(Path(entry.path),depth+1)
+                    elif entry.is_file(follow_symlinks=False) and re.fullmatch(r'[A-Z0-9]{4}-14G[0-9]{3}-[A-Z0-9]{2,4}_[0-9]{6,20}[.]TAR[.]GZ',entry.name):found.append(Path(entry.path))
+        scan(root);results=[]
+        for path in found:
+            before=path.stat();fingerprint_value=[before.st_size,before.st_mtime_ns,before.st_ctime_ns]
+            key='provider-import:'+hashlib.sha256(str(path.relative_to(root)).encode()).hexdigest()
+            previous=self.store.setting(key,{})
+            if previous.get('file')==fingerprint_value:continue
+            try:
+                inventory=inspect_reference_package(path,authorization='Official provider inbox; local inert review only',max_expanded=4*1024**3)
+                value=self.package_import(path,inventory)
+                after=path.stat()
+                if [after.st_size,after.st_mtime_ns,after.st_ctime_ns]!=fingerprint_value:continue
+                self.store.set_setting(key,{'file':fingerprint_value,'sha256':value['sha256']})
+                results.append({k:value[k] for k in ('filename','sha256','status','analysis_status')})
+            except (OSError,ValueError,tarfile.TarError):
+                # Active/incomplete downloads remain in place and are retried on a
+                # subsequent native filesystem event. They are never executed.
+                continue
+        return results
 
     def knowledge_report(self,**filters):
         from .knowledge import KnowledgeBase
@@ -504,7 +584,7 @@ class Manager:
 
     def state(self):
         imports = [json.loads(r["report"]) for r in self.store.rows("imports")]
-        return {"version": "0.5.0", "profiles": self.profiles(), "drives": self.inspect_drives(),
+        return {"version": "0.6.0", "profiles": self.profiles(), "drives": self.inspect_drives(),
                 "imports": imports, "reviews": self.store.rows("reviews"), "recovery_issue": self.recovery_issue, "next_passes": self.next_passes(),
                 "preparations": self.store.rows("preparations"), "activity": self.store.rows("activity"),
                 "handoff": str(self.home / "development-handoff.json") if (self.home / "development-handoff.json").exists() else None,
@@ -573,7 +653,7 @@ class Manager:
         if (ledger/'transactions.json').exists():
             from .assurance import Ledger
             history=Ledger(ledger).records
-        return {'release':'0.5.0','storage':{'partitions':partitions,'status':'measured imported metadata only; filesystem policies unqualified'},'policy':catalog['policy'],'budgets':catalog['budgets'],'optimization':catalog['optimization'],'history':history,'recovery':{'status':'Host isolated version-pointer recovery tested; physical executor unavailable','media':'SyncScan Rescue audit media only; no APIM restoration','authentication':'Host-authenticated manifests do not establish target authorization','independent_path':'QNX and FMods USB execution must remain available'},'audio':{'status':'No qualified hardware control interface','sources':'AM/FM, Bluetooth, USB, CarPlay and Android Auto separately unqualified','factory_controls':'Tone/occupancy profiles do not establish programmable equalization'}}
+        return {'release':'0.6.0','storage':{'partitions':partitions,'status':'measured imported metadata only; filesystem policies unqualified'},'policy':catalog['policy'],'budgets':catalog['budgets'],'optimization':catalog['optimization'],'history':history,'recovery':{'status':'Host isolated version-pointer recovery tested; physical executor unavailable','media':'SyncScan Rescue audit media only; no APIM restoration','authentication':'Host-authenticated manifests do not establish target authorization','independent_path':'QNX and FMods USB execution must remain available'},'audio':{'status':'No qualified hardware control interface','sources':'AM/FM, Bluetooth, USB, CarPlay and Android Auto separately unqualified','factory_controls':'Tone/occupancy profiles do not establish programmable equalization'}}
 
     def rescue_plan(self,profile):
         self.profile(profile)

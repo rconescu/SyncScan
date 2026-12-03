@@ -6,6 +6,7 @@ struct ContentView: View {
     @EnvironmentObject var model: ManagerModel
     @State private var newName = ""
     @State private var newModel = ""
+    @State private var onboardingVIN = ""
     @State private var changeSearch = ""
     @State private var changeModule = "All modules"
     @State private var changeOperation = "All operations"
@@ -23,7 +24,7 @@ struct ContentView: View {
                 List(selection: Binding<String?>(get: { model.section }, set: { if let value = $0 { model.section = value } })) {
                     ForEach(sections, id: \.0) { item in Label { Text(item.0) } icon: { if item.0 == "Vehicles" { truckMark.resizable().scaledToFit().frame(width: 20, height: 20) } else { Image(systemName: item.1) } }.tag(item.0).padding(.vertical, 4) }
                 }.listStyle(.sidebar)
-                VStack(alignment: .leading, spacing: 5) { Label("Your data stays on this Mac", systemImage: "lock.shield").font(.caption); Text("Discovery and simulation · v0.5.0").font(.caption2).foregroundStyle(.secondary) }.padding(18)
+                VStack(alignment: .leading, spacing: 5) { Label("Your data stays on this Mac", systemImage: "lock.shield").font(.caption); Text("Discovery and simulation · v0.6.0").font(.caption2).foregroundStyle(.secondary) }.padding(18)
             }.navigationSplitViewColumnWidth(min: 200, ideal: 218, max: 260)
         } detail: {
             VStack(spacing: 0) {
@@ -33,7 +34,12 @@ struct ContentView: View {
                 if !model.message.isEmpty {
                     HStack(alignment: .top) { Image(systemName: model.failed ? "exclamationmark.triangle.fill" : "checkmark.circle.fill").foregroundStyle(model.failed ? Color.orange : Color.teal); Text(model.message).font(.callout).textSelection(.enabled); Spacer(); Button { model.message = "" } label: { Image(systemName: "xmark") }.buttonStyle(.plain).accessibilityLabel("Dismiss message") }.padding(16).background(model.failed ? Color.orange.opacity(0.08) : Color.teal.opacity(0.08))
                 }
-                if model.section == "Emulator", let url = model.simulatorURL {
+                if !model.providerNotice.isEmpty {
+                    HStack(alignment: .top) { Image(systemName: "shippingbox").foregroundStyle(.secondary); Text(model.providerNotice).font(.callout).textSelection(.enabled); Spacer(); Button { model.providerNotice = "" } label: { Image(systemName: "xmark") }.buttonStyle(.plain).accessibilityLabel("Dismiss package notice") }.padding(16).background(Color.teal.opacity(0.06))
+                }
+                if model.section == "Emulator" { emulatorModePicker.padding(12) }
+                if model.section == "Emulator", model.emulatorMode == .application, let url = model.simulatorURL {
+                    simulatorScopeControls.padding(.horizontal, 12).padding(.top, 6)
                     HStack { Label(model.simulatorStatus, systemImage: "display").font(.caption); Spacer(); Button("Stop Simulator") { model.stopSimulator() } }.padding(12)
                     SimulatorView(url: url)
                 } else {
@@ -134,16 +140,68 @@ struct ContentView: View {
                 card(profile["name"] as? String ?? "Vehicle", symbol: "car") { Text(profile["model"] as? String ?? ""); Text("Native and original MX transports remain unqualified until evidence establishes each capability.").font(.caption).foregroundStyle(.secondary); Button("Use for Discovery") { model.selectedProfile = profile["id"] as? String ?? ""; model.section = "USB Preparation" } }
             }
             card("Add a vehicle", symbol: "plus.circle") { TextField("Name", text: $newName); TextField("Model and year", text: $newModel); Button("Save Vehicle") { model.saveProfile(name: newName, model: newModel); newName = ""; newModel = "" }.disabled(newName.isEmpty || newModel.isEmpty) }
+            vehicleOnboarding
         }
+    }
+    private var vehicleOnboarding: some View {
+        card("Official vehicle records", symbol: "doc.text.magnifyingglass") {
+            Text("Associate manufacturer identification and available factory records with a vehicle profile. This works across vehicle models; current modules, firmware and configuration still require physical evidence.").foregroundStyle(.secondary)
+            Picker("Vehicle profile", selection: $model.selectedProfile) {
+                ForEach(model.profiles.indices, id: \.self) { index in
+                    Text(model.profiles[index]["model"] as? String ?? "Vehicle").tag(model.profiles[index]["id"] as? String ?? "")
+                }
+            }.frame(maxWidth: 420).disabled(model.busy).onChange(of: model.selectedProfile) { _, _ in onboardingVIN = "" }
+            SecureField("17-character VIN", text: $onboardingVIN).textFieldStyle(.roundedBorder).frame(maxWidth: 420).disabled(model.busy)
+            Text("The VIN is private and is not saved in this input. An explicit authorization identifies the official destinations before it is sent. It is cleared from this field after authorization.").font(.caption).foregroundStyle(.secondary)
+            HStack {
+                Button("Look Up Official Records…") { if model.onboardVehicle(vin: onboardingVIN) { onboardingVIN = "" } }.buttonStyle(.borderedProminent).tint(.teal).disabled(model.busy || model.selectedProfile.isEmpty || onboardingVIN.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                Button("Read Saved Evidence") { model.inspectVehicleOnboarding() }.disabled(model.busy || model.selectedProfile.isEmpty)
+                if !onboardingVIN.isEmpty { Button("Clear VIN") { onboardingVIN = "" } }
+            }
+            HStack { Button("Open Official Motorcraft") { model.openOfficialMotorcraft() }; Text("Complete any required sign-in or terms review directly with Ford.").font(.caption).foregroundStyle(.secondary) }
+            Text("Manufacturer decode identifies reported build attributes. Factory As-Built is a baseline, historical records describe a past observation, and neither proves the vehicle's current configuration. A website account gate is reported rather than bypassed.").font(.caption).foregroundStyle(.secondary)
+            if model.vehicleOnboardingProfile == model.selectedProfile && !model.vehicleOnboardingReport.isEmpty {
+                Divider()
+                reportFacts(model.vehicleOnboardingReport.filter { ["status", "profile", "summary", "homeprofile", "current_configuration_status"].contains($0.key) })
+                ForEach(["vpic", "factory", "manufacturer", "historical", "current", "blockers", "limitations"], id: \.self) { key in
+                    if let evidence = model.vehicleOnboardingReport[key] {
+                        DisclosureGroup(key == "vpic" ? "NHTSA manufacturer identification" : key.capitalized) {
+                            Text(labJSON(evidence)).font(.system(.caption, design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
+                        }
+                    }
+                }
+                Button("View Official Evidence Summary") { model.showAssuranceDetail(model.vehicleOnboardingReport) }
+            }
+        }.onDisappear { onboardingVIN = "" }
     }
     private var emulator: some View {
         VStack(alignment: .leading, spacing: 22) {
-            heading("Develop without the driveway.", "Application simulation, QNX runtime compatibility and APIM hardware emulation are separate environments.")
-            card("Application simulator", symbol: "display") { Text("Bundled and ready. Vehicle profiles, deterministic failure scenarios, configuration backups, recorded replay and the six touchscreen menus."); Button("Launch Simulator") { model.launchSimulator() }.buttonStyle(.borderedProminent).tint(.teal); Button("Open Standalone Simulator") { model.openStandaloneSimulator() }; Button("Replay Sensor Recording…") { model.chooseReplay() }; Text(model.simulatorStatus).font(.caption).foregroundStyle(.secondary) }
-            card("APIM-only testing", symbol: "macwindow") { Text("Radio-specific storage, lifecycle and integration tests can run without simulated PCM, BCM or other external vehicle modules. Synthetic adapters stay distinct from actual QNX, FMods or factory application execution.").foregroundStyle(.secondary); Button("Manage APIM Environments") { model.section = "APIM Digital Twin" } }
-            card("Matching QNX runtime", symbol: "cpu") { Text("Manager records the discovered QNX version and architecture in the development handoff. A lawful matching compiler/runtime image is required before target binaries can run. No proprietary image is downloaded.").foregroundStyle(.secondary) }
-            card("APIM hardware emulation", symbol: "memorychip") { Text("No Ford APIM board model is implemented. QEMU availability does not establish CIP/VIP, graphics, CAN or Bluetooth hardware fidelity.").foregroundStyle(.secondary); Button("Inspect Emulator Environments") { model.inspectEmulation() }.disabled(model.busy) }
+            if model.emulatorMode == .application {
+                heading("Develop without the driveway.", "The application simulator executes shared production code with deterministic synthetic hardware.")
+                card("Application Simulator", symbol: "display") {
+                    Text("Vehicle profiles, deterministic failure scenarios, configuration backups, recorded replay and the six touchscreen menus.")
+                    simulatorScopeControls
+                    Button("Launch Simulator") { model.launchSimulator() }.buttonStyle(.borderedProminent).tint(.teal)
+                    Button("Open Standalone Simulator") { model.openStandaloneSimulator() }
+                    Button("Replay Sensor Recording…") { model.chooseReplay() }
+                    Text(model.simulatorStatus).font(.caption).foregroundStyle(.secondary)
+                }
+                card("Qualification stays separate", symbol: "checkmark.shield") { Text("Full-vehicle models exercise diagnostic logic. APIM-only models exercise radio storage and lifecycle without virtual external ECUs. Neither executes QNX, factory SYNC nor actual FMods. Select QNX Virtual Lab to inspect genuine guest execution evidence, or APIM Digital Twin for vehicle-specific replication plans.").foregroundStyle(.secondary); Button("Inspect Generic Hardware Model") { model.inspectEmulation() }.disabled(model.busy) }
+            } else if model.emulatorMode == .qnxLab {
+                VirtualLabView(model: model.virtualLab, blocked: model.busy && !model.virtualLab.busy, inspect: { model.inspectVirtualLab() }, qualify: { model.inspectVirtualLab(qualify: true) })
+            } else { digitalTwin }
         }
+    }
+    private var emulatorModePicker: some View {
+        Picker("Environment", selection: $model.emulatorMode) {
+            ForEach(EmulatorMode.allCases) { mode in Text(mode.title).tag(mode) }
+        }.pickerStyle(.segmented).disabled(model.busy).onChange(of: model.emulatorMode) { _, _ in model.changeEmulatorMode() }
+    }
+    private var simulatorScopeControls: some View {
+        HStack {
+            Picker("Scope", selection: $model.simulatorAPIMOnly) { Text("Full vehicle").tag(false); Text("APIM only").tag(true) }.frame(maxWidth: 270).onChange(of: model.simulatorAPIMOnly) { _, _ in model.changeSimulatorScope() }
+            if model.simulatorAPIMOnly { Picker("Environment", selection: $model.simulatorEnvironment) { Text("Stock model").tag("stock"); Text("Homebrew model").tag("homebrew") }.frame(maxWidth: 260).onChange(of: model.simulatorEnvironment) { _, _ in model.changeSimulatorScope() } }
+        }.disabled(model.busy)
     }
     private var installation: some View {
         VStack(alignment: .leading, spacing: 22) {
@@ -159,7 +217,7 @@ struct ContentView: View {
     private var updates: some View {
         VStack(alignment: .leading, spacing: 22) {
             heading("Maintain with confidence.", "Application maintenance never runs vehicle coding, module programming or service routines.")
-            card("SyncScan Manager 0.5.0", symbol: "shippingbox") { Text(model.components).foregroundStyle(.secondary); Button("Verify Bundled Components") { model.verifyComponents() }; Button("Repair / Apply Validated Local Build") { model.repairApplication() }; Text("Local builds are signature-checked before replacement. Vehicle application and definition updates remain gated by discovered target compatibility.").font(.caption).foregroundStyle(.secondary) }
+            card("SyncScan Manager 0.6.0", symbol: "shippingbox") { Text(model.components).foregroundStyle(.secondary); Button("Verify Bundled Components") { model.verifyComponents() }; Button("Repair / Apply Validated Local Build") { model.repairApplication() }; Text("Local builds are signature-checked before replacement. Vehicle application and definition updates remain gated by discovered target compatibility.").font(.caption).foregroundStyle(.secondary) }
             card("Deployment history", symbol: "clock.arrow.circlepath") { if model.preparations.isEmpty { Text("No USB preparations yet").foregroundStyle(.secondary) }; ForEach(model.preparations.indices, id: \.self) { i in let p = model.preparations[i]; HStack { Text("Discovery"); Spacer(); Text(p["state"] as? String ?? "Unknown").foregroundStyle(.secondary); Text(p["created"] as? String ?? "").font(.caption2) } } }
         }
     }
@@ -358,6 +416,8 @@ struct ContentView: View {
                 Button("Import Official Interrogator Log…") { model.importInterrogatorLog() }.disabled(model.busy || model.selectedProfile.isEmpty)
                 Button("Import Local Package…") { model.importLocalPackage() }.disabled(model.busy)
             }
+            Button("Open Official Syn3 Updater") { model.openOfficialProvider() }
+            Text("The official provider manages its own authorization and terms. Use Download Only for approved package acquisition; SyncScan does not accept terms, configure the provider or prepare a vehicle USB automatically. Downloads in the managed provider inbox are detected while Manager is running and indexed as inert, unqualified data.").font(.caption).foregroundStyle(.secondary)
             Text("Interrogator import keeps only allowlisted metadata. Original logs may contain VIN or ESN; raw logs and excluded private fields are not archived or uploaded.").font(.caption).foregroundStyle(.secondary)
             Text("Exact matches are never silently replaced. Missing entitlement, provider authorization or runtime components remain explicit. Downloaded installers never run on the Mac.").font(.caption).foregroundStyle(.secondary)
         }

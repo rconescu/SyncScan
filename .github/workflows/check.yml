@@ -22,3 +22,91 @@ jobs:
           npm install --prefix var/ui-test-tools @playwright/test@1.65.2
           var/ui-test-tools/node_modules/.bin/playwright install --with-deps chromium
           node tests/ui.cjs
+  native-arm-reference:
+    name: Actual ARM Linux reference execution
+    # Explicit image avoids an unreviewed ubuntu-latest migration. QEMU must
+    # expose the exact virt-7.2 reference model; absence is a failed prerequisite.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install public reference emulator dependencies
+        timeout-minutes: 5
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y qemu-system-arm qemu-utils libarchive-tools
+          qemu-system-arm --version
+          qemu-system-arm -machine help | awk '$1 == "virt-7.2" {found=1} END {exit !found}'
+          command -v qemu-img
+          command -v bsdtar
+      - name: Build the shared host policy library
+        timeout-minutes: 5
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2
+          python3 -m unittest discover -s tests -p test_native_lab.py -v
+      - name: Execute the real isolated ARM reference guest
+        timeout-minutes: 12
+        run: |
+          python3 tools/qualify_native_lab.py \
+            --home "$RUNNER_TEMP/syncscan-native-lab" \
+            --memory-mib 256 --cpus 1 \
+            --output "$RUNNER_TEMP/native-arm-reference-raw.json"
+      - name: Export a small reference-only qualification receipt
+        if: always()
+        env:
+          REFERENCE_RAW_REPORT: ${{ runner.temp }}/native-arm-reference-raw.json
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          path = Path(os.environ['REFERENCE_RAW_REPORT'])
+          if path.is_file() and path.stat().st_size <= 1048576:
+              report = json.loads(path.read_text())
+          else:
+              report = {'status': 'unavailable', 'error': 'No bounded qualification report was produced.'}
+          fields = ('schema_version', 'kind', 'id', 'profile', 'status', 'arm_guest_executed',
+                    'qnx_executed', 'factory_sync_executed', 'fmods_executed', 'physical_hardware', 'deployment_ready')
+          safe = {key: report.get(key) for key in fields}
+          safe['ci_commit'] = os.environ['GITHUB_SHA']
+          safe['scope'] = 'Actual ARM Linux reference execution; no QNX, Ford runtime, APIM or vehicle qualification.'
+          safe['resources'] = {key: value for key, value in report.get('resources', {}).items()
+                               if type(value) in (bool, int, float)}
+          safe['stages'] = [{key: stage.get(key) for key in ('stage', 'status')}
+                            for stage in report.get('stages', [])[:10]]
+          manifest = report.get('source_sha256')
+          if manifest:
+              safe['source_manifest_sha256'] = hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
+          if report.get('error'):
+              message = str(report['error'])
+              for prefix in (os.environ['RUNNER_TEMP'], os.environ['GITHUB_WORKSPACE'], '/home/runner'):
+                  message = message.replace(prefix, '<runner-path>')
+              safe['error'] = message[:1000]
+          output = Path('var/native-arm-reference-ci.json')
+          output.parent.mkdir(exist_ok=True)
+          encoded = json.dumps(safe, indent=2, sort_keys=True) + '\n'
+          if len(encoded.encode()) > 65536:
+              raise ValueError('Sanitized CI receipt exceeds 64KiB')
+          output.write_text(encoded)
+          print(encoded)
+          if report.get('status') != 'passed' or report.get('arm_guest_executed') is not True:
+              raise SystemExit('ARM reference qualification did not pass.')
+          for key in ('qnx_executed', 'factory_sync_executed', 'fmods_executed', 'physical_hardware', 'deployment_ready'):
+              if report.get(key) is not False:
+                  raise SystemExit('Reference receipt exceeded its permitted fidelity scope.')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-arm-reference-receipt
+          path: var/native-arm-reference-ci.json
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 9

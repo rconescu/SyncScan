@@ -224,6 +224,15 @@
         "unit": {
           "type": "string",
           "maxLength": 40
+        },
+        "signed": {
+          "type": "boolean"
+        },
+        "null_minimum": {
+          "type": "number"
+        },
+        "null_maximum": {
+          "type": "number"
         }
       }
     },
@@ -273,6 +282,9 @@
         },
         "format": {
           "$ref": "#/$defs/format"
+        },
+        "source_constraints": {
+          "$ref": "#/$defs/source_constraints"
         }
       }
     },
@@ -646,6 +658,53 @@
         }
       ],
       "$comment": "Runtime semantic validation additionally checks exact byte widths, permitted bits, mask overlaps, applicability ranges, source references, ordering, dependencies, conflicts, bounded canonical size and immutable promotion/security policy. Schema conformance is never execution authority."
+    },
+    "year_filter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2100
+        },
+        "to": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2100
+        },
+        "years": {
+          "type": "array",
+          "maxItems": 128,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2100
+          }
+        }
+      }
+    },
+    "source_constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "year_filter",
+        "debug_year_filter",
+        "debug_only"
+      ],
+      "properties": {
+        "year_filter": {
+          "$ref": "#/$defs/year_filter"
+        },
+        "debug_year_filter": {
+          "$ref": "#/$defs/year_filter"
+        },
+        "debug_only": {
+          "type": "boolean"
+        }
+      },
+      "$comment": "Source debug/exclusion-style from/to sets are retained as uninterpreted evidence, not positive vehicle compatibility or qualification."
     }
   }
 }

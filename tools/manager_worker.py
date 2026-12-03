@@ -87,11 +87,17 @@ def main():
             result = manager.state()
         elif action == "refresh":
             imported = manager.auto_import()
-            result = {"state": manager.state(), "detected_imports": imported}
+            result = {"state": manager.state(), "detected_imports": imported, "provider_imports":manager.import_provider_downloads()}
         elif action == "plan" and set(request) in ({"action", "device", "profile","housekeeping_authorized"},{"action","device","profile","housekeeping_authorized","kind"}):
             result = manager.plan(request["device"], request["profile"],request["housekeeping_authorized"],request.get("kind","discovery"))
         elif action == "prepare" and set(request) == {"action", "plan", "erase_authorized", "already_formatted", "housekeeping_authorized"}:
             result = manager.prepare(request["plan"], request["erase_authorized"], request["already_formatted"],request["housekeeping_authorized"])
+        elif action in ('lab-report','lab-qualify') and set(request) in ({'action'},{'action','profile','memory_mib','cpus'}):
+            if (action=='lab-report' and set(request)!={'action'}) or (action=='lab-qualify' and set(request)!={'action','profile','memory_mib','cpus'}):raise ValueError('Invalid Lab fields')
+            from syncscan.native_lab import NativeLab
+            lab=NativeLab(manager.home,progress)
+            try:result=lab.report() if action=='lab-report' else lab.qualify(request['profile'],request['memory_mib'],request['cpus'])
+            finally:lab.close()
         elif action == "digital-twin-report" and set(request)=={"action"}:
             result=manager.digital_twin_report()
         elif action in ("digital-twin-build","packages-acquire") and set(request)=={"action","profile","environment"}:
@@ -112,6 +118,10 @@ def main():
             result=manager.rescue_plan(request["profile"])
         elif action == "profile" and set(request) == {"action", "name", "model"}:
             result = manager.save_profile(request["name"], request["model"])
+        elif action == "vehicle-onboard" and set(request)=={"action","profile","vin","authorized"}:
+            result=manager.vehicle_onboarding(request['profile'],request['vin'],request['authorized'])
+        elif action == "vehicle-onboarding-report" and set(request)=={"action","profile"}:
+            result=manager.vehicle_onboarding(request['profile'])
         elif action == "build-products" and set(request) == {"action"}:
             import subprocess
             script = manager.repository / "tools/build_products.py" if manager.repository else None

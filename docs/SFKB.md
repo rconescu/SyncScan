@@ -10,17 +10,28 @@ research report; no imported record registers a production executor.
 
 ## Current evidence
 
-There are **6 unique normalized PID definitions**: three F-150 read-only
-PID records and three Explorer read-only PID records. **6 separate research notes**
-cover APIM layout, F-150 window/seat/temperature features and Explorer
-climate/cluster integration. There are **0 actionable configuration-field definitions**. **0** are conflicting, simulator validated, hardware
-qualified or production qualified. Seventeen sources are registered. One separate
-synthetic multi-module fixture exercises ordered planning; it is excluded from
-normal research counts. This deliberately small licensed selection establishes
-the pipeline without copying unlicensed spreadsheets or implying broad Ford
-coverage. Missing hardware/firmware/platform applicability remains unknown.
+There are **113 unique normalized PID definitions** and **11 separate research
+notes**. Coverage is 22 F-150, 19 Explorer, 24 Lincoln MKZ, 24 Lincoln Navigator,
+and 24 Ford Focus PID records (65 Ford / 48 Lincoln). These are read metadata
+for tires, battery, engine speed/load, temperatures, fuel level/trim, pressure and
+related passive quantities, with explicit source request/response identifiers.
+They are not 113 hardware-qualified or executable vehicle functions. There are
+**0 real configuration-field recipes**, **0 conflicts**, and **0 simulator-,
+hardware- or production-qualified real records**. Twenty-two sources are
+registered. The 11 reference notes separately cover APIM layout, F-150
+window/seat/temperature features, Explorer climate/cluster/display/lighting and
+Lincoln factory audio capabilities. One synthetic multi-module fixture remains
+separate from all real coverage counts. Missing hardware/firmware/platform
+applicability remains unknown.
 
-OBDb's F-150/Explorer repositories explicitly license selected data CC-BY-SA-4.0.
+`curation.json` records the exact upstream commits, source/license hashes,
+selected signal IDs and normalization entry point. The five reviewed OBDb inputs
+are selectively adapted, not copied wholesale. Duplicate upstream IDs,
+debug-only signals, unavailable response IDs and unsupported map/expression
+formats are excluded. Curated source lists are reproducible from their pinned
+public URLs using `normalize_obdb`; runtime use does not require the internet.
+
+The five selected OBDb repositories explicitly license their data CC-BY-SA-4.0.
 Upstream commits and input hashes are pinned in the source registry. Attribution,
 share-alike and modification notices are retained in `data/sfkb/ATTRIBUTION.md`.
 The organization requests contact before a product launch; release review must
@@ -65,7 +76,23 @@ remain independently required wherever actual executors eventually exist.
 
 Authorized local adapters support bounded structured JSON, a documented CSV
 column subset, authorized Google Sheets CSV exports, single-sheet minimal XLSX,
-and explicit SFKB XML. XLSX formulas, macros, embedded objects, external links,
+explicit SFKB XML, and selected OBDb JSON. The OBDb adapter requires a reviewed
+CC-BY-SA source/vehicle association and an explicit bounded selection of signal
+IDs. It refuses missing or duplicate selections rather than substituting another
+PID. Only explicit ordinary service-22 read identities with known response IDs
+and supported scalar formats are normalized. Security/private identifiers,
+debug-only entries, arbitrary expressions and enum maps are rejected. Imports
+still become owner-local unreviewed candidates; the source license does not
+promote physical authority.
+
+Scalar metadata retains signedness, null boundaries, scale/offset, units, bit
+width/offset and source/debug year constraints. Debug filters are preserved as
+upstream evidence; their exclusion/disjoint semantics are never converted to a
+positive compatibility grant. Contradictory decoding of the same response field
+with potentially overlapping applicability is an explicit conflict. Separate
+bits, vehicles and documented nonoverlapping scopes remain distinct. Reference
+notes include their factual claim in semantic deduplication, avoiding accidental
+collapse of unrelated factory capabilities into one record. XLSX formulas, macros, embedded objects, external links,
 ZIP traversal/symlinks, duplicate names and excessive expansion are rejected;
 XML DTDs/entities/deep trees, duplicate JSON keys, nonfinite values, malformed
 hex/masks, oversized records and symlinked files are rejected. Imported text is
@@ -93,7 +120,10 @@ hardware/protocol/order/reset/verification/recovery qualification.
 
 SQLite generation indexes titles and module/address lookup, retains provenance,
 checks integrity, fsyncs a temporary file and atomically replaces the destination.
-Research indexes are capped at 16 MiB; deployment indexes at 256 KiB. Deployment
+Research indexes are capped at 16 MiB; deployment indexes at 256 KiB. The current
+124-record research index measures 286,720 bytes, and the intentionally empty
+deployment index 32,768 bytes. Repository SFKB data totals 392,853 bytes. The Mac research catalog remains
+unqualified for APIM deployment. Deployment
 selection requires a profile, licensed redistribution, exact applicability,
 hardware/production evidence and immutable production registration. **The current
 deployment catalog is empty**, intentionally; a generated empty index is not a

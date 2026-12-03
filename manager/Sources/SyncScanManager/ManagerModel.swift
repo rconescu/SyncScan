@@ -10,6 +10,8 @@ import ManagerShared
     @Published var assuranceReport: [String: Any] = [:]
     @Published var twinReport: [String: Any] = [:]
     @Published var knowledgeReport: [String: Any] = [:]
+    @Published var vehicleOnboardingReport: [String: Any] = [:]
+    @Published var vehicleOnboardingProfile = ""
     @Published var twinEnvironment = "stock"
     @Published var knowledgeSource = ""
     @Published var section = "Home"
@@ -21,15 +23,21 @@ import ManagerShared
     @Published var total = 1.0
     @Published var progressIsDeterminate = false
     @Published var message = ""
+    @Published var providerNotice = ""
     @Published var failed = false
     @Published var ready: [String: Any]?
     @Published var simulatorURL: URL?
     @Published var simulatorStatus = "Stopped"
+    @Published var emulatorMode = EmulatorMode.application
+    @Published var simulatorAPIMOnly = false
+    @Published var simulatorEnvironment = "stock"
     @Published var components = "Checking bundled components"
     @Published var background = false
     var runtime: Runtime?
     var monitor: VolumeMonitor?
+    var providerMonitor: ProviderMonitor?
     let simulatorSession = SimulatorSession()
+    let virtualLab = VirtualLabModel()
     var continuationProcess: Process?
     var needsScan = false
     var started = false
@@ -55,6 +63,9 @@ import ManagerShared
                 components = "\(count) bundled components verified · Apple Silicon"
                 let owner = self
                 monitor = VolumeMonitor { [weak owner] in owner?.scan() }
+                do {
+                    providerMonitor = try ProviderMonitor(directory: runtime.home.appendingPathComponent("provider-inbox")) { [weak owner] in owner?.scan() }
+                } catch { show("Automatic provider download detection is unavailable: \(error.localizedDescription)", error: true) }
                 scan()
             } catch { components = "Component verification failed"; show(error.localizedDescription, error: true) }
         }
@@ -82,6 +93,10 @@ import ManagerShared
                 let value = dictionary(try await runtime.run(["action": "refresh"]))
                 apply(value["state"] as? [String: Any] ?? [:])
                 let fresh = (value["detected_imports"] as? [[String: Any]] ?? []).filter { $0["duplicate"] as? Bool != true }
+                let packages = (value["provider_imports"] as? [[String: Any]] ?? []).filter { $0["duplicate"] as? Bool != true && $0["status"] as? String == "indexed-untrusted" }
+                if !packages.isEmpty {
+                    providerNotice = "\(packages.count) provider package(s) indexed locally. Package indexing does not qualify compatibility or execution."
+                }
                 if !fresh.isEmpty {
                     let attention = fresh.contains { ["needs-review", "failed"].contains($0["state"] as? String ?? "") }
                     show(attention ? "Returned discovery data is preserved and needs review. Open Reports for details." : "Discovery imported, archived and verified. The development handoff is ready.", error: attention)
@@ -144,20 +159,98 @@ import ManagerShared
         Task { do { _ = try await runtime.run(["action": "profile", "name": name, "model": model]); scan() } catch { show(error.localizedDescription, error: true) } }
     }
 
+    /// VINs travel in worker stdin only, never command arguments or application preferences.
+    @discardableResult func onboardVehicle(vin: String) -> Bool {
+        guard let runtime, !busy, !selectedProfile.isEmpty else { return false }
+        let normalized = vin.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        guard normalized.range(of: "^[A-HJ-NPR-Z0-9]{17}$", options: .regularExpression) != nil else {
+            show("Enter a complete 17-character VIN. VINs do not contain I, O or Q.", error: true)
+            return false
+        }
+        let authorization = NSAlert()
+        authorization.messageText = "Look up official records for this vehicle?"
+        authorization.informativeText = "Authorize sending the entered VIN (ending \(normalized.suffix(6))) only to official NHTSA vPIC and Ford Motorcraft services for \(profileName). Returned vehicle identification and factory information are stored privately on this Mac. Factory or historical records do not verify the vehicle's present configuration or APIM hardware. Any account sign-in or terms review remains yours."
+        authorization.addButton(withTitle: "Authorize Official Lookup")
+        authorization.addButton(withTitle: "Cancel")
+        guard authorization.runModal() == .alertFirstButtonReturn else { return false }
+        let profile = selectedProfile
+        busy = true; progressIsDeterminate = false; activity = "Retrieving official manufacturer and factory evidence"
+        vehicleOnboardingReport = [:]; vehicleOnboardingProfile = profile
+        Task {
+            defer { finishManagedAction() }
+            do {
+                vehicleOnboardingReport = dictionary(try await runtime.run(["action": "vehicle-onboard", "profile": profile, "vin": normalized, "authorized": true]))
+                show("Official-record lookup finished. Review each source status; current vehicle configuration remains unverified.")
+                needsScan = true
+            } catch { show(error.localizedDescription, error: true) }
+        }
+        return true
+    }
+
+    func inspectVehicleOnboarding() {
+        guard let runtime, !busy, !selectedProfile.isEmpty else { return }
+        let profile = selectedProfile
+        busy = true; progressIsDeterminate = false; activity = "Reading private vehicle onboarding evidence"
+        vehicleOnboardingReport = [:]; vehicleOnboardingProfile = profile
+        Task {
+            defer { finishManagedAction() }
+            do { vehicleOnboardingReport = dictionary(try await runtime.run(["action": "vehicle-onboarding-report", "profile": profile])) }
+            catch { show(error.localizedDescription, error: true) }
+        }
+    }
+
+    func openOfficialMotorcraft() {
+        guard let url = URL(string: "https://www.motorcraftservice.com/AsBuilt"), NSWorkspace.shared.open(url) else {
+            show("macOS could not open the official Motorcraft As-Built page.", error: true)
+            return
+        }
+    }
+
     func launchSimulator() {
         guard let runtime else { return }
+        emulatorMode = .application
         simulatorSession.changed = { [weak self] in
             self?.simulatorURL = self?.simulatorSession.url
             self?.simulatorStatus = self?.simulatorSession.status ?? "Stopped"
         }
-        do { try simulatorSession.launch(runtime: runtime, profile: selectedProfile.isEmpty ? nil : selectedProfile); section = "Emulator" }
+        do { try simulatorSession.launch(runtime: runtime, profile: selectedProfile.isEmpty ? nil : selectedProfile, apimOnly: simulatorAPIMOnly, environment: simulatorEnvironment); section = "Emulator" }
         catch { show(error.localizedDescription, error: true) }
     }
     func stopSimulator() { simulatorSession.stop() }
+    func changeEmulatorMode() {
+        if emulatorMode != .application { stopSimulator() }
+        if emulatorMode == .qnxLab && virtualLab.report.isEmpty { inspectVirtualLab() }
+        if emulatorMode == .digitalTwin && twinReport.isEmpty { inspectDigitalTwin() }
+    }
+    func changeSimulatorScope() {
+        let wasRunning = simulatorSession.status != "Stopped"
+        stopSimulator()
+        if wasRunning { launchSimulator() }
+    }
+    func inspectVirtualLab(qualify: Bool = false) {
+        guard let runtime, !busy else { return }
+        virtualLab.run(runtime: runtime, qualify: qualify) { [weak self] active in
+            guard let self else { return }
+            if active {
+                self.busy = true; self.progressIsDeterminate = false
+                self.activity = qualify ? "Running bounded ARM reference qualification; detailed progress is in the Virtual Lab" : "Reading Virtual Lab runtime evidence"
+            } else { self.finishManagedAction() }
+        }
+    }
     func openStandaloneSimulator() {
         let url = URL(fileURLWithPath: "/Applications/SYNC 3 Simulator.app")
         guard FileManager.default.fileExists(atPath: url.path) else { show("The standalone simulator is unavailable. Its installed package needs repair.", error: true); return }
         NSWorkspace.shared.openApplication(at: url, configuration: .init())
+    }
+    func openOfficialProvider() {
+        let application = URL(fileURLWithPath: "/Applications/Syn3 Updater.app")
+        guard FileManager.default.fileExists(atPath: application.path) else {
+            show("The official Syn3 Updater is not installed at its expected Applications location. Provider authorization and installation must be established before using it.", error: true)
+            return
+        }
+        NSWorkspace.shared.openApplication(at: application, configuration: .init()) { [weak self] _, error in
+            if let error { Task { @MainActor [weak self] in self?.show("Syn3 Updater could not open: \(error.localizedDescription)", error: true) } }
+        }
     }
     func buildNativeProducts() {
         guard let runtime, !busy else { return }

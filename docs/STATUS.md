@@ -1,101 +1,102 @@
 # Current development status — 2026-12-03
 
-Release **0.5.0** adds APIM Digital Twin planning, inert package acquisition,
-APIM-only shared-code simulation and SyncScan Ford Knowledge Base. The starting
-0.4.0 implementation `ef11518` and checkpoint `a4365b4` independently matched
-origin before this campaign. Previous history/functionality is preserved.
+Release **0.6.0** advances actual ARM guest execution, native production-core
+execution, authorized factory-package acquisition and inert analysis. Baseline
+`f082517` (including `f19bf0b` and `a15cbb2`) independently matched origin before
+this campaign. Existing history, discovery, security, driving, storage and
+recovery protections are preserved. No physical vehicle operation is qualified.
 
-## Products
+## Products and evidence
 
-- **Manager:** native Apple Silicon SwiftUI/AppKit lifecycle, Disk Arbitration,
-  bundled CPython utilities and shared C99 engine. Ordinary Manager operation has
-  no HTTP dependency. Native Twin/Knowledge screens orchestrate the lifecycle.
-- **Simulator:** independently built SwiftUI/WebKit application, local simulator
-  server/rendering and the production C99 engine. Full-vehicle and APIM-only scopes
-  retain headless tests. APIM-only runs no external ECU or virtual CAN requests.
-- **SyncScan target:** portable native C99 application in `apps/syncscan`, six main
-  areas and shared core. Host build is functional. QNX ABI, renderer, physical
-  adapters and target execution remain unqualified.
+| Product | Current implementation |
+| --- | --- |
+| SyncScan Manager | Native Apple Silicon SwiftUI/AppKit, Disk Arbitration, event-driven USB/provider monitoring, bundled CPython automation and C99 engine. Ordinary operation needs no HTTP server. Installed in `/Applications/SyncScan Manager.app`. |
+| SYNC 3 Simulator | Independent native SwiftUI/WebKit shell; Application Simulator, QNX Virtual Lab and APIM Digital Twin modes. Loopback Python/JavaScript presentation is used only for application simulation. Installed in `/Applications/SYNC 3 Simulator.app`. |
+| SyncScan | `apps/syncscan/main.c`, shared C99 `core`, portable/QNX platform contracts. Builds and executes on macOS **and actual ARM Linux**. No genuine QNX target compile or execution yet. |
 
-Source locations/build instructions remain in ARCHITECTURE.md. DIGITAL-TWIN.md
-and SFKB.md document the new lifecycle, policy, schemas and source/license records.
-All original FORScan-parity, iPhone Hotspot, storage/recovery/driving and original
-OBDLink MX objectives remain in effect.
+[ARCHITECTURE.md](ARCHITECTURE.md) lists source/build targets;
+[EMULATION.md](EMULATION.md) records execution/resource evidence;
+[NATIVE-LAB-RESEARCH.md](NATIVE-LAB-RESEARCH.md) records acquisition and analysis.
+All original Ford/Lincoln, FORScan parity, iPhone Hotspot and original OBDLink MX
+objectives remain in effect. No MX+ substitution is made.
 
-## Implemented evidence and limits
+## Native execution campaign
 
-Associated discovery imports build versioned stock replication plans automatically.
-Homebrew plans are separate; each carries ten explicit fidelity levels. Logical
-partition maps and bounded copy-on-write virtual file overlays share immutable
-cache objects; no bootable QNX/APIM image is constructed. Only application-level
-simulation and shared host-code contracts execute. No target ABI, factory SYNC,
-QNX, actual FMods or physical behavior is qualified.
+The on-demand lab acquired pinned official Alpine ARMv7 and Zig artifacts, booted
+an actual Cortex-A15 QEMU guest and executed the **production SyncScan target**.
+Ten acceptance stages demonstrated ARM arithmetic, verified 16 MiB guest memory,
+serial, restricted networking, real ext4/FAT virtual storage, USB hotplug,
+installation/update/uninstallation, interrupted activation/repeated recovery,
+ENOSPC refusal, snapshots, baseline restoration and orderly process shutdown.
+APIM-only production execution exchanged zero external ECU requests. The
+unchanged production discovery package correctly refused Linux; this is not QNX
+collection qualification. Shared immutable bases and COW overlays avoid repeated
+full images. Default: 256 MiB guest RAM/one CPU, 180-second execution deadline,
+1 MiB serial ceiling, 4 GiB lab quota and 8 GiB shared cache quota.
 
-Package providers have independent exact-version, entitlement and provenance
-boundaries. SHA-256/size checks, origin-bound resumed downloads, offline reuse,
-shared references, quotas, protected recovery refs and safe GC are implemented.
-Two pinned MIT source artifacts totaling 2,075 bytes were acquired/verified in the
-private Mac cache without execution. No proprietary package was acquired.
-Ford/CyanLabs API entitlement and QNX license/runtime remain explicit blockers.
-No credentials were extracted or license terms accepted. Issuer signatures remain
-unverified absent a reviewed provider trust store; the independent pinned RSA
-verification primitive is tested.
+Actual source-bound local receipt: `var/qa/native-lab-060.json`. The authenticated
+private Manager receipt is independent of Codex and rejects edited success flags.
+The measured run took29.935 seconds, guest13.604 seconds, sampled QEMU peak
+RSS559,464,448 bytes, serial712 bytes and stored run83,193,230 bytes. These are
+host/reference measurements, not physical APIM budgets or worst-case guarantees.
 
-SFKB has **17 sources, 6 unique normalized PID definitions, 6 separate research
-notes, zero real configuration recipes, zero conflicts and zero simulator-,
-hardware- or production-qualified real definitions**. A separate authored synthetic
-combination fixture tests masked multi-module planning. Imported candidates cannot
-promote themselves or register executors. Offline research SQLite is 57,344 bytes;
-compact qualified-only deployment SQLite is 32,768 bytes with zero definitions.
-CC-BY-SA attribution/license notices accompany permitted OBDb adaptations.
-Unlicensed spreadsheets/forums remain referenced research, not copied databases.
+Official Syn3 Updater3.0.3 completed **Download Only** after explicit Owner
+approval. Core SYNC3.4.20282 (`5U5T-14G381-EK`,889,838,273 bytes) was verified,
+archived outside Git, safely extracted and analyzed. Embedded payload hashes
+matched. A QNX6 filesystem was parsed read-only:78,597 namespace entries,
+578 ARM32 little-endian ELF objects,234 QNX loader references and182 dependency
+names (55 missing from this application image, possibly supplied elsewhere).
+Boot strings identify a **TI OMAP5432/Cortex-A15 reference**, correcting the earlier
+unsubstantiated i.MX6 assumption. Exact kernel/ABI/physical APIM remain unqualified.
+The application image is1,610,612,736 bytes; inspection uses approximately2.754 GB.
+Certificates/CMS are inspected but signer trust is not established.
 
-The immutable shared security registry and host journal binding reject prohibited,
-unknown or relabeled execution, including import/combination/Undo/recovery paths.
-Fresh coherent Park and stationary status remain mandatory at native dispatch.
-Physical execution remains unavailable even if imported data claims qualification.
+Exact SYNC3.4.21020 core (`5U5T-14G381-ER`,888,275,167 bytes) was subsequently
+acquired and verified through the same official Download Only workflow. Navigation,
+voice and Gracenote payloads were excluded. This historical software reference
+is separate from each vehicle's current discovery inventory. No Ford executable,
+RW Data Cleaner, bootloader or actual FMods component has been run.
 
-## Discovery and emulation
+Genuine QNX boot/test/SyncScan execution, factory software/graphics and actual
+FMods execution remain **blocked**. No full ARM-capable licensed SDP6.5SP1/6.6
+SDK/runtime/BSP entitlement exists; QEMU has no OMAP5432/APIM machine, and
+separate off-device factory execution rights are unestablished. Personal APIM
+discovery would resolve hardware facts, not these independent licensing/board
+blockers. [QNX-ACCESS.md](QNX-ACCESS.md) and the native **Get QNX Access** panel
+explain account setup, the free newer QNX8 learning path and the distinct legacy
+vendor request. No account, license agreement or vendor message was submitted.
 
-Manager discovery **0.5.0/schema 2** adds installed marker names, allowlisted image
-names and a 20-byte ELF header. Limits remain **24 probes, 18 work stages, 1 MiB
-output, 32 KiB/probe, 180 seconds and 64 KiB private RAM**. No persistent APIM writes,
-cleanup, private databases, log contents, credentials or complete binary dumps.
-Old packages remain importable; Manager offers a bounded metadata follow-up where
-new reconstruction inventory is absent. Official interrogator import sanitizes
-metadata and never archives raw VIN/ESN/serial/certificate-bearing XML.
+## Knowledge and private vehicle onboarding
 
-QEMU 10.1.2 instantiated a paused generic SabreLite/i.MX6 model with four Cortex-A9
-cores, USB, SDHC, I2C and interrupt devices. No guest CPU ran. Generic board models
-are not Ford APIM emulation. No licensed matching QNX runtime/compiler is available;
-local FlexCAN and APIM VIP/CIP, graphics/audio/Bluetooth models are missing.
-The authorized QNX acquisition/toolchain-host strategy is documented, not executed.
+SFKB contains **113 unique normalized PID definitions**,11 research notes and
+22 sources: F-15022, Explorer19, Lincoln MKZ24, Navigator24 and Focus24. Zero real
+write recipes, conflicts or simulator/hardware/production-qualified real definitions.
+The research SQLite is286,720 bytes/124 records; compact qualified-only SQLite
+32,768 bytes/zero definitions. Permitted OBDb scalar adaptations retain CC-BY-SA
+attribution. Unlicensed community tables remain references, not copied databases.
+Permanent native security/Park policies cannot be overridden by definitions.
 
-## Qualification and continuation
+Generic Manager onboarding sends an explicitly authorized VIN only to official
+NHTSA/Ford destinations and stores originals privately outside Git, mode0700/0600.
+Actual NHTSA decode completed cleanly; selected manufacturer fields were normalized.
+The official Motorcraft entry requires account sign-in: **zero factory As-Built
+blocks retrieved**. No actual-factory checksum/current-comparison validation is
+claimed. [FACTORY-DATA.md](FACTORY-DATA.md) records the supported continuation.
+Manufacturer data, factory baseline, older photographic observations, Owner-reported
+homebrew and measured current configuration remain distinct. Historical references
+are available to Twin comparison without populating unverified QNX/hardware facts.
+No VIN, MAC address or private configuration is tracked in Git.
 
-Actual source-bound results, resource measurements and installed component hashes
-are recorded in `verification.json` and `manager-verification.json`; the structured
-checkpoint records current counts, Git synchronization and native visual checks.
-A simulated success never establishes physical qualification. No Owner drive was
-formatted, vehicle changed or arbitrary downloaded program executed.
+## Discovery and next checkpoint
 
-**Next Owner action:** open SyncScan Manager, select the F-150 profile and insert a
-spare USB; choose **Prepare Discovery USB**. Keep the original OBDLink MX unplugged
-for the first parked-truck metadata pass. Observe the SYNC progress and explicit
-safe-removal message, then return the USB to the Mac for automatic verification,
-archival, Twin planning and durable development handoff. The FMods notification
-path still requires first physical validation. Explorer discovery is independent;
-F-150 qualification never qualifies Explorer hardware. No installation/update,
-advanced audio, vehicle configuration or physical recovery is yet enabled.
+Storage-protected Manager discovery0.5/schema2 remains compatible and ready for
+its first physical pass:24 probes,18 stages,1 MiB USB output,32 KiB/probe,
+180 seconds and64 KiB private RAM. No persistent APIM writes, broad cleanup,
+private databases, pairing records, process arguments/environment or binary dumps.
+First pass leaves the original OBDLink MX disconnected. FMods status/completion
+feedback remains documented and fixture-tested, **not hardware validated**.
 
-Final source-bound host checks passed289 Python tests,9 CTest and9 sanitizer
-suites,20 browser checks and8 Swift tests. Installed bundle component, lifecycle,
-stock/homebrew Twin, knowledge and compact-database checks passed. Native visual
-validation passed; final rebuild adds archival-to-Twin restart recovery without
-changing the UI. Manager returns to Home after qualification.
-
-Implementation `f19bf0b` and archival-recovery/qualification `a15cbb2` are pushed.
-The final source passed [Ubuntu/macOS CI](https://github.com/rconescu/SyncScan/actions/runs/47143143081).
-Manager footprint:65,849,086 bytes; Simulator:62,427,238 bytes. The C application
-state is5,832 bytes and portable executable+shared core89,312 bytes on this Mac.
-These measurements do not establish embedded resource suitability.
+Host/sanitizer/browser, installed-native and remote CI receipts are maintained in
+`verification.json`, `manager-verification.json` and `checkpoint.json`. They
+separate host, ARM/Linux guest, QNX, factory and physical results. No Owner disk
+was erased, vehicle modified or downloaded Ford installer executed.

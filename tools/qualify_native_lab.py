@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""Execute the isolated ARM reference pipeline, never a physical vehicle."""
+import argparse,json
+from pathlib import Path
+from syncscan.native_lab import NativeLab,PROFILE
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--home',type=Path,default=Path.home()/'Library/Application Support/SyncScan Manager')
+    parser.add_argument('--memory-mib',type=int,default=256)
+    parser.add_argument('--cpus',type=int,default=1)
+    parser.add_argument('--output',type=Path)
+    args=parser.parse_args()
+    lab=NativeLab(args.home,lambda d,t,a:print(f'{d}/{t}: {a}',flush=True))
+    try:report=lab.qualify(PROFILE,args.memory_mib,args.cpus)
+    finally:lab.close()
+    if args.output:
+        from syncscan.integrity import atomic_json
+        atomic_json(args.output,report)
+    print(json.dumps(report,indent=2))
+    return 0 if report['status']=='passed' else 1
+if __name__=='__main__':raise SystemExit(main())

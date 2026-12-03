@@ -391,6 +391,337 @@
         "No cluster firmware flashing or cross-vehicle value transfer is authorized.",
         "Missing hardware/firmware/masks and recovery qualification; physical execution unavailable."
       ]
+    },
+    {
+      "id": "research.explorer.ambient-lighting",
+      "title": "Factory ambient lighting needs the installed lighting equipment",
+      "kind": "capability",
+      "applicability": {
+        "manufacturers": [
+          "Ford"
+        ],
+        "models": [
+          "Explorer"
+        ],
+        "platforms": [],
+        "model_years": {
+          "from": 2017,
+          "to": 2017
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": [
+          "SYNC 3",
+          "ambient lighting"
+        ]
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [],
+      "security": {
+        "classification": "read-only",
+        "operation": "unregistered-research-reference"
+      },
+      "recovery": {
+        "classification": "not-applicable",
+        "qualified": false,
+        "method": "Reference only; no mutation or restoration"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Independent factual reference to factory owner manual; APIM interface unqualified",
+        "evidence": [
+          "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2017-Explorer-Owner-Manual-version-3_om_EN-US_02_2017.pdf#page=470"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "ford-explorer-2017-manual",
+          "revision": "2017 third printing",
+          "locator": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2017-Explorer-Owner-Manual-version-3_om_EN-US_02_2017.pdf#page=470",
+          "attribution": "Ford Motor Company",
+          "license": "Copyright; independent factual reference only",
+          "changes": "Independently written capability facts; no copied instructions, tables, APIs, masks or executable implementation"
+        }
+      ],
+      "rights": {
+        "redistribution": "references-only",
+        "license": "independent-factual-reference"
+      },
+      "description": "The documented touchscreen can adjust decorative cabin lighting on equipped vehicles. A menu setting cannot establish that the lamps and their controller exist.",
+      "notes": [
+        "Factory documentation is evidence of a feature description, not hardware discovery or authorization to modify an APIM. No writable recipe is included."
+      ]
+    },
+    {
+      "id": "research.explorer.display-modes",
+      "title": "Factory display brightness and day/night presentation",
+      "kind": "capability",
+      "applicability": {
+        "manufacturers": [
+          "Ford"
+        ],
+        "models": [
+          "Explorer"
+        ],
+        "platforms": [],
+        "model_years": {
+          "from": 2017,
+          "to": 2017
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": [
+          "SYNC 3"
+        ]
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [],
+      "security": {
+        "classification": "read-only",
+        "operation": "unregistered-research-reference"
+      },
+      "recovery": {
+        "classification": "not-applicable",
+        "qualified": false,
+        "method": "Reference only; no mutation or restoration"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Independent factual reference to factory owner manual; APIM interface unqualified",
+        "evidence": [
+          "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2017-Explorer-Owner-Manual-version-3_om_EN-US_02_2017.pdf#page=471"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "ford-explorer-2017-manual",
+          "revision": "2017 third printing",
+          "locator": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2017-Explorer-Owner-Manual-version-3_om_EN-US_02_2017.pdf#page=471",
+          "attribution": "Ford Motor Company",
+          "license": "Copyright; independent factual reference only",
+          "changes": "Independently written capability facts; no copied instructions, tables, APIs, masks or executable implementation"
+        }
+      ],
+      "rights": {
+        "redistribution": "references-only",
+        "license": "independent-factual-reference"
+      },
+      "description": "The documented touchscreen provides brightness adjustment and light-dependent day/night presentation. This describes factory UI behavior, not a discovered APIM API or a writable configuration field.",
+      "notes": [
+        "Factory documentation is evidence of a feature description, not hardware discovery or authorization to modify an APIM. No writable recipe is included."
+      ]
+    },
+    {
+      "id": "research.lincoln.factory-tone-controls",
+      "title": "Factory tone controls are distinct from a programmable equalizer",
+      "kind": "capability",
+      "applicability": {
+        "manufacturers": [
+          "Lincoln"
+        ],
+        "models": [
+          "MKZ"
+        ],
+        "platforms": [],
+        "model_years": {
+          "from": 2019,
+          "to": 2019
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": [
+          "SYNC 3"
+        ]
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [],
+      "security": {
+        "classification": "read-only",
+        "operation": "unregistered-research-reference"
+      },
+      "recovery": {
+        "classification": "not-applicable",
+        "qualified": false,
+        "method": "Reference only; no mutation or restoration"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Independent factual reference to factory owner manual; APIM interface unqualified",
+        "evidence": [
+          "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2019-Lincoln-MKZ-Owners-Manual-version-2_om_EN-US_01_2019.pdf#page=471"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "lincoln-mkz-2019-manual",
+          "revision": "2019 second printing",
+          "locator": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2019-Lincoln-MKZ-Owners-Manual-version-2_om_EN-US_01_2019.pdf#page=471",
+          "attribution": "Ford Motor Company",
+          "license": "Copyright; independent factual reference only",
+          "changes": "Independently written capability facts; no copied instructions, tables, APIs, masks or executable implementation"
+        }
+      ],
+      "rights": {
+        "redistribution": "references-only",
+        "license": "independent-factual-reference"
+      },
+      "description": "The sound menu documents broad bass, midrange and treble adjustments. Their presence does not prove independent arbitrary frequency bands, channel filters or a custom DSP processing API.",
+      "notes": [
+        "Factory documentation is evidence of a feature description, not hardware discovery or authorization to modify an APIM. No writable recipe is included."
+      ]
+    },
+    {
+      "id": "research.lincoln.speed-volume",
+      "title": "Factory speed-dependent audio volume is equipment-specific",
+      "kind": "capability",
+      "applicability": {
+        "manufacturers": [
+          "Lincoln"
+        ],
+        "models": [
+          "MKZ"
+        ],
+        "platforms": [],
+        "model_years": {
+          "from": 2019,
+          "to": 2019
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": [
+          "SYNC 3"
+        ]
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [],
+      "security": {
+        "classification": "read-only",
+        "operation": "unregistered-research-reference"
+      },
+      "recovery": {
+        "classification": "not-applicable",
+        "qualified": false,
+        "method": "Reference only; no mutation or restoration"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Independent factual reference to factory owner manual; APIM interface unqualified",
+        "evidence": [
+          "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2019-Lincoln-MKZ-Owners-Manual-version-2_om_EN-US_01_2019.pdf#page=471"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "lincoln-mkz-2019-manual",
+          "revision": "2019 second printing",
+          "locator": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2019-Lincoln-MKZ-Owners-Manual-version-2_om_EN-US_01_2019.pdf#page=471",
+          "attribution": "Ford Motor Company",
+          "license": "Copyright; independent factual reference only",
+          "changes": "Independently written capability facts; no copied instructions, tables, APIs, masks or executable implementation"
+        }
+      ],
+      "rights": {
+        "redistribution": "references-only",
+        "license": "independent-factual-reference"
+      },
+      "description": "The documented sound menu includes a volume response to driving speed. SyncScan must preserve telephone, navigation and warning audio priority while investigating the actual signal path.",
+      "notes": [
+        "Factory documentation is evidence of a feature description, not hardware discovery or authorization to modify an APIM. No writable recipe is included."
+      ]
+    },
+    {
+      "id": "research.apim.interface-variant-evidence",
+      "title": "Factory settings differ by vehicle equipment and interface version",
+      "kind": "capability",
+      "applicability": {
+        "manufacturers": [
+          "Ford"
+        ],
+        "models": [
+          "Explorer"
+        ],
+        "platforms": [],
+        "model_years": {
+          "from": 2017,
+          "to": 2017
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": [
+          "SYNC 3"
+        ]
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [],
+      "security": {
+        "classification": "read-only",
+        "operation": "unregistered-research-reference"
+      },
+      "recovery": {
+        "classification": "not-applicable",
+        "qualified": false,
+        "method": "Reference only; no mutation or restoration"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Independent factual reference to factory owner manual; APIM interface unqualified",
+        "evidence": [
+          "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2017-Explorer-Owner-Manual-version-3_om_EN-US_02_2017.pdf#page=470"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "ford-explorer-2017-manual",
+          "revision": "2017 third printing",
+          "locator": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2017-Explorer-Owner-Manual-version-3_om_EN-US_02_2017.pdf#page=470",
+          "attribution": "Ford Motor Company",
+          "license": "Copyright; independent factual reference only",
+          "changes": "Independently written capability facts; no copied instructions, tables, APIs, masks or executable implementation"
+        }
+      ],
+      "rights": {
+        "redistribution": "references-only",
+        "license": "independent-factual-reference"
+      },
+      "description": "The manual explicitly makes settings conditional on installed equipment. A capability catalog must represent missing or uncertain controls instead of enabling them from another vehicle definition.",
+      "notes": [
+        "Factory documentation is evidence of a feature description, not hardware discovery or authorization to modify an APIM. No writable recipe is included."
+      ]
     }
   ]
 }

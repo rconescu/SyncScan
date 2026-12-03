@@ -141,7 +141,12 @@
       "bulk_ingestion_authorized": false,
       "revision": "de9a3142ade0280101e6137307f3eba7f03ef28b",
       "content_sha256": "00b853ed70b1ce2974bb6f3e94c6f51bb6d33f7a8fa58efb6673cc0da1a843e9",
-      "review": "License verified from repository LICENSE. Keep attribution/share-alike notices. OBDb requests product-launch contact; release review required before shipping. No email sent."
+      "review": "Reviewed selected scalar read metadata under CC-BY-SA-4.0; no hardware/firmware qualification. OBDb requests product-launch contact; release review required before shipping. No email sent.",
+      "license_sha256": "8cb7fbf0c30ba8728f4d6d276238b43554f41f8b435e23141a54f58560f5844c",
+      "vehicle": {
+        "manufacturer": "Ford",
+        "model": "F-150"
+      }
     },
     {
       "id": "obdb-ford-explorer",
@@ -153,7 +158,12 @@
       "bulk_ingestion_authorized": false,
       "revision": "bdd4b81b2990d938ff89c851472d2fa1b1fc709b",
       "content_sha256": "6c47c9fd962573c5444c95a1ff36682cf0063ae0f70e1d9675be187946a7b91d",
-      "review": "License verified from repository LICENSE. Keep attribution/share-alike notices. OBDb requests product-launch contact; release review required before shipping. No email sent."
+      "review": "Reviewed selected scalar read metadata under CC-BY-SA-4.0; no hardware/firmware qualification. OBDb requests product-launch contact; release review required before shipping. No email sent.",
+      "license_sha256": "8cb7fbf0c30ba8728f4d6d276238b43554f41f8b435e23141a54f58560f5844c",
+      "vehicle": {
+        "manufacturer": "Ford",
+        "model": "Explorer"
+      }
     },
     {
       "id": "explorer-climate-primary",
@@ -174,6 +184,77 @@
       "attribution": "ExplorerForum contributors",
       "bulk_ingestion_authorized": false,
       "review": "Independently summarized facts only; no bulk data or bit tables copied."
+    },
+    {
+      "id": "obdb-lincoln-mkz",
+      "title": "Lincoln-MKZ signal definitions",
+      "url": "https://github.com/OBDb/Lincoln-MKZ",
+      "license": "CC-BY-SA-4.0",
+      "status": "selected-licensed-adaptations",
+      "attribution": "OBDb contributors",
+      "bulk_ingestion_authorized": false,
+      "revision": "ec91139c36dce36c8f5baa58fb6fd3f5331d8038",
+      "content_sha256": "86d83d4d911e34aaf82ee7d82a40997fa6a9ffdec67b7e4de39381191e9dc098",
+      "license_sha256": "8cb7fbf0c30ba8728f4d6d276238b43554f41f8b435e23141a54f58560f5844c",
+      "vehicle": {
+        "manufacturer": "Lincoln",
+        "model": "MKZ"
+      },
+      "review": "Reviewed selected scalar read metadata under CC-BY-SA-4.0; no hardware/firmware qualification. OBDb requests product-launch contact; release review required before shipping. No email sent."
+    },
+    {
+      "id": "obdb-lincoln-navigator",
+      "title": "Lincoln-Navigator signal definitions",
+      "url": "https://github.com/OBDb/Lincoln-Navigator",
+      "license": "CC-BY-SA-4.0",
+      "status": "selected-licensed-adaptations",
+      "attribution": "OBDb contributors",
+      "bulk_ingestion_authorized": false,
+      "revision": "01d4f950abf59c1f1d4e1a8f8f217c329cc9339d",
+      "content_sha256": "b401e320197fde76b6b9fb609424a6a81e75e406ca5d17c5f82c24df952180a1",
+      "license_sha256": "8cb7fbf0c30ba8728f4d6d276238b43554f41f8b435e23141a54f58560f5844c",
+      "vehicle": {
+        "manufacturer": "Lincoln",
+        "model": "Navigator"
+      },
+      "review": "Reviewed selected scalar read metadata under CC-BY-SA-4.0; no hardware/firmware qualification. OBDb requests product-launch contact; release review required before shipping. No email sent."
+    },
+    {
+      "id": "obdb-ford-focus",
+      "title": "Ford-Focus signal definitions",
+      "url": "https://github.com/OBDb/Ford-Focus",
+      "license": "CC-BY-SA-4.0",
+      "status": "selected-licensed-adaptations",
+      "attribution": "OBDb contributors",
+      "bulk_ingestion_authorized": false,
+      "revision": "35b5981c0f69244ab71edde01f2e1ac540a75412",
+      "content_sha256": "1c23e9f1d19af0a98e0cd389dd38c6476f4159b63cd683b57d4ef9e972088a52",
+      "license_sha256": "8cb7fbf0c30ba8728f4d6d276238b43554f41f8b435e23141a54f58560f5844c",
+      "vehicle": {
+        "manufacturer": "Ford",
+        "model": "Focus"
+      },
+      "review": "Reviewed selected scalar read metadata under CC-BY-SA-4.0; no hardware/firmware qualification. OBDb requests product-launch contact; release review required before shipping. No email sent."
+    },
+    {
+      "id": "ford-explorer-2017-manual",
+      "title": "Ford Explorer 2017 Manual",
+      "url": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2017-Explorer-Owner-Manual-version-3_om_EN-US_02_2017.pdf",
+      "license": "Ford Motor Company copyright; no redistribution grant",
+      "status": "references-only",
+      "attribution": "Ford Motor Company",
+      "bulk_ingestion_authorized": false,
+      "review": "Original manual not redistributed. Independent factual reference notes only; no firmware, procedure table or bitmask copied."
+    },
+    {
+      "id": "lincoln-mkz-2019-manual",
+      "title": "Lincoln Mkz 2019 Manual",
+      "url": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2019-Lincoln-MKZ-Owners-Manual-version-2_om_EN-US_01_2019.pdf",
+      "license": "Ford Motor Company copyright; no redistribution grant",
+      "status": "references-only",
+      "attribution": "Ford Motor Company",
+      "bulk_ingestion_authorized": false,
+      "review": "Original manual not redistributed. Independent factual reference notes only; no firmware, procedure table or bitmask copied."
     }
   ]
 }
