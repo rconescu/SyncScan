@@ -138,3 +138,11 @@ Browser tests exercise all six menus, shared audio/history and isolated storage/
 recovery, Drive dashboard and Reverse factory-priority handoff. The standard
 check also runs the accelerated 12-hour native resource probe. Qualification
 receipts distinguish host simulation from every unavailable physical adapter.
+
+## Release 0.5.0 qualification
+
+Source-bound receipts record289 Python tests,9 CTest suites,9 ASan/UBSan suites,
+20 browser checks and8 Swift tests. New coverage includes exact download/resume/
+cache failure paths, official interrogator privacy, Twin/COW invariants,14 APIM-only
+checks,25 SFKB checks,12 direct backend security checks and archival-to-Twin restart
+recovery without the USB. No real vehicle transport or downloaded package executes.

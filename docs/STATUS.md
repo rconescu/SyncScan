@@ -87,3 +87,9 @@ archival, Twin planning and durable development handoff. The FMods notification
 path still requires first physical validation. Explorer discovery is independent;
 F-150 qualification never qualifies Explorer hardware. No installation/update,
 advanced audio, vehicle configuration or physical recovery is yet enabled.
+
+Final source-bound host checks passed289 Python tests,9 CTest and9 sanitizer
+suites,20 browser checks and8 Swift tests. Installed bundle component, lifecycle,
+stock/homebrew Twin, knowledge and compact-database checks passed. Native visual
+validation passed; final rebuild adds archival-to-Twin restart recovery without
+changing the UI. Manager returns to Home after qualification.

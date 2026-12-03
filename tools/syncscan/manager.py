@@ -464,7 +464,26 @@ class Manager:
             self.store.set_setting("review-notified-" + identity, True)
         return {"state": "needs-review", "reason": reason, "archive": str(destination), "original_protected": True, "duplicate": duplicate}
 
+    def recover_twin_plans(self):
+        # Called by the serialized refresh/startup path, even without the USB.
+        # A completed archive survives a crash before environment construction.
+        seen=set()
+        for row in self.store.rows('imports'):
+            profile=row['profile']
+            if not profile or profile in seen:continue
+            seen.add(profile)
+            summary=json.loads(row['report'])
+            try:
+                twins=self.twins()
+                try:manifest=twins.load(profile,'stock')
+                finally:twins.cache.close()
+                if manifest is None or manifest.get('source_id')!=summary['id']:
+                    self.digital_twin_build(profile)
+            except (OSError,ValueError,KeyError) as error:
+                self.recovery_issue='APIM replication requires review: '+str(error)
+
     def auto_import(self):
+        self.recover_twin_plans()
         result = []
         for disk in self.disks.list():
             for volume in disk.get("volumes", []):

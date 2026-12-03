@@ -264,6 +264,23 @@ class ManagerCollectionTests(unittest.TestCase):
         self.assertEqual(context["system"]["os"], "QNX")
         self.assertFalse(context["live_execution"])
 
+    def test_restart_recovers_twin_after_verified_archive_without_usb(self):
+        run=self.copy_run();profile=self.associate_fixture(run)
+        with patch.object(self.manager,'digital_twin_build',side_effect=OSError('interrupted after archive')):
+            imported=self.manager.import_run(run)
+        self.disks.ejected=True
+        restarted=Manager(self.base/'support',self.base/'repo',disks=self.disks)
+        restarted.auto_import()
+        twins=restarted.twins()
+        try:
+            manifest=twins.load(profile,'stock')
+            self.assertEqual(manifest['source_id'],imported['id'])
+            self.assertFalse(manifest['deployment_ready'])
+            self.assertTrue(run.is_dir())
+            restarted.auto_import()
+            self.assertEqual(manifest['replication_id'],twins.load(profile,'stock')['replication_id'])
+        finally:twins.cache.close()
+
     def test_interrupted_import_is_recoverable_and_original_survives(self):
         run = self.copy_run()
         with patch("syncscan.manager.discovery.ingest", side_effect=OSError("interrupted archive")):

@@ -9,8 +9,8 @@
         "manager"
       ],
       "exit_code": 0,
-      "stderr": "Building for debugging...\n[Computing dependencies]\n[Pre-planning 100\u2009/\u2009153]\n[Planning deferred tasks]\n[1\u2009/\u200915]\n[1\u2009/\u200914] ManagerShared\n[4\u2009/\u200913] SyncScanAgent-product\n[11\u2009/\u200916] SyncScanSimulator-product\n[13\u2009/\u200919] ManagerSharedTests-product\n[15\u2009/\u200919] ManagerSharedTests-product\n[18\u2009/\u200921] SyncScanAgent-product\n[19\u2009/\u200922] SyncScanSimulator-product\n[21\u2009/\u200922] SyncScanSimulator-product\nBuild complete! (11.54 sec)\n",
-      "stdout": "Test Suite 'All tests' started at 2026-12-03 10:38:11.579.\nTest Suite 'ManagerSharedTests.xctest' started at 2026-12-03 10:38:11.583.\nTest Suite 'DiagnosticLogTests' started at 2026-12-03 10:38:11.583.\nTest Case '-[ManagerSharedTests.DiagnosticLogTests testBoundedNativeProcessOutputAndRotation]' started.\nTest Case '-[ManagerSharedTests.DiagnosticLogTests testBoundedNativeProcessOutputAndRotation]' passed (1.037 seconds).\nTest Case '-[ManagerSharedTests.DiagnosticLogTests testSymlinkedLogNeverOverwritesTarget]' started.\nTest Case '-[ManagerSharedTests.DiagnosticLogTests testSymlinkedLogNeverOverwritesTarget]' passed (0.001 seconds).\nTest Suite 'DiagnosticLogTests' passed at 2026-12-03 10:38:12.623.\n\t Executed 2 tests, with 0 failures (0 unexpected) in 1.038 (1.040) seconds\nTest Suite 'RuntimeTests' started at 2026-12-03 10:38:12.623.\nTest Case '-[ManagerSharedTests.RuntimeTests testBackgroundAndForegroundUseSameApplicationSupport]' started.\nTest Case '-[ManagerSharedTests.RuntimeTests testBackgroundAndForegroundUseSameApplicationSupport]' passed (0.002 seconds).\nTest Case '-[ManagerSharedTests.RuntimeTests testBoundedJSONResponseShape]' started.\nTest Case '-[ManagerSharedTests.RuntimeTests testBoundedJSONResponseShape]' passed (0.001 seconds).\nTest Case '-[ManagerSharedTests.RuntimeTests testBundledIntegrityDetectsCorruptionAndTraversal]' started.\nTest Case '-[ManagerSharedTests.RuntimeTests testBundledIntegrityDetectsCorruptionAndTraversal]' passed (0.004 seconds).\nTest Suite 'RuntimeTests' passed at 2026-12-03 10:38:12.630.\n\t Executed 3 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds\nTest Suite 'SimulatorCoordinatorTests' started at 2026-12-03 10:38:12.630.\nTest Case '-[ManagerSharedTests.SimulatorCoordinatorTests testOnlyOwnedLoopbackOriginCanNavigateOrConfirm]' started.\nTest Case '-[ManagerSharedTests.SimulatorCoordinatorTests testOnlyOwnedLoopbackOriginCanNavigateOrConfirm]' passed (0.000 seconds).\nTest Case '-[ManagerSharedTests.SimulatorCoordinatorTests testRestartDoesNotTrustPreviousSessionPort]' started.\nTest Case '-[ManagerSharedTests.SimulatorCoordinatorTests testRestartDoesNotTrustPreviousSessionPort]' passed (0.000 seconds).\nTest Suite 'SimulatorCoordinatorTests' passed at 2026-12-03 10:38:12.630.\n\t Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds\nTest Suite 'VolumeMonitorTests' started at 2026-12-03 10:38:12.630.\nTest Case '-[ManagerSharedTests.VolumeMonitorTests testDisposableImageInsertionAndRemovalEvents]' started.\nTest Case '-[ManagerSharedTests.VolumeMonitorTests testDisposableImageInsertionAndRemovalEvents]' passed (13.789 seconds).\nTest Suite 'VolumeMonitorTests' passed at 2026-12-03 10:38:26.420.\n\t Executed 1 test, with 0 failures (0 unexpected) in 13.789 (13.789) seconds\nTest Suite 'ManagerSharedTests.xctest' passed at 2026-12-03 10:38:26.420.\n\t Executed 8 tests, with 0 failures (0 unexpected) in 14.834 (14.836) seconds\nTest Suite 'All tests' passed at 2026-12-03 10:38:26.420.\n\t Executed 8 tests, with 0 failures (0 unexpected) in 14.834 (14.841) seconds\n\u25c7 Test run started.\n\u21b3 Testing Library Version: 2403\n\u21b3 Target Platform: arm64e-apple-macos14.0\n\u2714 Test run with 0 tests in 0 suites passed after 0.001 seconds.\n"
+      "stderr": "Building for debugging...\n[Computing dependencies]\n[2\u2009/\u200920]\n[3\u2009/\u200921] ManagerShared\n[5\u2009/\u200922] ManagerShared\nBuild complete! (4.69 sec)\n",
+      "stdout": "Test Suite 'All tests' started at 2026-12-03 10:45:20.165.\nTest Suite 'ManagerSharedTests.xctest' started at 2026-12-03 10:45:20.178.\nTest Suite 'DiagnosticLogTests' started at 2026-12-03 10:45:20.178.\nTest Case '-[ManagerSharedTests.DiagnosticLogTests testBoundedNativeProcessOutputAndRotation]' started.\nTest Case '-[ManagerSharedTests.DiagnosticLogTests testBoundedNativeProcessOutputAndRotation]' passed (1.592 seconds).\nTest Case '-[ManagerSharedTests.DiagnosticLogTests testSymlinkedLogNeverOverwritesTarget]' started.\nTest Case '-[ManagerSharedTests.DiagnosticLogTests testSymlinkedLogNeverOverwritesTarget]' passed (0.006 seconds).\nTest Suite 'DiagnosticLogTests' passed at 2026-12-03 10:45:21.777.\n\t Executed 2 tests, with 0 failures (0 unexpected) in 1.598 (1.599) seconds\nTest Suite 'RuntimeTests' started at 2026-12-03 10:45:21.777.\nTest Case '-[ManagerSharedTests.RuntimeTests testBackgroundAndForegroundUseSameApplicationSupport]' started.\nTest Case '-[ManagerSharedTests.RuntimeTests testBackgroundAndForegroundUseSameApplicationSupport]' passed (0.003 seconds).\nTest Case '-[ManagerSharedTests.RuntimeTests testBoundedJSONResponseShape]' started.\nTest Case '-[ManagerSharedTests.RuntimeTests testBoundedJSONResponseShape]' passed (0.001 seconds).\nTest Case '-[ManagerSharedTests.RuntimeTests testBundledIntegrityDetectsCorruptionAndTraversal]' started.\nTest Case '-[ManagerSharedTests.RuntimeTests testBundledIntegrityDetectsCorruptionAndTraversal]' passed (0.004 seconds).\nTest Suite 'RuntimeTests' passed at 2026-12-03 10:45:21.785.\n\t Executed 3 tests, with 0 failures (0 unexpected) in 0.008 (0.009) seconds\nTest Suite 'SimulatorCoordinatorTests' started at 2026-12-03 10:45:21.785.\nTest Case '-[ManagerSharedTests.SimulatorCoordinatorTests testOnlyOwnedLoopbackOriginCanNavigateOrConfirm]' started.\nTest Case '-[ManagerSharedTests.SimulatorCoordinatorTests testOnlyOwnedLoopbackOriginCanNavigateOrConfirm]' passed (0.001 seconds).\nTest Case '-[ManagerSharedTests.SimulatorCoordinatorTests testRestartDoesNotTrustPreviousSessionPort]' started.\nTest Case '-[ManagerSharedTests.SimulatorCoordinatorTests testRestartDoesNotTrustPreviousSessionPort]' passed (0.000 seconds).\nTest Suite 'SimulatorCoordinatorTests' passed at 2026-12-03 10:45:21.787.\n\t Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds\nTest Suite 'VolumeMonitorTests' started at 2026-12-03 10:45:21.787.\nTest Case '-[ManagerSharedTests.VolumeMonitorTests testDisposableImageInsertionAndRemovalEvents]' started.\nTest Case '-[ManagerSharedTests.VolumeMonitorTests testDisposableImageInsertionAndRemovalEvents]' passed (13.694 seconds).\nTest Suite 'VolumeMonitorTests' passed at 2026-12-03 10:45:35.481.\n\t Executed 1 test, with 0 failures (0 unexpected) in 13.694 (13.695) seconds\nTest Suite 'ManagerSharedTests.xctest' passed at 2026-12-03 10:45:35.482.\n\t Executed 8 tests, with 0 failures (0 unexpected) in 15.301 (15.304) seconds\nTest Suite 'All tests' passed at 2026-12-03 10:45:35.482.\n\t Executed 8 tests, with 0 failures (0 unexpected) in 15.301 (15.317) seconds\n\u25c7 Test run started.\n\u21b3 Testing Library Version: 2403\n\u21b3 Target Platform: arm64e-apple-macos14.0\n\u2714 Test run with 0 tests in 0 suites passed after 0.001 seconds.\n"
     },
     {
       "command": [
@@ -21,8 +21,8 @@
         "--install"
       ],
       "exit_code": 0,
-      "stderr": "<repository>/dist/.manager-build-q7xb2jqd/SyncScan Manager.app/Contents/Library/LoginItems/SyncScan Import Agent.app: replacing existing signature\n<repository>/dist/.manager-build-q7xb2jqd/SyncScan Manager.app: replacing existing signature\n<repository>/dist/.manager-build-t9u1homx/SYNC 3 Simulator.app: replacing existing signature\n",
-      "stdout": "Building for production...\n[Pre-planning 1\u2009/\u200965]\n[Planning deferred tasks]\n[2\u2009/\u20099]\n[3\u2009/\u200910] ManagerShared\n[5\u2009/\u200911] ManagerShared\n[10\u2009/\u200913] SyncScanManager-product\n[11\u2009/\u200914] SyncScanManager-product\n[13\u2009/\u200914] SyncScanManager-product\n[14\u2009/\u200914] SyncScanManager-product\nBuild complete! (24.82 sec)\nBuilding for production...\n[Planning deferred tasks]\n[1\u2009/\u20094]\n[2\u2009/\u20095] SyncScanAgent-product\n[3\u2009/\u20096] SyncScanAgent-product\n[5\u2009/\u20096] SyncScanAgent-product\n[6\u2009/\u20096] SyncScanAgent-product\nBuild complete! (4.50 sec)\nBuilding for production...\n[Constructing description]\n[Planning deferred tasks]\n[1\u2009/\u20094]\n[2\u2009/\u20095] SyncScanSimulator-product\n[3\u2009/\u20096] SyncScanSimulator-product\n[5\u2009/\u20096] SyncScanSimulator-product\n[6\u2009/\u20096] SyncScanSimulator-product\nBuild complete! (6.69 sec)\nInstalled: /Applications/SyncScan Manager.app\n<repository>/dist/SyncScan Manager.app\nInstalled: /Applications/SYNC 3 Simulator.app\n<repository>/dist/SYNC 3 Simulator.app\n"
+      "stderr": "<repository>/dist/.manager-build-z5xnku9t/SyncScan Manager.app/Contents/Library/LoginItems/SyncScan Import Agent.app: replacing existing signature\n<repository>/dist/.manager-build-z5xnku9t/SyncScan Manager.app: replacing existing signature\n<repository>/dist/.manager-build-t6_ykgw2/SYNC 3 Simulator.app: replacing existing signature\n",
+      "stdout": "Building for production...\n[2\u2009/\u20099]\n[3\u2009/\u200910] ManagerShared\n[5\u2009/\u200911] ManagerShared\nBuild complete! (5.65 sec)\nBuilding for production...\n[1\u2009/\u20095] ManagerShared\n[1\u2009/\u20094]\nBuild complete! (1.23 sec)\nBuilding for production...\n[1\u2009/\u20094]\nBuild complete! (1.98 sec)\nInstalled: /Applications/SyncScan Manager.app\n<repository>/dist/SyncScan Manager.app\nInstalled: /Applications/SYNC 3 Simulator.app\n<repository>/dist/SYNC 3 Simulator.app\n"
     },
     {
       "command": [
@@ -111,8 +111,8 @@
       "check": "native-bundle-storage-budget",
       "exit_code": 0,
       "measurement": {
-        "allocated_blocks_bytes_estimate": 68812800,
-        "apparent_installed_bytes": 65844756,
+        "allocated_blocks_bytes_estimate": 68816896,
+        "apparent_installed_bytes": 65849086,
         "ceiling_bytes": 536870912,
         "files": 1296,
         "hardware_validated": false,
@@ -125,8 +125,8 @@
       "check": "native-bundle-storage-budget",
       "exit_code": 0,
       "measurement": {
-        "allocated_blocks_bytes_estimate": 65380352,
-        "apparent_installed_bytes": 62422908,
+        "allocated_blocks_bytes_estimate": 65384448,
+        "apparent_installed_bytes": 62427238,
         "ceiling_bytes": 536870912,
         "files": 1292,
         "hardware_validated": false,
@@ -148,6 +148,21 @@
   "installed_simulator": "/Applications/SYNC 3 Simulator.app",
   "kind": "native-manager-host-qualification",
   "login_item_enabled_by_qualification": false,
+  "native_visual_qualification": {
+    "application_version": "0.5.0",
+    "checks": [
+      "native Knowledge Explorer count6/notes6/source17/qualified0 and Explorer search",
+      "native Twin creation with missingidentity/runtimefidelity explicit and deploymentfalse",
+      "native Twin sharedcache/providerreport",
+      "standalone APIM stock/homebrew startup and zeroexternalmodules/no vehiclevalues",
+      "isolated homebrew model install recorded completed in ChangeHistory",
+      "fullvehicle scope restarted and preserved originalfeatures"
+    ],
+    "owner_usb_formatted": false,
+    "performed": true,
+    "physical_hardware": false,
+    "scope": "Swift UI and web renderer unchanged in final archival-recovery-only rebuild; installed component/runtime checks repeated"
+  },
   "owner_usb_formatted": false,
   "result": "passed",
   "schema_version": 1,
@@ -241,7 +256,7 @@
     "tests/test_discovery_inventory.py": "cf9906e134e227f69240fbd90eb4e4ce3dda99d8b8112b4e685e1644fd2776a5",
     "tests/test_discovery_storage.py": "069c9f8f78268775a8810e713417de43a14f10cba6cfb2776f09017c04bfef8d",
     "tests/test_knowledge.py": "71b6a62c470040281e7bd4215e6a3b78f64d6d8c548a765e4dab0377d09f8c12",
-    "tests/test_manager.py": "056616726d82301815c3bbf9e0b6fff15e6c86f9deccbaed53dfb5680098b94a",
+    "tests/test_manager.py": "6a10a12ba8dce5bb117a2b332569362c71e02a59271762233d46bdec24cc164a",
     "tests/test_manager_assurance.py": "8501ed9ac420217d0a6072a5ee09a20cc4db4a29a827066e4d868f5cf0bc5d04",
     "tests/test_model.py": "89c7744a4084f6face996db154dee4aafbfbc03c2b2b3121d688d40f695d20aa",
     "tests/test_packages.py": "f6490d8de9aec8cb2519fc6af73655d5dbab44afef792c254b2555d77afd05b6",
@@ -275,7 +290,7 @@
     "tools/syncscan/emulation.py": "1c156b206ca9e61d7997fcb460fcf4daf3999f6166a265e08cacba9272ed6430",
     "tools/syncscan/integrity.py": "1ffa1226103ba5a77609266354398edd7e4d0ef6a20eba9e8a196a14d104bdf6",
     "tools/syncscan/knowledge.py": "ee027e1b75209c9dc913d2168a0d0e5d8691dcd592ed8e4355be7b3c9b1c7128",
-    "tools/syncscan/manager.py": "289396dec8b80b795e8e03f386d26d6af08cbaef4c12e40f63dd57b00a14f1b6",
+    "tools/syncscan/manager.py": "103414fa766e7aba3392c6757078142b50e67c26f2117410238ad9a29c200858",
     "tools/syncscan/manager_disks.py": "167f052224c8e97a336ef1bca04da3d45571082b366fa328f974e55786eafbdd",
     "tools/syncscan/manager_package.py": "bba3d0173c7bd6c882304cb6d32269364462be312b6245eeda2af1ae1d823a68",
     "tools/syncscan/manager_store.py": "eb630a5767f700b4e1374c09416a2af115a4597cb266365463521b0d036716b1",

@@ -2,14 +2,14 @@
   "schema_version": 1,
   "date": "2026-12-03",
   "timezone": "America/New_York",
-  "release": "0.4.0",
-  "phase": "storage/recovery/driving/radio host and native Mac qualification complete; first physical metadata pass pending",
+  "release": "0.5.0",
+  "phase": "0.5.0 source-bound host and native Mac qualification complete; physical discovery/licensed matching runtime pending",
   "production_ready": false,
   "hardware_validated": false,
   "full_forscan_parity": false,
   "canonical_workspace": "/Users/richardconescu/git/SyncScan",
   "branch": "codex/discovery-foundation",
-  "base_commit": "bce1f2c52fe4e63e6fd158566eee20dde36aba71",
+  "base_commit": "a4365b4c17fe90a9fc45842563198547f6d6ee1e",
   "source_evidence": "docs/verification.json",
   "source_revision_method": "SHA-256 input manifest; commit containing this checkpoint is the resumable source revision",
   "artifacts": {
@@ -24,34 +24,33 @@
     "headless_simulator": "build/syncscan_simulator"
   },
   "qualification": {
-    "result": "passed host, installed bundle and native Mac visual checks",
+    "result": "passed host, installed bundle lifecycle and native Mac visual checks",
     "host_receipt": "docs/verification.json",
     "manager_receipt": "docs/manager-verification.json",
     "hardware_validated": false,
     "target_binary_executed": false,
-    "remote_ci_executed": true,
-    "python_tests": 173,
-    "native_suites": 7,
-    "sanitizer_suites": 7,
-    "browser_checks": 18,
+    "remote_ci_executed": false,
+    "python_tests": 289,
+    "native_suites": 9,
+    "sanitizer_suites": 9,
+    "browser_checks": 20,
     "native_swift_tests": 8,
     "portable_application_executed": true,
     "qnx_binary_executed": false,
-    "remote_ci_source": "ef115183991f22c39071b37640f2c395816f1476",
-    "remote_ci_run": "https://github.com/rconescu/SyncScan/actions/runs/47128772016",
     "native_visual_040": "passed; Manager reports and audit-only Rescue plan; native simulator audio apply/cancel/Undo, Drive/Reverse and restart",
     "owner_usb_formatted": false,
     "vehicle_modified": false,
-    "remote_ci_result": "success; Ubuntu host/browser and macOS host/Swift"
+    "remote_ci_result": "Linux passed f19bf0b; macOS running; final source fix pending synchronization",
+    "native_visual_050": "passed Knowledge Explorer search/counts; Twin plan/fidelity/cache; APIM stock/homebrew startup and isolated install history; fullvehicle restored"
   },
   "feature_inventory": {
     "path": "data/parity.json",
-    "rows": 330,
+    "rows": 342,
     "states": {
       "not researched": 251,
-      "blocked": 8,
-      "implemented": 17,
-      "simulator validated": 50,
+      "blocked": 10,
+      "implemented": 24,
+      "simulator validated": 53,
       "supported with limitations": 1,
       "documented": 3
     },
@@ -134,7 +133,7 @@
     },
     {
       "id": "native-macos-manager",
-      "state": "0.4.0 installed; reports/audit Rescue planning and native UI qualified; physical USB/APIM path pending",
+      "state": "0.5.0 installed; native Twin/Knowledge/APIM-only workflow and final packaged worker qualification passed",
       "evidence": [
         "manager/",
         "tools/syncscan/manager.py",
@@ -218,6 +217,40 @@
         "tools/syncscan/model.py",
         "tests/test_assurance.py"
       ]
+    },
+    {
+      "id": "digital-twin-and-packages",
+      "state": "Host foundation qualified; genuine runtime/entitlements unavailable",
+      "evidence": [
+        "docs/DIGITAL-TWIN.md",
+        "tests/test_digital_twin.py",
+        "tests/test_packages.py"
+      ]
+    },
+    {
+      "id": "sfkb",
+      "state": "6 PID definitions+6 notes;0realconfigurationrecipes/qualifiedexecutors",
+      "evidence": [
+        "docs/SFKB.md",
+        "data/sfkb",
+        "tests/test_sfkb.py"
+      ]
+    },
+    {
+      "id": "immutable-security",
+      "state": "Backend imported/direct/prohibited-operation lockout qualified in host simulation",
+      "evidence": [
+        "core/src/security.c",
+        "tests/test_security_policy.py"
+      ]
+    },
+    {
+      "id": "apim-only",
+      "state": "14headlesschecks and native stock/homebrew contracts; noexternalECUs or actualFMods",
+      "evidence": [
+        "tests/test_apim_simulation.py",
+        "tools/syncscan/apim_simulation.py"
+      ]
     }
   ],
   "owner_actions": [
@@ -240,10 +273,11 @@
     "advanced_audio": "unavailable; no qualified control API",
     "driving_signals": "unqualified; no physical provider"
   },
-  "next_task": "First revised storage-aware metadata pass through Manager; analyze automatically imported partition/runtime facts before qualifying target storage reserve, cleanup, independent recovery, native transport or original MX. No physical modifications are enabled.",
+  "next_task": "First bounded reconstruction-inventory discovery through Manager with original OBDLink MX unplugged; automatic archive/import/Twin/handoff then exact ABI/runtime/entitlement review. No physical modifications enabled.",
   "remaining_independent_work": [
-    "Physical target adapters require discovery/licensed SDK and individually authorized procedures; no live mutation path may be added from names alone",
-    "Further definition/protocol breadth remains part of original FORScan parity roadmap; current campaign host foundation is qualified"
+    "Extend independently researched rights-cleared definitions with exact module/firmware applicability and reviewable evidence; no automated physical promotion",
+    "Provider access requires actual authorization; QNX execution needs lawful matching runtime/toolchain and measured hardware",
+    "Continue board/peripheral models and hardware-in-loop procedures after measured APIM facts; application-level fixtures are separate"
   ],
   "resume_instructions": [
     "Read AGENTS.md, docs/STATUS.md, docs/SAFETY.md and this checkpoint.",
@@ -279,12 +313,14 @@
       "9337462",
       "e76168d",
       "aa2de8c",
-      "ef11518"
+      "ef11518",
+      "a4365b4",
+      "f19bf0b"
     ],
     "verification_method": "Compare git ls-remote branch ref to local HEAD after each push; latest tracked branch HEAD identifies final source",
     "main_strategy": "Normal reviewed PR/merge after current-main comparison and passing CI; no force-push or history replacement",
-    "latest_implementation": "ef115183991f22c39071b37640f2c395816f1476",
-    "source_ci": "https://github.com/rconescu/SyncScan/actions/runs/47128772016"
+    "latest_implementation": "f19bf0be599cdb152d0d4708b7b6ece1be4eb0c7",
+    "source_ci": "https://github.com/rconescu/SyncScan/actions/runs/47141914996"
   },
   "source_architecture": "docs/ARCHITECTURE.md",
   "installed_simulator": "/Applications/SYNC 3 Simulator.app",
@@ -299,30 +335,57 @@
   "resource_budget": {
     "host_receipt": "docs/verification.json",
     "native_bundle_receipt": "docs/manager-verification.json",
-    "native_state_bytes": 5824,
-    "native_dynamic_runtime_bytes": 88672,
+    "native_state_bytes": 5832,
+    "native_dynamic_runtime_bytes": 89312,
     "mac_app_bundles": [
       {
-        "allocated_blocks_bytes_estimate": 67694592,
-        "apparent_installed_bytes": 64772023,
+        "allocated_blocks_bytes_estimate": 68816896,
+        "apparent_installed_bytes": 65849086,
         "ceiling_bytes": 536870912,
-        "files": 1276,
+        "files": 1296,
         "hardware_validated": false,
         "physical_qnx_footprint": "unavailable; native runtime/graphics and target ABI unqualified",
         "product": "SyncScan Manager.app",
-        "release": "0.4.0"
+        "release": "0.5.0"
       },
       {
-        "allocated_blocks_bytes_estimate": 64974848,
-        "apparent_installed_bytes": 62057935,
+        "allocated_blocks_bytes_estimate": 65384448,
+        "apparent_installed_bytes": 62427238,
         "ceiling_bytes": 536870912,
-        "files": 1272,
+        "files": 1292,
         "hardware_validated": false,
         "physical_qnx_footprint": "unavailable; native runtime/graphics and target ABI unqualified",
         "product": "SYNC 3 Simulator.app",
-        "release": "0.4.0"
+        "release": "0.5.0"
       }
     ],
     "physical_qnx_footprint": "unknown; target installation unavailable"
+  },
+  "digital_twin": {
+    "architecture": "docs/DIGITAL-TWIN.md",
+    "research": "docs/DIGITAL-TWIN-RESEARCH.md",
+    "fidelity": "Host shared-code simulation only; no QNX/factory/FMods execution",
+    "package_cache_payload_bytes": 2075,
+    "proprietary_packages_acquired": 0,
+    "qemu_board_probe": "paused generic SabreLite,4 Cortex-A9; no guest CPU execution",
+    "real_qnx_runtime_executed": false,
+    "apim_only_python_tests": 14,
+    "current_model": "Logical partition map and bounded COW virtual-file model, not bootable QNX storage",
+    "interrupted_import_recovery": "Serialized startup refresh resumes Twin planning from verified archival data without USB"
+  },
+  "sfkb": {
+    "sources": 17,
+    "unique_normalized_definitions": 6,
+    "research_notes": 6,
+    "configuration_recipes": 0,
+    "conflicted": 0,
+    "simulator_validated_real_definitions": 0,
+    "hardware_qualified": 0,
+    "production_qualified": 0,
+    "research_sqlite_bytes": 57344,
+    "compact_sqlite_bytes": 32768,
+    "compact_definition_count": 0,
+    "schema": "data/sfkb/schema.json",
+    "source_registry": "data/sfkb/sources.json"
   }
 }
