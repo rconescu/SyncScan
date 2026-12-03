@@ -4,8 +4,9 @@ Release **0.7.0** implements an offline production architecture. The clean start
 baseline `2fefcdc` and implementation `3d3df2c`/`48327c9` independently matched
 origin. Existing commits, three-product architecture, discovery workflow, storage,
 recovery, Park/stationary and permanent security policies are preserved.
-Final corrected-source qualification is in progress; no physical vehicle capability
-is qualified and no vehicle was modified.
+Final corrected-source local host, sanitizer, browser, Swift, installed-component
+and ten-minute ARM qualification passed. No physical vehicle capability is
+qualified and no vehicle was modified.
 
 ## Production and Manager responsibilities
 
@@ -63,10 +64,10 @@ Exact APIs, limits and provenance are in [PROTOCOLS.md](PROTOCOLS.md),
 
 ## Genuine reference analysis and knowledge
 
-The existing exact3.4.20282 and3.4.21020 packages were reused without downloading,
-re-extracting or executing proprietary software. Static comparison found569 common
-ELF paths,399 byte-identical objects,513 unchanged observed import/export surfaces
-and unchanged dependency lists for all569 common paths. Other surfaces differ;
+The existing exact 3.4.20282 and3.4.21020 packages were reused without downloading,
+re-extracting or executing proprietary software. Static comparison found 569 common
+ELF paths, 399 byte-identical objects, 513 unchanged observed import/export surfaces
+and unchanged dependency lists for all 569 common paths. Other surfaces differ;
 ARM floating-point calling conventions and runtime/service compatibility remain
 unqualified. [binary-compatibility.json](binary-compatibility.json) is a sanitized,
 source-bound aggregate; detailed symbols remain private. Observed symbols do not
@@ -75,29 +76,48 @@ establish operational access.
 SFKB now has **297 normalized definitions**:294 read-only PID records and3
 manufacturer service-availability references. Separately:18 research notes,
 23 sources, zero real configuration write recipes, conflicts or hardware-qualified
-records. Research SQLite is708,608 bytes; compact qualified-only SQLite remains
+records. Research SQLite is 708,608 bytes; compact qualified-only SQLite remains
 32,768 bytes/zero definitions. Rights and qualification gates remain enforced.
 Simulator telemetry carries only a knowledge summary; full research loads on demand.
 
 ## Resource and qualification evidence
 
-An initial actual ARM/Linux run completed600.007 seconds,41,024 production ticks,
-410 six-menu cycles and zero errors. CPU was36.763 seconds; sampled application
-RSS126,976→135,168 bytes; descriptors3→3. The final run additionally measures
-threads/children/diagnostic exchange rate and tests watchdog cleanup and corrupt/
-wrong-vehicle package rejection. These conservative reference thresholds do not
-assert physical APIM limits. Real protocol/MX/runtime/package C suites execute
-under the guest's network-syscall guard with its default route/DNS removed.
+The final actual ARM/Linux run completed **600.002 seconds**, 41,793 production
+ticks, 417 six-menu cycles and zero errors. CPU was 36.215 seconds; sampled
+application RSS 139,264→143,360 bytes; descriptors 3→3, threads 1→1, children 0→0.
+The workload completed 168,840 virtual diagnostic exchanges (281.4/s). The static
+ARM executable is 86,336 bytes. These reference measurements are not physical
+APIM limits. Four protocol/MX/runtime/package C suites executed under the guest's
+network-syscall guard with default route/DNS removed; ten offline startups,
+corrupt/wrong-vehicle package rejection and timed-out-child kill/reaping passed.
+Application and knowledge-only update verification, interrupted update/recovery,
+ENOSPC refusal, USB hotplug, snapshot restoration and shutdown also passed.
+Total pipeline 659.175s; sampled QEMU peak 338,640,896 bytes; retained run 84,917,430
+bytes. [native-verification.json](native-verification.json) binds exact sources.
 
-Cache maintenance verified and shared398 duplicate retained ELF objects, reducing
-unique apparent data by131,448,939 bytes. Archives, images, references, VM runs and
-private vehicle data were preserved; the8GiB quota was not increased. Allocation
+A separate **Mac host** measurement performed 10,000 indexed research SQLite
+lookups plus JSON decoding: mean 21.511 microseconds, p95 43.458 microseconds.
+The ARM decoder microbenchmark is distinct from SQLite or physical database
+qualification. Warm host caches and one run limit these measurements.
+
+Cache maintenance verified and shared 398 duplicate retained ELF objects, reducing
+unique apparent data by 131,448,939 bytes. Archives, images, references, VM runs and
+private vehicle data were preserved; the 8 GiB quota was not increased. The final
+unique apparent package-cache usage is 7,253,936,605 bytes; retained
+NativeLab runs total 1,022,250,533 bytes. Allocation
 figures are estimates and do not assert exclusive APFS physical block recovery.
 
-Source-bound receipts/checkpoint will record final host/sanitizer/browser/Swift,
-ARM and Linux/macOS CI results. The first complete host pass had436 Python tests,
-13 native suites,13 sanitizer suites,20 browser checks and11 Swift tests; further
-negative-path qualification tests are included in the final run.
+Final source-bound local results: **440 Python tests, 13 native suites, 13 sanitizer
+suites, 20 browser checks and 11 Swift tests** passed. Both installed 0.7 apps
+passed signature/component verification and restarted successfully. Native visual
+review was not repeated while the official Ford account handoff awaits the Owner;
+no fresh visual acceptance is claimed. Linux host/browser, macOS host/Swift and
+actual ARM guest CI all passed on source `f2518ee` in
+[run47190601637](https://github.com/rconescu/SyncScan/actions/runs/47190601637).
+
+Earlier 0.7 CI failed because tested guest files were missing from the initial
+commit. Commit `f2518ee` includes them; every source in the successful ten-minute
+ARM manifest matches that commit. No fixture success replaced the failed receipt.
 
 ## Remaining gates
 

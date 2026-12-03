@@ -175,10 +175,36 @@ No matching licensed QNX image/qcc exists. Neither a generic board nor a QNX 8
 quickstart establishes the older APIM ABI. See DIGITAL-TWIN-RESEARCH.md and
 DIGITAL-TWIN.md; no license acceptance or proprietary download occurred.
 
-The corrected release source also passed the actual ARM guest job on Linux CI,
+The historical 0.6 source also passed the actual ARM guest job on Linux CI,
 alongside Ubuntu host/browser and macOS host/Swift checks:
 [run47174347291](https://github.com/rconescu/SyncScan/actions/runs/47174347291).
-The latest sanitized local receipt is [native-verification.json](native-verification.json):
+That historical run measured:
 42.356s total,20.377s guest,11.892s child CPU,500,383,744-byte sampled QEMU peak
 RSS and79,981,966-byte retained run. Both immutable bases were reused. Guest
 shutdown and baseline restoration were verified; QNX/factory/FMods flags remain false.
+
+
+## Release 0.7 offline production qualification
+
+The current sanitized [native-verification.json](native-verification.json) binds
+the actual tested guest/core sources. The ten-minute ARM Linux workload passed
+600.002 seconds / 41,793 ticks, with zero errors, descriptors 3→3, threads 1→1 and
+children 0→0; sampled application peak 143,360 bytes. QEMU used one Cortex-A15
+TCG CPU and 256 MiB guest RAM; sampled host QEMU peak 338,640,896 bytes. These are
+reference measurements, not physical APIM budgets.
+
+The pipeline installs an authenticated SSPK070 application package using a
+separately provisioned reference trust key, then verifies a category-only knowledge
+update. It exercises USB hotplug, interruption, recovery, ENOSPC refusal, baseline
+restoration and shutdown. Offline execution removes the default route and DNS,
+disables the virtual NIC and enforces a Linux ARM syscall filter with a positive
+SIGSYS control. Four production C suites and ten application startups pass there.
+An intentional deadline verifies child-process-group termination and reaping.
+The guard is reference Linux instrumentation, not an APIM/QNX security claim.
+
+Source commit `f2518ee` includes the exact guest scripts and guard used for the
+successful local run; earlier 0.7 CI attempts failed because those files were
+not yet included. The corrected source passed actual ARM execution and Linux
+host/browser CI in [run47190601637](https://github.com/rconescu/SyncScan/actions/runs/47190601637).
+The same run passed macOS host/Swift checks. No QNX, proprietary factory
+software or actual FMods execution occurred. See STATUS.md for current gates.
