@@ -9,8 +9,8 @@
         "manager"
       ],
       "exit_code": 0,
-      "stderr": "Building for debugging...\n[Computing dependencies]\n[Using on-disk description]\n[2\u2009/\u200920]\n[3\u2009/\u200921] ManagerShared\n[5\u2009/\u200922] ManagerShared\nBuild complete! (3.94 sec)\n",
-      "stdout": "Test Suite 'All tests' started at 2026-12-03 15:07:31.755.\nTest Suite 'ManagerSharedTests.xctest' started at 2026-12-03 15:07:31.761.\nTest Suite 'DiagnosticLogTests' started at 2026-12-03 15:07:31.761.\nTest Case '-[ManagerSharedTests.DiagnosticLogTests testBoundedNativeProcessOutputAndRotation]' started.\nTest Case '-[ManagerSharedTests.DiagnosticLogTests testBoundedNativeProcessOutputAndRotation]' passed (1.006 seconds).\nTest Case '-[ManagerSharedTests.DiagnosticLogTests testSymlinkedLogNeverOverwritesTarget]' started.\nTest Case '-[ManagerSharedTests.DiagnosticLogTests testSymlinkedLogNeverOverwritesTarget]' passed (0.002 seconds).\nTest Suite 'DiagnosticLogTests' passed at 2026-12-03 15:07:32.769.\n\t Executed 2 tests, with 0 failures (0 unexpected) in 1.008 (1.009) seconds\nTest Suite 'ProviderMonitorTests' started at 2026-12-03 15:07:32.769.\nTest Case '-[ManagerSharedTests.ProviderMonitorTests testCreatesInboxAndObservesNestedDownloadCompletion]' started.\nTest Case '-[ManagerSharedTests.ProviderMonitorTests testCreatesInboxAndObservesNestedDownloadCompletion]' passed (0.424 seconds).\nTest Case '-[ManagerSharedTests.ProviderMonitorTests testEventBurstDebouncesAndStopCancelsPendingCallback]' started.\nTest Case '-[ManagerSharedTests.ProviderMonitorTests testEventBurstDebouncesAndStopCancelsPendingCallback]' passed (0.366 seconds).\nTest Case '-[ManagerSharedTests.ProviderMonitorTests testLinkedInboxIsRejected]' started.\nTest Case '-[ManagerSharedTests.ProviderMonitorTests testLinkedInboxIsRejected]' passed (0.003 seconds).\nTest Suite 'ProviderMonitorTests' passed at 2026-12-03 15:07:33.563.\n\t Executed 3 tests, with 0 failures (0 unexpected) in 0.793 (0.793) seconds\nTest Suite 'RuntimeTests' started at 2026-12-03 15:07:33.563.\nTest Case '-[ManagerSharedTests.RuntimeTests testBackgroundAndForegroundUseSameApplicationSupport]' started.\nTest Case '-[ManagerSharedTests.RuntimeTests testBackgroundAndForegroundUseSameApplicationSupport]' passed (0.005 seconds).\nTest Case '-[ManagerSharedTests.RuntimeTests testBoundedJSONResponseShape]' started.\nTest Case '-[ManagerSharedTests.RuntimeTests testBoundedJSONResponseShape]' passed (0.002 seconds).\nTest Case '-[ManagerSharedTests.RuntimeTests testBundledIntegrityDetectsCorruptionAndTraversal]' started.\nTest Case '-[ManagerSharedTests.RuntimeTests testBundledIntegrityDetectsCorruptionAndTraversal]' passed (0.003 seconds).\nTest Suite 'RuntimeTests' passed at 2026-12-03 15:07:33.573.\n\t Executed 3 tests, with 0 failures (0 unexpected) in 0.010 (0.010) seconds\nTest Suite 'SimulatorCoordinatorTests' started at 2026-12-03 15:07:33.573.\nTest Case '-[ManagerSharedTests.SimulatorCoordinatorTests testOnlyOwnedLoopbackOriginCanNavigateOrConfirm]' started.\nTest Case '-[ManagerSharedTests.SimulatorCoordinatorTests testOnlyOwnedLoopbackOriginCanNavigateOrConfirm]' passed (0.001 seconds).\nTest Case '-[ManagerSharedTests.SimulatorCoordinatorTests testRestartDoesNotTrustPreviousSessionPort]' started.\nTest Case '-[ManagerSharedTests.SimulatorCoordinatorTests testRestartDoesNotTrustPreviousSessionPort]' passed (0.000 seconds).\nTest Suite 'SimulatorCoordinatorTests' passed at 2026-12-03 15:07:33.575.\n\t Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds\nTest Suite 'VolumeMonitorTests' started at 2026-12-03 15:07:33.575.\nTest Case '-[ManagerSharedTests.VolumeMonitorTests testDisposableImageInsertionAndRemovalEvents]' started.\nTest Case '-[ManagerSharedTests.VolumeMonitorTests testDisposableImageInsertionAndRemovalEvents]' passed (12.279 seconds).\nTest Suite 'VolumeMonitorTests' passed at 2026-12-03 15:07:45.853.\n\t Executed 1 test, with 0 failures (0 unexpected) in 12.279 (12.279) seconds\nTest Suite 'ManagerSharedTests.xctest' passed at 2026-12-03 15:07:45.854.\n\t Executed 11 tests, with 0 failures (0 unexpected) in 14.090 (14.093) seconds\nTest Suite 'All tests' passed at 2026-12-03 15:07:45.854.\n\t Executed 11 tests, with 0 failures (0 unexpected) in 14.090 (14.099) seconds\n\u25c7 Test run started.\n\u21b3 Testing Library Version: 2403\n\u21b3 Target Platform: arm64e-apple-macos14.0\n\u2714 Test run with 0 tests in 0 suites passed after 0.001 seconds.\n"
+      "stderr": "Building for debugging...\n[Using on-disk description]\n[2\u2009/\u200920]\n[3\u2009/\u200921] ManagerShared\n[5\u2009/\u200922] ManagerShared\nBuild complete! (3.38 sec)\n",
+      "stdout": "Test Suite 'All tests' started at 2026-12-03 16:25:13.586.\nTest Suite 'ManagerSharedTests.xctest' started at 2026-12-03 16:25:13.590.\nTest Suite 'DiagnosticLogTests' started at 2026-12-03 16:25:13.591.\nTest Case '-[ManagerSharedTests.DiagnosticLogTests testBoundedNativeProcessOutputAndRotation]' started.\nTest Case '-[ManagerSharedTests.DiagnosticLogTests testBoundedNativeProcessOutputAndRotation]' passed (1.274 seconds).\nTest Case '-[ManagerSharedTests.DiagnosticLogTests testSymlinkedLogNeverOverwritesTarget]' started.\nTest Case '-[ManagerSharedTests.DiagnosticLogTests testSymlinkedLogNeverOverwritesTarget]' passed (0.005 seconds).\nTest Suite 'DiagnosticLogTests' passed at 2026-12-03 16:25:14.871.\n\t Executed 2 tests, with 0 failures (0 unexpected) in 1.279 (1.280) seconds\nTest Suite 'ProviderMonitorTests' started at 2026-12-03 16:25:14.871.\nTest Case '-[ManagerSharedTests.ProviderMonitorTests testCreatesInboxAndObservesNestedDownloadCompletion]' started.\nTest Case '-[ManagerSharedTests.ProviderMonitorTests testCreatesInboxAndObservesNestedDownloadCompletion]' passed (0.445 seconds).\nTest Case '-[ManagerSharedTests.ProviderMonitorTests testEventBurstDebouncesAndStopCancelsPendingCallback]' started.\nTest Case '-[ManagerSharedTests.ProviderMonitorTests testEventBurstDebouncesAndStopCancelsPendingCallback]' passed (0.359 seconds).\nTest Case '-[ManagerSharedTests.ProviderMonitorTests testLinkedInboxIsRejected]' started.\nTest Case '-[ManagerSharedTests.ProviderMonitorTests testLinkedInboxIsRejected]' passed (0.002 seconds).\nTest Suite 'ProviderMonitorTests' passed at 2026-12-03 16:25:15.679.\n\t Executed 3 tests, with 0 failures (0 unexpected) in 0.806 (0.808) seconds\nTest Suite 'RuntimeTests' started at 2026-12-03 16:25:15.679.\nTest Case '-[ManagerSharedTests.RuntimeTests testBackgroundAndForegroundUseSameApplicationSupport]' started.\nTest Case '-[ManagerSharedTests.RuntimeTests testBackgroundAndForegroundUseSameApplicationSupport]' passed (0.002 seconds).\nTest Case '-[ManagerSharedTests.RuntimeTests testBoundedJSONResponseShape]' started.\nTest Case '-[ManagerSharedTests.RuntimeTests testBoundedJSONResponseShape]' passed (0.001 seconds).\nTest Case '-[ManagerSharedTests.RuntimeTests testBundledIntegrityDetectsCorruptionAndTraversal]' started.\nTest Case '-[ManagerSharedTests.RuntimeTests testBundledIntegrityDetectsCorruptionAndTraversal]' passed (0.005 seconds).\nTest Suite 'RuntimeTests' passed at 2026-12-03 16:25:15.688.\n\t Executed 3 tests, with 0 failures (0 unexpected) in 0.008 (0.009) seconds\nTest Suite 'SimulatorCoordinatorTests' started at 2026-12-03 16:25:15.688.\nTest Case '-[ManagerSharedTests.SimulatorCoordinatorTests testOnlyOwnedLoopbackOriginCanNavigateOrConfirm]' started.\nTest Case '-[ManagerSharedTests.SimulatorCoordinatorTests testOnlyOwnedLoopbackOriginCanNavigateOrConfirm]' passed (0.000 seconds).\nTest Case '-[ManagerSharedTests.SimulatorCoordinatorTests testRestartDoesNotTrustPreviousSessionPort]' started.\nTest Case '-[ManagerSharedTests.SimulatorCoordinatorTests testRestartDoesNotTrustPreviousSessionPort]' passed (0.000 seconds).\nTest Suite 'SimulatorCoordinatorTests' passed at 2026-12-03 16:25:15.689.\n\t Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds\nTest Suite 'VolumeMonitorTests' started at 2026-12-03 16:25:15.689.\nTest Case '-[ManagerSharedTests.VolumeMonitorTests testDisposableImageInsertionAndRemovalEvents]' started.\nTest Case '-[ManagerSharedTests.VolumeMonitorTests testDisposableImageInsertionAndRemovalEvents]' passed (4.391 seconds).\nTest Suite 'VolumeMonitorTests' passed at 2026-12-03 16:25:20.080.\n\t Executed 1 test, with 0 failures (0 unexpected) in 4.391 (4.391) seconds\nTest Suite 'ManagerSharedTests.xctest' passed at 2026-12-03 16:25:20.080.\n\t Executed 11 tests, with 0 failures (0 unexpected) in 6.485 (6.490) seconds\nTest Suite 'All tests' passed at 2026-12-03 16:25:20.080.\n\t Executed 11 tests, with 0 failures (0 unexpected) in 6.485 (6.494) seconds\n\u25c7 Test run started.\n\u21b3 Testing Library Version: 2403\n\u21b3 Target Platform: arm64e-apple-macos14.0\n\u2714 Test run with 0 tests in 0 suites passed after 0.001 seconds.\n"
     },
     {
       "command": [
@@ -21,8 +21,8 @@
         "--install"
       ],
       "exit_code": 0,
-      "stderr": "<repository>/dist/.manager-build-0xtboscm/SyncScan Manager.app/Contents/Library/LoginItems/SyncScan Import Agent.app: replacing existing signature\n<repository>/dist/.manager-build-0xtboscm/SyncScan Manager.app: replacing existing signature\n<repository>/dist/.manager-build-j481eklm/SYNC 3 Simulator.app: replacing existing signature\n",
-      "stdout": "Building for production...\n[2\u2009/\u20099]\n[3\u2009/\u200910] ManagerShared\n[5\u2009/\u200911] ManagerShared\nBuild complete! (7.37 sec)\nBuilding for production...\n[Using on-disk description]\n[1\u2009/\u20094]\nBuild complete! (1.43 sec)\nBuilding for production...\n[1\u2009/\u20094]\nBuild complete! (0.89 sec)\nInstalled: /Applications/SyncScan Manager.app\n<repository>/dist/SyncScan Manager.app\nInstalled: /Applications/SYNC 3 Simulator.app\n<repository>/dist/SYNC 3 Simulator.app\n"
+      "stderr": "<repository>/dist/.manager-build-xw11e8f9/SyncScan Manager.app/Contents/Library/LoginItems/SyncScan Import Agent.app: replacing existing signature\n<repository>/dist/.manager-build-xw11e8f9/SyncScan Manager.app: replacing existing signature\n<repository>/dist/.manager-build-f4fimcez/SYNC 3 Simulator.app: replacing existing signature\n",
+      "stdout": "Building for production...\n[2\u2009/\u20099]\n[3\u2009/\u200910] ManagerShared\n[5\u2009/\u200911] ManagerShared\nBuild complete! (6.89 sec)\nBuilding for production...\n[1\u2009/\u20094]\nBuild complete! (0.94 sec)\nBuilding for production...\n[1\u2009/\u20094]\nBuild complete! (1.87 sec)\nInstalled: /Applications/SyncScan Manager.app\n<repository>/dist/SyncScan Manager.app\nInstalled: /Applications/SYNC 3 Simulator.app\n<repository>/dist/SYNC 3 Simulator.app\n"
     },
     {
       "command": [
@@ -54,12 +54,12 @@
     },
     {
       "check": "standalone-simulator-components",
-      "count": 1339,
+      "count": 1343,
       "exit_code": 0
     },
     {
       "check": "installed-component-sha256",
-      "count": 1339,
+      "count": 1343,
       "exit_code": 0
     },
     {
@@ -116,10 +116,10 @@
       "check": "native-bundle-storage-budget",
       "exit_code": 0,
       "measurement": {
-        "allocated_blocks_bytes_estimate": 72495104,
-        "apparent_installed_bytes": 69435180,
+        "allocated_blocks_bytes_estimate": 72531968,
+        "apparent_installed_bytes": 69474460,
         "ceiling_bytes": 536870912,
-        "files": 1338,
+        "files": 1342,
         "hardware_validated": false,
         "physical_qnx_footprint": "unavailable; native runtime/graphics and target ABI unqualified",
         "product": "SyncScan Manager.app",
@@ -130,10 +130,10 @@
       "check": "native-bundle-storage-budget",
       "exit_code": 0,
       "measurement": {
-        "allocated_blocks_bytes_estimate": 68165632,
-        "apparent_installed_bytes": 65114164,
+        "allocated_blocks_bytes_estimate": 68202496,
+        "apparent_installed_bytes": 65153444,
         "ceiling_bytes": 536870912,
-        "files": 1334,
+        "files": 1338,
         "hardware_validated": false,
         "physical_qnx_footprint": "unavailable; native runtime/graphics and target ABI unqualified",
         "product": "SYNC 3 Simulator.app",
@@ -218,11 +218,11 @@
     "data/sfkb/sources.json": "83fd3daf2f2792c3ca7871714fcda9b56359118734bdd7627229646ee1aa2634",
     "data/storage.json": "d4e09b9fbcadd47906a6e5c155a879742bc42dab7de16141da4daa1451c13a8e",
     "discovery/SyncMyMod/autoinstall.sh": "d2a3fd3d844215127ce69e8f20c49426bdd3258e39a1494333a9e5a46591a0e0",
-    "discovery/manager/SyncMyMod/autoinstall.sh": "673f790821cd3e6accfa26f93a8a89562614b61265968d76320875c50d74f6cc",
-    "discovery/manager/SyncMyMod/finish.sh": "53b354d9ed27648a3371ad507716576481fc21246e9624550d7090221f63a882",
-    "discovery/manager/collector.template.sh": "ce51d3406c0ad84c09674b824216b3d37a16e91dbd962fd676699dbeba91958d",
-    "discovery/manager/storage-preflight.sh": "7304d10400eb8164ac9f7f759dac98da6c025027466416b543f6ac556d73abf8",
-    "docs/USB-GUIDE.md": "e63038c3e8965b8890a01f6a6923310d56d0b29fe8f06b82267d64b99f5dc64c",
+    "discovery/manager/SyncMyMod/autoinstall.sh": "d278e6b13eba7ab972be30fbaf79cb087bfcbab86df922728d3ff6a04386b830",
+    "discovery/manager/SyncMyMod/finish.sh": "b469829281d69caf89e6e8d64f81306abc7749b79bc4305ef50e9a2cf81e9a73",
+    "discovery/manager/collector.template.sh": "338604c6dae63249b16b1f23fd30dde0cae098bc4c2b503b4469ca02e06398bc",
+    "discovery/manager/storage-preflight.sh": "2a6fcf71c45e42b0be1be116f9bd60de63f6c3cf856ff69d825157e576e856a0",
+    "docs/USB-GUIDE.md": "ea0515d78b51049dbd50d59df53d06ead33aea070c514973482e0d59cbe523b6",
     "emulation/guest/http.c": "be961b184bddb15b43c3ef827d149454a0b850603287cac7b43af4973e4f1071",
     "emulation/guest/init.sh": "de68cba964abac8bf24b02864a150b4eab1edca4df5f6aa4287978b18546c2f0",
     "emulation/guest/install.sh": "d3b99ccf32398ae533d9cdb683c2d8de2db861a2f26bf206983c0bc6a4ad25c4",
@@ -270,11 +270,12 @@
     "tests/test_dashboard.py": "9002c2d212f87d34dcf9e2cc62985669434171d9c9b2401b21b47f75857c320a",
     "tests/test_digital_twin.py": "d0279f3defacd26351deb9b738a06ee772874d6a02d84e26f07983368485f4e6",
     "tests/test_discovery.py": "76ab7954c83bfbb4ef490f6ae5ccea4467a3c44407382e4cc1affea3297dcd19",
-    "tests/test_discovery_inventory.py": "cf9906e134e227f69240fbd90eb4e4ce3dda99d8b8112b4e685e1644fd2776a5",
+    "tests/test_discovery_inventory.py": "dd5c6ec61cab2ccc60129106446916364f90fe81ba47188d86f394c5a0d0b2f8",
+    "tests/test_discovery_readiness.py": "12c8fc91f5cb4a4dbc390b3fd6609fdfda9bdf35b73686445a7a9b97bc83561e",
     "tests/test_discovery_storage.py": "069c9f8f78268775a8810e713417de43a14f10cba6cfb2776f09017c04bfef8d",
     "tests/test_factory_provider.py": "cadbd1ddf9c39d63aba86515308e7dfcd77eac45ca5bf08cb3bd71fc26b0b065",
     "tests/test_knowledge.py": "71b6a62c470040281e7bd4215e6a3b78f64d6d8c548a765e4dab0377d09f8c12",
-    "tests/test_manager.py": "6a10a12ba8dce5bb117a2b332569362c71e02a59271762233d46bdec24cc164a",
+    "tests/test_manager.py": "be147fa8757e1e1428137675c6e5ffb65702f44b8ae637117933c2ad5fc4034e",
     "tests/test_manager_assurance.py": "8501ed9ac420217d0a6072a5ee09a20cc4db4a29a827066e4d868f5cf0bc5d04",
     "tests/test_model.py": "89c7744a4084f6face996db154dee4aafbfbc03c2b2b3121d688d40f695d20aa",
     "tests/test_mx_serial.py": "dc30caa00b256ea12ab795de66dc9eec59d9ee18cb8b5adce61a2a0034a78615",
@@ -297,6 +298,7 @@
     "tools/generate_catalog.py": "73d1b67bd89974650aeef5b78025bdc11aebc2ada58a0517e0f405e5d0bf46e4",
     "tools/manager_worker.py": "17a4fa548aada229645f54fe50dbcdfd6be0c6a208d663276fa0dc30b8d1124b",
     "tools/qualify.py": "6ea802d979d0931131eef5027a7d8ad548ddf737f24824aa2330884ebc3a7b1b",
+    "tools/qualify_discovery.py": "b5ccc1d50f600c7eb431f6e393ed5366206fac5b78d8dfaaeded8899a6fc1b35",
     "tools/qualify_manager.py": "0abfd29839f6a5c150cd45ac1ac203c0d2f0160ef0adad547dc049e2a36ecfc6",
     "tools/qualify_native_lab.py": "0cf126e5f2ca8b22e137bbfc11516072f9ce6aca8acd1e48b574b783eecaf9bd",
     "tools/resource_budget.py": "fa99fda2fd469108c731ee37923a32b94c2f62f31ff9f56576949714530cd6c4",
@@ -313,16 +315,16 @@
     "tools/syncscan/compatibility_analysis.py": "374bb9d65e78fbe5aa3458f1dbe42715e4c14b103dcd3c7371f0c2fb0b4df2e9",
     "tools/syncscan/configuration_compiler.py": "808fe04b42cb8916cdff58efe525e7bc2c08f461fec413ebe881f5e4f386cf2d",
     "tools/syncscan/dashboard.py": "63e20dc6e05b5363747ea42b8fccbc668a86b84bf6ed5655de80184e02f2607b",
-    "tools/syncscan/digital_twin.py": "10e0cb7792584905c40f80572bcf8cb9b5dc8ccc09c2e54057f552b46d663819",
-    "tools/syncscan/discovery.py": "9f620e2b01df52685aa26cd5b1e8009af0c84749076a333015679c4692995f3c",
-    "tools/syncscan/discovery_v2.py": "e046f3fd7ceb313b9cec7b71e65d73d65dad961bc6d89d5cef0da8895a8b4b73",
+    "tools/syncscan/digital_twin.py": "cb411aec6913c3a78653fc8683aef1d0016a1b5e7f13bdc4f17c0df47aaf6a53",
+    "tools/syncscan/discovery.py": "568dc58cb7f7ca1fc026ce7baa03d930bd6e54ee8b05b6b9638aeb34399d3588",
+    "tools/syncscan/discovery_v2.py": "d0319038db99e8ccd0e6149bc3d035d0259fe3102b7d8207f9e89ffcf8e823c1",
     "tools/syncscan/emulation.py": "1c156b206ca9e61d7997fcb460fcf4daf3999f6166a265e08cacba9272ed6430",
     "tools/syncscan/factory_provider.py": "df839f9d98b2528260440c6dbdd4a14d55caf24d5f7f63b71059d32f33972b77",
-    "tools/syncscan/integrity.py": "1ffa1226103ba5a77609266354398edd7e4d0ef6a20eba9e8a196a14d104bdf6",
+    "tools/syncscan/integrity.py": "ca972dd30b2fa85f4db3a36c4b68585ee307f3a76484b296f0f511f03dc52ad1",
     "tools/syncscan/knowledge.py": "cc988b1619b4a86b40a981888e406b1191f6b9004a8f0f59f47d2746df77a8d8",
-    "tools/syncscan/manager.py": "a8d01733096345341ef92f0f16db2fc06252d3567add8b858516bd13d09b9b42",
+    "tools/syncscan/manager.py": "ff2a23c484cef16a434d0d5345bf33bfca949c27e28eaf9af3250fe142b8d8d3",
     "tools/syncscan/manager_disks.py": "167f052224c8e97a336ef1bca04da3d45571082b366fa328f974e55786eafbdd",
-    "tools/syncscan/manager_package.py": "bba3d0173c7bd6c882304cb6d32269364462be312b6245eeda2af1ae1d823a68",
+    "tools/syncscan/manager_package.py": "a11c5414c1b61a552de8517ff8278f6af0bc3757ac64061943fa9a346e11e205",
     "tools/syncscan/manager_store.py": "eb630a5767f700b4e1374c09416a2af115a4597cb266365463521b0d036716b1",
     "tools/syncscan/model.py": "ee222270e941bc4d1648045c20dfe196f67bfb71b442780f1c0457e3278a6108",
     "tools/syncscan/mx_serial.py": "1f1f3455c0041e86b89fb794701c59a58130ab348ef8c154461f83ae72014e1f",
@@ -331,6 +333,7 @@
     "tools/syncscan/offline_deployment.py": "7824db2be5e4b3b394647e42ad436afe7978c380e0b7bbd066ea8f315c97d549",
     "tools/syncscan/package.py": "2073c52b9b1f6cb0ce311c2e0fbb9185206d971e672b4a5fda65d06d7d0b70fd",
     "tools/syncscan/packages.py": "82ca270232d3df2a798ecec023e9853119f1572dc6b9888df2ede476eb4d934b",
+    "tools/syncscan/post_discovery.py": "2a049790ede4397eae3ea9d6ea10b51b77ac15aa809e182b94e14fccf6ac44c2",
     "tools/syncscan/qualification.py": "bd29c5bd603f30eaa6e7cd43dacc42a492c5a30464b9cb72f3c254478b66ad07",
     "tools/syncscan/recovery.py": "8f826e23d1a4bef937de572732bc3dd6b0ac047bbbba8ce15f3eafda92b3e172",
     "tools/syncscan/reference_packages.py": "84c6b0177050c3472659f8cd2f249233df2ddca2a62e21d468da6a65493df829",

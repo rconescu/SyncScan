@@ -8,6 +8,34 @@ Final corrected-source local host, sanitizer, browser, Swift, installed-componen
 and ten-minute ARM qualification passed. No physical vehicle capability is
 qualified and no vehicle was modified.
 
+## Final pre-discovery checkpoint
+
+SyncScan remains **0.7.0**. The production discovery package is **0.5.1**, pinned
+by source commit `591a1c2` and [discovery-verification.json](discovery-verification.json).
+No physical Owner USB was prepared or erased. Manager now bundles the corrected
+collector/importer and displays bounded abort instructions directly in its Ready
+screen. Open Manager > USB Preparation when ready to prepare the spare drive.
+
+The genuine reference inventories exposed missed application version fields and
+factory library paths. The patch also fixes Korn timer cleanup, final-popup
+fallback, AppleDouble metadata blocking actual FAT32 return import, and older
+media replacing newer checkpoints. The real owned-image rehearsal passed MBR/
+FAT32 formatting authorization/cancellation, preparation, verification/ejection,
+Korn-host simulated collection, automatic associated import, duplicate protection,
+private current profile, Twin and prioritized repository handoff. This is not QNX
+or actual FMods/physical qualification. Internal cleanup remains disabled and the
+original MX must remain disconnected. Exact procedures and later stage gates are
+in [DISCOVERY-READINESS.md](DISCOVERY-READINESS.md).
+
+Current-source results: **452 Python tests,13 native suites,13 sanitizer suites,
+20 browser checks and11 Swift tests passed**. Both bundled applications were
+rebuilt because their collector/worker changed. Linux host/browser and actual ARM
+CI passed alongside macOS host/Swift on final analysis source `8967e82`
+in [run47206777988](https://github.com/rconescu/SyncScan/actions/runs/47206777988).
+All frozen USB package bytes still match collector source `591a1c2`. The previous ten-minute core ARM
+receipt is retained: its production core inputs are unchanged. No additional
+large package was downloaded and no new experimental feature was introduced.
+
 ## Production and Manager responsibilities
 
 Manager owns VIN/factory retrieval, providers, downloads, knowledge updates,

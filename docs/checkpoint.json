@@ -3,13 +3,13 @@
   "date": "2026-12-03",
   "timezone": "America/New_York",
   "release": "0.7.0",
-  "phase": "0.7.0 offline production/protocol milestone: local and Linux/macOS/ARM CI qualified; physical and QNX gates remain",
+  "phase": "0.7.0 final pre-discovery qualification; collector0.5.1 and private automated continuation ready for first physical qualification",
   "production_ready": false,
   "hardware_validated": false,
   "full_forscan_parity": false,
   "canonical_workspace": "/Users/richardconescu/git/SyncScan",
   "branch": "codex/discovery-foundation",
-  "base_commit": "2fefcdc3b8a3e770957ff9344a244e388aead92f",
+  "base_commit": "5d95e399a7880f9ac8c26ac342a8dc643538f30c",
   "source_evidence": "docs/verification.json",
   "source_revision_method": "SHA-256 input manifest; commit containing this checkpoint is the resumable source revision",
   "artifacts": {
@@ -24,13 +24,13 @@
     "headless_simulator": "build/syncscan_simulator"
   },
   "qualification": {
-    "result": "Passed corrected source-bound local host, sanitizers, browser, installed native Mac, ten-minute ARM Linux, Linux/macOS host and actual ARM guest CI",
+    "result": "Passed current-source452 Python,13 C,13 sanitizer,20 browser and11 Swift checks; actual owned FAT32 rehearsal and macOS/Linux/ARM CI passed; physical qualification pending",
     "host_receipt": "docs/verification.json",
     "manager_receipt": "docs/manager-verification.json",
     "hardware_validated": false,
     "target_binary_executed": true,
     "remote_ci_executed": true,
-    "python_tests": 440,
+    "python_tests": 452,
     "native_suites": 13,
     "sanitizer_suites": 13,
     "browser_checks": 20,
@@ -40,10 +40,10 @@
     "native_visual_040": "passed; Manager reports and audit-only Rescue plan; native simulator audio apply/cancel/Undo, Drive/Reverse and restart",
     "owner_usb_formatted": false,
     "vehicle_modified": false,
-    "remote_ci_result": "success: macOS host/Swift, Linux host/browser and actual ARM Linux guest",
+    "remote_ci_result": "passed: macOS host/Swift, Linux host/browser, actual ARM Linux guest",
     "native_visual_050": "passed Knowledge Explorer search/counts; Twin plan/fidelity/cache; APIM stock/homebrew startup and isolated install history; fullvehicle restored",
-    "remote_ci_source": "f2518ee600c756283cc1aaac5133ec5a2eabd991",
-    "remote_ci_run": "https://github.com/rconescu/SyncScan/actions/runs/47190601637",
+    "remote_ci_source": "8967e82ead779c26fc18c92c1cc851da5d84736a",
+    "remote_ci_run": "https://github.com/rconescu/SyncScan/actions/runs/47206777988",
     "native_visual_final_startup": "Final rebuilt Manager Home showed2profiles/1297verifiedcomponents; final standalone simulator rendered full-vehicle Home",
     "target_execution_scope": "Actual production C99 SyncScan target on ARM Linux; not QNX ABI",
     "arm_guest_executed": true,
@@ -294,13 +294,11 @@
     "advanced_audio": "unavailable; no qualified control API",
     "driving_signals": "unqualified; no physical provider"
   },
-  "next_task": "First parked, storage-protected discovery through Manager with original OBDLink MX disconnected. Account and legacy QNX entitlements are independent gates; no vehicle changes are authorized.",
+  "next_task": "Owner: Manager > USB Preparation > F-150 > Prepare Discovery USB. First parked metadata pass with original MX disconnected; follow screen or conservative abort procedure. Return USB for automatic import, then Continue Development if needed.",
   "remaining_independent_work": [
-    "Continue reviewable, source-attributed knowledge/configuration coverage without inventing masks or promoting unqualified operations",
-    "Broaden documented protocol/addressing coverage and controlled endurance workloads in later qualified milestones",
-    "Implement QNX-specific renderer/input/lifecycle adapters after a matching licensed SDK/runtime is available",
-    "Continue authorized APIM board/peripheral engineering and obtain independent off-device factory execution rights",
-    "Complete authenticated Ford retrieval integration after Owner-controlled registration; actual factory blocks remain unavailable"
+    "Discovery candidate is frozen while awaiting first physical evidence; do not destabilize it for optional refinements",
+    "Use the verified import and prioritized handoff to select the first hardware-specific adapter/build milestone",
+    "Legacy QNX, Motorcraft and provider authorization gates are independent; do not repeatedly retry while Owner is unavailable"
   ],
   "resume_instructions": [
     "Read AGENTS.md, docs/STATUS.md, docs/SAFETY.md and this checkpoint.",
@@ -346,12 +344,15 @@
       "2fefcdc",
       "912a3e1",
       "3f93e4a",
-      "f2518ee"
+      "f2518ee",
+      "5d95e39",
+      "591a1c2",
+      "8967e82"
     ],
     "verification_method": "Compare git ls-remote branch ref to local HEAD after each push; latest tracked branch HEAD identifies final source",
     "main_strategy": "Normal reviewed PR/merge after current-main comparison and passing CI; no force-push or history replacement",
-    "latest_implementation": "f2518ee600c756283cc1aaac5133ec5a2eabd991",
-    "source_ci": "https://github.com/rconescu/SyncScan/actions/runs/47190601637"
+    "latest_implementation": "8967e82ead779c26fc18c92c1cc851da5d84736a",
+    "source_ci": "https://github.com/rconescu/SyncScan/actions/runs/47206777988"
   },
   "source_architecture": "docs/ARCHITECTURE.md",
   "installed_simulator": "/Applications/SYNC 3 Simulator.app",
@@ -372,7 +373,7 @@
       {
         "product": "SyncScan Manager.app",
         "release": "0.7.0",
-        "apparent_installed_bytes": 69435180,
+        "apparent_installed_bytes": 69474460,
         "ceiling_bytes": 536870912,
         "hardware_validated": false,
         "physical_qnx_footprint": "unknown; native ABI/runtime/graphics unqualified"
@@ -380,15 +381,15 @@
       {
         "product": "SYNC 3 Simulator.app",
         "release": "0.7.0",
-        "apparent_installed_bytes": 65114164,
+        "apparent_installed_bytes": 65153444,
         "ceiling_bytes": 536870912,
         "hardware_validated": false,
         "physical_qnx_footprint": "unknown; native ABI/runtime/graphics unqualified"
       }
     ],
     "physical_qnx_footprint": "unknown; target installation unavailable",
-    "manager_installed_bytes": 69435180,
-    "simulator_installed_bytes": 65114164
+    "manager_installed_bytes": 69474460,
+    "simulator_installed_bytes": 65153444
   },
   "digital_twin": {
     "architecture": "docs/DIGITAL-TWIN.md",
@@ -594,5 +595,23 @@
     "Graphics/notification/FMods/partition evidence",
     "Trusted gear/speed and native or original-MX transport qualification",
     "Audio capabilities, safe physical application startup/recovery and trust provisioning"
-  ]
+  ],
+  "discovery_readiness": {
+    "package_version": "0.5.1",
+    "release_version_unchanged": "0.7.0",
+    "receipt": "docs/discovery-verification.json",
+    "procedure": "docs/USB-GUIDE.md",
+    "physical_stages": "docs/DISCOVERY-READINESS.md",
+    "source_commit": "591a1c22ee1205407233422f0e08d0a7e6c56a9e",
+    "package_bytes_synthetic_template": 27275,
+    "private_ram_staging_budget_bytes": 29430,
+    "owner_usb_prepared": false,
+    "physical_qualified": false,
+    "first_pass_mx_connected": false,
+    "cleanup_enabled": false,
+    "post_import": "Automatic private current profile, local reference reconciliation, logical Twin and prioritized durable handoff; Continue Development is explicit supported CLI action",
+    "experimental_changes_after_freeze": false,
+    "analysis_source_commit": "8967e82ead779c26fc18c92c1cc851da5d84736a",
+    "frozen_collector_bytes_unchanged": true
+  }
 }
