@@ -1,4 +1,4 @@
-# Three complementary environments
+# Simulation, runtime emulation and hardware qualification
 
 ## A — application and vehicle simulator
 
@@ -25,8 +25,8 @@ drag-and-drop and actual vehicle PID discovery remain open.
 Host inspection found QEMU 10.1.2 for ARM with `sabrelite`, `virt`, `vexpress-a9`
 and `vexpress-a15` candidates. `python3 tools/syncscan.py emulation` writes the
 current executable/machine receipt to `var/emulation.json`. No licensed matching
-QNX SDK/compiler or runtime image has been supplied. No target binary has been
-built or run. `cmake/qnx.cmake` deliberately requires a licensed compiler via CC;
+QNX SDK/compiler or runtime image has been supplied. A portable production application now builds and runs on the Mac. No QNX
+application binary has been built or run. `cmake/qnx.cmake` deliberately requires a licensed compiler via CC;
 it does not download a toolchain or substitute Linux ARM binaries.
 
 After discovery, select matching OS release, ABI and C library. Acquire the
@@ -59,3 +59,38 @@ voltage/current requirements, bus termination and equipment choices depend on th
 discovered hardware. No purchase is necessary for the first USB pass and none is
 recommended as compatible before that evidence. Physical configuration tests need
 an approved module-specific procedure; Bluetooth firmware programming is excluded.
+
+
+## Consolidation implementation and measured boundary
+
+The standalone `/Applications/SYNC 3 Simulator.app`, Manager's integrated view,
+CMake `syncscan_simulator` and `syncscan_app --simulate` execute the same C99
+application engine. Tests compare complete native snapshots. Virtual module
+routing uses independent logical HS/MS buses, real shared ISO-TP/PID/safety code,
+profile-specific capabilities and bounded records. A synthetic indicator-check
+procedure demonstrates shared progress and prerequisite failure; no real service
+executor exists. All original replay, transaction and dashboard tests are retained.
+
+`probe_virtual_can()` uses QMP to instantiate a generic ARM virt/Cortex-A15 board
+with CTU CAN hardware and two internal buses, with the CPU paused, no disk image,
+no host CAN adapter, no default networking and no GUI. It checks actual object
+and device state, then quits the owned process. The installed QEMU 10.1.2 SABRE
+Lite device tree did not expose FlexCAN in a separate inspection; newer upstream
+documentation is not treated as the installed feature set. Manager offers a
+bounded **Inspect Emulator Environments** action and preserves its report.
+
+| Fidelity level | Current evidence |
+|---|---|
+| 1. Application simulation | Working shared production code; C/Python/browser tests, authored ECU/module/PID/configuration data |
+| 2. Matching QNX runtime | Not executed; exact target ABI and lawful matching SDK/image unavailable |
+| 3. Partial APIM hardware | Not implemented; generic isolated CAN controller instantiation is supporting research only |
+| 4. Full APIM hardware | No APIM board model, proprietary peripherals, factory graphics or matching firmware |
+| 5. Physical qualification | First FMods metadata/graphical USB pass remains pending |
+
+The next hardware-in-the-loop sequence is: non-mutating USB inventory and normal
+factory-function checks; matching licensed minimal core binary; display lifecycle
+and factory preemption on a controlled bench; independently qualified native
+receive and original-MX identity/SPP; one documented bounded read on a known
+module. Live writes/services/programming require a later separate procedure.
+Do not connect the generic QEMU buses to the truck. No bench purchase, harness
+pinout or power specification is inferred before actual APIM identification.

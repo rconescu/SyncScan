@@ -109,3 +109,19 @@ graphical prerequisite failure and final notification integrity. Native tests
 attach/detach only newly created test images to exercise Disk Arbitration events.
 A separate bounded FAT32 image-format check passed; no Owner USB is erased.
 The legacy manual guide remains as historical evidence, not an Owner procedure.
+
+
+## Three-product regression
+
+The CMake suite now includes the portable application, independent headless
+simulator and shared application unit suite alongside all three original native
+suites. Python compares complete C executable/bridge snapshots, checks definition
+selection, transaction authority, bounded receive records and QNX compiler
+mislabel protection. Compatibility tests cover separate ABI candidates, unknown
+facts and no authority from imported claims. Optional QMP tests instantiate only
+a paused generic isolated peripheral model; they never boot QNX or attach CAN.
+Browser coverage also exercises the synthetic service and missing Lincoln
+capabilities. Swift tests preserve bundle integrity and disposable-disk event
+coverage. `qualify_manager.py` builds/installs both GUI products, checks signatures,
+final signed product hashes, isolated workers and packaged engine equivalence.
+Native visual launch verification is recorded separately from those backend checks.

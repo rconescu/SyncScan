@@ -36,8 +36,11 @@ it does not send native CAN or original OBDLink MX commands.
 - [Emulation boundaries](docs/EMULATION.md), [tests](docs/TESTING.md),
   [feature inventory](docs/PARITY.md), [roadmap](docs/ROADMAP.md)
 
-All application source lives in `manager/`; shared lifecycle code is in
-`tools/syncscan/manager*.py`. `python3 tools/build_manager.py --install` is an
+Manager and the standalone SYNC 3 Simulator use native SwiftUI shells in
+`manager/`. The portable SyncScan target is in `apps/syncscan/`; the headless
+simulator is in `apps/simulator/`. Both execute `core/src/application.c` and the
+same diagnostic engine. Host lifecycle/ingestion code remains in
+`tools/syncscan/`. `python3 tools/build_products.py --install` is an
 engineering build/install entry point, not an Owner setup step. `tools/check.sh`
 and `tools/qualify.py` run regression qualification. Legacy scripts, collector,
 tests and commits remain preserved; the historical manual guide is superseded.

@@ -48,7 +48,7 @@ function services() {
 }
 function diagnostics() {
   return heading('Diagnostics','Observed fixture data and documented descriptions.','<a href="/api/report" download="SyncScan-simulation-report.json">Export report ↗</a>')+`
-  ${!state.sensors.available?`<div class="card fault"><p>${escapeHTML(state.sensors.reason)}. No current diagnostic observations are available. Restore the parked scenario to reconnect.</p></div>`:`<article class="card fault"><span class="fault-code">P0128</span><div><h3>Coolant thermostat temperature below regulating temperature</h3><p>SIM-PCM · synthetic current code</p><p>Cause not determined. This fixture is not a repair diagnosis.</p></div></article>`}
+  ${!state.sensors.available?`<div class="card fault"><p>${escapeHTML(state.sensors.reason)}. No current diagnostic observations are available. Restore the parked scenario to reconnect.</p></div>`:state.dtcs.map(d=>`<article class="card fault"><span class="fault-code">${escapeHTML(d.code)}</span><div><h3>${escapeHTML(d.description)}</h3><p>${escapeHTML(d.module)} · ${escapeHTML(d.status)}</p><p>${escapeHTML(d.cause)}. This fixture is not a repair diagnosis.</p></div></article>`).join('')}
   <div class="module-list">${state.modules.map(m=>`<div class="module"><strong>${escapeHTML(m.name)}</strong><small>${escapeHTML(m.id)} · ${m.available?'Fixture response':'Unavailable'}</small><small>${escapeHTML(m.network)}</small></div>`).join('')}</div><p class="subtle">Illustrative topology only. Native APIM and original OBDLink MX diagnostic access remain independently unqualified. Clearing faults and module self-tests are unavailable.</p>`;
 }
 function gauge(pid) {

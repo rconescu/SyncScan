@@ -19,3 +19,21 @@ module identity/firmware range, physical network/address, operation, definition
 version, source/license and validation evidence. Never promote an entire vehicle
 because one PID or one module works. Replacement modules/retrofits need their own
 applicability facts. Simulator validation remains visibly separate from hardware.
+
+
+## Machine-readable contracts
+
+`data/compatibility.json` records supported/partial/unsupported/untested statuses
+with explicit scope, candidate QNX ABI families, required runtime capabilities
+and separate deployment strategies. `data/application.json` binds authored
+profiles to modules, network routes, PIDs and configuration masks. The restricted
+Lincoln fixture demonstrates absence of operations without engine changes.
+`data/schemas/vehicle-profile.schema.json` defines the physical vehicle/platform/
+powertrain/equipment/module-firmware applicability contract. No physical vehicle
+profile or native runtime has been qualified by those authored data files.
+
+Manager adds a C-backed compatibility assessment to each development handoff.
+Version/library observations select investigation candidates; they do not grant
+execution rights. The actual first reference environment will remain private in
+Application Support/var until measured and reviewed. Native CAN and original MX
+Bluetooth Classic/SPP remain independent; no MX+ claim is substituted.

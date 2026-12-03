@@ -22,7 +22,7 @@ def main():
     worker = [str(resources / "runtime/python/bin/python3"), "-I", "-B", str(resources / "engine/tools/manager_worker.py")]
     try:
         for args in (["/usr/bin/xcrun", "swift", "test", "--package-path", "manager"],
-                     [sys.executable, "tools/build_manager.py", "--install"],
+                     [sys.executable, "tools/build_manager.py", "--product", "all", "--install"],
                      ["/usr/bin/codesign", "--verify", "--deep", "--strict", str(app)],
                      ["/usr/bin/codesign", "--verify", "--strict", str(app / "Contents/Library/LoginItems/SyncScan Import Agent.app")]):
             print("Running:", " ".join(args), flush=True)
@@ -31,11 +31,31 @@ def main():
             print((result.stdout + result.stderr)[-2500:], flush=True)
             if result.returncode:
                 raise RuntimeError("Manager qualification command failed")
+        simulator = app.parent / "SYNC 3 Simulator.app"
+        subprocess.run(["/usr/bin/codesign", "--verify", "--deep", "--strict", str(simulator)], check=True, capture_output=True)
+        checks.append({"check": "standalone-simulator-signature", "exit_code": 0, "application": str(simulator)})
+        sim_resources = simulator / "Contents/Resources"
+        sim_manifest = json.loads((sim_resources / "components.json").read_text())
+        for relative, expected in sim_manifest.items():
+            if hashlib.sha256((sim_resources / relative).read_bytes()).hexdigest() != expected:
+                raise ValueError("Standalone simulator component integrity failed")
+        checks.append({"check": "standalone-simulator-components", "count": len(sim_manifest), "exit_code": 0})
         manifest = json.loads((resources / "components.json").read_text())
         for relative, expected in manifest.items():
             if hashlib.sha256((resources / relative).read_bytes()).hexdigest() != expected:
                 raise ValueError("Installed component failed integrity: " + relative)
         checks.append({"check": "installed-component-sha256", "count": len(manifest), "exit_code": 0})
+        for product_resources in (resources, sim_resources):
+            product_manifest = json.loads((product_resources / "engine/build/products.json").read_text())
+            for binary in product_manifest["products"].values():
+                if hashlib.sha256((product_resources / binary["path"]).read_bytes()).hexdigest() != binary["sha256"]:
+                    raise ValueError("Final signed portable product identity differs")
+            args = ["--scenario", "driving", "--steps", "10", "--menu", "Gauges"]
+            target = json.loads(subprocess.check_output([str(product_resources / "engine/build/syncscan_app"), "--simulate", *args], timeout=10))
+            sim = json.loads(subprocess.check_output([str(product_resources / "engine/build/syncscan_simulator"), *args], timeout=10))
+            if target != sim or target["engine"] != "shared-C99":
+                raise ValueError("Packaged products do not share application behavior")
+            checks.append({"check": "installed-portable-products-share-engine", "resources": str(product_resources), "exit_code": 0})
         with tempfile.TemporaryDirectory(prefix="syncscan-bundled-worker-") as temporary:
             for action in ("state", "verify", "refresh"):
                 result = subprocess.run(worker + ["--home", temporary], input=json.dumps({"action": action}), text=True, capture_output=True, check=True, timeout=60)
@@ -60,7 +80,7 @@ def main():
     receipt = {"schema_version": 1, "kind": "native-manager-host-qualification", "source_sha256": before,
                "sources_unchanged_during_checks": stable, "checks": checks,
                "result": "passed" if stable and all(c["exit_code"] == 0 for c in checks) else "failed",
-               "installed_application": str(app), "hardware_validated": False,
+               "installed_application": str(app), "installed_simulator": str(app.parent / "SYNC 3 Simulator.app"), "hardware_validated": False,
                "owner_usb_formatted": False, "login_item_enabled_by_qualification": False,
                "sync_screen_qualification": "documented mechanism; physical APIM qualification pending"}
     atomic_json(ROOT / "docs/manager-verification.json", receipt)

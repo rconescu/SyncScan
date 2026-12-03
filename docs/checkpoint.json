@@ -2,8 +2,8 @@
   "schema_version": 1,
   "date": "2026-12-03",
   "timezone": "America/New_York",
-  "release": "0.2.0",
-  "phase": "architectural consolidation; new source qualification in progress",
+  "release": "0.3.0",
+  "phase": "three-product consolidation; host qualified, native visual launch pending unlock",
   "production_ready": false,
   "hardware_validated": false,
   "full_forscan_parity": false,
@@ -15,30 +15,31 @@
   "artifacts": {
     "manager": "/Applications/SyncScan Manager.app",
     "legacy_usb": {
-      "bytes": 6550,
+      "bytes": 5967,
       "path": "dist/SyncScan-discovery-0.1.0.zip",
-      "sha256": "a989948e9b6c15d83156f3a5d30bbaec664a59d4a1a8dd5637ac91be358a4cb4"
-    }
+      "sha256": "ffeea1045926715da556173d6b44b2d86a4efbdd0dcd2c40a2d74d48a60cccb9"
+    },
+    "simulator": "/Applications/SYNC 3 Simulator.app",
+    "portable_syncscan": "build/syncscan_app",
+    "headless_simulator": "build/syncscan_simulator"
   },
   "qualification": {
-    "result": "passed; source-bound receipts identify the qualified inputs",
+    "result": "host checks passed; native visual launch pending unlock",
     "host_receipt": "docs/verification.json",
     "manager_receipt": "docs/manager-verification.json",
     "hardware_validated": false,
     "target_binary_executed": false,
-    "remote_ci_executed": false,
-    "python_tests": 103,
-    "native_suites": 3,
-    "sanitizer_suites": 3,
-    "browser_checks": 13,
+    "remote_ci_executed": true,
+    "python_tests": 120,
+    "native_suites": 6,
+    "sanitizer_suites": 6,
+    "browser_checks": 15,
     "native_swift_tests": 4,
-    "consolidation_checks": {
-      "python_tests_last_pass": 120,
-      "ctest_targets": 6,
-      "swift_tests": 4,
-      "final_source_bound_qualification": "pending",
-      "browser_checks": 15
-    }
+    "portable_application_executed": true,
+    "qnx_binary_executed": false,
+    "native_visual_030": "pending Owner unlock",
+    "remote_ci_source": "93374628a1d6acf766c4b8df06230f243ef8b2e5",
+    "remote_ci_run": "https://github.com/rconescu/SyncScan/actions/runs/47096856267"
   },
   "feature_inventory": {
     "path": "data/parity.json",
@@ -80,7 +81,7 @@
     },
     {
       "id": "application-simulator",
-      "state": "host qualified; synthetic data only",
+      "state": "shared production application, headless and browser qualified; standalone native visual launch pending unlock",
       "evidence": [
         "simulator/web/",
         "tools/syncscan/model.py",
@@ -105,7 +106,7 @@
     },
     {
       "id": "matching-qnx",
-      "state": "blocked on target facts and licensed runtime/compiler",
+      "state": "blocked on measured ABI and licensed matching compiler/runtime; portable build works",
       "evidence": [
         "docs/EMULATION.md",
         "var/emulation.json"
@@ -129,7 +130,7 @@
     },
     {
       "id": "native-macos-manager",
-      "state": "implemented, built, installed and host qualified; physical removable USB diversity pending",
+      "state": "0.3.0 installed and backend qualified; native visual launch pending Owner unlock",
       "evidence": [
         "manager/",
         "tools/syncscan/manager.py",
@@ -143,6 +144,33 @@
       "evidence": [
         "discovery/manager/",
         "docs/MANAGER.md"
+      ]
+    },
+    {
+      "id": "shared-native-application",
+      "state": "portable app and headless/GUI simulator execute shared C99 engine; host qualified",
+      "evidence": [
+        "apps/syncscan",
+        "apps/simulator",
+        "core/src/application.c",
+        "tests/test_application.py"
+      ]
+    },
+    {
+      "id": "target-compatibility",
+      "state": "versioned capability/ABI contracts implemented; physical reference environment unpopulated",
+      "evidence": [
+        "data/compatibility.json",
+        "data/schemas",
+        "tools/syncscan/compatibility.py"
+      ]
+    },
+    {
+      "id": "generic-qemu-peripherals",
+      "state": "paused ARM/CTU dual-CAN instantiated; no QNX or APIM execution",
+      "evidence": [
+        "tools/syncscan/emulation.py",
+        "tests/test_compatibility.py"
       ]
     }
   ],
@@ -162,7 +190,7 @@
     "firmware_programming": "unavailable",
     "sync_notifications": "documented mechanism, not physically qualified"
   },
-  "next_task": "Open SyncScan Manager, insert a spare USB, prepare discovery, then perform the first graphical APIM qualification and return the drive for automatic import. Review measured OS/ABI/interface evidence before implementing the original MX or native read-only diagnostic pass.",
+  "next_task": "Finish native visual validation after Owner unlock; prepare and perform the first FMods graphical metadata pass through Manager, then inspect automatically imported facts before target SDK/graphics/native/MX qualification.",
   "remaining_independent_work": [
     "Dashboard favorites and richer page management; live recording awaits a qualified transport",
     "More protocol/parser coverage and real trace adapters",
@@ -197,8 +225,15 @@
   },
   "remote_sync": {
     "remote": "git@github.com:rconescu/SyncScan.git",
-    "baseline_verified_remote": "7a229568429b733467d55d475506e44d7b7bdc2d",
-    "current_source_milestone": "pending commit and synchronization"
+    "branch": "codex/discovery-foundation",
+    "verified_milestones": [
+      "2859fa8",
+      "7a22956",
+      "9337462"
+    ],
+    "verification_method": "Compare git ls-remote branch ref to local HEAD after each push; latest tracked branch HEAD identifies final source",
+    "main_strategy": "Normal reviewed PR/merge after current-main comparison and passing CI; no force-push or history replacement"
   },
-  "source_architecture": "docs/ARCHITECTURE.md"
+  "source_architecture": "docs/ARCHITECTURE.md",
+  "installed_simulator": "/Applications/SYNC 3 Simulator.app"
 }

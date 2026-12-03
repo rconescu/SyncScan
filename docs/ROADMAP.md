@@ -48,3 +48,16 @@ access. Source-restricted metadata is preferable to sweeping private storage.
 The initial offline XML importer supports a deliberately narrow subset and rejects
 source error reports. Host atomic files are not a production vehicle audit store.
 Service cards are unavailable inventory entries, not executable procedures.
+
+
+## Git integration strategy
+
+Origin is `git@github.com:rconescu/SyncScan.git`. Development remains on
+`codex/discovery-foundation`, with coherent tested commits pushed normally and
+remote refs verified. `main` is preserved while the qualified host foundation is
+reviewed through a normal PR/merge commit; do not force-push, squash away prior
+work or overwrite remote changes. Before integration, fetch and compare current
+main, require host/Swift CI and local source-bound receipts, review the diff for
+private data/proprietary assets, and retain all physical qualification flags and
+limitations. Hardware acceptance is separate from merging honest host foundations.
+The native QNX deployment milestone remains gated even after host integration.

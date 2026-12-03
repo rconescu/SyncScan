@@ -114,6 +114,15 @@ def build(install=False, product="manager"):
                 signed.add(path.resolve())
     if product == "manager":
         run(["/usr/bin/codesign", "--force", "--sign", "-", str(agent.parent)])
+    # Code signing can change Mach-O bytes. Record final identities and paths
+    # relative to Resources, not the ephemeral staging directory.
+    product_receipt = engine / "build/products.json"
+    built = json.loads(product_receipt.read_text())
+    for name, binary in built["products"].items():
+        binary["path"] = "engine/build/" + name
+        binary["sha256"] = hashlib.sha256((engine / "build" / name).read_bytes()).hexdigest()
+    built["paths_relative_to_resources"] = True
+    product_receipt.write_text(json.dumps(built, indent=2, sort_keys=True) + "\n")
     manifest = {str(path.relative_to(resources)): hashlib.sha256(path.read_bytes()).hexdigest() for path in resources.rglob("*") if path.is_file()}
     (resources / "components.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     run(["/usr/bin/codesign", "--force", "--sign", "-", str(app)])

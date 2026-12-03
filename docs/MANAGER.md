@@ -1,4 +1,4 @@
-# SyncScan Manager — turnkey companion, 0.2.0
+# SyncScan Manager — turnkey companion, 0.3.0
 
 ## Product and scope
 
@@ -6,7 +6,10 @@ The turnkey directive supersedes manual USB preparation, archive extraction,
 fixed-time completion and manual import. SwiftUI provides the permanent native
 Mac interface, not a collection of user-launched shell scripts. A bundled private
 JSON worker coordinates storage, transactional state, discovery, ingestion,
-As-Built comparison and the existing simulator. The original comprehensive Ford,
+As-Built comparison and the existing simulator. The Simulator HTTP server exists only while an explicit simulation session runs.
+Ordinary Manager operation uses process/JSON IPC without a local HTTP server.
+See ARCHITECTURE.md for the Swift/Python/C ownership matrix and distinct products.
+The original comprehensive Ford,
 five-menu native SYNC, gauges, services, configuration, factory comparison and
 original OBDLink MX objectives remain tracked in the original directive/parity
 inventory. Companion implementation is not full SyncScan vehicle completion.
@@ -22,7 +25,7 @@ inventory. Companion implementation is not full SyncScan vehicle completion.
 | Screen feedback | Existing instutility RAM status surface, popup final dialog, RAM-only completion notifier after both shells exit | Physical graphics/daemon behavior, persistence and factory UI coexistence |
 | Automatic import | Checksums/schema limits, no-follow snapshots, content-addressed archives, trusted profile association, duplicate detection, incomplete-data quarantine, restart handoff recovery | No authentic hardware attestation is claimed |
 | Development continuation | Application Support and repository var/manager JSON checkpoints; one explicit supported codex exec action with confirmation | No undocumented active-session injection or unattended new agent |
-| Simulator | Bundled native-core app simulator in WKWebView, profiles, layouts, scenarios, replay, backup journal; selected imported target context is shown separately | Matching licensed QNX runtime and actual APIM board model absent |
+| Simulator | Shared C99 production application in both integrated WKWebView and independently packaged SYNC 3 Simulator; profiles, scenarios, replay, backup journal and headless C target | Matching licensed QNX runtime and actual APIM board model absent |
 | Deployment lifecycle | Typed catalog and preparation history cover discovery/probes/install/update/definitions/backups/recovery/uninstall/rollback | Vehicle operations unavailable until target ABI, executors, recovery and compatibility are qualified |
 | Original MX | Explicit Bluetooth Classic/SPP investigation; next-pass recommendation uses associated prior evidence | Pairing, communication and read-only diagnostic pass need actual measured interfaces and bounded implementation |
 

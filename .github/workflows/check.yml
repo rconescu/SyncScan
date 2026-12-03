@@ -15,6 +15,8 @@ jobs:
         with:
           node-version: '22'
       - run: ./tools/check.sh
+      - if: matrix.os == 'macos-latest'
+        run: swift test --package-path manager
       - if: matrix.os == 'ubuntu-latest'
         run: |
           npm install --prefix var/ui-test-tools @playwright/test@1.65.2

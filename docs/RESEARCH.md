@@ -34,3 +34,33 @@ support; phone concurrency; target HTTPS/TLS; exact bus topology and gateway
 permissions; factory-data API/terms and real file variations; all vehicle write
 semantics. Source names are leads, not validation receipts. No external contact,
 account login, firmware download, license purchase or vehicle command occurred.
+
+
+## Consolidation research — 2026-12-03
+
+| Primary source | Current finding and disposition |
+|---|---|
+| [QNX ARMv7 ABI technote](https://www.qnx.com/developers/docs/6.5.0SP1.update/com.qnx.doc.neutrino_technotes/QNX_for_ARMv7_Cortex_Processors.html) | QNX 6.5 armle GNU-APCS and armle-v7 EABI runtimes are not binary interchangeable. Runtime/compiler/float ABI must be measured; no default variant is guessed. The toolchain rejects generic host compilers. |
+| [SDL Ford member/developer page](https://smartdevicelink.com/members/ford/) | Documents AppLink integration, review/self-validation and a Ford submission route. No application was submitted and no partnership, entitlement or developer approval is claimed. |
+| [SDL protocol specification](https://github.com/smartdevicelink/protocol_spec) | Defines phone/smart-device applications talking to head-unit Core; protocol negotiation and application registration precede services. This is a legitimate integration candidate, not evidence of native third-party APIM binary installation. |
+| [SDL vehicle-data guide](https://2406.smartdevicelink.com/en/guides/android/other-sdl-features/retrieving-vehicle-data/) and [permission guide](https://smartdevicelink.com/en/guides/android/getting-started/understanding-permissions/) | Vehicle data is OEM/app-identity/user-permission dependent. Connection alone grants no RPC access. A future projected gauge/read-only interface may be feasible subject to actual Ford permissions and supported RPCs. |
+| [SDL RPC specification](https://github.com/smartdevicelink/rpc_spec) and [Core example policy](https://github.com/smartdevicelink/sdl_core/blob/master/src/appMain/sdl_preloaded_pt.json) | DiagnosticMessage, GetDTCs and ReadDID exist in the upstream ecosystem with proprietary permission groups. Their presence is not proof that the Owner's stock SYNC exposes or authorizes them. No diagnostic RPC is sent or policy altered. |
+| [Official Ford USB update instructions](https://wwwac.ownaem.ford.com/content/dam/own/ford/us/en-us/vsam/components/software-updates/software-updates/sync-cards/Update_Your_SYNC_Software_MAC_Instructions.pdf) | Describes VIN-selected Ford software updates, not a public native application signing/distribution SDK. Its exFAT SYNC 3 update guidance is a different package workflow from the FMods FAT32 collector. No firmware update is packaged or executed. |
+| [QEMU CAN models](https://www.qemu.org/docs/master/system/devices/can.html) | Current upstream docs include CAN buses and peripheral models. Installed QEMU 10.1.2 was tested, rather than assuming master-doc features: generic ARM virt plus a CTU dual-CAN PCI model instantiated in paused mode with two private buses and no host CAN/network connection. No guest instruction or QNX image ran. |
+
+### Stock installation conclusion
+
+A legitimate AppLink/SDL phone-hosted integration is worth preserving as a future
+adapter/deployment strategy. It does not satisfy the native-on-APIM objective by
+itself. Ford approval, actual RPC permissions, available UX and runtime version
+would need verification; As-Built writes and factory service access cannot be
+inferred from the upstream RPC catalog. The application core is kept separate
+from deployment so an authorized integration can be added later.
+
+No documented, generally available third-party native SYNC 3 signing key, signing
+service, arbitrary binary USB installer or distribution entitlement was established
+by this research. This is a finding about available evidence, not proof that Ford
+could never offer an authorized partnership. Native stock installation remains
+blocked on a documented approved channel and technical entitlement. We do not
+implement a signature bypass, security circumvention, bootloader change or firmware
+modification. Existing nonpersistent FMods discovery continues independently.
