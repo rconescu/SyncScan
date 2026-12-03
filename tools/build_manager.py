@@ -23,7 +23,10 @@ def run(args):
     subprocess.run(args, check=True, cwd=ROOT)
 
 
-def build(install=False):
+def build(install=False, product="manager"):
+    executable = "SyncScanManager" if product == "manager" else "SyncScanSimulator"
+    application_name = "SyncScan Manager" if product == "manager" else "SYNC 3 Simulator"
+    identifier = "com.syncscan.manager" if product == "manager" else "com.syncscan.simulator"
     if os.uname().machine != "arm64":
         raise RuntimeError("This Manager build targets Apple Silicon")
     cache = ROOT / "var/dependencies"
@@ -45,20 +48,22 @@ def build(install=False):
     if hashlib.sha256(full.read_bytes()).hexdigest() != FULL_SHA256:
         raise RuntimeError("Runtime licensing metadata failed its pinned SHA-256")
     metadata = json.loads(subprocess.check_output(["/usr/bin/tar", "-xOf", str(full), "python/PYTHON.json"]))
-    run(["/usr/bin/xcrun", "swift", "build", "--package-path", "manager", "-c", "release"])
+    run(["/usr/bin/xcrun", "swift", "build", "--package-path", "manager", "-c", "release", "--product", executable])
+    if product == "manager":
+        run(["/usr/bin/xcrun", "swift", "build", "--package-path", "manager", "-c", "release", "--product", "SyncScanAgent"])
     binary_dir = Path(subprocess.check_output(["/usr/bin/xcrun", "swift", "build", "--package-path", "manager", "-c", "release", "--show-bin-path"], cwd=ROOT, text=True).strip())
     output = ROOT / "dist"
     output.mkdir(exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix=".manager-build-", dir=output))
-    app = stage / "SyncScan Manager.app"
+    app = stage / (application_name + ".app")
     contents = app / "Contents"
     resources = contents / "Resources"
     (contents / "MacOS").mkdir(parents=True)
     resources.mkdir()
     run(["/usr/bin/xcrun", "swift", "manager/Icon.swift", str(resources / "ManagerIcon.icns")])
-    shutil.copy2(binary_dir / "SyncScanManager", contents / "MacOS/SyncScanManager")
+    shutil.copy2(binary_dir / executable, contents / "MacOS" / executable)
     with (contents / "Info.plist").open("wb") as stream:
-        plistlib.dump({"CFBundleIdentifier": "com.syncscan.manager", "CFBundleExecutable": "SyncScanManager", "CFBundleName": "SyncScan Manager", "CFBundleDisplayName": "SyncScan Manager", "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "0.2.0", "CFBundleVersion": "2", "LSMinimumSystemVersion": "14.0", "NSHighResolutionCapable": True, "NSRemovableVolumesUsageDescription": "SyncScan Manager prepares the USB drive you select and archives returned vehicle discovery data.", "NSLocalNetworkUsageDescription": "SyncScan Manager hosts its application simulator on this Mac's loopback interface only.", "CFBundleIconFile": "ManagerIcon"}, stream)
+        plistlib.dump({"CFBundleIdentifier": identifier, "CFBundleExecutable": executable, "CFBundleName": application_name, "CFBundleDisplayName": application_name, "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "0.3.0", "CFBundleVersion": "3", "LSMinimumSystemVersion": "14.0", "NSHighResolutionCapable": True, "NSRemovableVolumesUsageDescription": "SyncScan Manager prepares the USB drive you select and archives returned vehicle discovery data.", "NSLocalNetworkUsageDescription": "SyncScan Manager hosts its application simulator on this Mac's loopback interface only.", "CFBundleIconFile": "ManagerIcon"}, stream)
     runtime = resources / "runtime"
     runtime.mkdir()
     with tarfile.open(archive) as tar:
@@ -87,15 +92,17 @@ def build(install=False):
         content = subprocess.check_output(["/usr/bin/tar", "-xOf", str(full), "python/" + relative])
         (notices / Path(relative).name).write_bytes(content)
     engine = resources / "engine"
-    for name in ("tools", "core", "data", "discovery", "simulator", "docs"):
+    for name in ("tools", "core", "data", "discovery", "simulator", "docs", "apps", "platforms", "cmake"):
         shutil.copytree(ROOT / name, engine / name, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "verification.json"))
-    (engine / "build").mkdir()
-    run(["/usr/bin/xcrun", "clang", "-std=c99", "-O2", "-Wall", "-Wextra", "-Werror", "-dynamiclib", "-I", "core/include", "core/src/protocol.c", "core/src/safety.c", "core/src/transport.c", "-o", str(engine / "build/libsyncscan.dylib")])
-    agent = contents / "Library/LoginItems/SyncScan Import Agent.app/Contents"
-    (agent / "MacOS").mkdir(parents=True)
-    shutil.copy2(binary_dir / "SyncScanAgent", agent / "MacOS/SyncScanAgent")
-    with (agent / "Info.plist").open("wb") as stream:
-        plistlib.dump({"CFBundleIdentifier": "com.syncscan.manager.agent", "CFBundleExecutable": "SyncScanAgent", "CFBundleName": "SyncScan Import Agent", "CFBundlePackageType": "APPL", "CFBundleVersion": "2", "LSUIElement": True, "LSMinimumSystemVersion": "14.0"}, stream)
+    shutil.copy2(ROOT / "CMakeLists.txt", engine / "CMakeLists.txt")
+    from build_products import build_portable
+    build_portable(engine / "build")
+    if product == "manager":
+        agent = contents / "Library/LoginItems/SyncScan Import Agent.app/Contents"
+        (agent / "MacOS").mkdir(parents=True)
+        shutil.copy2(binary_dir / "SyncScanAgent", agent / "MacOS/SyncScanAgent")
+        with (agent / "Info.plist").open("wb") as stream:
+            plistlib.dump({"CFBundleIdentifier": "com.syncscan.manager.agent", "CFBundleExecutable": "SyncScanAgent", "CFBundleName": "SyncScan Import Agent", "CFBundlePackageType": "APPL", "CFBundleVersion": "3", "LSUIElement": True, "LSMinimumSystemVersion": "14.0"}, stream)
     (resources / "dependency-receipt.json").write_text(json.dumps({"python_version": "3.13.18", "architecture": "aarch64-apple-darwin", "source": URL, "archive_sha256": SHA256, "redistribution": "CPython and bundled dependency license notices retained in runtime"}, indent=2) + "\n")
     # Re-sign relocated native components; no Gatekeeper or quarantine bypass.
     signed = set()
@@ -105,14 +112,15 @@ def build(install=False):
             if magic in (b"\xcf\xfa\xed\xfe", b"\xfe\xed\xfa\xcf", b"\xca\xfe\xba\xbe") and path.resolve() not in signed:
                 subprocess.run(["/usr/bin/codesign", "--force", "--sign", "-", str(path)], check=True, capture_output=True)
                 signed.add(path.resolve())
-    run(["/usr/bin/codesign", "--force", "--sign", "-", str(agent.parent)])
+    if product == "manager":
+        run(["/usr/bin/codesign", "--force", "--sign", "-", str(agent.parent)])
     manifest = {str(path.relative_to(resources)): hashlib.sha256(path.read_bytes()).hexdigest() for path in resources.rglob("*") if path.is_file()}
     (resources / "components.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     run(["/usr/bin/codesign", "--force", "--sign", "-", str(app)])
     run(["/usr/bin/codesign", "--verify", "--deep", "--strict", str(app)])
     target = output / app.name
     if target.exists():
-        backup = output / ".SyncScan Manager.previous.app"
+        backup = output / ("." + application_name + ".previous.app")
         if backup.exists(): shutil.rmtree(backup)
         target.rename(backup)
     app.rename(target)
@@ -121,12 +129,12 @@ def build(install=False):
         applications = Path("/Applications") if os.access("/Applications", os.W_OK) else Path.home() / "Applications"
         applications.mkdir(parents=True, exist_ok=True)
         destination = applications / target.name
-        staging = applications / ".SyncScan Manager.installing.app"
+        staging = applications / ("." + application_name + ".installing.app")
         if staging.exists(): shutil.rmtree(staging)
         shutil.copytree(target, staging, symlinks=True)
         run(["/usr/bin/codesign", "--verify", "--deep", "--strict", str(staging)])
         if destination.exists():
-            backup = ROOT / "var/manager-install-backup.app"
+            backup = ROOT / ("var/" + product + "-install-backup.app")
             if backup.exists(): shutil.rmtree(backup)
             shutil.move(str(destination), str(backup))
         staging.rename(destination)
@@ -138,5 +146,7 @@ def build(install=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--install", action="store_true")
+    parser.add_argument("--product", choices=("manager", "simulator", "all"), default="manager")
     args = parser.parse_args()
-    print(build(args.install))
+    for product in ("manager", "simulator") if args.product == "all" else (args.product,):
+        print(build(args.install, product))

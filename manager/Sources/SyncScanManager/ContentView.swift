@@ -14,7 +14,7 @@ struct ContentView: View {
                 List(selection: Binding<String?>(get: { model.section }, set: { if let value = $0 { model.section = value } })) {
                     ForEach(sections, id: \.0) { item in Label(item.0, systemImage: item.1).tag(item.0).padding(.vertical, 4) }
                 }.listStyle(.sidebar)
-                VStack(alignment: .leading, spacing: 5) { Label("Your data stays on this Mac", systemImage: "lock.shield").font(.caption); Text("Discovery and simulation · v0.2.0").font(.caption2).foregroundStyle(.secondary) }.padding(18)
+                VStack(alignment: .leading, spacing: 5) { Label("Your data stays on this Mac", systemImage: "lock.shield").font(.caption); Text("Discovery and simulation · v0.3.0").font(.caption2).foregroundStyle(.secondary) }.padding(18)
             }.navigationSplitViewColumnWidth(min: 200, ideal: 218, max: 260)
         } detail: {
             VStack(spacing: 0) {
@@ -115,14 +115,15 @@ struct ContentView: View {
     private var emulator: some View {
         VStack(alignment: .leading, spacing: 22) {
             heading("Develop without the driveway.", "Application simulation, QNX runtime compatibility and APIM hardware emulation are separate environments.")
-            card("Application simulator", symbol: "display") { Text("Bundled and ready. Both reference profiles, failure scenarios, configuration backups, deterministic replay and the five touchscreen menus."); Button("Launch Simulator") { model.launchSimulator() }.buttonStyle(.borderedProminent).tint(.teal); Button("Replay Sensor Recording…") { model.chooseReplay() }; Text(model.simulatorStatus).font(.caption).foregroundStyle(.secondary) }
+            card("Application simulator", symbol: "display") { Text("Bundled and ready. Both reference profiles, failure scenarios, configuration backups, deterministic replay and the five touchscreen menus."); Button("Launch Simulator") { model.launchSimulator() }.buttonStyle(.borderedProminent).tint(.teal); Button("Open Standalone Simulator") { model.openStandaloneSimulator() }; Button("Replay Sensor Recording…") { model.chooseReplay() }; Text(model.simulatorStatus).font(.caption).foregroundStyle(.secondary) }
             card("Matching QNX runtime", symbol: "cpu") { Text("Manager records the discovered QNX version and architecture in the development handoff. A lawful matching compiler/runtime image is required before target binaries can run. No proprietary image is downloaded.").foregroundStyle(.secondary) }
-            card("APIM hardware emulation", symbol: "memorychip") { Text("No Ford APIM board model is implemented. QEMU availability does not establish CIP/VIP, graphics, CAN or Bluetooth hardware fidelity.").foregroundStyle(.secondary) }
+            card("APIM hardware emulation", symbol: "memorychip") { Text("No Ford APIM board model is implemented. QEMU availability does not establish CIP/VIP, graphics, CAN or Bluetooth hardware fidelity.").foregroundStyle(.secondary); Button("Inspect Emulator Environments") { model.inspectEmulation() }.disabled(model.busy) }
         }
     }
     private var installation: some View {
         VStack(alignment: .leading, spacing: 22) {
             heading("Deploy the right package.", "Manager selects packages using measured target evidence and operation-specific qualification.")
+            card("Portable SyncScan application", symbol: "app.connected.to.app.below.fill") { Text("The production C99 application and shared state engine build on this Mac. Native QNX graphics and live vehicle adapters remain unqualified."); Button("Build Portable SyncScan and Simulator") { model.buildNativeProducts() }.disabled(model.busy) }
             card("Start with target discovery", symbol: "checklist") { Text("Native SyncScan installation needs the actual QNX ABI, graphics libraries, supported launch path and recovery procedure. These are not inferred from a simulator."); Button("Prepare Discovery USB") { model.section = "USB Preparation" } }
             ForEach((model.state["catalog"] as? [[String: Any]] ?? []).indices, id: \.self) { i in
                 let item = (model.state["catalog"] as? [[String: Any]] ?? [])[i]
@@ -133,7 +134,7 @@ struct ContentView: View {
     private var updates: some View {
         VStack(alignment: .leading, spacing: 22) {
             heading("Maintain with confidence.", "Application maintenance never runs vehicle coding, module programming or service routines.")
-            card("SyncScan Manager 0.2.0", symbol: "shippingbox") { Text(model.components).foregroundStyle(.secondary); Button("Verify Bundled Components") { model.verifyComponents() }; Button("Repair / Apply Validated Local Build") { model.repairApplication() }; Text("Local builds are signature-checked before replacement. Vehicle application and definition updates remain gated by discovered target compatibility.").font(.caption).foregroundStyle(.secondary) }
+            card("SyncScan Manager 0.3.0", symbol: "shippingbox") { Text(model.components).foregroundStyle(.secondary); Button("Verify Bundled Components") { model.verifyComponents() }; Button("Repair / Apply Validated Local Build") { model.repairApplication() }; Text("Local builds are signature-checked before replacement. Vehicle application and definition updates remain gated by discovered target compatibility.").font(.caption).foregroundStyle(.secondary) }
             card("Deployment history", symbol: "clock.arrow.circlepath") { if model.preparations.isEmpty { Text("No USB preparations yet").foregroundStyle(.secondary) }; ForEach(model.preparations.indices, id: \.self) { i in let p = model.preparations[i]; HStack { Text("Discovery"); Spacer(); Text(p["state"] as? String ?? "Unknown").foregroundStyle(.secondary); Text(p["created"] as? String ?? "").font(.caption2) } } }
         }
     }
@@ -182,10 +183,4 @@ struct ContentView: View {
             card("Advanced troubleshooting", symbol: "wrench.and.screwdriver") { Text("Application support: \(model.state["storage"] as? String ?? "Initializing")").font(.caption).textSelection(.enabled); Text("Repository: \(model.runtime?.repository.path ?? "Unavailable")").font(.caption).textSelection(.enabled); Button("View Development Handoff") { model.showHandoff() }.disabled(model.state["handoff"] as? String == nil); Button("View Continuation Log") { model.showContinuationLog() }; Text("No active Codex-session injection is assumed. Continue Development uses the installed CLI only after an explicit action; imports remain durable without Codex running.").font(.caption).foregroundStyle(.secondary) }
         }
     }
-}
-
-struct SimulatorView: NSViewRepresentable {
-    let url: URL
-    func makeNSView(context: Context) -> WKWebView { let view = WKWebView(); view.load(URLRequest(url: url)); return view }
-    func updateNSView(_ view: WKWebView, context: Context) { if view.url == nil { view.load(URLRequest(url: url)) } }
 }

@@ -16,6 +16,18 @@ class Native:
         self.lib.ss_safety_check.restype = C.c_int
         self.lib.ss_guard_message.argtypes = [C.c_int]
         self.lib.ss_guard_message.restype = C.c_char_p
+        self.lib.ss_asbuilt_block_valid.argtypes = [C.c_char_p, C.c_char_p]
+        self.lib.ss_asbuilt_block_valid.restype = C.c_int
+        self.lib.ss_asbuilt_block_compare.argtypes = [C.c_char_p, C.c_char_p]
+        self.lib.ss_asbuilt_block_compare.restype = C.c_int
+
+    def block_valid(self, label, value):
+        return self.lib.ss_asbuilt_block_valid(label.encode("ascii"), value.encode("ascii")) == 1
+
+    def block_compare(self, left, right):
+        result = self.lib.ss_asbuilt_block_compare(left.encode("ascii"), right.encode("ascii"))
+        if result < 0: raise ValueError("Shared configuration engine rejected the block")
+        return bool(result)
 
     def decode(self, payload):
         raw = bytes(payload)

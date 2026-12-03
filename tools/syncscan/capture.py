@@ -6,6 +6,7 @@ requests, routines and commands cannot be represented by this format.
 import re
 from .integrity import atomic_json, read_json
 from .native import Native
+from .application import Application
 
 PID_NAMES = {4: "engine_load_percent", 5: "coolant_c", 11: "manifold_kpa", 12: "engine_rpm",
              13: "vehicle_speed_kmh", 15: "intake_air_c", 17: "throttle_percent",
@@ -20,6 +21,7 @@ def replay(recording):
             or not isinstance(recording["frames"], list) or not 1 <= len(recording["frames"]) <= 4096):
         raise ValueError("Unsupported receive capture envelope")
     native = Native()
+    application = Application(mode=0)
     last = -1
     samples = []
     for frame in recording["frames"]:
@@ -37,6 +39,7 @@ def replay(recording):
         raw = bytes.fromhex(frame["payload"])
         if raw[1] not in PID_NAMES:
             raise ValueError("PID definition is unavailable")
+        application.receive(("HS-CAN1", "HS-CAN2", "HS-CAN3", "MS-CAN", "unknown").index(frame["network"]), frame["source"], raw, stamp)
         samples.append({"time_ms": stamp, "network_label": frame["network"], "source_address": frame["source"],
                         "pid": raw[1], "parameter": PID_NAMES[raw[1]], "value": native.decode(raw)})
         last = stamp

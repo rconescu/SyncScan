@@ -23,7 +23,7 @@ import ManagerShared
     @Published var background = false
     var runtime: Runtime?
     var monitor: VolumeMonitor?
-    var simulatorProcess: Process?
+    let simulatorSession = SimulatorSession()
     var continuationProcess: Process?
     var needsScan = false
     var started = false
@@ -130,31 +130,37 @@ import ManagerShared
 
     func launchSimulator() {
         guard let runtime else { return }
-        if simulatorProcess?.isRunning == true { section = "Emulator"; return }
-        do {
-            _ = try runtime.verify()
-            let process = Process(), output = Pipe()
-            let log = runtime.home.appendingPathComponent("simulator.log")
-            FileManager.default.createFile(atPath: log.path, contents: nil)
-            process.executableURL = runtime.python
-            process.arguments = ["-I", "-B", runtime.worker.path, "--home", runtime.home.path, "--simulator"]
-            if !selectedProfile.isEmpty { process.arguments! += ["--profile", selectedProfile] }
-            process.standardOutput = output
-            process.standardError = try FileHandle(forWritingTo: log)
-            let accumulator = LineBuffer()
-            output.fileHandleForReading.readabilityHandler = { [weak self] handle in
-                let data = handle.availableData
-                guard !data.isEmpty else { return }
-                if let first = accumulator.append(data), let url = dictionary(first)["url"] as? String {
-                    DispatchQueue.main.async { self?.simulatorURL = URL(string: url); self?.simulatorStatus = "Application simulator running · synthetic data" }
-                }
-            }
-            process.terminationHandler = { [weak self] _ in DispatchQueue.main.async { self?.simulatorURL = nil; self?.simulatorStatus = "Stopped" } }
-            try process.run(); simulatorProcess = process; simulatorStatus = "Starting bundled simulator"; section = "Emulator"
-        } catch { show(error.localizedDescription, error: true) }
+        simulatorSession.changed = { [weak self] in
+            self?.simulatorURL = self?.simulatorSession.url
+            self?.simulatorStatus = self?.simulatorSession.status ?? "Stopped"
+        }
+        do { try simulatorSession.launch(runtime: runtime, profile: selectedProfile.isEmpty ? nil : selectedProfile); section = "Emulator" }
+        catch { show(error.localizedDescription, error: true) }
     }
-
-    func stopSimulator() { simulatorProcess?.terminate(); simulatorProcess = nil; simulatorURL = nil; simulatorStatus = "Stopped" }
+    func stopSimulator() { simulatorSession.stop() }
+    func openStandaloneSimulator() {
+        let url = URL(fileURLWithPath: "/Applications/SYNC 3 Simulator.app")
+        guard FileManager.default.fileExists(atPath: url.path) else { show("The standalone simulator is unavailable. Its installed package needs repair.", error: true); return }
+        NSWorkspace.shared.openApplication(at: url, configuration: .init())
+    }
+    func buildNativeProducts() {
+        guard let runtime, !busy else { return }
+        busy = true; activity = "Building the portable SyncScan application and headless simulator"
+        Task {
+            defer { busy = false }
+            do { let result = try await runtime.run(["action": "build-products"]); reportText = prettyJSON(result); showingReport = true; show("Portable SyncScan and simulator built and smoke-tested. This does not qualify a QNX binary.") }
+            catch { show(error.localizedDescription, error: true) }
+        }
+    }
+    func inspectEmulation() {
+        guard let runtime, !busy else { return }
+        busy = true; activity = "Inspecting the isolated generic QEMU peripheral model"
+        Task {
+            defer { busy = false }
+            do { reportText = prettyJSON(try await runtime.run(["action": "emulation-probe"])); showingReport = true }
+            catch { show(error.localizedDescription, error: true) }
+        }
+    }
     func setBackground(_ enabled: Bool) {
         Task {
             do {
@@ -260,9 +266,5 @@ import ManagerShared
     }
 }
 
-final class LineBuffer: @unchecked Sendable {
-    private let lock = NSLock(); private var data = Data()
-    func append(_ value: Data) -> Data? { lock.lock(); defer { lock.unlock() }; data.append(value); guard let end = data.firstIndex(of: 10) else { return nil }; let line = data.prefix(upTo: end); data.removeSubrange(...end); return Data(line) }
-}
 func bytes(_ value: Any?) -> String { ByteCountFormatter.string(fromByteCount: (value as? NSNumber)?.int64Value ?? 0, countStyle: .file) }
 func prettyJSON(_ data: Data) -> String { guard let object = try? JSONSerialization.jsonObject(with: data), let encoded = try? JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys]) else { return String(data: data, encoding: .utf8) ?? "" }; return String(data: encoded, encoding: .utf8) ?? "" }

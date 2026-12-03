@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncscan.local/schemas/vehicle-compatibility-profile-1",
+  "title": "Physical vehicle/module applicability; no definition is execution authority",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "revision",
+    "provenance",
+    "identity",
+    "modules",
+    "qualification"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,80}$"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "source",
+        "license",
+        "evidence"
+      ]
+    },
+    "identity": {
+      "type": "object",
+      "required": [
+        "manufacturer",
+        "model_years",
+        "platform",
+        "powertrain",
+        "equipment"
+      ],
+      "properties": {
+        "manufacturer": {
+          "enum": [
+            "Ford",
+            "Lincoln"
+          ]
+        },
+        "model_years": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2100
+          }
+        },
+        "platform": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "powertrain": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "equipment": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "family",
+          "part_numbers",
+          "firmware_revisions",
+          "networks",
+          "protocols",
+          "configuration_definitions",
+          "pid_definitions",
+          "service_definitions"
+        ],
+        "properties": {
+          "family": {
+            "type": "string"
+          },
+          "part_numbers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "firmware_revisions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "networks": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "HS-CAN1",
+                "HS-CAN2",
+                "HS-CAN3",
+                "MS-CAN",
+                "legacy",
+                "unknown"
+              ]
+            }
+          },
+          "protocols": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "configuration_definitions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "pid_definitions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "service_definitions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "qualification": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "operation",
+          "status",
+          "evidence"
+        ],
+        "properties": {
+          "operation": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "supported",
+              "partially-supported",
+              "unsupported",
+              "untested"
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

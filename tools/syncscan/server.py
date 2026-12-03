@@ -86,6 +86,13 @@ def create_server(port, model=None):
                         result = model.save_layouts(body["layouts"])
                     elif self.path == "/api/replay" and set(body) == {"recording"}:
                         result = model.replay(body["recording"])
+                    elif self.path == "/api/service" and set(body) == {"id", "authorized"}:
+                        result = model.simulate_service(body["id"], body["authorized"])
+                    elif self.path == "/api/menu" and set(body) == {"name"}:
+                        menus = model.application.snapshot()["menus"]
+                        if body["name"] not in menus: raise ValueError("Unknown application menu")
+                        model.application.navigate(menus.index(body["name"]))
+                        result = model.state()
                     else:
                         raise ValueError("Unknown action or unexpected fields")
                     self.reply(200, result)

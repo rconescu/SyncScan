@@ -124,6 +124,28 @@ async function ready(){for(let i=0;i<100;i++){try{const r=await fetch(origin+'/a
     check('Both reference profiles remain explicitly synthetic');
     await page.getByLabel('Reference fixture',{exact:true}).selectOption('sim-f150-2016');
     await page.getByRole('heading',{name:'2016 Ford F-150'}).waitFor();
+    await page.locator('nav').getByRole('button',{name:'Services',exact:true}).click();
+    await page.getByRole('button',{name:'Start Synthetic Procedure',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('#simulate-service').disabled);
+    for(let i=0;i<3;i++) {
+      await page.getByRole('button',{name:'Advance 1 tick',exact:true}).click();
+      await page.waitForFunction((tick)=>document.querySelector('#clock').textContent.startsWith('Tick '+tick+' '),i+1);
+    }
+    await page.locator('nav').getByRole('button',{name:'Home',exact:true}).click();
+    await page.locator('nav').getByRole('button',{name:'Services',exact:true}).click();
+    await page.getByText(/Verified simulation result/).waitFor();
+    check('Synthetic service advances and verifies in the shared production engine');
+    await page.getByLabel('Reference fixture',{exact:true}).selectOption('sim-lincoln-generic');
+    await page.locator('nav').getByRole('button',{name:'Configuration',exact:true}).click();
+    await page.getByLabel('Welcome lighting',{exact:true}).waitFor();
+    await page.waitForFunction(()=>document.querySelectorAll('[data-feature]').length===1);
+    assert.equal(await page.getByLabel('Courtesy light time',{exact:true}).count(),0);
+    await page.locator('nav').getByRole('button',{name:'Gauges',exact:true}).click();
+    await page.getByLabel('Saved dashboard',{exact:true}).selectOption('0');
+    assert.match(await page.locator('[data-gauge="coolant"]').textContent(),/—/);
+    check('Definition-selected Lincoln fixture hides unsupported configuration and PID values');
+    await page.getByLabel('Reference fixture',{exact:true}).selectOption('sim-f150-2016');
+    await page.locator('nav').getByRole('button',{name:'Home',exact:true}).click();
     fs.mkdirSync(path.join(root,'var/qa'),{recursive:true});
     await page.locator('.display').screenshot({path:path.join(root,'var/qa/home.png')});
     await page.locator('nav').getByRole('button',{name:'Gauges',exact:true}).click();

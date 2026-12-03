@@ -245,7 +245,9 @@ class Manager:
         return summary
 
     def handoff(self, summary, report):
+        from .compatibility import assess
         value = {"schema_version": 1, "kind": "syncscan-development-handoff", "import": summary,
+                 "compatibility": assess(report),
                  "inventory": report, "source_archive": str((self.home / summary["report_path"]).parent / report["source_archive"]),
                  "emulator_requirements": report["system"], "bluetooth_investigation": report["bluetooth_capability_report"],
                  "transport_qualification": report["transport_qualification"], "live_transmit_enabled": False,
@@ -363,7 +365,7 @@ class Manager:
 
     def state(self):
         imports = [json.loads(r["report"]) for r in self.store.rows("imports")]
-        return {"version": "0.2.0", "profiles": self.profiles(), "drives": self.inspect_drives(),
+        return {"version": "0.3.0", "profiles": self.profiles(), "drives": self.inspect_drives(),
                 "imports": imports, "reviews": self.store.rows("reviews"), "recovery_issue": self.recovery_issue, "next_passes": self.next_passes(),
                 "preparations": self.store.rows("preparations"), "activity": self.store.rows("activity"),
                 "handoff": str(self.home / "development-handoff.json") if (self.home / "development-handoff.json").exists() else None,

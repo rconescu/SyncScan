@@ -88,6 +88,20 @@ def main():
             result = manager.prepare(request["plan"], request["erase_authorized"], request["already_formatted"])
         elif action == "profile" and set(request) == {"action", "name", "model"}:
             result = manager.save_profile(request["name"], request["model"])
+        elif action == "build-products" and set(request) == {"action"}:
+            import subprocess
+            script = manager.repository / "tools/build_products.py" if manager.repository else None
+            if script is None or not (manager.repository / ".git").exists() or not script.is_file():
+                raise ValueError("The canonical development checkout is unavailable")
+            completed = subprocess.run([sys.executable, str(script), "--portable"], cwd=manager.repository, capture_output=True, text=True, timeout=180)
+            if completed.returncode:
+                raise ValueError("Portable build stopped: " + completed.stderr[-3000:])
+            result = json.loads(completed.stdout)
+            manager.store.event("Portable application products built", "Host builds and smoke tests only; QNX and hardware qualification remain pending")
+        elif action == "emulation-probe" and set(request) == {"action"}:
+            from syncscan.emulation import probe_virtual_can
+            result = probe_virtual_can(manager.home / "reports/emulation-probe.json")
+            manager.store.event("Emulation environment inspected", result["status"] + "; no QNX image or APIM was executed")
         elif action == "verify":
             from syncscan.native import Native
             core = Native()

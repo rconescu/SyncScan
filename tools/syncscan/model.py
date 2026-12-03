@@ -13,6 +13,7 @@ from .integrity import atomic_json, read_json
 from .native import Native
 from .package import ROOT
 from .dashboard import validate_layouts
+from .application import Application
 
 KNOWLEDGE = read_json(ROOT / "data/knowledge.json")
 if (KNOWLEDGE.get("schema_version") != 1 or KNOWLEDGE.get("kind") != "authored-simulation-knowledge"
@@ -34,12 +35,14 @@ def digest(value):
 class Simulator:
     def __init__(self, storage=None, target_context=None):
         self.native = Native()
+        self.application = Application()
+        self.native_tokens = {}
         self.target_context = copy.deepcopy(target_context)
         self.storage = Path(storage) if storage else None
         self.tick = 0
         self.scenario = "parked"
-        self.profile = "2016 Ford F-150 · synthetic fixture"
-        self.profile_id = "sim-f150-2016"
+        self.profile = KNOWLEDGE["profiles"][0]["name"] + " · synthetic fixture"
+        self.profile_id = KNOWLEDGE["profiles"][0]["id"]
         self.config = copy.deepcopy(DEFAULT_CONFIG)
         self.revision = 0
         self.backups = []
@@ -56,7 +59,7 @@ class Simulator:
             self.backups = saved["backups"]
             self.journal = saved["journal"]
             self.layouts = self._validate_layouts(saved["layouts"])
-            self.profile_id = saved.get("profile_id", "sim-f150-2016")
+            self.profile_id = saved.get("profile_id", KNOWLEDGE["profiles"][0]["id"])
             profile = next((p for p in KNOWLEDGE["profiles"] if p["id"] == self.profile_id), None)
             if profile is None:
                 raise ValueError("Unknown saved simulation profile")
@@ -64,7 +67,15 @@ class Simulator:
             for tx in self.journal:
                 if tx["status"] == "sent":
                     tx["status"] = "unknown"
+            self.application.select_profile(self.profile_id)
+            self.application.restore(self.config, self.revision, any(tx["status"] in ("unknown", "sent", "verification-failed") for tx in self.journal))
             self._persist()
+        self._sync_application()
+
+    def _sync_application(self):
+        snapshot = self.application.snapshot()
+        self.tick, self.scenario, self.revision = snapshot["tick"], snapshot["scenario"], snapshot["revision"]
+        self.config = self.application.config()
 
     @staticmethod
     def _validate_changes(changes, complete=False):
@@ -99,21 +110,18 @@ class Simulator:
         if any(tx["status"] in ("unknown", "sent", "verification-failed") for tx in self.journal):
             raise ValueError("Reconcile the previous vehicle before changing profiles")
         if profile_id != self.profile_id:
+            self.application.select_profile(profile_id)
             self.profile_id = profile_id
             self.profile = profile["name"] + " · synthetic fixture"
-            self.config = copy.deepcopy(DEFAULT_CONFIG)
-            self.revision += 1
             self.pending.clear()
-            self.tick = 0
-            self.scenario = "parked"
+            self.native_tokens.clear()
+            self._sync_application()
             self.trace = []
             self._persist()
         return self.state()
 
     def conditions(self):
-        return {"connected": self.scenario != "disconnect", "voltage": 11.5 if self.scenario == "low-voltage" else 13.8,
-                "stationary": self.scenario != "driving", "ignition": self.scenario != "ignition-off",
-                "stable": self.scenario not in ("timeout", "malformed")}
+        return self.application.snapshot()["conditions"]
 
     def _guard(self, backup=True):
         conditions = self.conditions()
@@ -127,8 +135,10 @@ class Simulator:
         if name not in SCENARIOS:
             raise ValueError("Unknown scenario")
         self._record({"event": "scenario", "name": name})
-        self.scenario = name
+        self.application.scenario(SCENARIOS.index(name))
+        self._sync_application()
         self.pending.clear()
+        self.native_tokens.clear()
         return self.state()
 
     def _record(self, event):
@@ -137,31 +147,25 @@ class Simulator:
         self.trace.append(event)
 
     def reset_recording(self):
-        self.tick = 0
-        self.scenario = "parked"
+        self.application.reset_timeline()
+        self._sync_application()
         self.trace = []
         self.pending.clear()
+        self.native_tokens.clear()
         return self.state()
 
     def step(self, count=1):
         if type(count) is not int or not 1 <= count <= 120:
             raise ValueError("Tick count must be 1 through 120")
         self._record({"event": "step", "count": count})
-        self.tick += count
+        self.application.step(count)
+        self._sync_application()
         self.pending = {key: p for key, p in self.pending.items() if self.tick <= p["expires_tick"]}
         return self.state()
 
     def sensors(self):
-        if not self.conditions()["connected"] or not self.conditions()["ignition"]:
-            return {"available": False, "reason": "Disconnected" if self.scenario == "disconnect" else "Ignition off"}
-        if self.scenario in ("timeout", "malformed"):
-            return {"available": False, "reason": "Response timeout" if self.scenario == "timeout" else "Malformed response rejected"}
-        rpm = (780 + (self.tick % 10) * 12) if self.scenario != "driving" else (1600 + (self.tick % 20) * 50)
-        encoded = rpm * 4
-        return {"available": True, "rpm": self.native.decode([0x41, 0x0c, encoded >> 8, encoded & 255]),
-                "speed": self.native.decode([0x41, 0x0d, 50 + self.tick % 15 if self.scenario == "driving" else 0]),
-                "coolant": self.native.decode([0x41, 0x05, 128 + self.tick % 4]),
-                "voltage": self.conditions()["voltage"], "tick": self.tick, "source": "synthetic OBD payloads / portable C decoder"}
+        return {**self.application.snapshot()["sensors"], "tick": self.tick,
+                "source": "virtual ECU / ISO-TP / shared production C transport and application"}
 
     def backup(self):
         if len(self.backups) >= 256:
@@ -173,6 +177,7 @@ class Simulator:
                 "sha256": digest(self.config)}
         self.backups.append(item)
         self._persist()
+        self.application.backup()
         return item
 
     def prepare(self, changes):
@@ -183,18 +188,25 @@ class Simulator:
                                and b["profile"] == self.profile and b["sha256"] == digest(self.config)
                                and b["sha256"] == digest(b["values"])), None)
         self._guard(backup=current_backup is not None)
+        # A recovered, validated archive may re-establish the in-memory snapshot.
+        if current_backup is not None:
+            self.application.backup()
+        native_token = self.application.prepare(changes, current_backup is not None)
         token = secrets.token_urlsafe(24)
         preview = {"revision": self.revision, "profile": self.profile, "module": "SIM-BCM", "firmware": "SIM-1",
                    "changes": changes, "before": copy.deepcopy(self.config), "backup_id": current_backup["id"],
                    "expires_tick": self.tick + 30}
         self.pending.clear()
+        self.native_tokens.clear()
         self.pending[token] = preview
+        self.native_tokens[token] = native_token
         return {"token": token, "preview": copy.deepcopy(preview), "simulated": True}
 
     def commit(self, token, authorized):
         if authorized is not True:
             raise ValueError("Explicit authorization of this preview is required")
         preview = self.pending.pop(token, None) if isinstance(token, str) else None
+        native_token = self.native_tokens.pop(token, None) if isinstance(token, str) else None
         if not preview or self.tick > preview["expires_tick"]:
             raise ValueError("Preview expired or already used; prepare a new operation")
         self._guard()
@@ -203,16 +215,12 @@ class Simulator:
         tx = {"id": len(self.journal) + 1, **preview, "status": "sent", "simulated": True}
         self.journal.append(tx)
         self._persist()  # Durable intent before applying any simulated value.
-        self.config.update(preview["changes"])
-        self.revision += 1
+        self.application.commit(native_token or 0, authorized)
+        self._sync_application()
         self.pending.clear()
-        if self.scenario == "interrupted-write":
-            tx["status"] = "unknown"
-            self.scenario = "disconnect"
-        elif self.scenario == "readback-mismatch":
-            tx["status"] = "verification-failed"
-        else:
-            tx["status"] = "verified"
+        self.native_tokens.clear()
+        tx["status"] = {2: "verified", 3: "unknown", 4: "verification-failed"}[self.application.snapshot()["transaction_state"]]
+        if tx["status"] == "verified":
             tx["readback_sha256"] = digest(self.config)
         self._persist()
         return copy.deepcopy(tx)
@@ -224,6 +232,7 @@ class Simulator:
             if tx["status"] in ("unknown", "sent", "verification-failed"):
                 tx["status"] = "reconciled-applied" if all(self.config[k] == v for k, v in tx["changes"].items()) else "reconciled-different"
                 tx["readback_sha256"] = digest(self.config)
+        self.application.reconcile()
         self._persist()
         return copy.deepcopy(self.journal)
 
@@ -259,11 +268,17 @@ class Simulator:
                 isolated.step(event["count"])
             else:
                 raise ValueError("Replay contains a forbidden action")
+        self.application.close()
+        self.application = isolated.application
+        isolated.application = None
         self.tick, self.scenario, self.trace = isolated.tick, isolated.scenario, isolated.trace
+        self.application.restore(self.config, self.revision, any(tx["status"] in ("unknown", "sent", "verification-failed") for tx in self.journal))
         self.pending.clear()
+        self.native_tokens.clear()
         return self.state()
 
     def state(self):
+        production = self.application.snapshot()
         conditions = self.conditions()
         sensor = self.sensors()
         return {"schema_version": 1, "mode": "SIMULATED", "hardware_validated": False,
@@ -271,11 +286,16 @@ class Simulator:
                 "profile": self.profile, "identity": "SIMULATION ONLY · no real VIN", "transport": "Deterministic simulator",
                 "profile_id": self.profile_id, "profiles": KNOWLEDGE["profiles"],
                 "scenario": self.scenario, "scenarios": SCENARIOS, "tick": self.tick, "conditions": conditions,
-                "sensors": sensor, "modules": [{**m, "available": sensor["available"], "validation": "synthetic fixture"} for m in MODULES],
-                "dtcs": [{"code": "P0128", "module": "SIM-PCM", "status": "synthetic current",
-                          "description": "Coolant thermostat temperature below regulating temperature", "cause": "Not determined"}],
-                "definitions": DEFINITIONS, "config": copy.deepcopy(self.config), "factory": DEFAULT_CONFIG,
+                "production_application": production,
+                "sensors": sensor, "modules": production["modules"], "dtcs": production["dtcs"],
+                "definitions": [d for i, d in enumerate(DEFINITIONS) if production["configuration_mask"] & (1 << i)], "config": copy.deepcopy(self.config), "factory": DEFAULT_CONFIG,
                 "revision": self.revision, "backups": copy.deepcopy(self.backups), "journal": copy.deepcopy(self.journal),
                 "services": [{**s, "available": False, "reason": "Documented procedure, applicability and hardware validation required"} for s in SERVICES],
                 "layouts": copy.deepcopy(self.layouts), "editing_allowed": conditions["stationary"],
                 "live_execution": False}
+
+    def simulate_service(self, identifier, authorized):
+        if authorized is not True:
+            raise ValueError("Authorize this synthetic procedure")
+        self.application.service(identifier, authorized)
+        return self.state()

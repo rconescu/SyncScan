@@ -25,10 +25,10 @@ async function refresh(render=true) {
 }
 function heading(title,subtitle,extra='') { return `<div class="page-heading"><div><h2>${title}</h2><p>${subtitle}</p></div>${extra}</div>`; }
 function home() {
-  const sensors=state.sensors, value=(key,digits=0)=>sensors.available?Number(sensors[key]).toFixed(digits):'—';
+  const sensors=state.sensors, value=(key,digits=0)=>sensors.available?(Number.isFinite(sensors[key])?Number(sensors[key]).toFixed(digits):'—'):'—';
   return heading('Vehicle overview','Everything you need, at a glance.','<span class="status-pill">Synthetic reference vehicle</span>')+(state.target_context?`<div class="card"><p class="eyebrow">IMPORTED SYSTEM CONTEXT</p><p>${escapeHTML(state.target_context.vehicle)} · ${escapeHTML(state.target_context.system.release)} · ${escapeHTML(state.target_context.system.architecture)}</p><p class="subtle">${escapeHTML(state.target_context.scope)}</p></div>`:'')+`
   <div class="overview"><div class="card vehicle-card"><p class="eyebrow">REFERENCE PROFILE / SIMULATED</p><h3>${escapeHTML(state.profile.split(' · ')[0])}</h3><p class="subtle">Authored development fixture · no real VIN</p><div class="vehicle-line"><span>Deterministic simulator</span><span>${state.conditions.stationary?'PARKED':'DRIVING'}</span></div></div>
-  <div class="stats"><div class="card stat"><div class="value">${value('voltage',1)} <span class="unit">V</span></div><div class="label">Battery voltage</div></div><div class="card stat"><div class="value">${sensors.available?'3':'—'} <span class="unit">/ 3</span></div><div class="label">Synthetic modules</div></div><div class="card stat"><div class="value">1 <span class="unit">fixture</span></div><div class="label">Fault code example</div></div><div class="card stat"><div class="value">${state.journal.length}</div><div class="label">Simulated changes</div></div></div></div>
+  <div class="stats"><div class="card stat"><div class="value">${value('voltage',1)} <span class="unit">V</span></div><div class="label">Battery voltage</div></div><div class="card stat"><div class="value">${sensors.available?state.modules.length:'—'} <span class="unit">/ ${state.modules.length}</span></div><div class="label">Synthetic modules</div></div><div class="card stat"><div class="value">${state.dtcs.length} <span class="unit">fixture</span></div><div class="label">Fault code example</div></div><div class="card stat"><div class="value">${state.journal.length}</div><div class="label">Simulated changes</div></div></div></div>
   <div class="quick-links">${[['Configuration','Explore recognized features'],['Services','Check procedure availability'],['Diagnostics','Review synthetic faults'],['Gauges','Open your dashboard']].map(([name,sub])=>`<button data-go="${name}">${name}<small>${sub}</small></button>`).join('')}</div>`;
 }
 function configuration() {
@@ -44,7 +44,7 @@ function featureEditor(d) {
   return `<input type="number" min="${d.min}" max="${d.max}" value="${state.config[d.id]}" data-change="${d.id}" aria-label="${d.title}"${disabled}>`;
 }
 function services() {
-  return heading('Services','Find the procedure. Understand the prerequisites.')+`<div class="toolbar"><input id="service-search" placeholder="Search procedures" aria-label="Search services"></div><div class="service-grid">${state.services.map(s=>`<article class="card service" data-service="${escapeHTML(s.title.toLowerCase())}"><h3>${escapeHTML(s.title)}</h3><p>${escapeHTML(s.module)}</p><span class="unavailable">Unavailable · procedure and applicability unvalidated</span></article>`).join('')}</div><p class="subtle">This is a framework inventory. No executable routine is inferred from a service name.</p>`;
+  return heading('Services','Find the procedure. Understand the prerequisites.')+`<div class="toolbar"><input id="service-search" placeholder="Search procedures" aria-label="Search services"></div><div class="service-grid">${state.services.map(s=>`<article class="card service" data-service="${escapeHTML(s.title.toLowerCase())}"><h3>${escapeHTML(s.title)}</h3><p>${escapeHTML(s.module)}</p><span class="unavailable">Unavailable · procedure and applicability unvalidated</span></article>`).join('')}</div><p class="subtle">This is a framework inventory. No executable routine is inferred from a service name.</p><div class="card"><h3>Virtual indicator check</h3><p>Synthetic ECU procedure only. No vehicle service or CAN command is executed.</p><button id="simulate-service"${state.production_application.service.phase>=0&&state.production_application.service.phase<3?' disabled':''}>Start Synthetic Procedure</button><p>Completed ${state.production_application.service.completed} of 3 activities · ${state.production_application.service.result===1?'Verified simulation result':state.production_application.service.result===-1?'Failed simulation prerequisites':'Advance simulation ticks to progress'}</p></div>`;
 }
 function diagnostics() {
   return heading('Diagnostics','Observed fixture data and documented descriptions.','<a href="/api/report" download="SyncScan-simulation-report.json">Export report ↗</a>')+`
@@ -53,7 +53,7 @@ function diagnostics() {
 }
 function gauge(pid) {
   const config=state.layouts[layoutIndex].gauges[pid], unit=config.unit;
-  const value=state.sensors.available?displayValue(state.sensors[pid],unit):null;
+  const value=state.sensors.available&&Number.isFinite(state.sensors[pid])?displayValue(state.sensors[pid],unit):null;
   const fraction=v=>Math.max(0,Math.min(1,(v-config.min)/(config.max-config.min)));
   const proportion=value===null?0:fraction(value);
   const values=histories[pid].map(v=>displayValue(v,unit));
@@ -90,7 +90,7 @@ function renderPage() {
   $('page').innerHTML=({Home:home,Configuration:configuration,Services:services,Diagnostics:diagnostics,Gauges:gauges}[page])();
   document.querySelectorAll('nav button').forEach(button=>button.setAttribute('aria-current',button.dataset.page===page?'page':'false'));
 }
-function navigate(name) { page=name;renderPage();$('page').scrollTop=0; }
+function navigate(name) { if(!state.production_application.menus.includes(name))return; page=name;renderPage();$('page').scrollTop=0; api('menu',{name}).catch(error=>notify(error.message,true)); }
 async function handleAction(action) {
   try { await action(); }
   catch(error) { notify(error.message,true); }
@@ -100,6 +100,7 @@ document.addEventListener('click',event=>{
   if(button.dataset.page)return navigate(button.dataset.page);
   if(button.dataset.go)return navigate(button.dataset.go);
   handleAction(async()=>{
+    if(button.id==='simulate-service') {await api('service',{id:'virtual-indicator-check',authorized:true});await refresh();}
     if(button.id==='theme') {const night=document.querySelector('.display').classList.toggle('night');localStorage.setItem('syncscan-theme',night?'night':'day');}
     if(button.id==='step') {await api('step',{count:1});await sample();}
     if(button.id==='play') {running=!running;button.textContent=running?'Pause':'Run';await refresh(false);}
@@ -170,8 +171,8 @@ $('confirmation').addEventListener('close',()=>handleAction(async()=>{
 }));
 async function sample() {
   await refresh(false);
-  if(state.sensors.available) Object.keys(histories).forEach(key=>{histories[key].push(state.sensors[key]);if(histories[key].length>60)histories[key].shift();});
-  if(page==='Home'||page==='Gauges')renderPage();
+  if(state.sensors.available) Object.keys(histories).forEach(key=>{if(Number.isFinite(state.sensors[key])){histories[key].push(state.sensors[key]);if(histories[key].length>60)histories[key].shift();}else histories[key]=[];});
+  if(page==='Home'||page==='Gauges'||page==='Services')renderPage();
 }
 setInterval(()=>handleAction(async()=>{
   if(!running||busy||$('confirmation').open)return;

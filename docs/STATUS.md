@@ -1,3 +1,17 @@
+# Architectural consolidation in progress — 2026-12-03
+
+Baseline 2859fa8 and audit 7a22956 have been synchronized to origin. New source
+establishes the portable SyncScan target, independent headless/GUI simulator
+products, shared C99 application engine and explicit virtual HS/MS routing.
+120 Python tests, six CTest targets, 15 browser checks and four Swift tests
+passed at the consolidation source check. Final installed-product qualification
+remains pending. Swift
+Manager/agent/simulator sources build. Installed Manager is still the preceding
+0.2.0 build until the final packaging/installation check. Physical discovery
+remains ready through that installed app and has not been performed.
+
+The prior installed deliverable and qualification record follow for continuity.
+
 # Current development status — 2026-12-03
 
 SyncScan Manager 0.2.0 is implemented and installed at

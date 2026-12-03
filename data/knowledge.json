@@ -93,6 +93,15 @@
       "family": "Explorer Sport",
       "validation": "synthetic fixture only",
       "diagnostic_addresses": []
+    },
+    {
+      "id": "sim-lincoln-generic",
+      "name": "Generic Lincoln development fixture",
+      "model_year": 2020,
+      "manufacturer": "Lincoln",
+      "family": "Unspecified development platform",
+      "validation": "synthetic fixture only",
+      "diagnostic_addresses": []
     }
   ]
 }

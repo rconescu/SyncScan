@@ -3,7 +3,7 @@
   "date": "2026-12-03",
   "timezone": "America/New_York",
   "release": "0.2.0",
-  "phase": "native Manager turnkey companion; physical vehicle qualification pending",
+  "phase": "architectural consolidation; new source qualification in progress",
   "production_ready": false,
   "hardware_validated": false,
   "full_forscan_parity": false,
@@ -31,7 +31,14 @@
     "native_suites": 3,
     "sanitizer_suites": 3,
     "browser_checks": 13,
-    "native_swift_tests": 4
+    "native_swift_tests": 4,
+    "consolidation_checks": {
+      "python_tests_last_pass": 120,
+      "ctest_targets": 6,
+      "swift_tests": 4,
+      "final_source_bound_qualification": "pending",
+      "browser_checks": 15
+    }
   },
   "feature_inventory": {
     "path": "data/parity.json",
@@ -173,5 +180,25 @@
   ],
   "installed_application": "/Applications/SyncScan Manager.app",
   "development_handoff": "var/manager/development-handoff.json",
-  "manager_evidence": "docs/manager-verification.json"
+  "manager_evidence": "docs/manager-verification.json",
+  "architecture_audit": "docs/AUDIT.md",
+  "product_sources": {
+    "manager": "manager/Sources/SyncScanManager",
+    "simulator": [
+      "manager/Sources/SyncScanSimulator",
+      "apps/simulator",
+      "simulator/web"
+    ],
+    "syncscan": "apps/syncscan",
+    "shared_engine": [
+      "core/src/application.c",
+      "platforms/simulation"
+    ]
+  },
+  "remote_sync": {
+    "remote": "git@github.com:rconescu/SyncScan.git",
+    "baseline_verified_remote": "7a229568429b733467d55d475506e44d7b7bdc2d",
+    "current_source_milestone": "pending commit and synchronization"
+  },
+  "source_architecture": "docs/ARCHITECTURE.md"
 }

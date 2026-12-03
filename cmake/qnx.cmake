@@ -1,8 +1,16 @@
 # Licensed compiler required. Set CC to the exact discovered ABI compiler.
 # Do not substitute a Linux ARM compiler: ELF ISA compatibility is insufficient.
 set(CMAKE_SYSTEM_NAME QNX)
-if(NOT DEFINED ENV{CC})
-  message(FATAL_ERROR "Set CC to your licensed QNX compiler; ABI remains discovery-gated")
+if(NOT DEFINED ENV{CC} OR NOT DEFINED ENV{QNX_HOST} OR NOT DEFINED ENV{QNX_TARGET})
+  message(FATAL_ERROR "A licensed qcc, QNX_HOST and QNX_TARGET are required; target ABI remains discovery-gated")
+endif()
+get_filename_component(QCC_NAME "$ENV{CC}" NAME)
+if(NOT QCC_NAME MATCHES "^qcc(\\.exe)?$" OR NOT IS_DIRECTORY "$ENV{QNX_HOST}" OR NOT IS_DIRECTORY "$ENV{QNX_TARGET}")
+  message(FATAL_ERROR "A licensed qcc with its matching SDK is required; a host or Linux compiler cannot be labeled QNX")
+endif()
+if(NOT SYNCSCAN_QNX_VARIANT MATCHES "^[A-Za-z0-9_.,-]+$")
+  message(FATAL_ERROR "SYNCSCAN_QNX_VARIANT must identify the measured target ABI; no compiler variant is guessed")
 endif()
 set(CMAKE_C_COMPILER "$ENV{CC}")
+set(CMAKE_C_COMPILER_ARG1 "-V${SYNCSCAN_QNX_VARIANT}")
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)

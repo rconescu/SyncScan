@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncscan.local/schemas/application-definitions-1",
+  "title": "SyncScan authored application capability definitions",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "revision",
+    "kind",
+    "hardware_validated",
+    "pids",
+    "profile_capabilities",
+    "virtual_modules",
+    "simulation_procedures",
+    "dtcs"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "authored-application-definitions"
+    },
+    "hardware_validated": {
+      "const": false
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "pids": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "unit",
+          "pid",
+          "module"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "pid": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "module": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "profile_capabilities": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "modules",
+          "pids",
+          "configuration"
+        ],
+        "properties": {
+          "modules": {
+            "$ref": "#/$defs/ids"
+          },
+          "pids": {
+            "$ref": "#/$defs/ids"
+          },
+          "configuration": {
+            "$ref": "#/$defs/ids"
+          }
+        }
+      }
+    },
+    "virtual_modules": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "address"
+        ],
+        "properties": {
+          "address": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 536870911
+          }
+        }
+      }
+    },
+    "simulation_procedures": {
+      "type": "array"
+    },
+    "dtcs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "required": [
+          "module",
+          "bytes",
+          "description"
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "ids": {
+      "type": "array",
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,48}$"
+      }
+    }
+  }
+}

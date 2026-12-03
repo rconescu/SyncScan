@@ -4,11 +4,13 @@ let package = Package(
     name: "SyncScanManager",
     platforms: [.macOS(.v14)],
     products: [.executable(name: "SyncScanManager", targets: ["SyncScanManager"]),
-               .executable(name: "SyncScanAgent", targets: ["SyncScanAgent"])],
+               .executable(name: "SyncScanAgent", targets: ["SyncScanAgent"]),
+               .executable(name: "SyncScanSimulator", targets: ["SyncScanSimulator"])],
     targets: [
-        .target(name: "ManagerShared", linkerSettings: [.linkedFramework("DiskArbitration"), .linkedFramework("AppKit")]),
+        .target(name: "ManagerShared", linkerSettings: [.linkedFramework("DiskArbitration"), .linkedFramework("AppKit"), .linkedFramework("SwiftUI"), .linkedFramework("WebKit")]),
         .executableTarget(name: "SyncScanManager", dependencies: ["ManagerShared"], linkerSettings: [.linkedFramework("SwiftUI"), .linkedFramework("WebKit"), .linkedFramework("ServiceManagement")]),
         .executableTarget(name: "SyncScanAgent", dependencies: ["ManagerShared"]),
+        .executableTarget(name: "SyncScanSimulator", dependencies: ["ManagerShared"]),
         .testTarget(name: "ManagerSharedTests", dependencies: ["ManagerShared"])
     ]
 )

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "revision": "target-compatibility-1",
+  "hardware_validated": false,
+  "environments": [
+    {"id": "portable-simulation", "os": "host", "release_prefixes": [], "architectures": [], "abi": "host compiler", "status": "supported", "scope": "application-level simulation only"},
+    {"id": "qnx65-armle", "os": "QNX", "release_prefixes": ["6.5"], "architectures": ["armle"], "abi": "GNU-APCS soft float", "status": "untested", "scope": "candidate target adapter; no QNX build or runtime execution"},
+    {"id": "qnx65-armle-v7", "os": "QNX", "release_prefixes": ["6.5"], "architectures": ["armle-v7", "armv7"], "abi": "ARM EABI; exact floating-point ABI must be measured", "status": "untested", "scope": "candidate target adapter; incompatible with armle runtime ABI"},
+    {"id": "qnx66-arm", "os": "QNX", "release_prefixes": ["6.6"], "architectures": ["armle-v7", "armv7", "armle"], "abi": "exact SDK, C library and ABI required", "status": "untested", "scope": "version-specific adapter candidate"},
+    {"id": "qnx8-lab", "os": "QNX", "release_prefixes": ["8.0"], "architectures": ["x86_64", "aarch64"], "abi": "QNX 8 SDK", "status": "unsupported", "scope": "may test portability in a licensed lab; not a matching historical SYNC 3 runtime"}
+  ],
+  "operations": {
+    "native_ui": ["graphics", "touch", "storage"],
+    "native_read": ["native_receive", "native_diagnostics"],
+    "original_mx_read": ["mx_spp"],
+    "factory_asbuilt": ["storage", "tls"]
+  },
+  "deployment": [
+    {"id": "fmods-discovery", "status": "partially-supported", "scope": "Mac preparation and host fixtures qualified; physical daemon/graphics pending"},
+    {"id": "fmods-application", "status": "untested", "scope": "requires actual ABI, reversible installation and runtime qualification"},
+    {"id": "ford-applink", "status": "untested", "scope": "legitimate phone-hosted projection candidate; no arbitrary APIM binary installation established"},
+    {"id": "ford-usb-native-application", "status": "unsupported", "scope": "no documented third-party native signing/distribution entitlement established"}
+  ]
+}

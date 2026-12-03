@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
 from .integrity import atomic_json
+from .native import Native
 
 VIN = re.compile(r"[A-HJ-NPR-Z0-9]{17}")
 LABEL = re.compile(r"[0-9A-F]{3}-[0-9A-F]{2}-[0-9A-F]{2}")
@@ -42,6 +43,7 @@ def parse(path, expected_vin):
     if len(modules) != 1:
         raise ValueError("Exactly one BCE_MODULE section is supported")
     blocks = {}
+    native = Native()
     nodes = list(root.iter())
     if len(nodes) > 16384:
         raise ValueError("XML node limit exceeded")
@@ -58,6 +60,8 @@ def parse(path, expected_vin):
         joined = "".join(codes)
         if not 1 <= len(codes) <= 3 or not 4 <= len(joined) <= 12:
             raise ValueError("Unsupported block length")
+        if not native.block_valid(label, joined):
+            raise ValueError("Shared configuration block validation failed")
         blocks[label] = joined
     if not blocks or len(blocks) > 4096:
         raise ValueError("Unsupported block count")
@@ -76,11 +80,12 @@ def import_file(path, expected_vin, output):
 
 def compare(factory_path, current_path, vin, output):
     factory, current = parse(factory_path, vin), parse(current_path, vin)
+    native = Native()
     result = {"schema_version": 1, "kind": "offline-asbuilt-comparison", "vin": vin,
         "factory_source_sha256": factory["source_sha256"], "current_source_sha256": current["source_sha256"],
         "restoration_available": False, "warning": "Differences can reflect retrofits, module replacement or service. No restoration recommendation is inferred.",
         "blocks": [{"label": label, "module": label.split("-")[0], "factory": factory["blocks"].get(label),
-                    "current": current["blocks"].get(label), "different": factory["blocks"].get(label) != current["blocks"].get(label),
+                    "current": current["blocks"].get(label), "different": native.block_compare(factory["blocks"][label], current["blocks"][label]) if label in factory["blocks"] and label in current["blocks"] else True,
                     "feature": "unknown", "validation": "byte comparison only"}
                    for label in sorted(set(factory["blocks"]) | set(current["blocks"]))]}
     atomic_json(output, result)

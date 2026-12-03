@@ -1,0 +1,44 @@
+#include "syncscan/platform.h"
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+#include <errno.h>
+int ss_product_main(int argc, char **argv, int simulator_product) {
+    int simulation=simulator_product, scenario=SS_PARKED, menu=SS_HOME, i, j;
+    unsigned steps=0; const char *profile=ss_definitions.profiles[0].id, *service=NULL;
+    ss_app *app; ss_platform platform;
+    for (i=1;i<argc;i++) {
+        if (strcmp(argv[i],"--simulate")==0) simulation=1;
+        else if (strcmp(argv[i],"--snapshot")==0) { /* default output */ }
+        else if (strcmp(argv[i],"--profile")==0 && i+1<argc) profile=argv[++i];
+        else if (strcmp(argv[i],"--service")==0 && i+1<argc) service=argv[++i];
+        else if (strcmp(argv[i],"--scenario")==0 && i+1<argc) {
+            i++; for(j=0;j<SS_SCENARIO_COUNT;j++) if(strcmp(argv[i],ss_scenario_name(j))==0) break;
+            if(j==SS_SCENARIO_COUNT) return 64;
+            scenario=j;
+        } else if (strcmp(argv[i],"--menu")==0 && i+1<argc) {
+            i++; for(j=0;j<SS_MENU_COUNT;j++) if(strcmp(argv[i],ss_menu_name(j))==0) break;
+            if(j==SS_MENU_COUNT) return 64;
+            menu=j;
+        } else if (strcmp(argv[i],"--steps")==0 && i+1<argc) {
+            char *end; unsigned long value;
+            i++; errno=0; value=strtoul(argv[i],&end,10);
+            if(errno || !*argv[i] || *end || value>120) return 64;
+            steps=(unsigned)value;
+        } else { fprintf(stderr,"Unsupported application argument\n"); return 64; }
+    }
+    app=ss_app_create(simulation ? SS_SIMULATED : SS_LIVE_READ_ONLY,profile);
+    if(!app) return 65;
+    if(ss_app_scenario(app,scenario)!=SS_COMPLETE || ss_app_navigate(app,menu)!=SS_COMPLETE) { ss_app_destroy(app); return 65; }
+    if(service && ss_app_start_service(app,service,1)!=SS_COMPLETE) { ss_app_destroy(app); return 77; }
+    if(steps && ss_app_step(app,steps)!=SS_COMPLETE) { ss_app_destroy(app); return 65; }
+#ifdef __QNXNTO__
+    platform=simulation ? ss_portable_platform(1) : ss_qnx_platform();
+#else
+    platform=ss_portable_platform(simulation);
+#endif
+    i=platform.render(platform.context,app);
+    (void)platform.release_display(platform.context);
+    ss_app_destroy(app);
+    return i==SS_COMPLETE ? 0 : 74;
+}

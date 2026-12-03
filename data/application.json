@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "revision": "application-fixtures-1",
+  "kind": "authored-application-definitions",
+  "hardware_validated": false,
+  "pids": [
+    {
+      "id": "rpm",
+      "title": "Engine speed",
+      "unit": "rpm",
+      "pid": 12,
+      "module": "SIM-PCM"
+    },
+    {
+      "id": "speed",
+      "title": "Vehicle speed",
+      "unit": "km/h",
+      "pid": 13,
+      "module": "SIM-PCM"
+    },
+    {
+      "id": "coolant",
+      "title": "Coolant temperature",
+      "unit": "C",
+      "pid": 5,
+      "module": "SIM-PCM"
+    },
+    {
+      "id": "voltage",
+      "title": "Battery voltage",
+      "unit": "V",
+      "pid": 66,
+      "module": "SIM-BCM"
+    }
+  ],
+  "profile_capabilities": {
+    "sim-f150-2016": {
+      "modules": [
+        "SIM-PCM",
+        "SIM-BCM",
+        "SIM-APIM"
+      ],
+      "pids": [
+        "rpm",
+        "speed",
+        "coolant",
+        "voltage"
+      ],
+      "configuration": [
+        "welcome_lighting",
+        "lock_feedback",
+        "courtesy_seconds"
+      ]
+    },
+    "sim-explorer-2017": {
+      "modules": [
+        "SIM-PCM",
+        "SIM-BCM",
+        "SIM-APIM"
+      ],
+      "pids": [
+        "rpm",
+        "speed",
+        "coolant",
+        "voltage"
+      ],
+      "configuration": [
+        "welcome_lighting",
+        "lock_feedback",
+        "courtesy_seconds"
+      ]
+    },
+    "sim-lincoln-generic": {
+      "modules": [
+        "SIM-PCM",
+        "SIM-BCM"
+      ],
+      "pids": [
+        "rpm",
+        "speed"
+      ],
+      "configuration": [
+        "welcome_lighting"
+      ]
+    }
+  },
+  "simulation_procedures": [
+    {
+      "id": "virtual-indicator-check",
+      "title": "Virtual indicator check",
+      "scope": "Synthetic ECU state machine only; no physical service",
+      "phases": [
+        "Checking prerequisites",
+        "Running virtual check",
+        "Verifying virtual result"
+      ],
+      "hardware_validated": false
+    }
+  ],
+  "virtual_modules": {
+    "SIM-PCM": {
+      "address": 2024
+    },
+    "SIM-BCM": {
+      "address": 2025
+    },
+    "SIM-APIM": {
+      "address": 2026
+    }
+  },
+  "routing_provenance": "Authored virtual addresses only; no physical routing or vehicle applicability asserted",
+  "dtcs": [
+    {
+      "module": "SIM-PCM",
+      "bytes": [
+        1,
+        40
+      ],
+      "description": "Coolant thermostat temperature below regulating temperature"
+    }
+  ]
+}

@@ -1,88 +1,91 @@
-# Architecture and initial decisions
+# Product architecture and shared ownership
 
-The product requirements are the complete [master directive](MASTER-DIRECTIVE.md).
-This document records implementation choices, not a narrowed definition of success.
+The full master directive and turnkey requirements remain the product scope.
+[AUDIT.md](AUDIT.md) records the independently verified 2859fa8 baseline.
+Consolidation retains the working Manager, collectors, parsers and touchscreen UI.
 
-## Components
+## Three buildable products
+
+| Product | Source and executable | Technology / boundaries |
+|---|---|---|
+| A: SyncScan Manager | `manager/Sources/SyncScanManager`, `ManagerShared`, `SyncScanAgent`; installed `/Applications/SyncScan Manager.app` | SwiftUI/AppKit native GUI, lifecycle, dialogs, Disk Arbitration events, SMAppService helper and typed worker orchestration. Bundled Python performs disk policy, SQLite state, packaging, ingestion, reports, XML and development handoff. No HTTP server for ordinary Manager use. |
+| B: SYNC 3 Simulator | `manager/Sources/SyncScanSimulator`, `apps/simulator/main.c`, `simulator/web`, `tools/syncscan/model.py`; native app and `syncscan_simulator` headless executable | Independent SwiftUI/WebKit shell, shared SimulatorSession lifecycle, bundled Python loopback presentation/storage and C99 production engine. Both integrated and standalone GUI use the same web assets, engine and host bridge. |
+| C: SyncScan | `apps/syncscan/main.c`, `core`, `platforms/portable`, `platforms/qnx`; `syncscan_app` | Portable C99 application entry point, five-menu view model, platform render/release contract and shared diagnostic/application engine. Host console/view-model skeleton is buildable now. QNX graphics/input and live providers are absent and unqualified. |
+
+Manager exposes **Build Portable SyncScan and Simulator** and **Open Standalone
+Simulator**. These are native actions; the Owner does not use a build command.
+Engineering targets are CMake `syncscan_app`, `syncscan_simulator`, `syncscan`
+and `application_tests`, and Swift Package products `SyncScanManager`,
+`SyncScanSimulator` and `SyncScanAgent`. `tools/build_products.py --install` builds
+portable products and packages/installs both native Mac apps. Each Mac product
+can also be built with `tools/build_manager.py --product manager|simulator`.
+A real QNX build requires the licensed matching SDK/qcc and measured ABI variant;
+`cmake/qnx.cmake` rejects a host compiler mislabeled QNX. A compiler macro check
+also requires `__QNXNTO__`. A successful Mac build never establishes a QNX result.
+
+## Shared production engine
 
 ```text
-SYNC USB collector ── metadata bundle ── Mac validator/analyzer
-                                           │ constrained facts only
-                                           ▼
-  vehicle knowledge / provenance ── qualification ledger / target decisions
-
-  touchscreen presentation ── application model ── centralized safety gate
-                                      │
-                          portable C diagnostic protocols
-                                      │
-                           transport provider contract
-                       ┌──────────────┼──────────────┐
-                   simulator     native APIM*     original MX*
-                  implemented       absent          absent
-
-* Individually discovery- and qualification-gated; no live I/O implementation.
+Manager (SwiftUI) ── JSON worker ── preparation / archives / definitions / handoff
+                         │                      │
+                         │ launch               │ measured context, data only
+                         ▼                      ▼
+Simulator native shell / web presentation ── Python persistence boundary
+                                                  │ ctypes
+                                                  ▼
+                shared C99 application / protocol / safety / transport engine
+                      ▲                          │
+Portable SyncScan entry + platform renderer       ├─ virtual HS/MS ECU provider
+                      │                          ├─ native APIM: unavailable
+                 QNX adapter contract            └─ original MX: unavailable
 ```
 
-- `core/`: allocation-free C99 OBD decoding, DTC formatting, receive-only
-  Classical CAN ISO-TP reassembly, UDS response classification, ELM ASCII parser,
-  request allowlist, polling budget and safety checks. Transport callers cannot
-  invoke a provider in a live mode in this version. A device path or parsed
-  network frame grants no execution permission.
-- `tools/syncscan/`: host Python standard-library tooling. Discovery imports,
-  offline As-Built parsing, simulation, atomic persistence and loopback HTTP UI.
-- `discovery/`: one-shot POSIX shell collector with fixed commands/paths, watchdogs,
-  file-size limits and no installation. It depends on the target's ordinary shell
-  utilities, not a newly cross-compiled binary or downloadable dependency.
-- `simulator/web/`: host-only 800 × 480 provisional touch presentation. Primary
-  menus, day/night, synthetic diagnostics, configuration previews and backups,
-  saved gauge pages and full-screen viewing. This is UI interaction scaffolding;
-  it does not establish availability of a browser or WebKit on SYNC.
-- `data/`: versioned fixtures and feature inventory. Real vehicle knowledge will
-  require VIN/platform/module/firmware applicability, address and network mapping,
-  source identity, license, per-operation evidence and revision history.
-- `tools/syncscan/capture.py`: read-only, bounded replay of supported standard
-  sensor response payloads. Network/source labels stay unverified; VIN, generic
-  CAN messages and executable requests are rejected.
-- `var/`: ignored local results, simulator state, recordings and feasibility
-  receipts. Imports never execute a downloaded command or modify the core.
+| Concern | Authority and sharing |
+|---|---|
+| Menus, scenario state, PID sampling, virtual modules/DTCs | `core/src/application.c`; both C executables and Python simulator call the same functions. Tests compare complete native snapshots across those paths. |
+| Transport/protocols/safety | Existing C99 ISO-TP, PID, DTC, UDS classification, ELM parsing, read allowlist and budget remain shared. Live modes fail before any provider dispatch. |
+| Configuration transactions | C owns range/applicability validation, backup/revision gating, one-use native ticket, expiration, apply/result state and reconciliation barrier. Python owns the durable pre-send intent, archive digests, opaque UI tokens and history. Target persistence is not yet qualified. |
+| Virtual hardware | `platforms/simulation/virtual_vehicle.c` routes definition-selected modules on separate logical HS-CAN/MS-CAN networks. Synthetic ECU responses pass through ISO-TP and production transport/decoder. This is not electrical CAN or accurate APIM timing. |
+| Services | A named synthetic indicator-check state machine runs through shared safety and three completed activities. Real service definitions remain unavailable; none is mapped to that synthetic executor. |
+| Vehicle/module/PID/configuration definitions | Versioned `data/knowledge.json` and `data/application.json`, validated by `tools/generate_catalog.py`, compile into one native catalog. No handwritten parallel C table. Ford, Explorer and a capability-restricted Lincoln fixture demonstrate definition-driven differences. No real Ford definitions/addresses are asserted. |
+| Compatibility | `data/compatibility.json`, C requirement evaluator, and host `compatibility.py` select candidate ABI adapters and expose missing/unqualified capabilities. Imported strings cannot grant transmit permission. Physical vehicle/module/firmware schema lives in `data/schemas`; no physical reference environment is populated yet. |
+| As-Built | Host Python retains the strict XML/security/provenance boundary. Raw block validation and byte comparison now call shared C functions. No target XML/TLS implementation or restoration is claimed. |
+| Recording/replay | C validates/bounds a 64-sample sensor-response ring; host capture and event replay use the same engine/protocol code. Full raw CAN, VIN and arbitrary request recordings are rejected. Persistent export/history remains host Python. |
+| Presentation/storage | SwiftUI is the Manager GUI. JavaScript/CSS are simulator presentation and dashboard editing; Python retains JSON/SQLite, replay-envelope validation and OS-independent host automation. QNX-specific rendering, storage and hardware adapters will be selected from evidence. |
 
-## ADR-001: portable core; target UI and ABI deferred
+## Compatibility and definition rules
 
-C99 avoids a modern runtime dependency in shared protocol/safety code. Its host
-compiler is verified. The QNX compiler, endian/ABI options, standard library and
-native UI framework will be selected from physical discovery. Qt/QML and QNX
-Screen are candidates, not assumed compatible dependencies. No target binary
-or QNX execution is claimed.
+The F-150 is the first physical reference, not engine business logic. A profile's
+manufacturer/family/year, module set, network routes, PID set and configuration
+mask are data. All native physical operations remain unavailable until vehicle,
+module/firmware, interface, operation and runtime evidence is present. Unknown
+identity/voltage/capability is not treated as supported. A different profile may
+hide configuration options or yield unavailable PIDs without engine code changes.
+The initial compiled catalog is deliberately bounded (16 entries per definition
+category); wider real coverage needs reviewed definition packs and applicability
+matching, not falsely treating the authored fixtures as production vehicle data.
 
-## ADR-002: evidence is operation-specific
+QNX 6.5 armle and armle-v7 are separate ABI candidates, not interchangeable ARM
+binaries. Version strings alone do not qualify graphics, native receive/diagnostic
+routing, Bluetooth SPP, storage or TLS. Native library/utility names are clues.
+Runtime contracts allow separate adapters for graphics, factory display release,
+CIP/VIP, storage, native transport and original-MX Bluetooth Classic. None is
+implemented by guessing an IPC message or borrowing MX+ specifications.
 
-Qualify physical bus connectivity, passive reception, diagnostic requests,
-responses, gateway routing, module access, configuration reads, writes and each
-service independently. Metadata import cannot promote any of these automatically.
-Native CANShadow subscriptions and adapter SPP are separate transport candidates.
+## Preserved decisions and remaining boundaries
 
-## ADR-003: simulation isolates consequential operations
-
-The simulator state machine provides backup → preview → explicit commit → read-back.
-Commit tokens are one-use, revision/identity bound and expire after 30 simulation
-ticks. State is atomically persisted before and after a simulated send. Unknown
-and verification-failed results block further writes until explicit reconciliation.
-No automatic rollback or retry is promised. Simulation voltage limits are fixture
-policy, not an approved real-module specification.
-
-## ADR-004: lawful offline factory-data path first
-
-Direct Motorcraft API access is not established. The Mac can import an
-Owner-downloaded UTF-8 `.ab` XML subset, bind it to an expected VIN, hash it,
-cache parsed data and compare blocks offline. No checksums, firmware
-compatibility, feature semantics, originality or restoration suitability are
-inferred from syntax. Ford account interaction/CAPTCHA remains with the Owner.
-TLS validation must remain enabled for any future network retrieval.
-
-## Remaining architectural work
-
-Production transaction persistence, durable append-only audit/recovery guarantees,
-target permissions, native UI lifecycle and factory display preemption require
-target resource and integration evidence. Host JSON persistence is not a claim
-of power-loss-safe vehicle transactions. CAN FD, ISO-TP extended/mixed addressing,
-legacy protocols, full UDS and Ford-specific services are not implemented.
+- C99 keeps the application/diagnostic engine independent of modern host runtimes.
+  No Python or browser is imposed on the radio; only the host simulator uses them.
+- The target platform must release/preempt its display for factory camera/emergency
+  behavior. A callback contract is present; physical arbitration is not qualified.
+- Transactions do not retry unknown results. A host JSON journal is not a claim of
+  power-loss-safe APIM writes; physical storage and executors remain absent.
+- Factory As-Built retrieval through iPhone Personal Hotspot remains a requirement.
+  Current XML comparison is offline; target DNS/HTTPS/TLS/authentication and phone
+  concurrency are unqualified. Never disable TLS checks to make retrieval work.
+- Installation is separate from application logic. FMods discovery is available;
+  native application install/update/rollback remain compatibility-gated. Stock
+  deployment research is in RESEARCH.md and does not authorize signature bypasses.
+- Full FORScan parity, broad real definitions, native graphics, actual scans/PIDs,
+  freeze frames, self-tests, selective restoration and real service executors remain
+  tracked objectives. This milestone establishes their shared application host.
