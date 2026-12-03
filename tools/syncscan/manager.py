@@ -124,16 +124,19 @@ class Manager:
             cache.reference('owner-local-package-index',entry['sha256'],'build')
             analysis={'outer':inventory,'status':'archive-inspected' if inventory.get('sha256') else 'indexed-only','executed':False}
             if re.fullmatch(r'[A-Z0-9]{4}-14G381-[A-Z0-9]{2,4}',inventory.get('package_part_number') or ''):
-                expected=3*1024**3
-                destination=cache.root/'inspection'/('ford-reference-'+entry['sha256'][:12])
-                # Reserve expansion as well as the compressed object. Existing
-                # analyses are revalidated without duplicating their image.
-                required=64*1048576 if (destination/'analysis.json').is_file() else expected
-                if not cache.forecast([{'sha256':'0'*64,'bytes':required}])['allowed']:raise ValueError('Reference analysis expansion quota refused; source retained')
-                # Idempotent analyzer reuses its verified immutable source/flat artifacts.
-                available=4*1024**3 if (destination/'analysis.json').is_file() else min(4*1024**3,cache.quota-cache.usage()-64*1048576)
-                analysis=analyze_sync_package(cache.path(entry['sha256']),destination,authorized=True,expected_sha256=entry['sha256'],storage_budget=available)
-                analysis['status']='inert-factory-reference-analyzed'
+                try:
+                    expected=3*1024**3
+                    destination=cache.root/'inspection'/('ford-reference-'+entry['sha256'][:12])
+                    # Reserve expansion as well as the compressed object. Existing
+                    # analyses are revalidated without duplicating their image.
+                    required=64*1048576 if (destination/'analysis.json').is_file() else expected
+                    if not cache.forecast([{'sha256':'0'*64,'bytes':required}])['allowed']:raise ValueError('Reference analysis expansion quota refused; source retained')
+                    # Idempotent analyzer reuses its verified immutable source/flat artifacts.
+                    available=4*1024**3 if (destination/'analysis.json').is_file() else min(4*1024**3,cache.quota-cache.usage()-64*1048576)
+                    analysis=analyze_sync_package(cache.path(entry['sha256']),destination,authorized=True,expected_sha256=entry['sha256'],storage_budget=available)
+                    analysis['status']='inert-factory-reference-analyzed'
+                except (ValueError,OSError,tarfile.TarError) as error:
+                    analysis={'status':'analysis-blocked','reason':str(error)[:500],'outer':inventory,'executed':False}
             value={**entry,'filename':source.name,'status':'indexed-untrusted','analysis':analysis,'analysis_status':analysis['status'],'physical_execution':False}
             atomic_json(self.home/'reports/packages'/(entry['sha256']+'.json'),value)
             reports=self.store.setting('provider-package-reports',[])
