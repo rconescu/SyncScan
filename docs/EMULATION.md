@@ -94,7 +94,7 @@ Host dependencies are Python 3.13, a normal C/CMake build environment,
 `qemu-system-arm`, `qemu-img` (`qemu-utils`) and `bsdtar` (`libarchive-tools`).
 The explicit Ubuntu 26.04 x64 image is an available
 [GitHub runner label](https://github.com/actions/runner-images#available-images).
-CI verifies the `virt-10.1` machine before acquisition because an older QEMU
+CI verifies the exact `virt-7.2` machine before acquisition because an older QEMU
 cannot satisfy that pinned virtual board. TCG is used; no KVM, privileged guest,
 physical disk, host CAN adapter or external vehicle network is required.
 
@@ -174,3 +174,11 @@ The local tree lacks FlexCAN support advertised by newer upstream documentation.
 No matching licensed QNX image/qcc exists. Neither a generic board nor a QNX 8
 quickstart establishes the older APIM ABI. See DIGITAL-TWIN-RESEARCH.md and
 DIGITAL-TWIN.md; no license acceptance or proprietary download occurred.
+
+The corrected release source also passed the actual ARM guest job on Linux CI,
+alongside Ubuntu host/browser and macOS host/Swift checks:
+[run47174347291](https://github.com/rconescu/SyncScan/actions/runs/47174347291).
+The latest sanitized local receipt is [native-verification.json](native-verification.json):
+42.356s total,20.377s guest,11.892s child CPU,500,383,744-byte sampled QEMU peak
+RSS and79,981,966-byte retained run. Both immutable bases were reused. Guest
+shutdown and baseline restoration were verified; QNX/factory/FMods flags remain false.

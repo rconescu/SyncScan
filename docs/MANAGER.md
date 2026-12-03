@@ -169,3 +169,37 @@ stock/homebrew replication plans, official interrogator metadata import and
 source-attributed offline knowledge. Downloaded files never execute on the host.
 APIM-only mode in the standalone Simulator runs no external ECU model. See
 DIGITAL-TWIN.md for provider authorization, fidelity limits and the Owner workflow.
+
+## Release 0.6 execution and private onboarding
+
+**Emulator** now separates Application Simulator, QNX Virtual Lab and APIM Digital
+Twin. The native Lab screen displays authenticated local execution evidence and
+runs the real ARM/Linux reference pipeline on explicit request. Entering the mode
+does not start a VM. The guest shuts down and its process is reaped before a pass
+is reported. Linux production-core execution does not qualify QNX, factory SYNC,
+actual FMods or a vehicle-specific APIM. The same screen exists in the standalone
+Simulator. **Get QNX Access** explains the account/license steps and supplies a
+copyable vendor request without sending it. See [EMULATION.md](EMULATION.md) and
+[QNX-ACCESS.md](QNX-ACCESS.md).
+
+The official Syn3 Updater can be opened from Manager. Its supported Download Only
+flow acquired the two exact reference application packages during this campaign;
+Manager observes completed files in its managed provider inbox through native
+filesystem events, verifies/indexes them as untrusted data and performs bounded
+inert APPS analysis. Incomplete files are retried on later events; unsupported
+analysis preserves an explicit limitation rather than losing the package record.
+No download grants execution authority. Direct private CyanLabs API integration
+and fully unattended vendor selection remain authorization/integration gaps;
+no private credential or Generator Key was extracted. Navigation payloads are not
+required for this reference analysis and were excluded.
+
+**Vehicles > Official vehicle records** provides an ephemeral private VIN field,
+explicit official-destination authorization, cached manufacturer evidence and
+separate factory/historical status. VINs travel through worker stdin and live in
+private application-support records, not Git or process arguments. Current
+Motorcraft As-Built access requires the Owner-controlled account/form workflow;
+a successful NHTSA decode does not mean a factory file has been retrieved.
+[FACTORY-DATA.md](FACTORY-DATA.md) documents registration, archival and parser
+boundaries. No manual archive extraction, terminal command or vehicle write is
+part of onboarding. Authenticated factory download integration cannot be claimed
+qualified before account access and an actual supported response are available.

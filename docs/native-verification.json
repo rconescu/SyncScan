@@ -1,0 +1,431 @@
+{
+  "arm_guest_executed": true,
+  "blockers": [
+    "ARM Linux reference execution is not QNX ABI/runtime qualification",
+    "No licensed QNX6.5SP1/6.6 runtime/SDK/BSP supplied",
+    "Ford off-device execution entitlement is not established; acquired factory reference is restricted to inert inspection",
+    "FMods execution and APIM-specific peripherals remain unqualified"
+  ],
+  "deployment_ready": false,
+  "evidence_directory": "<private Manager data>/native-lab/runs/7b399f19-6ee9-44e0-9e06-8dd5e273110b",
+  "factory_sync_executed": false,
+  "fmods_executed": false,
+  "id": "7b399f19-6ee9-44e0-9e06-8dd5e273110b",
+  "kind": "native-reference-qualification",
+  "physical_hardware": false,
+  "profile": "alpine-armv7-reference",
+  "public_receipt": "Sanitized derivative of locally authenticated execution evidence; no private key included.",
+  "qnx_executed": false,
+  "resources": {
+    "copy_on_write_disks": true,
+    "cpus": 1,
+    "guest_wall_seconds": 20.377,
+    "memory_mib": 256,
+    "pipeline_child_cpu_seconds": 11.892,
+    "sampled_qemu_peak_rss_bytes": 500383744,
+    "serial_bytes": 712,
+    "shared_immutable_bases": {
+      "internal": {
+        "bytes": 196616,
+        "reused": true,
+        "sha256": "1b7af784841125887e688254229e282829e17245d0e47fe7280da9b68a30d9e1"
+      },
+      "usb": {
+        "bytes": 524288,
+        "reused": true,
+        "sha256": "1f4b56271beca0f7abf9ed34a8b14f5c7648c67a078144d8f8d84fa923124368"
+      }
+    },
+    "stored_files_bytes": 79981966,
+    "wall_seconds": 42.356
+  },
+  "results": {
+    "application": {
+      "apim_only": true,
+      "application_abi": 2,
+      "audio": {
+        "bands": 0,
+        "frequencies": [],
+        "gains": [],
+        "preamp": 0.0,
+        "q": [],
+        "qualified_fixture": false,
+        "sources": 0
+      },
+      "blocked": false,
+      "conditions": {
+        "connected": true,
+        "ignition": true,
+        "stable": true,
+        "stationary": true,
+        "voltage": 13.8
+      },
+      "config_values": [],
+      "configuration_mask": 0,
+      "definition_revision": "913cefec3c11ac4d03773fe32855ec2df238dea49b64c6983daa536509aa55bc",
+      "dtcs": [],
+      "engine": "shared-C99",
+      "environment": "stock-restrictions-model",
+      "events": 3,
+      "external_ecus_simulated": false,
+      "hardware_validated": false,
+      "live_execution": false,
+      "menu": "Home",
+      "menus": [
+        "Home",
+        "Configuration",
+        "Services",
+        "Diagnostics",
+        "Gauges",
+        "Radio Enhancements"
+      ],
+      "modules": [],
+      "pid_mask": 0,
+      "profile_id": "unidentified",
+      "provider_exchanges": 0,
+      "recorded_samples": 0,
+      "retained_samples": 0,
+      "revision": 0,
+      "scenario": "parked",
+      "sensors": {
+        "available": false,
+        "coolant": null,
+        "reason": "APIM-only mode; no external vehicle telemetry",
+        "rpm": null,
+        "speed": null,
+        "voltage": null
+      },
+      "service": {
+        "completed": 0,
+        "id": "virtual-indicator-check",
+        "phase": -1,
+        "result": 0,
+        "simulated": true,
+        "total": 3
+      },
+      "simulated": true,
+      "storage_policy": {
+        "available": 67108864,
+        "fixture_only": true,
+        "minimum_free": 8388608,
+        "recovery_reserve": 8388608,
+        "total": 134217728
+      },
+      "tick": 10,
+      "transaction_state": 0,
+      "vehicle_state": {
+        "factory_priority": 0,
+        "fresh_park": true,
+        "gear": 1,
+        "speed": 0.0,
+        "surface": 0
+      },
+      "virtual_bus_exchanges": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "warnings": []
+    },
+    "baseline_restored_after_tests": true,
+    "compiler": {
+      "kernel_sha256": "094e7ae163302f6cf4bba665c9ceac67dd5d6a82af985c433f3f2ee1fc10fa57",
+      "native_binary_sha256": "b5a19d853bb584af2f8a42a698e39893d88bb68313c358f7d583fbe5fffb4822",
+      "version": "0.14.1"
+    },
+    "guest_probe": {
+      "instruction_result": 42,
+      "kind": "native-arm-linux-probe",
+      "machine": "armv7l",
+      "memory_verified_bytes": 16777216,
+      "os": "Linux",
+      "qnx": false
+    },
+    "native_binary": {
+      "abi_execution_qualified": false,
+      "abi_version": 0,
+      "architecture": "ARM",
+      "arm_eabi_version": 5,
+      "bits": 32,
+      "bytes": 59380,
+      "elf_type": 2,
+      "endianness": "little",
+      "executed": false,
+      "flags": 83887104,
+      "float_abi": "hard-float flag",
+      "format": "ELF",
+      "interpreter": null,
+      "machine": 40,
+      "needed": [],
+      "osabi": 0,
+      "osabi_name": "System V / unspecified",
+      "qnx_qualified": false,
+      "rpath": null,
+      "runpath": null,
+      "runtime_hint": "unknown",
+      "schema_version": 1,
+      "soname": null
+    },
+    "native_target": {
+      "apim_only": false,
+      "application_abi": 2,
+      "audio": {
+        "bands": 0,
+        "frequencies": [],
+        "gains": [],
+        "preamp": 0.0,
+        "q": [],
+        "qualified_fixture": false,
+        "sources": 0
+      },
+      "blocked": false,
+      "conditions": {
+        "connected": false,
+        "ignition": false,
+        "stable": false,
+        "stationary": false,
+        "voltage": null
+      },
+      "config_values": [],
+      "configuration_mask": 0,
+      "definition_revision": "913cefec3c11ac4d03773fe32855ec2df238dea49b64c6983daa536509aa55bc",
+      "dtcs": [],
+      "engine": "shared-C99",
+      "environment": "stock-restrictions-model",
+      "events": 3,
+      "external_ecus_simulated": false,
+      "hardware_validated": false,
+      "live_execution": false,
+      "menu": "Gauges",
+      "menus": [
+        "Home",
+        "Configuration",
+        "Services",
+        "Diagnostics",
+        "Gauges",
+        "Radio Enhancements"
+      ],
+      "modules": [],
+      "pid_mask": 0,
+      "profile_id": "unidentified",
+      "provider_exchanges": 0,
+      "recorded_samples": 0,
+      "retained_samples": 0,
+      "revision": 0,
+      "scenario": "parked",
+      "sensors": {
+        "available": false,
+        "coolant": null,
+        "reason": "Physical transport unqualified",
+        "rpm": null,
+        "speed": null,
+        "voltage": null
+      },
+      "service": {
+        "completed": 0,
+        "id": "virtual-indicator-check",
+        "phase": -1,
+        "result": 0,
+        "simulated": true,
+        "total": 3
+      },
+      "simulated": false,
+      "storage_policy": {
+        "available": null,
+        "fixture_only": false,
+        "minimum_free": null,
+        "recovery_reserve": null,
+        "status": "unmeasured; physical policy unqualified",
+        "total": null
+      },
+      "tick": 0,
+      "transaction_state": 0,
+      "vehicle_state": {
+        "factory_priority": 0,
+        "fresh_park": false,
+        "gear": 0,
+        "speed": null,
+        "surface": 1
+      },
+      "virtual_bus_exchanges": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "warnings": []
+    },
+    "probe_binary": {
+      "abi_execution_qualified": false,
+      "abi_version": 0,
+      "architecture": "ARM",
+      "arm_eabi_version": 5,
+      "bits": 32,
+      "bytes": 24924,
+      "elf_type": 2,
+      "endianness": "little",
+      "executed": false,
+      "flags": 83887104,
+      "float_abi": "hard-float flag",
+      "format": "ELF",
+      "interpreter": null,
+      "machine": 40,
+      "needed": [],
+      "osabi": 0,
+      "osabi_name": "System V / unspecified",
+      "qnx_qualified": false,
+      "rpath": null,
+      "runpath": null,
+      "runtime_hint": "unknown",
+      "schema_version": 1,
+      "soname": null
+    },
+    "production_discovery": {
+      "classification": "demonstrated refusal",
+      "exit_code": 64,
+      "guest_os": "Linux",
+      "qnx_collection_executed": false
+    }
+  },
+  "schema_version": 1,
+  "source_sha256": {
+    "apps/simulator/main.c": "ac7a8f71e8e44dd9cc7b92ea2c1a8cece4deec07b08af98e0a2b7143f1a23162",
+    "apps/syncscan/main.c": "552a757702e5942f732c12d97de36c6045897642b29125c4705aa07bb5e60824",
+    "core/benchmark.c": "bb316b39a64610f3c8c1ccca3368863488e82d7260a692b0b8349513050a6524",
+    "core/include/syncscan/application.h": "41aea81ce7940c7e048820331ebfb88369f9809288c151687bff2aea3b127db7",
+    "core/include/syncscan/assurance.h": "ec60c37fea81655d95587ad081163cd064e8f80ff8860a0d37e0b8d5432a084d",
+    "core/include/syncscan/platform.h": "8fc7aba4ebb25911ef84f1f100f5e0883433f90c982d0b5255c40cae979c65e0",
+    "core/include/syncscan/protocol.h": "d9f4150fd737450afdf040eb84794c58fd155928a650d709957d9926d08a9daa",
+    "core/include/syncscan/safety.h": "36133c538c9a34c24372f7b20198588af7ba57ded8117f38cbed7073aa9e6f51",
+    "core/include/syncscan/security.h": "2cee66b661a70f0cbc145cce1235e4a4458571b825e1608731b892a7b6ededab",
+    "core/include/syncscan/transport.h": "4cc9f4ddb2a3914150761dee59d95bcfadfbc17512eccfa1263c7a31c1565357",
+    "core/resource_probe.c": "7d7bd8774e8048b3ae5215b307640c6ec399bb2e1af8c8bd6a921be938be1af2",
+    "core/src/application.c": "682e77e62932e5d86a1850248e98b8b7d44b839f6235dc4dd3f65323b894aaaa",
+    "core/src/assurance.c": "d7801b73d45ca3fa950a6faefd91b18d27c9ecf9525ad0de47110cca15a0eb1a",
+    "core/src/protocol.c": "d7ff8f3747e160af5fccd49254bb1d772b895e2b512f290c5bbde2850b7d0845",
+    "core/src/safety.c": "c49d0542d9c5ba86154158aa15fd3544f018f27e3c91c43982e552c3f78194b2",
+    "core/src/security.c": "e8be380f65f7712f343675d53ab4b326e4ed38557669f2e766c178bc60369d8c",
+    "core/src/transport.c": "d8f85d61756e59b95161308a835f79f2dd3e83831884f7e5f165b0158fa2e4f4",
+    "core/tests/test_application.c": "59187b061f37679db2fcf2091f4346d48ffeaa769b41c1243bfd62c69715bbf7",
+    "core/tests/test_assurance.c": "dbc1dc0e203ab097869aab160735f2afc21def9149635f3a250dca4065a14369",
+    "core/tests/test_core.c": "448209fc3c024ea08c74dfc9e5f85f269a52305895bd723544e7af09ccaa05ee",
+    "core/tests/test_malformed.c": "b57cfd737d963915a192860bc8e2dfe8feabcc18477d7a385191f391ee7680dc",
+    "core/tests/test_security.c": "5100e541434ab0cac5121a7b12b7b0b0303a75c7811ab4c02551e8961ecc64a0",
+    "core/tests/test_transport.c": "51e9a6a95a18890847e96303503a35ea136ee5795c29c6f73c412494af7059ee",
+    "data/application.json": "53c62f1c2b3224cc169d83e257b0d8406156b1743e109a45b77f56df08e8e192",
+    "data/knowledge.json": "4a5d8090640296f7967077243eb8a35fda8064661f8d1767bc0fcc8b3559a954",
+    "data/providers.json": "4ffe2ff7dd43b8fa0e2e8e134f6510f42bf4f32d18cf14904c40385b578cb76e",
+    "emulation/guest/http.c": "9f1625b391d9ed4eb126b42bf52218405219ea4a9a2f2ff0b960391562c5e82f",
+    "emulation/guest/init.sh": "4fa39480f71b434ee2ae5663ca781c875166b1a15f96c796925ea5687144a76f",
+    "emulation/guest/install.sh": "f51e4f56c63f3e05da24b3e1b59a82e81293fdf4c3cd1a7db3b4bfb467c0ece7",
+    "emulation/guest/probe.c": "618511dc783987561c0263d6d22fa6ef7ca7c5546ea867f0ea4797eb3bf2fdc3",
+    "platforms/portable/platform.c": "3567cd0cb54a699b2352f84f2d6c3b3e6a4766a429cc3b23318443067e1092e8",
+    "platforms/portable/runner.c": "af84b33375762af2be3446b3b9d53fb4f6bde43ec5162c1a45507ba606c38c7e",
+    "platforms/qnx/platform.c": "62bdb216c845762505449839a9f7b37a0c925a299e1b37343f145ce8d3a043c7",
+    "platforms/simulation/virtual_vehicle.c": "64015f611af855b9fb21efd42a1050e90de6ec8c9495d99c005738f8ac53880b",
+    "platforms/simulation/virtual_vehicle.h": "2f97f27196c57a1e553beca94c7db6ae759035df3bf4bca2ba235312a5aa4319",
+    "tools/build_products.py": "7e6086ef6077e070afef84d1867767ba8a29493d30b80bb10cb7292955c19d47",
+    "tools/generate_catalog.py": "73d1b67bd89974650aeef5b78025bdc11aebc2ada58a0517e0f405e5d0bf46e4",
+    "tools/syncscan/native_lab.py": "8addd04e6158a73d37a008939897b09e67d7d7e425243ac269e4610a49265f8b",
+    "tools/syncscan/packages.py": "f8d1949e0c900c65f56cabc9c39a4f285061b4139fb4887052ab749e2195354b",
+    "tools/syncscan/reference_packages.py": "84c6b0177050c3472659f8cd2f249233df2ddca2a62e21d468da6a65493df829"
+  },
+  "sources_unchanged_during_execution": true,
+  "stages": [
+    {
+      "evidence": {
+        "alpine-root-armv7-3.23.8": "ef53a3a88f1a4d1ff7c3487b2d388ad55b192e3d59cb250e2e24731422a58c5c",
+        "alpine-virt-armv7-3.23.8": "d710340e16717181cafd82ed2fd6ec27c0dc525f0d51dbdfa776a662a56750f5",
+        "zig-macos-arm64-0.14.1": "39f3dc5e79c22088ce878edc821dedb4ca5a1cd9f5ef915e9b3cc3053e8faefa"
+      },
+      "stage": "Authorized reference acquisition",
+      "status": "demonstrated"
+    },
+    {
+      "evidence": {
+        "abi": "ARMv7 Linux musl EABI hard-float; not QNX",
+        "target_sha256": "b5a19d853bb584af2f8a42a698e39893d88bb68313c358f7d583fbe5fffb4822"
+      },
+      "stage": "Cross-compiled actual SyncScan production target",
+      "status": "demonstrated"
+    },
+    {
+      "evidence": {
+        "disk_virtual_bytes": 67108864,
+        "usb_payload_sha256": "2d48424e264f689712f5b3e201cc9f0fe0c109bce17a6c57e79b8c8390239f33",
+        "usb_virtual_bytes": 33554432
+      },
+      "stage": "Prepared bounded virtual storage and USB",
+      "status": "demonstrated"
+    },
+    {
+      "evidence": {
+        "cpu": "cortex-a15",
+        "network_scope": "restricted slirp; loopback-only test forward",
+        "os": "Alpine Linux3.23.8",
+        "qemu_version": "QEMU emulator version 10.1.2"
+      },
+      "stage": "ARM guest boot and serial console",
+      "status": "demonstrated"
+    },
+    {
+      "evidence": {
+        "instruction_result": 42,
+        "kind": "native-arm-linux-probe",
+        "machine": "armv7l",
+        "memory_verified_bytes": 16777216,
+        "os": "Linux",
+        "qnx": false
+      },
+      "stage": "ARM instructions, memory and real guest networking",
+      "status": "demonstrated"
+    },
+    {
+      "evidence": {
+        "APIM_only_provider_exchanges": 0,
+        "QNX": false,
+        "installer": "reference Linux lifecycle, not FMods",
+        "native_target_exit": 0
+      },
+      "stage": "Virtual USB install and actual production executable",
+      "status": "demonstrated"
+    },
+    {
+      "evidence": {
+        "restored_disk_value": "baseline",
+        "usb_hotplug": true
+      },
+      "stage": "VM snapshot restoration and USB removal/reinsertion",
+      "status": "demonstrated"
+    },
+    {
+      "evidence": {
+        "physical_executor": false,
+        "real_guest_filesystem_operations": true,
+        "recovery_repeated": true
+      },
+      "stage": "Guest update, interrupted activation, idempotent recovery and full storage",
+      "status": "demonstrated"
+    },
+    {
+      "evidence": {
+        "classification": "demonstrated refusal",
+        "exit_code": 64,
+        "guest_os": "Linux",
+        "qnx_collection_executed": false
+      },
+      "stage": "Result export, production QNX guard and uninstallation",
+      "status": "demonstrated"
+    },
+    {
+      "evidence": {
+        "exit_code": 0
+      },
+      "stage": "Guest shutdown and owned process cleanup",
+      "status": "demonstrated"
+    }
+  ],
+  "status": "passed",
+  "summary": "Actual isolated ARM Linux execution; QNX/factory/FMods qualification remains blocked"
+}

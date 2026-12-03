@@ -2,14 +2,14 @@
   "schema_version": 1,
   "date": "2026-12-03",
   "timezone": "America/New_York",
-  "release": "0.5.0",
-  "phase": "0.5.0 host/native Mac and remote Linux/macOS qualification complete; first physical discovery and licensed matching QNX runtime pending",
+  "release": "0.6.0",
+  "phase": "0.6.0 actual ARM/Linux execution, installed native Mac and Linux/macOS/guest CI qualified; QNX and factory retrieval await authorized access",
   "production_ready": false,
   "hardware_validated": false,
   "full_forscan_parity": false,
   "canonical_workspace": "/Users/richardconescu/git/SyncScan",
   "branch": "codex/discovery-foundation",
-  "base_commit": "a4365b4c17fe90a9fc45842563198547f6d6ee1e",
+  "base_commit": "f08251782412d133a9985b5389debf16a6fc333d",
   "source_evidence": "docs/verification.json",
   "source_revision_method": "SHA-256 input manifest; commit containing this checkpoint is the resumable source revision",
   "artifacts": {
@@ -24,27 +24,31 @@
     "headless_simulator": "build/syncscan_simulator"
   },
   "qualification": {
-    "result": "passed source-bound host, installed native Mac and Linux/macOS remote CI",
+    "result": "passed corrected source-bound host, installed native Mac, Linux/macOS and actual ARM guest CI",
     "host_receipt": "docs/verification.json",
     "manager_receipt": "docs/manager-verification.json",
     "hardware_validated": false,
-    "target_binary_executed": false,
+    "target_binary_executed": true,
     "remote_ci_executed": true,
-    "python_tests": 289,
+    "python_tests": 356,
     "native_suites": 9,
     "sanitizer_suites": 9,
     "browser_checks": 20,
-    "native_swift_tests": 8,
+    "native_swift_tests": 11,
     "portable_application_executed": true,
     "qnx_binary_executed": false,
     "native_visual_040": "passed; Manager reports and audit-only Rescue plan; native simulator audio apply/cancel/Undo, Drive/Reverse and restart",
     "owner_usb_formatted": false,
     "vehicle_modified": false,
-    "remote_ci_result": "success: Ubuntu host/browser; macOS host/Swift",
+    "remote_ci_result": "success: Ubuntu host/browser, macOS host/Swift, actual ARM Linux guest pipeline",
     "native_visual_050": "passed Knowledge Explorer search/counts; Twin plan/fidelity/cache; APIM stock/homebrew startup and isolated install history; fullvehicle restored",
-    "remote_ci_source": "a15cbb2b80d5f4a78624d885c0bf91e0e6351272",
-    "remote_ci_run": "https://github.com/rconescu/SyncScan/actions/runs/47143143081",
-    "native_visual_final_startup": "Final rebuilt Manager Home showed2profiles/1297verifiedcomponents; final standalone simulator rendered full-vehicle Home"
+    "remote_ci_source": "48327c9043dd66e7c9e49e6eaf81a3755d7b79c2",
+    "remote_ci_run": "https://github.com/rconescu/SyncScan/actions/runs/47174347291",
+    "native_visual_final_startup": "Final rebuilt Manager Home showed2profiles/1297verifiedcomponents; final standalone simulator rendered full-vehicle Home",
+    "target_execution_scope": "Actual production C99 SyncScan target on ARM Linux; not QNX ABI",
+    "arm_guest_executed": true,
+    "native_reference_receipt": "docs/native-verification.json",
+    "native_visual_060": "Passed native Manager0.6 Home/1309components, three modes, QNX access, private manufacturer/factory/historical evidence boundaries,113definition Knowledge Explorer; standalone Application/ARM evidence/APIM-only startup; no VM started by mode selection"
   },
   "feature_inventory": {
     "path": "data/parity.json",
@@ -258,9 +262,21 @@
   ],
   "owner_actions": [
     {
-      "id": "return-usb-discovery",
+      "id": "ford-account",
+      "required_for": "factory As-Built retrieval",
+      "instructions": "Manager Vehicles > Open Official Motorcraft > Register Today; choose email, verify email, create password and review Ford terms directly",
+      "credentials_in_chat": false
+    },
+    {
+      "id": "qnx-access",
+      "required_for": "genuine QNX compilation/execution",
+      "instructions": "Manager Emulator > QNX Virtual Lab > Get QNX Access; newer free8.0 lab differs from legacy ARM SDP6.5SP1/6.6 vendor request",
+      "vendor_message_sent": false
+    },
+    {
+      "id": "first-vehicle-discovery",
+      "required_now": false,
       "instructions": "docs/USB-GUIDE.md",
-      "required_now": true,
       "mx_pairing_required": false
     }
   ],
@@ -276,11 +292,12 @@
     "advanced_audio": "unavailable; no qualified control API",
     "driving_signals": "unqualified; no physical provider"
   },
-  "next_task": "First bounded reconstruction-inventory discovery through Manager with original OBDLink MX unplugged; automatic archive/import/Twin/handoff then exact ABI/runtime/entitlement review. No physical modifications enabled.",
+  "next_task": "Owner-controlled Ford account authorization for factory baseline retrieval; myQNX entitlement for genuine native runtime. First parked storage-protected APIM discovery remains independent, original OBDLink MX disconnected; no vehicle modifications.",
   "remaining_independent_work": [
-    "Extend independently researched rights-cleared definitions with exact module/firmware applicability and reviewable evidence; no automated physical promotion",
-    "Provider access requires actual authorization; QNX execution needs lawful matching runtime/toolchain and measured hardware",
-    "Continue board/peripheral models and hardware-in-loop procedures after measured APIM facts; application-level fixtures are separate"
+    "Continue source-attributed knowledge review without promoting unqualified operations",
+    "After entitlements, acquire matching SDK/runtime/BSP in an isolated managed host and attempt actual QNX compile/boot",
+    "OMAP5432/APIM peripheral implementation and off-device factory execution rights remain independent of personal discovery; do not substitute Linux execution",
+    "Authenticated Ford download handoff and actual factory checksum/current comparison qualification remain pending official account access"
   ],
   "resume_instructions": [
     "Read AGENTS.md, docs/STATUS.md, docs/SAFETY.md and this checkpoint.",
@@ -319,12 +336,15 @@
       "ef11518",
       "a4365b4",
       "f19bf0b",
-      "a15cbb2"
+      "a15cbb2",
+      "f082517",
+      "3d3df2c",
+      "48327c9"
     ],
     "verification_method": "Compare git ls-remote branch ref to local HEAD after each push; latest tracked branch HEAD identifies final source",
     "main_strategy": "Normal reviewed PR/merge after current-main comparison and passing CI; no force-push or history replacement",
-    "latest_implementation": "a15cbb2b80d5f4a78624d885c0bf91e0e6351272",
-    "source_ci": "https://github.com/rconescu/SyncScan/actions/runs/47143143081"
+    "latest_implementation": "48327c9043dd66e7c9e49e6eaf81a3755d7b79c2",
+    "source_ci": "https://github.com/rconescu/SyncScan/actions/runs/47174347291"
   },
   "source_architecture": "docs/ARCHITECTURE.md",
   "installed_simulator": "/Applications/SYNC 3 Simulator.app",
@@ -363,33 +383,81 @@
         "release": "0.5.0"
       }
     ],
-    "physical_qnx_footprint": "unknown; target installation unavailable"
+    "physical_qnx_footprint": "unknown; target installation unavailable",
+    "manager_installed_bytes": 67528527,
+    "simulator_installed_bytes": 63578119
   },
   "digital_twin": {
     "architecture": "docs/DIGITAL-TWIN.md",
     "research": "docs/DIGITAL-TWIN-RESEARCH.md",
-    "fidelity": "Host shared-code simulation only; no QNX/factory/FMods execution",
+    "fidelity": "Per-vehicle logical planning/shared host simulation; independent generic ARM/Linux production execution demonstrated. No QNX/factory/FMods execution.",
     "package_cache_payload_bytes": 2075,
-    "proprietary_packages_acquired": 0,
-    "qemu_board_probe": "paused generic SabreLite,4 Cortex-A9; no guest CPU execution",
+    "proprietary_packages_acquired": 3,
+    "qemu_board_probe": "Actual Cortex-A15 virt-7.2 Linux guest instruction/memory/serial/network/storage/USB execution; not APIM hardware",
     "real_qnx_runtime_executed": false,
     "apim_only_python_tests": 14,
-    "current_model": "Logical partition map and bounded COW virtual-file model, not bootable QNX storage",
-    "interrupted_import_recovery": "Serialized startup refresh resumes Twin planning from verified archival data without USB"
+    "current_model": "Per-vehicle logical overlays plus separate bootable generic ARM Linux Lab; no bootable QNX/APIM image",
+    "interrupted_import_recovery": "Serialized startup refresh resumes Twin planning from verified archival data without USB",
+    "reference_application_packages": 2,
+    "actual_fmods_executed": false,
+    "reference_versions": [
+      "3.4.20282",
+      "3.4.21020"
+    ],
+    "inspection_cache_bytes": 7382743624,
+    "historical_current_separation": true
   },
   "sfkb": {
-    "sources": 17,
-    "unique_normalized_definitions": 6,
-    "research_notes": 6,
+    "sources": 22,
+    "unique_normalized_definitions": 113,
+    "research_notes": 11,
     "configuration_recipes": 0,
     "conflicted": 0,
     "simulator_validated_real_definitions": 0,
     "hardware_qualified": 0,
     "production_qualified": 0,
-    "research_sqlite_bytes": 57344,
+    "research_sqlite_bytes": 286720,
     "compact_sqlite_bytes": 32768,
     "compact_definition_count": 0,
     "schema": "data/sfkb/schema.json",
-    "source_registry": "data/sfkb/sources.json"
+    "source_registry": "data/sfkb/sources.json",
+    "reference_pid_counts": {
+      "F-150": 22,
+      "Explorer": 19,
+      "Lincoln MKZ": 24,
+      "Navigator": 24,
+      "Focus": 24
+    }
+  },
+  "native_lab": {
+    "receipt": "docs/native-verification.json",
+    "stages_demonstrated": 10,
+    "guest": "Alpine3.23.8 ARMv7",
+    "cpu": "Cortex-A15 TCG",
+    "default_memory_mib": 256,
+    "default_cpus": 1,
+    "storage": "Shared immutable generated bases and COW qcow2 overlays",
+    "guest_seconds": 20.377,
+    "wall_seconds": 42.356,
+    "pipeline_child_cpu_seconds": 11.892,
+    "sampled_qemu_peak_rss_bytes": 500383744,
+    "stored_run_bytes": 79981966,
+    "serial_bytes": 712,
+    "baseline_restored": true,
+    "shutdown_confirmed": true,
+    "qnx_execution": false,
+    "factory_execution": false,
+    "physical_qualification": false
+  },
+  "private_vehicle_onboarding": {
+    "adapter": "tools/syncscan/vehicle_onboarding.py",
+    "official_nhtsa_decode": "demonstrated, error code0,17 selected manufacturer fields",
+    "factory_asbuilt": "Official Motorcraft account required; zero factory blocks retrieved",
+    "historical_environment": "private Owner report, not current inventory",
+    "vin_tracked": false,
+    "archive_permissions": "0700 directories/0600 files outside Git",
+    "continuation": "var/manager/vehicle-development-checkpoint.json",
+    "current_vehicle_configuration": "not collected",
+    "knowledge_applicability": "Private candidate report:22 F-150 PIDs plus3 model-specific research notes; APIM/BCM/DDM/IPC/PCM/PDM candidate families remain unqualified, not an installed-module inventory"
   }
 }

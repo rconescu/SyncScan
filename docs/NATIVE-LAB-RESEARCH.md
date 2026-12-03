@@ -424,3 +424,11 @@ restoration qualification or removal authorization. No Gracenote payload was
 downloaded, extracted, installed or removed for this research. Manager should
 retain CB as a research candidate with this specific missing-evidence state,
 not promote it into an executable storage-optimization operation.
+
+The retained namespace inventories for both application images contain neither
+`instutility` nor `utserviceutility`, nor a standalone QNX loader/kernel under
+those exact names. This is an observation about these APPS images, not the
+complete physical radio. The documented discovery notification helpers remain
+homebrew/runtime prerequisites to discover and qualify; acquiring a factory
+application archive does not provide or qualify them. No helper was executed,
+redistributed or silently substituted.
