@@ -37,11 +37,12 @@
     "native_swift_tests": 8,
     "portable_application_executed": true,
     "qnx_binary_executed": false,
-    "remote_ci_source": "e76168d68a409be528128175d84ad0208a14484d",
-    "remote_ci_run": "https://github.com/rconescu/SyncScan/actions/runs/47099418500",
+    "remote_ci_source": "ef115183991f22c39071b37640f2c395816f1476",
+    "remote_ci_run": "https://github.com/rconescu/SyncScan/actions/runs/47128772016",
     "native_visual_040": "passed; Manager reports and audit-only Rescue plan; native simulator audio apply/cancel/Undo, Drive/Reverse and restart",
     "owner_usb_formatted": false,
-    "vehicle_modified": false
+    "vehicle_modified": false,
+    "remote_ci_result": "success; Ubuntu host/browser and macOS host/Swift"
   },
   "feature_inventory": {
     "path": "data/parity.json",
@@ -277,10 +278,13 @@
       "7a22956",
       "9337462",
       "e76168d",
-      "aa2de8c"
+      "aa2de8c",
+      "ef11518"
     ],
     "verification_method": "Compare git ls-remote branch ref to local HEAD after each push; latest tracked branch HEAD identifies final source",
-    "main_strategy": "Normal reviewed PR/merge after current-main comparison and passing CI; no force-push or history replacement"
+    "main_strategy": "Normal reviewed PR/merge after current-main comparison and passing CI; no force-push or history replacement",
+    "latest_implementation": "ef115183991f22c39071b37640f2c395816f1476",
+    "source_ci": "https://github.com/rconescu/SyncScan/actions/runs/47128772016"
   },
   "source_architecture": "docs/ARCHITECTURE.md",
   "installed_simulator": "/Applications/SYNC 3 Simulator.app",

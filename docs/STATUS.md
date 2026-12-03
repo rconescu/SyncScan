@@ -3,6 +3,7 @@
 Release **0.4.0** extends the preserved three products with storage protection,
 durable history/recovery, driving policy and Radio Enhancements. Baseline
 `aa2de8c64a67535570e7867c79c118a7e2292b29` independently matched origin before work.
+Implementation `ef11518` is committed/pushed and passed [Linux/macOS CI](https://github.com/rconescu/SyncScan/actions/runs/47128772016).
 No vehicle operation or Owner USB erase was performed. Original FORScan parity,
 iPhone Hotspot and original OBDLink MX objectives remain unchanged.
 

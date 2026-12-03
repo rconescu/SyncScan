@@ -114,8 +114,19 @@
     },
     "version": "0.4.0"
   },
+  "portable_application_executed": true,
   "python_tests": 173,
-  "remote_ci_executed": false,
+  "qnx_binary_executed": false,
+  "remote_ci": {
+    "conclusion": "success",
+    "platforms": [
+      "ubuntu-latest",
+      "macos-latest"
+    ],
+    "source": "ef115183991f22c39071b37640f2c395816f1476",
+    "url": "https://github.com/rconescu/SyncScan/actions/runs/47128772016"
+  },
+  "remote_ci_executed": true,
   "resource_budget": {
     "application_state_bytes": 5824,
     "cpu_seconds": 0.021887,
