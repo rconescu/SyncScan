@@ -40,9 +40,13 @@ Jailbreak status alone does not prove that. Missing Tools/daemon cannot be fixed
 by merely copying their names onto USB. No Ford/QNX/FMods binary is redistributed,
 no firmware is flashed and no jailbreak is repeated.
 
-If the screen stays blank, an error appears, or SYNC unexpectedly restarts, do
-not infer completion from elapsed time or a USB light. Shut the parked vehicle
-down normally before retrieving the drive, then return it to Manager. It archives
+If no SyncScan feedback appears within **one minute**, or collection has not
+shown its final message within **five minutes**, abort this attempt. These are
+conservative abort limits, never evidence of completion or safe removal. Also
+abort if an error appears or SYNC unexpectedly restarts. Leave the USB connected,
+turn the parked vehicle off normally, open the driver's door to end retained
+accessory operation, and let SYNC fully shut down before retrieving the drive.
+Return it to Manager rather than repeating the attempt. It archives
 available failure data and displays the limitation. If no collector ever ran,
 there may be no failure files to import; note the observed screen behavior in
 Manager's diagnostic report for the next qualification step. Do not enter a

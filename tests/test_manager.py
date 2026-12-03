@@ -22,18 +22,22 @@ from syncscan.manager_package import payload
 from syncscan.package import ROOT
 
 
-def fixture_v2(base, identifiers=None, graphics=True, break_integrity=False, df_script=None, expected_code=None, transform=None, inventory=False):
+def fixture_v2(base, identifiers=None, graphics=True, break_integrity=False, df_script=None, expected_code=None, transform=None, inventory=False, volume=None, shell='sh'):
     base = Path(base).resolve()
-    usb = base / "USB/SyncMyMod"
+    base.mkdir(parents=True, exist_ok=True)
+    usb = (Path(volume) if volume else base / 'USB') / 'SyncMyMod'
     ram = base / "RAM"
     bins = base / "bin"
-    usb.mkdir(parents=True)
+    usb.mkdir(parents=True, exist_ok=bool(volume))
     ram.mkdir(); bins.mkdir()
     files, manifest = payload(*(identifiers or (str(uuid.uuid4()),)), inventory=inventory)
     (ram / "identity").write_text("\n".join(manifest[k] for k in ("collection_id","package_id","profile_id"))+"\n")
     for name, raw in files.items():
         path = usb.parent / name
-        path.parent.mkdir(parents=True, exist_ok=True); path.write_bytes(raw)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if volume:
+            if path.read_bytes() != raw: raise AssertionError('Prepared production package differs from fixture identity')
+        else: path.write_bytes(raw)
     scripts = {
         "uname": '#!/bin/sh\ncase "$1" in -s) echo QNX;; -r) echo 6.5.0;; -m) echo armle-v7;; *) echo fixture-build;; esac\n',
         "pidin": '#!/bin/sh\necho VS_CANShadow\n', "ls": '#!/bin/sh\nprintf "%s\\n" libNS_CoreUnified.so libQtCore.so can0\n',
@@ -61,8 +65,8 @@ def fixture_v2(base, identifiers=None, graphics=True, break_integrity=False, df_
     (ram / "collector.sh").write_text(script)
     (ram / "finish.sh").write_bytes((usb / "finish.sh").read_bytes())
     wrapper = base / "launcher.sh"
-    wrapper.write_text(f'#!/bin/sh\nsh "{ram / "collector.sh"}" "{usb}" "$$" "{ram}"\n')
-    proc = subprocess.Popen(["sh", str(wrapper)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    wrapper.write_text(f'#!/bin/sh\n{shell} "{ram / "collector.sh"}" "{usb}" "$$" "{ram}"\n')
+    proc = subprocess.Popen([shell, str(wrapper)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     stdout, stderr = proc.communicate(timeout=40)
     if proc.returncode != (expected_code if expected_code is not None else (1 if break_integrity else 0)):
         raise AssertionError((proc.returncode, stdout, stderr))

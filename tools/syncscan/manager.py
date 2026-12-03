@@ -10,7 +10,7 @@ import time
 import uuid
 
 from . import discovery
-from .integrity import bundle_entries, atomic_json, read_json, sync_directory
+from .integrity import bundle_entries, atomic_json, read_json, sync_directory, metadata_sidecar
 from .manager_disks import DiskError, MacDisks, compatible_volumes, fingerprint, guard, prepare
 from .manager_package import payload
 from .manager_store import Store, now
@@ -42,7 +42,7 @@ class Manager:
             local = self.home / "development-handoff.json"
             existing = read_json(local) if local.is_file() else {}
             missing_repository = self.repository and (self.repository / ".git").exists() and not (self.repository / "var/manager/development-handoff.json").is_file()
-            if existing.get("import", {}).get("id") != summary["id"] or missing_repository:
+            if existing.get("import", {}).get("id") != summary["id"] or missing_repository or existing.get('post_discovery',{}).get('schema_version') != 1:
                 report_file = self.home / summary["report_path"]
                 report = read_json(report_file)
                 discovery.validate_run(report_file.parent / report["source_archive"])
@@ -70,6 +70,14 @@ class Manager:
         twins=self.twins()
         try:
             value=twins.report();value["reference_packages"]=self.store.setting("provider-package-reports",[])
+            from .assurance import bounded_read
+            for entry in value['profiles']:
+                profile=valid_id(entry['vehicle_profile'])
+                current=self.home/'vehicles'/profile/'current-environment.json'
+                if current.exists():
+                    continuation=bounded_read(current)
+                    if continuation.get('source_import')==entry.get('source_id'):
+                        entry['discovery_continuation']=continuation
             from .vehicle_onboarding import historical_reference
             value['historical_references']=[{'profile':p['id'],'reference':history,'comparison':'current discovery pending; no equivalence inferred'} for p in self.store.rows('profiles') if (history:=historical_reference(self.home,p['id']))]
             return value
@@ -268,8 +276,10 @@ class Manager:
             if folder.is_symlink():raise DiskError('Symlinked discovery results are protected')
             if folder.exists():
                 with os.scandir(folder) as entries:
-                    for entry in entries:
+                    for count,entry in enumerate(entries):
+                        if count>=256:raise DiskError('Too many collection or metadata entries; preserve this drive')
                         if len(result)>=128:raise DiskError('Too many collection folders; preserve this drive')
+                        if metadata_sidecar(Path(entry.path)):continue
                         if not entry.name.startswith('run-'):raise DiskError('Unknown discovery result is protected')
                         result.append(Path(entry.path))
         return result
@@ -386,7 +396,7 @@ class Manager:
             self.store.event("Discovery USB ready", f"{self.profile(plan['profile'])['model']} · {result['volume']} · safely ejected")
             return {**result, "collection_id": collection, "profile": self.profile(plan["profile"]),
                     "package_kind": plan.get("kind","discovery"),
-                    "instructions": "Rescue audit media only: no physical restoration executor is qualified. It exports a refusal receipt if supported FMods can run. It cannot recover an unbootable APIM." if plan.get("kind")=="rescue-audit" else "Park, set the parking brake, keep the engine running outdoors and let SYNC start. Insert this USB. Leave the original MX unplugged for this pass. Follow the SYNC screen; remove the USB only after its final completion message. Screen feedback is documented but not yet hardware qualified on your APIM."}
+                    "instructions": "Rescue audit media only: no physical restoration executor is qualified. It exports a refusal receipt if supported FMods can run. It cannot recover an unbootable APIM." if plan.get("kind")=="rescue-audit" else "Park, set the parking brake, keep the engine running outdoors and let SYNC start. Insert this USB. Leave the original MX unplugged for this pass. Follow the SYNC screen; remove the USB only after its final completion message. Screen feedback is documented but not yet hardware qualified on your APIM. If no SyncScan feedback appears within one minute, or no final message appears within five minutes, abort: leave USB connected, turn the parked vehicle off normally, open the driver door and let SYNC fully shut down before retrieving it. These are abort limits, never completion or safe-removal proof. Return the drive with Manager open; do not repeat the vehicle attempt before reviewing the imported report."}
         except BaseException as error:
             with self.store.db:
                 self.store.db.execute("UPDATE preparations SET state='interrupted' WHERE id=?", (collection,))
@@ -445,18 +455,30 @@ class Manager:
 
     def handoff(self, summary, report):
         from .compatibility import assess
+        from .post_discovery import analyze
+        latest_profile = self.store.db.execute('SELECT id FROM imports WHERE profile=? ORDER BY rowid DESC LIMIT 1', (summary.get('profile'),)).fetchone()
+        continuation = analyze(self.home, summary, report, self.store.setting('provider-package-reports', []),
+                               publish_current=bool(latest_profile and latest_profile['id'] == summary['id']))
+        summary['next_milestone'] = continuation['next_milestone']
+        with self.store.db:
+            self.store.db.execute('UPDATE imports SET report=? WHERE id=?', (json.dumps(summary), summary['id']))
         value = {"schema_version": 1, "kind": "syncscan-development-handoff", "import": summary,
                  "compatibility": assess(report),
                  "replication_inputs": report.get("replication_inputs", {}), "digital_twin_action": "APIM Digital Twin in Manager", "inventory": report, "source_archive": str((self.home / summary["report_path"]).parent / report["source_archive"]),
                  "emulator_requirements": report["system"], "bluetooth_investigation": report["bluetooth_capability_report"],
                  "transport_qualification": report["transport_qualification"], "live_transmit_enabled": False,
-                 "next_milestone": summary["next_milestone"], "additional_pass": "Requires review of the measured interfaces; an active Bluetooth/diagnostic pass is not yet qualified",
+                 "next_milestone": continuation["next_milestone"], "post_discovery": continuation, "additional_pass": "Requires review of the measured interfaces; an active Bluetooth/diagnostic pass is not yet qualified",
                  "codex_integration": "Durable handoff; active-session injection is not assumed"}
+        # Reinserted old media must not replace a newer vehicle or development
+        # checkpoint. Its archive/report still remains available in history.
+        latest = self.store.rows('imports', 1)
+        if latest and latest[0]['id'] != summary['id']:
+            return value
         atomic_json(self.home / "development-handoff.json", value)
         if self.repository and (self.repository / ".git").exists():
             atomic_json(self.repository / "var/manager/development-handoff.json", value)
             atomic_json(self.repository / "var/manager/target-facts.json", {"schema_version": 1, "system": report["system"], "live_transmit_enabled": False})
-            atomic_json(self.repository / "var/manager/development-status.json", {"status": "discovery imported", "next_milestone": summary["next_milestone"], "handoff": "var/manager/development-handoff.json"})
+            atomic_json(self.repository / "var/manager/development-status.json", {"status": "discovery imported", "next_milestone": continuation["next_milestone"], "handoff": "var/manager/development-handoff.json"})
         return value
 
     def next_passes(self):
@@ -464,7 +486,7 @@ class Manager:
         for profile in self.profiles():
             imported = next((json.loads(row["report"]) for row in self.store.rows("imports") if row["profile"] == profile["id"]), None)
             collected = imported is not None and imported["state"] in ("imported", "partial")
-            inventory_needed=collected and imported.get('inventory_package')!='0.5.0'
+            inventory_needed=collected and imported.get('inventory_package') not in ('0.5.0','0.5.1')
             result.append({"profile":profile['id'],"pass":'replication-inventory' if inventory_needed else 'interface-qualification' if collected else 'system-metadata',
                            "available":not collected or inventory_needed,
                            "reason":'Prepare the bounded metadata follow-up to identify installed packages and ELF header; keep the original MX disconnected. No active requests.' if inventory_needed else 'System metadata already archived. Native/Bluetooth active qualification remains unavailable pending a separately validated procedure.' if collected else 'Initial metadata pass: leave the original MX unplugged. No vehicle or adapter commands are sent.',

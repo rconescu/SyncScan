@@ -1,6 +1,7 @@
 """POSIX cksum compatibility, bounded JSON and atomic host writes."""
 import json
 import os
+import stat
 from pathlib import Path
 import tempfile
 
@@ -65,15 +66,37 @@ def sync_directory(path):
         os.close(fd)
 
 
+def metadata_sidecar(path):
+    """Ignore only bounded Mac AppleDouble companions, never collection data.
+
+    No sidecar content enters archival evidence or execution. Unknown hidden
+    files, orphan companions, links and malformed headers remain protected.
+    """
+    path=Path(path)
+    if not path.name.startswith('._') or len(path.name)<=2:return False
+    sibling=path.with_name(path.name[2:])
+    if sibling.is_symlink() or not sibling.exists():return False
+    try:
+        fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+        with os.fdopen(fd,'rb') as stream:
+            info=os.fstat(stream.fileno())
+            return stat.S_ISREG(info.st_mode) and 26<=info.st_size<=65536 and stream.read(8)==bytes.fromhex('0005160700020000')
+    except OSError:return False
+
+
 def bundle_entries(root,limit=64):
     """At most one probes directory and bounded entries; never recursive walk."""
-    root=Path(root);result=[]
+    root=Path(root);result=[];visited=0
     def scan(folder,probes=False):
+        nonlocal visited
         with os.scandir(folder) as entries:
             for entry in entries:
+                visited+=1
+                if visited>limit*2:raise ValueError('Too many collection and metadata entries')
                 if len(result)>=limit:raise ValueError('Too many collection entries')
                 path=Path(entry.path)
                 if entry.is_symlink():raise ValueError('Collection symlinks forbidden')
+                if metadata_sidecar(path):continue
                 result.append(path)
                 if entry.is_dir(follow_symlinks=False):
                     if probes or entry.name!='probes':raise ValueError('Unexpected collection directory')

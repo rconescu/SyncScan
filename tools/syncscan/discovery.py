@@ -216,17 +216,20 @@ def package_observation(number, source):
 
 
 def executable_header(raw):
-    """Twenty ELF header bytes do not establish complete ARM or QNX ABI parity."""
+    """Bounded ELF metadata, never complete ARM/QNX calling-convention qualification."""
     try:
         text=raw.decode('ascii').strip()
-        if not re.fullmatch(r'(?:[0-9a-fA-F]{2}[ \t\r\n]*){20}',text):raise ValueError()
+        if not re.fullmatch(r'(?:[0-9a-fA-F]{2}[ \t\r\n]*){20}|(?:[0-9a-fA-F]{2}[ \t\r\n]*){64}',text):raise ValueError()
         header=bytes.fromhex(text)
         if header[:4]!=b'\x7fELF' or header[4] not in (1,2) or header[5] not in (1,2) or header[6]!=1:raise ValueError()
         order='little' if header[5]==1 else 'big'
         machine=int.from_bytes(header[18:20],order)
+        flags=int.from_bytes(header[36:40] if header[4]==1 else header[48:52],order) if len(header)==64 else None
         return {"status":"observed-header","format":"ELF","bits":32 if header[4]==1 else 64,
                 "endianness":order,"machine":machine,"machine_name":{40:'ARM',183:'AArch64',3:'i386',62:'x86-64'}.get(machine,'unknown'),
-                "osabi_number":header[7],"complete_abi_qualified":False,"hardware_validated":False}
+                "osabi_number":header[7],"flags":flags,"header_bytes":len(header),
+                "arm_eabi_version":(flags>>24)&255 if machine==40 and flags is not None else None,
+                "complete_abi_qualified":False,"hardware_validated":False}
     except (UnicodeDecodeError,ValueError):
         return {"status":"unavailable or invalid header","complete_abi_qualified":False,"hardware_validated":False}
 
@@ -241,7 +244,12 @@ def replication_inputs(blobs, successful, system, storage, interfaces, homebrew)
     if 'firmware' in successful:
         for line in blobs['probes/firmware.txt'].decode(errors='replace').splitlines()[:32]:
             if re.fullmatch(r'(?i:version)\s*=\s*[0-9.]{1,32}',line):firmware.setdefault('sync_version',line.split('=',1)[1].strip())
-            if re.fullmatch(r'SYNCGen3[.]0_[0-9.]{1,32}',line):firmware.setdefault('sync_version',line.split('_',1)[1])
+            match=re.fullmatch(r'(?:Version Number = )?SYNCGen3[.]0_([0-9.]{1,32})(?:_PRODUCT)?',line)
+            if match:firmware.setdefault('sync_version',match[1])
+            match=re.fullmatch(r'Ford Part Number = ([A-Z0-9]{4}-14G381-[A-Z0-9]{1,8})',line)
+            if match:
+                firmware['sync_package']=match[1]
+                markers[match[1]]=package_observation(match[1],'strict application Version.inf field')
             match=re.fullmatch(r'(APIM_PART_NUMBER|APIM_MODEL)=([A-Z0-9]{4}-14G371-[A-Z0-9]{1,8})',line)
             if match:firmware.setdefault('part_number',match[2])
             match=re.fullmatch(r'(CIP_VERSION|VIP_VERSION)=([0-9.]{1,32})',line)
@@ -260,7 +268,7 @@ def replication_inputs(blobs, successful, system, storage, interfaces, homebrew)
     if not firmware.get('part_number'):missing.append('Exact APIM hardware part number unavailable; official interrogator metadata can supply it')
     if not markers:missing.append('Installed package identifiers unavailable or marker inventory incomplete')
     return {"schema_version":1,"kind":"syncscan-apim-replication-inputs","source":"bounded discovery metadata",
-            "apim":{"part_number":firmware.get('part_number'),"sync_version":firmware.get('sync_version'),"cip_version":firmware.get('cip_version'),"vip_version":firmware.get('vip_version')},
+            "apim":{"part_number":firmware.get('part_number'),"sync_version":firmware.get('sync_version'),"sync_package":firmware.get('sync_package'),"cip_version":firmware.get('cip_version'),"vip_version":firmware.get('vip_version')},
             "system":{**system,"executable_abi":header},"packages":[markers[n] for n in sorted(markers)],
             "package_inventory_complete":False,"partitions":partitions,"image_names":images,"interfaces":interfaces,
             "homebrew":dict(homebrew),"configuration":{"status":"not-collected","mutation_authority":False},

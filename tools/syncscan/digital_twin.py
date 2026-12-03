@@ -24,7 +24,7 @@ def normalize(inputs):
     system=inputs.get('system') or {};apim=inputs.get('apim') or {}
     result={'schema_version':1,'apim':{k:short(apim.get(k)) for k in ('part_number','sync_version','sync_package','cip_version','vip_version')},'system':{k:short(system.get(k)) for k in ('os','release','version','architecture')},'packages':[],'partitions':[],'configuration':{'status':'unavailable; no qualified sanitized current configuration supplied'}}
     abi=system.get('executable_abi')
-    if isinstance(abi,dict):result['system']['executable_abi']={k:v for k,v in abi.items() if k in ('class','endianness','machine','machine_name','status') and isinstance(v,(str,int,type(None)))}
+    if isinstance(abi,dict):result['system']['executable_abi']={k:v for k,v in abi.items() if k in ('class','bits','endianness','machine','machine_name','status','flags','header_bytes','arm_eabi_version') and isinstance(v,(str,int,type(None)))}
     elif isinstance(abi,str):result['system']['executable_abi']=short(abi)
     packages=inputs.get('packages',[])
     if not isinstance(packages,list) or len(packages)>256:raise ValueError('Package inventory limit exceeded')

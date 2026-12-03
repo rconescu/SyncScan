@@ -26,9 +26,11 @@ elif [ ! -f "$RAM/notification.txt" ]; then
     printf '%s\n' 'SyncScan Discovery Failed' '' 'Collection or integrity verification did not finish successfully.' 'SyncScan collection processes have stopped.' 'Remove the USB after shutting the parked vehicle down normally, then return it to SyncScan Manager for a failure report.' > "$RAM/notification.txt"
 fi
 # The GUI reads RAM only. No "REBOOT" command is ever sent.
+shown=false
 if command -v utserviceutility >/dev/null 2>&1; then
-    utserviceutility popup "$RAM/notification.txt" >/dev/null 2>&1
-elif [ "$method" = instutility ]; then
+    if utserviceutility popup "$RAM/notification.txt" >/dev/null 2>&1; then shown=true; fi
+fi
+if [ "$shown" = false ] && [ "$method" = instutility ] && command -v instutility >/dev/null 2>&1; then
     # Keep the documented installer surface showing the final message. This is
     # display activity only, not collection or access to removable storage.
     cat "$RAM/notification.txt" > /fs/tmpfs/status

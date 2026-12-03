@@ -14,13 +14,13 @@ usb_space() {
         (
             sleeper=
             trap '[ -z "$sleeper" ] || kill -TERM "$sleeper" 2>/dev/null || :; [ -z "$sleeper" ] || wait "$sleeper" 2>/dev/null || :; exit 0' TERM INT HUP
-            sleep 4 &
+            (trap - 0; trap - TERM INT HUP; exec sleep 4) &
             sleeper=$!
-            wait "$sleeper"
+            wait "$sleeper" || :
             kill -TERM "$fs_child" 2>/dev/null || :
-            sleep 1 &
+            (trap - 0; trap - TERM INT HUP; exec sleep 1) &
             sleeper=$!
-            wait "$sleeper"
+            wait "$sleeper" || :
             kill -KILL "$fs_child" 2>/dev/null || :
         ) >/dev/null 2>&1 &
         fs_timer=$!
@@ -73,7 +73,7 @@ storage_stream() {
     elif [ "$1" = package_images ]; then
         exec awk '/^(apps|syncapp|voice|gracenotes|map|nav_voice|navimap|ext)[.]img$/ {print}'
     elif [ "$1" = executable_abi ]; then
-        # od receives a fixed -N20 request. Retain hexadecimal header bytes only.
+        # od receives a fixed -N64 request. Retain hexadecimal header bytes only.
         exec awk '/^[ \t0-9a-fA-F]+$/ {print}'
     elif [ "$1" = storage_mounts ]; then
         # Filter before any mount output reaches USB. No network mounts, options

@@ -1,5 +1,5 @@
 #!/bin/sh
-# SyncScan Manager discovery 0.5.0. No persistent installation or vehicle TX.
+# SyncScan Manager discovery 0.5.1. No persistent installation or vehicle TX.
 set -eu
 PATH=/proc/boot:/bin:/usr/bin:/sbin:/usr/sbin:/fs/rwdata/dev
 export PATH
@@ -24,9 +24,9 @@ bootstrap_metadata() {
         (
             boot_sleep=
             trap '[ -z "$boot_sleep" ] || kill -TERM "$boot_sleep" 2>/dev/null || :; [ -z "$boot_sleep" ] || wait "$boot_sleep" 2>/dev/null || :; exit 0' TERM INT HUP
-            sleep 4 & boot_sleep=$!; wait "$boot_sleep"
+            (trap - 0; trap - TERM INT HUP; exec sleep 4) & boot_sleep=$!; wait "$boot_sleep" || :
             kill -TERM "$boot_child" 2>/dev/null || :
-            sleep 1 & boot_sleep=$!; wait "$boot_sleep"
+            (trap - 0; trap - TERM INT HUP; exec sleep 1) & boot_sleep=$!; wait "$boot_sleep" || :
             kill -KILL "$boot_child" 2>/dev/null || :
         ) >/dev/null 2>&1 &
         boot_timer=$!
@@ -49,6 +49,7 @@ bootstrap_failure() {
     fi
     exit 70
 }
+for needed in cp df awk head ls mkdir sync sleep kill; do command -v "$needed" >/dev/null 2>&1 || bootstrap_failure; done
 bootstrap_metadata df -k "$BASE" | awk -v origin="${BASE%/SyncMyMod}" '$NF == origin && $4 ~ /^[0-9]+$/ && $4 >= 2048 {usb=1} $1 == "SYNCSCAN_BOOT_EXIT" && $2 == 0 {finished=1} END {exit !(usb && finished)}' || bootstrap_failure
 bootstrap_metadata df -k /fs/tmpfs | awk '$NF == "/fs/tmpfs" && $4 ~ /^[0-9]+$/ && $4 >= 256 {capacity=1} $1 == "SYNCSCAN_BOOT_EXIT" && $2 == 0 {finished=1} END {exit !(capacity && finished)}' || bootstrap_failure
 # Completed dialogs may still read their RAM files, so preserve them. Refuse

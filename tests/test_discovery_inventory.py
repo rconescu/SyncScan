@@ -34,7 +34,7 @@ class InventoryDiscoveryTests(unittest.TestCase):
             (cls.root/'Version.inf').write_text(f'Version=3.4.23188\nAPIM_PART_NUMBER={APIM}\nCIP_VERSION=1.2\nVIP_VERSION=3.4\nVIN=PRIVATE-DO-NOT-COLLECT\n')
             script=script.replace('probe installed_packages ls -1 /fs/rwdata/.Version',f"probe installed_packages printf '%s\\n' '{PN}.inf' 'PRIVATE-PAIRED-DEVICE' 'bad.bin'")
             script=script.replace('probe package_images ls -1 /fs/images',"probe package_images printf '%s\\n' 'apps.img' 'gracenotes.img' 'PRIVATE-HOME.img'")
-            return script.replace('probe executable_abi od -An -t x1 -N20 /proc/boot/procnto',f"probe executable_abi printf '%s\\n' '{HEADER.hex()}'")
+            return script.replace('probe executable_abi od -An -t x1 -N64 /proc/boot/procnto',f"probe executable_abi printf '%s\\n' '{HEADER.hex()}'")
         cls.fixture,cls.manifest,_=fixture_v2(cls.root,inventory=True,transform=transform)
     @classmethod
     def tearDownClass(cls):cls.tmp.cleanup()
@@ -42,9 +42,9 @@ class InventoryDiscoveryTests(unittest.TestCase):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.root=Path(self.tmp.name).resolve()
     def test_new_pass_keeps_existing_storage_limits_and_probe_receipts(self):
         _,manifest,_,rows=validate_run(self.fixture)
-        self.assertEqual(manifest['package_version'],'0.5.0');self.assertEqual(len(rows),24)
+        self.assertEqual(manifest['package_version'],'0.5.1');self.assertEqual(len(rows),24)
         files,package=payload(str(uuid.uuid4()))
-        self.assertEqual(package['version'],'0.5.0');self.assertFalse(package['replication_inventory']['binary_copying'])
+        self.assertEqual(package['version'],'0.5.1');self.assertFalse(package['replication_inventory']['binary_copying'])
         self.assertLessEqual(package['storage_policy']['ram_staging_budget_bytes'],65536)
         self.assertEqual(package['storage_policy']['max_seconds'],180)
         self.assertEqual(package['storage_policy']['max_output_bytes'],1048576)

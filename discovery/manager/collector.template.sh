@@ -70,9 +70,10 @@ collector_pid=$$
     sleeper=
     trap - 0
     trap '[ -z "$sleeper" ] || kill -TERM "$sleeper" 2>/dev/null || :; [ -z "$sleeper" ] || wait "$sleeper" 2>/dev/null || :; exit 0' TERM INT HUP
-    sleep "$MAX_SECONDS" &
+    (trap - 0; trap - TERM INT HUP; exec sleep "$MAX_SECONDS") &
     sleeper=$!
-    wait "$sleeper"
+    # Guard wait: Korn errexit must not exit before the cancellation trap runs.
+    wait "$sleeper" || :
     kill -TERM "$collector_pid" 2>/dev/null || :
 ) </dev/null >/dev/null 2>&1 &
 deadline=$!
@@ -151,19 +152,19 @@ phase 'Investigating native CAN capabilities — names only, no transmission'
 probe processes pidin -F %N
 phase 'Investigating Bluetooth capabilities — no pairing or adapter commands'
 probe boot_executables ls -1 /proc/boot
-probe executables ls -1 /bin /usr/bin /sbin /usr/sbin /apps/bin
+probe executables ls -1 /bin /usr/bin /sbin /usr/sbin /apps/bin /apps/usr/sbin /fs/mp/apps/usr/sbin
 phase 'Checking available diagnostic interfaces'
-probe libraries ls -1 /lib /usr/lib /apps/lib
+probe libraries ls -1 /lib /usr/lib /apps/lib /apps/usr/lib /fordhmi/lib /fs/mp/apps/usr/lib /fs/mp/fordhmi/lib
 probe homebrew_tools ls -1 /fs/rwdata/dev
 phase 'Collecting applicable vehicle information — system metadata only'
-probe firmware awk '/^[Vv][Ee][Rr][Ss][Ii][Oo][Nn][ \t]*=[ \t]*[0-9.]+[ \t]*$/ {print} /^SYNCGen3[.]0_[0-9.]+$/ {print} /^(APIM_PART_NUMBER|APIM_MODEL)=[A-Z0-9]+-14G371-[A-Z0-9]+$/ {print} /^(CIP_VERSION|VIP_VERSION)=[0-9.]+$/ {print}' /fs/mp/Version.inf
+probe firmware awk '/^[Vv][Ee][Rr][Ss][Ii][Oo][Nn][ \t]*=[ \t]*[0-9.]+[ \t]*$/ {print} /^SYNCGen3[.]0_[0-9.]+(_PRODUCT)?$/ {print} /^Version Number = SYNCGen3[.]0_[0-9.]+_PRODUCT$/ {print} /^Ford Part Number = [A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9]-14G381-[A-Z0-9]+$/ {print} /^(APIM_PART_NUMBER|APIM_MODEL)=[A-Z0-9]+-14G371-[A-Z0-9]+$/ {print} /^(CIP_VERSION|VIP_VERSION)=[0-9.]+$/ {print}' /fs/mp/Version.inf
 # Version marker names and image names only. Never read package contents, logs,
 # databases, device nodes or user configuration. Unknown paths yield limitations.
 probe installed_packages ls -1 /fs/rwdata/.Version
 probe package_images ls -1 /fs/images
-# A fixed twenty-byte executable header is metadata, not a binary image dump.
+# A fixed sixty-four-byte executable header is metadata, not a binary image dump.
 # It establishes ELF class/endian/machine only, not complete QNX/ARM ABI parity.
-probe executable_abi od -An -t x1 -N20 /proc/boot/procnto
+probe executable_abi od -An -t x1 -N64 /proc/boot/procnto
 probe graphics ls -1 /usr/lib/graphics /usr/photon /dev/screen
 probe integration ls -d /fs/mp/fordhmi/qml/hmicustomapps /fs/mp/fordhmi/qml/hmicustomapps/apps.json /fs/mp/scripts/startup_gf.sh
 phase 'Checking installed homebrew prerequisites'
@@ -194,7 +195,7 @@ done
 printf '%s\n' 'Metadata presence is not a diagnostic capability qualification. No CAN or adapter requests were sent.' 'Bluetooth pairing, SPP/RFCOMM, vehicle routing, HTTPS/TLS and native graphics still need separate qualification.' 'Internal cleanup skipped: no platform-qualified disposable files. No logs, dumps or private databases copied.' 'Internal storage thresholds remain platform qualification gated; metadata is read-only.' 'Package markers do not prove mounted software versions. APIM configuration remains uncollected; no private stores are read.' 'Screen feedback uses documented FMods interfaces and has not been hardware validated on this APIM.' > "$OUT/limitations.txt"
 check_budget || exit 74
 phase 'Verifying collected results'
-printf '{"schema_version":2,"package_version":"0.5.0","kind":"system-metadata","run_id":"run-001","collection_id":"%s","package_id":"%s","profile_id":"%s","vehicle_requests":0,"persistent_changes":false,"hardware_validated":false,"integrity":"posix-cksum","completion":"%s","feedback":"%s"}\n' "$collection" "$package" "$profile" "$outcome" "$method" > "$OUT/manifest.json"
+printf '{"schema_version":2,"package_version":"0.5.1","kind":"system-metadata","run_id":"run-001","collection_id":"%s","package_id":"%s","profile_id":"%s","vehicle_requests":0,"persistent_changes":false,"hardware_validated":false,"integrity":"posix-cksum","completion":"%s","feedback":"%s"}\n' "$collection" "$package" "$profile" "$outcome" "$method" > "$OUT/manifest.json"
 phase 'Finalizing collection'
 # No collector child or watchdog may remain when files are frozen.
 phase 'Stopping background collection processes'
