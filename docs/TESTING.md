@@ -34,6 +34,9 @@ test inputs change during qualification. This never sets hardware qualification.
   responses are accepted; metadata labels do not qualify a vehicle network.
 - HTTP loopback host/origin enforcement, permitted actions, unexpected fields,
   asset routing and security headers. Browser tests exercise actual UI behavior.
+- Dashboard schemas, unit conversion, finite ranges/thresholds, color/style
+  validation, width budgets, old preset migration, persistence and parked-only
+  editing. Browser tests exercise all five display types and warning states.
 
 Run host memory instrumentation separately with:
 

@@ -15,8 +15,10 @@ see [testing](TESTING.md). It is not raw-CAN framing or a live recording adapter
 Fidelity limits: 800 × 480 is provisional; module topology/settings are authored
 fixtures, not discoveries from either Owner vehicle. No raw CAN trace ingestion,
 factory graphics stack, timing certification, audio/phone/camera arbitration or
-executed service routine is reproduced. Saved gauge pages currently contain
-circular/numeric gauges with trend traces; full dashboard editor scope remains open.
+executed service routine is reproduced. Saved gauge pages support analog, numeric,
+bar and line displays, unit conversion, titles, colors, ranges, thresholds,
+widths/order and sampled min/peak indicators. The editor uses touch move controls;
+drag-and-drop and actual vehicle PID discovery remain open.
 
 ## B — matching QNX runtime
 

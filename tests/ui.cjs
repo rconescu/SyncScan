@@ -33,7 +33,7 @@ async function ready(){for(let i=0;i<100;i++){try{const r=await fetch(origin+'/a
       assert.equal(await page.locator('nav button[aria-current=page]').count(),1);
       assert.ok(await page.locator('#page h2').textContent());
       assert.equal(await page.locator('#page').evaluate(e=>e.scrollWidth>e.clientWidth),false);
-      const smallTargets=await page.locator('.display button,.display input,.display select,.display a').evaluateAll(elements=>elements.filter(e=>e.getClientRects().length).filter(e=>{const r=e.getBoundingClientRect();return r.width<44||r.height<44;}).map(e=>e.getAttribute('aria-label')||e.textContent));
+      const smallTargets=await page.locator('.display button,.display input,.display select,.display a,.display summary').evaluateAll(elements=>elements.filter(e=>e.getClientRects().length).filter(e=>{const r=e.getBoundingClientRect();return r.width<44||r.height<44;}).map(e=>e.getAttribute('aria-label')||e.textContent));
       assert.deepEqual(smallTargets,[],name+' has undersized touch targets');
     }
     check('All five primary menus load without horizontal overflow');
@@ -72,6 +72,32 @@ async function ready(){for(let i=0;i<100;i++){try{const r=await fetch(origin+'/a
     await page.getByRole('button',{name:'Save new page'}).click();
     await page.waitForFunction(()=>document.querySelectorAll('#dashboard option').length===2);
     assert.equal(await page.locator('.gauge').count(),2);
+    await page.locator('#gauge-editor > summary').click();
+    await page.getByLabel('Edit gauge',{exact:true}).selectOption('speed');
+    await page.getByLabel('Gauge title',{exact:true}).fill('Road speed');
+    await page.getByLabel('Gauge units',{exact:true}).selectOption('mph');
+    await page.getByLabel('Gauge maximum',{exact:true}).fill('120');
+    await page.getByLabel('High warning threshold',{exact:true}).fill('20');
+    await page.getByLabel('Gauge display',{exact:true}).selectOption('digital');
+    await page.getByRole('button',{name:'Save gauge',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('[data-gauge="speed"]').dataset.style==='digital');
+    assert.match(await page.locator('[data-gauge="speed"]').textContent(),/Road speed/);
+    assert.match(await page.locator('[data-gauge="speed"]').textContent(),/mph/);
+    for(const style of ['vertical-bar','line','analog','horizontal-bar']){
+      await page.getByLabel('Gauge display',{exact:true}).selectOption(style);
+      await page.getByRole('button',{name:'Save gauge',exact:true}).click();
+      await page.waitForFunction(style=>document.querySelector('[data-gauge="speed"]').dataset.style===style,style);
+    }
+    check('Five gauge display types, custom titles, ranges and imperial units');
+    await page.getByLabel('Vehicle scenario',{exact:true}).selectOption('driving');
+    await page.waitForFunction(()=>document.querySelector('[data-gauge="speed"]').classList.contains('warning'));
+    assert.equal(await page.getByRole('button',{name:'Save gauge',exact:true}).isEnabled(),false);
+    await page.getByLabel('Vehicle scenario',{exact:true}).selectOption('parked');
+    await page.waitForFunction(()=>!document.querySelector('#save-gauge').disabled&&!document.querySelector('#save-gauge').closest('fieldset').disabled);
+    await page.getByRole('button',{name:'Move right',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('.gauge').dataset.gauge==='voltage');
+    await page.locator('#gauge-editor > summary').click();
+    check('Warning thresholds, gauge ordering and editing restrictions');
     await page.getByRole('button',{name:'Full screen',exact:true}).click();
     assert.equal(await page.locator('.display.fullscreen').count(),1);
     await page.getByRole('button',{name:'Full screen',exact:true}).click();

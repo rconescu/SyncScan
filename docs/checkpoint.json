@@ -23,10 +23,10 @@
   },
   "qualification": {
     "result": "passed",
-    "python_tests": 65,
+    "python_tests": 71,
     "native_suites": 3,
     "sanitizer_suites": 3,
-    "browser_checks": 11,
+    "browser_checks": 13,
     "target_binary_executed": false,
     "remote_ci_executed": false
   },
@@ -34,10 +34,11 @@
     "path": "data/parity.json",
     "rows": 310,
     "states": {
-      "not researched": 269,
+      "not researched": 251,
       "blocked": 5,
-      "implemented": 16,
-      "simulator validated": 20
+      "implemented": 15,
+      "simulator validated": 38,
+      "supported with limitations": 1
     },
     "scope": "Directive-derived product inventory. Not an independently exhaustive per-module FORScan release inventory. No physical capability is qualified."
   },
@@ -106,6 +107,15 @@
       "evidence": [
         "docs/EMULATION.md"
       ]
+    },
+    {
+      "id": "configurable-dashboards",
+      "state": "host simulator qualified; no live PID qualification",
+      "evidence": [
+        "tools/syncscan/dashboard.py",
+        "tests/test_dashboard.py",
+        "tests/ui.cjs"
+      ]
     }
   ],
   "owner_actions": [
@@ -125,7 +135,7 @@
   },
   "next_task": "Ingest returned metadata with Start USB Import.command; inspect errors and exact OS/ABI/interface facts before implementing target probes or selecting the native UI/toolchain.",
   "remaining_independent_work": [
-    "Richer gauge editing, units, thresholds and display types",
+    "Dashboard favorites and richer page management; live recording awaits a qualified transport",
     "More protocol/parser coverage and real trace adapters",
     "Knowledge and procedure schemas with scoped applicability/evidence",
     "Production storage and audit/recovery design",

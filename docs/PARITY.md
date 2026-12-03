@@ -256,33 +256,33 @@ Allowed states: not researched, documented, implemented, simulator validated, ha
 
 | ID | Feature | State | Scope / limitation |
 |---|---|---|---|
-| S12-001 | Analog circular gauges. | not researched | No capability claim. |
-| S12-002 | Digital numeric gauges. | not researched | No capability claim. |
-| S12-003 | Horizontal and vertical bar gauges. | not researched | No capability claim. |
-| S12-004 | Line graphs. | not researched | No capability claim. |
-| S12-005 | Historical trend graphs. | not researched | No capability claim. |
-| S12-006 | Minimum and maximum indicators. | not researched | No capability claim. |
-| S12-007 | Warning thresholds. | not researched | No capability claim. |
-| S12-008 | Peak-value indicators. | not researched | No capability claim. |
-| S12-009 | Custom gauge titles. | not researched | No capability claim. |
-| S12-010 | Configurable units. | not researched | No capability claim. |
-| S12-011 | Configurable colors and themes. | not researched | No capability claim. |
-| S12-012 | Configurable ranges. | not researched | Gauge ranges are currently fixed. |
-| S12-013 | Configurable gauge sizes. | not researched | No capability claim. |
-| S12-014 | Multiple dashboard pages. | implemented | Host synthetic dashboard presets and saved pages. |
-| S12-015 | Drag-and-drop layout editing where appropriate. | not researched | No capability claim. |
+| S12-001 | Analog circular gauges. | simulator validated | Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification. |
+| S12-002 | Digital numeric gauges. | simulator validated | Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification. |
+| S12-003 | Horizontal and vertical bar gauges. | simulator validated | Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification. |
+| S12-004 | Line graphs. | simulator validated | Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification. |
+| S12-005 | Historical trend graphs. | simulator validated | Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification. |
+| S12-006 | Minimum and maximum indicators. | simulator validated | Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification. |
+| S12-007 | Warning thresholds. | simulator validated | Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification. |
+| S12-008 | Peak-value indicators. | simulator validated | Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification. |
+| S12-009 | Custom gauge titles. | simulator validated | Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification. |
+| S12-010 | Configurable units. | simulator validated | Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification. |
+| S12-011 | Configurable colors and themes. | simulator validated | Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification. |
+| S12-012 | Configurable ranges. | simulator validated | Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification. |
+| S12-013 | Configurable gauge sizes. | simulator validated | Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification. |
+| S12-014 | Multiple dashboard pages. | simulator validated | Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification. |
+| S12-015 | Drag-and-drop layout editing where appropriate. | supported with limitations | Parked-only touch Move left/right controls implemented. Drag-and-drop is not implemented. |
 | S12-016 | Automatic vehicle PID discovery. | not researched | No capability claim. |
 | S12-017 | Manufacturer-specific parameters where validated. | not researched | No capability claim. |
 | S12-018 | Data recording and export. | not researched | No capability claim. |
 | S12-019 | Replay of recorded driving data. | not researched | No capability claim. |
-| S12-020 | Engine RPM. | not researched | No capability claim. |
-| S12-021 | Vehicle speed. | not researched | No capability claim. |
-| S12-022 | Coolant temperature. | not researched | No capability claim. |
+| S12-020 | Engine RPM. | simulator validated | Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification. |
+| S12-021 | Vehicle speed. | simulator validated | Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification. |
+| S12-022 | Coolant temperature. | simulator validated | Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification. |
 | S12-023 | Transmission temperature. | not researched | No capability claim. |
 | S12-024 | Engine oil temperature. | not researched | No capability claim. |
 | S12-025 | Boost pressure. | not researched | No capability claim. |
 | S12-026 | Intake air temperature. | not researched | No capability claim. |
-| S12-027 | Battery voltage. | not researched | No capability claim. |
+| S12-027 | Battery voltage. | simulator validated | Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification. |
 | S12-028 | Fuel pressure. | not researched | No capability claim. |
 | S12-029 | Fuel economy. | not researched | No capability claim. |
 | S12-030 | Engine load. | not researched | No capability claim. |

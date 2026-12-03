@@ -2006,138 +2006,194 @@
       "id": "S12-001",
       "section": "Gauges menu",
       "feature": "Analog circular gauges.",
-      "state": "not researched",
-      "evidence": [],
-      "scope": "No capability claim.",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/dashboard.py",
+        "tests/test_dashboard.py",
+        "tests/ui.cjs"
+      ],
+      "scope": "Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification.",
       "hardware_validated": false
     },
     {
       "id": "S12-002",
       "section": "Gauges menu",
       "feature": "Digital numeric gauges.",
-      "state": "not researched",
-      "evidence": [],
-      "scope": "No capability claim.",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/dashboard.py",
+        "tests/test_dashboard.py",
+        "tests/ui.cjs"
+      ],
+      "scope": "Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification.",
       "hardware_validated": false
     },
     {
       "id": "S12-003",
       "section": "Gauges menu",
       "feature": "Horizontal and vertical bar gauges.",
-      "state": "not researched",
-      "evidence": [],
-      "scope": "No capability claim.",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/dashboard.py",
+        "tests/test_dashboard.py",
+        "tests/ui.cjs"
+      ],
+      "scope": "Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification.",
       "hardware_validated": false
     },
     {
       "id": "S12-004",
       "section": "Gauges menu",
       "feature": "Line graphs.",
-      "state": "not researched",
-      "evidence": [],
-      "scope": "No capability claim.",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/dashboard.py",
+        "tests/test_dashboard.py",
+        "tests/ui.cjs"
+      ],
+      "scope": "Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification.",
       "hardware_validated": false
     },
     {
       "id": "S12-005",
       "section": "Gauges menu",
       "feature": "Historical trend graphs.",
-      "state": "not researched",
-      "evidence": [],
-      "scope": "No capability claim.",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/dashboard.py",
+        "tests/test_dashboard.py",
+        "tests/ui.cjs"
+      ],
+      "scope": "Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification.",
       "hardware_validated": false
     },
     {
       "id": "S12-006",
       "section": "Gauges menu",
       "feature": "Minimum and maximum indicators.",
-      "state": "not researched",
-      "evidence": [],
-      "scope": "No capability claim.",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/dashboard.py",
+        "tests/test_dashboard.py",
+        "tests/ui.cjs"
+      ],
+      "scope": "Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification.",
       "hardware_validated": false
     },
     {
       "id": "S12-007",
       "section": "Gauges menu",
       "feature": "Warning thresholds.",
-      "state": "not researched",
-      "evidence": [],
-      "scope": "No capability claim.",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/dashboard.py",
+        "tests/test_dashboard.py",
+        "tests/ui.cjs"
+      ],
+      "scope": "Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification.",
       "hardware_validated": false
     },
     {
       "id": "S12-008",
       "section": "Gauges menu",
       "feature": "Peak-value indicators.",
-      "state": "not researched",
-      "evidence": [],
-      "scope": "No capability claim.",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/dashboard.py",
+        "tests/test_dashboard.py",
+        "tests/ui.cjs"
+      ],
+      "scope": "Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification.",
       "hardware_validated": false
     },
     {
       "id": "S12-009",
       "section": "Gauges menu",
       "feature": "Custom gauge titles.",
-      "state": "not researched",
-      "evidence": [],
-      "scope": "No capability claim.",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/dashboard.py",
+        "tests/test_dashboard.py",
+        "tests/ui.cjs"
+      ],
+      "scope": "Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification.",
       "hardware_validated": false
     },
     {
       "id": "S12-010",
       "section": "Gauges menu",
       "feature": "Configurable units.",
-      "state": "not researched",
-      "evidence": [],
-      "scope": "No capability claim.",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/dashboard.py",
+        "tests/test_dashboard.py",
+        "tests/ui.cjs"
+      ],
+      "scope": "Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification.",
       "hardware_validated": false
     },
     {
       "id": "S12-011",
       "section": "Gauges menu",
       "feature": "Configurable colors and themes.",
-      "state": "not researched",
-      "evidence": [],
-      "scope": "No capability claim.",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/dashboard.py",
+        "tests/test_dashboard.py",
+        "tests/ui.cjs"
+      ],
+      "scope": "Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification.",
       "hardware_validated": false
     },
     {
       "id": "S12-012",
       "section": "Gauges menu",
       "feature": "Configurable ranges.",
-      "state": "not researched",
-      "evidence": [],
-      "scope": "Gauge ranges are currently fixed.",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/dashboard.py",
+        "tests/test_dashboard.py",
+        "tests/ui.cjs"
+      ],
+      "scope": "Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification.",
       "hardware_validated": false
     },
     {
       "id": "S12-013",
       "section": "Gauges menu",
       "feature": "Configurable gauge sizes.",
-      "state": "not researched",
-      "evidence": [],
-      "scope": "No capability claim.",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/dashboard.py",
+        "tests/test_dashboard.py",
+        "tests/ui.cjs"
+      ],
+      "scope": "Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification.",
       "hardware_validated": false
     },
     {
       "id": "S12-014",
       "section": "Gauges menu",
       "feature": "Multiple dashboard pages.",
-      "state": "implemented",
+      "state": "simulator validated",
       "evidence": [
-        "tools/syncscan/model.py",
+        "tools/syncscan/dashboard.py",
+        "tests/test_dashboard.py",
         "tests/ui.cjs"
       ],
-      "scope": "Host synthetic dashboard presets and saved pages.",
+      "scope": "Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification.",
       "hardware_validated": false
     },
     {
       "id": "S12-015",
       "section": "Gauges menu",
       "feature": "Drag-and-drop layout editing where appropriate.",
-      "state": "not researched",
-      "evidence": [],
-      "scope": "No capability claim.",
+      "state": "supported with limitations",
+      "evidence": [
+        "simulator/web/app.js",
+        "tests/ui.cjs"
+      ],
+      "scope": "Parked-only touch Move left/right controls implemented. Drag-and-drop is not implemented.",
       "hardware_validated": false
     },
     {
@@ -2180,27 +2236,39 @@
       "id": "S12-020",
       "section": "Gauges menu",
       "feature": "Engine RPM.",
-      "state": "not researched",
-      "evidence": [],
-      "scope": "No capability claim.",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/dashboard.py",
+        "tests/test_dashboard.py",
+        "tests/ui.cjs"
+      ],
+      "scope": "Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification.",
       "hardware_validated": false
     },
     {
       "id": "S12-021",
       "section": "Gauges menu",
       "feature": "Vehicle speed.",
-      "state": "not researched",
-      "evidence": [],
-      "scope": "No capability claim.",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/dashboard.py",
+        "tests/test_dashboard.py",
+        "tests/ui.cjs"
+      ],
+      "scope": "Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification.",
       "hardware_validated": false
     },
     {
       "id": "S12-022",
       "section": "Gauges menu",
       "feature": "Coolant temperature.",
-      "state": "not researched",
-      "evidence": [],
-      "scope": "No capability claim.",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/dashboard.py",
+        "tests/test_dashboard.py",
+        "tests/ui.cjs"
+      ],
+      "scope": "Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification.",
       "hardware_validated": false
     },
     {
@@ -2243,9 +2311,13 @@
       "id": "S12-027",
       "section": "Gauges menu",
       "feature": "Battery voltage.",
-      "state": "not researched",
-      "evidence": [],
-      "scope": "No capability claim.",
+      "state": "simulator validated",
+      "evidence": [
+        "tools/syncscan/dashboard.py",
+        "tests/test_dashboard.py",
+        "tests/ui.cjs"
+      ],
+      "scope": "Host simulation only: four synthetic PIDs; configurable dashboard definitions and display. No physical PID qualification.",
       "hardware_validated": false
     },
     {

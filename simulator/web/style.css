@@ -128,3 +128,14 @@ dialog h2{margin-bottom:20px}
 .display a{display:inline-flex;align-items:center;min-height:44px;font-size:12px;color:var(--accent);text-decoration:none}
 td input[type=checkbox]{width:44px;height:44px}
 .controls #profile{margin-bottom:14px}
+.gauge.span-2{grid-column:span 2}
+.gauge.span-4{grid-column:span 4}
+.gauge.warning{border-color:#bc6e13}
+.gauge-extrema{font-size:10px;color:var(--muted)}
+.gauge .custom-fill{fill:none;stroke-width:7;stroke-linecap:round}
+.gauge .custom-history{fill:none;stroke-width:2}
+#gauge-editor{margin-top:10px}
+#gauge-editor summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent);font-size:12px}
+.gauge-editor{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:1px solid var(--line);border-radius:8px;padding:12px;margin:0}
+.gauge-editor label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted)}
+.gauge-editor input,.gauge-editor select{min-height:44px;width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}

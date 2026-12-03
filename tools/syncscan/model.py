@@ -12,6 +12,7 @@ import secrets
 from .integrity import atomic_json, read_json
 from .native import Native
 from .package import ROOT
+from .dashboard import validate_layouts
 
 KNOWLEDGE = read_json(ROOT / "data/knowledge.json")
 if (KNOWLEDGE.get("schema_version") != 1 or KNOWLEDGE.get("kind") != "authored-simulation-knowledge"
@@ -44,7 +45,7 @@ class Simulator:
         self.journal = []
         self.pending = {}
         self.trace = []
-        self.layouts = [{"name": "Overview", "pids": ["rpm", "speed", "coolant", "voltage"]}]
+        self.layouts = validate_layouts([{"name": "Overview", "pids": ["rpm", "speed", "coolant", "voltage"]}])
         if self.storage and self.storage.exists():
             saved = read_json(self.storage)
             if saved.get("schema_version") != 1 or saved.get("kind") != "simulation-state":
@@ -227,17 +228,7 @@ class Simulator:
 
     @staticmethod
     def _validate_layouts(layouts):
-        if not isinstance(layouts, list) or not 1 <= len(layouts) <= 8:
-            raise ValueError("Save between 1 and 8 dashboard pages")
-        for layout in layouts:
-            if (not isinstance(layout, dict) or set(layout) != {"name", "pids"}
-                    or not isinstance(layout["name"], str) or not 1 <= len(layout["name"]) <= 32
-                    or any(ord(c) < 32 for c in layout["name"])
-                    or not isinstance(layout["pids"], list) or not 1 <= len(layout["pids"]) <= 4
-                    or any(pid not in ("rpm", "speed", "coolant", "voltage") for pid in layout["pids"])
-                    or len(set(layout["pids"])) != len(layout["pids"])):
-                raise ValueError("Invalid dashboard layout")
-        return copy.deepcopy(layouts)
+        return validate_layouts(layouts)
 
     def save_layouts(self, layouts):
         if not self.conditions()["stationary"]:

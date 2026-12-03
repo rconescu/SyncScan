@@ -17,6 +17,10 @@ All live transport modes remain unavailable.
 - Five-menu touchscreen simulator, both synthetic reference profiles, day/night,
   backups/previews/read-back, fault examples, saved dashboard pages, full-screen
   gauges and failure scenarios. It uses the shared C decoder.
+- Follow-on dashboard implementation: five display types, custom titles, metric /
+  imperial units, ranges, colors, warning thresholds, gauge widths/order and
+  sampled min/peak indicators. Dashboard definitions persist and migrate old
+  preset pages; validation and browser tests cover driving restrictions.
 - Offline strict Motorcraft XML subset import and block comparison. No live write,
   checksum repair, feature mapping or direct authenticated retrieval.
 - Deterministic simulation-event replay and sanitized mode-01 receive-payload
@@ -27,7 +31,7 @@ All live transport modes remain unavailable.
 
 ## Verification
 
-Final host qualification: 65 Python tests, three native suites and eleven browser
+Final host qualification: 71 Python tests, three native suites and thirteen browser
 checks passed. Native suites also passed ASan/UBSan. See `docs/verification.json`
 for source-bound receipts. Tests include
 strict discovery input, actual collector-shell fixtures, time/byte caps, protocol
@@ -42,9 +46,9 @@ implementation, not the actual installed shell/daemon/firmware.
 ## Resource evidence
 
 One Release host run: native library 34,416 bytes; receive ISO-TP state 4,128 bytes;
-poll-budget state 2,320 bytes; one million C PID decodes used 0.002626 CPU seconds.
-The host simulation benchmark's peak process RSS was 31,965,184 bytes and a fresh
-server's initial HTTP response took 0.224 seconds. These are **Mac measurements**,
+poll-budget state 2,320 bytes; one million C PID decodes used 0.004186 CPU seconds.
+The host simulation benchmark's peak process RSS was 31,866,880 bytes and a fresh
+server's initial HTTP response took 0.203 seconds. These are **Mac measurements**,
 with warm filesystem caches possible; they are not APIM performance promises.
 `tools/benchmark.py` reproduces the method; the final ZIP size/hash are recorded
 separately because packaging text can change them.
@@ -61,7 +65,7 @@ native receive interface and original-MX SPP independently, choose a licensed
 matching QNX toolchain/runtime, and implement the smallest compatible native UI
 host. Do not infer a transmit path from CANShadow metadata.
 
-**Remaining independent product work:** richer gauge editor/units/thresholds,
+**Remaining independent product work:** dashboard favorites and richer layout management,
 protocol coverage, data/definition schemas and scoped service framework, real
 recording adapters, richer configuration comparisons/history, signed installation
 preflights/recovery and broader regression scenarios. These remain tracked work,
