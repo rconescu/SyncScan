@@ -35,7 +35,7 @@
     "physical_usb_preparation": "passed non-destructively through installed Manager",
     "physical_usb_erasure": "not authorized; not performed",
     "physical_apim": "unqualified",
-    "remote_ci": "pending corrective milestone push",
+    "remote_ci": "Corrective source pushed; initial real ARM CI passed; Linux EINVAL adapter fix now locally passed, remote rerun pending",
     "arm_linux_gui": "12 stages passed through installed Simulator; actual shared production target,60second workload,virtualUSB/recovery,guestshutdown; noQNX/FMods"
   },
   "feature_inventory": {
@@ -337,9 +337,16 @@
     ],
     "verification_method": "Compare git ls-remote branch ref to local HEAD after each push; latest tracked branch HEAD identifies final source",
     "main_strategy": "Normal reviewed PR/merge after current-main comparison and passing CI; no force-push or history replacement",
-    "latest_implementation": "8967e82ead779c26fc18c92c1cc851da5d84736a",
+    "latest_implementation": "38d6788d167b5326558f51bf824562c40e9c27fd",
     "source_ci": "https://github.com/rconescu/SyncScan/actions/runs/47206777988",
-    "pending_corrective_milestone": true
+    "pending_corrective_milestone": true,
+    "corrective_ci_initial": {
+      "url": "https://github.com/rconescu/SyncScan/actions/runs/47234494642",
+      "actual_arm": "passed",
+      "linux": "failed in qualification-only Darwin confstr EINVAL fallback; fix under test",
+      "macos": "cancelled by matrix fail-fast"
+    },
+    "installed_application_source": "38d6788d167b5326558f51bf824562c40e9c27fd"
   },
   "source_architecture": "docs/ARCHITECTURE.md",
   "installed_simulator": "/Applications/SYNC 3 Simulator.app",

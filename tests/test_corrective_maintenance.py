@@ -48,6 +48,10 @@ class CorrectiveTests(unittest.TestCase):
         from syncscan.qualification_disks import private_temporary_root
         with patch('os.confstr',return_value='/tmp') as confstr:
             self.assertEqual(private_temporary_root(),Path('/tmp').resolve());confstr.assert_called_once_with(65537)
+        # Linux reports an unsupported Darwin confstr constant as EINVAL,
+        # rather than the ValueError emitted by some Python implementations.
+        with patch('os.confstr',side_effect=OSError(22,'Invalid argument')):
+            self.assertEqual(private_temporary_root(),Path(tempfile.gettempdir()).resolve())
     def test_owned_qualification_adapter_cannot_select_owner_home_or_physical_media(self):
         from syncscan.qualification_disks import QualificationDisks
         with tempfile.TemporaryDirectory() as t:

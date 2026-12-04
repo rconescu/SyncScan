@@ -56,6 +56,15 @@ reads fixed it; both normal exit with an open parent pipe and parent disappearan
 have executable regression coverage. These intermediate builds were replaced
 before the successful final physical preparation.
 
+The final installed 0.7.1(9) build additionally repeated native cancellation,
+unchecked reauthorization, actual MBR/FAT32 image formatting, copy, verification,
+flush and detach after the physical test. These remain separate qualifications.
+Linux CI then exposed an `EINVAL` from the test adapter's Darwin `confstr`
+query. Its portability fallback now also catches `OSError`, with a regression
+vector. This qualification-only follow-up does not change the macOS physical
+preparation implementation. The installed Mac build is reproducible from
+`38d6788`; current CI includes that portability correction.
+
 ### Reachable functionality inventory
 
 All UI groups below were inspected in source. Native acceptance outcomes are

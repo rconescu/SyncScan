@@ -81,10 +81,13 @@
       "automatic_return_import": "representative partial collection archived and analyzed through native monitoring",
       "duplicate_successful_import_count": 1,
       "prerequisite_refusal": "production0.5.2 entry with host-only mount binding: exit78; native automatic quarantine/review; no APIM promotion",
-      "evidence_boundary": "host/Darwin/Linux fixtures; not physical APIM or actual FMods execution"
+      "evidence_boundary": "host/Darwin/Linux fixtures; not physical APIM or actual FMods execution",
+      "final_installed_build_rehearsal": "Passed again after physical USB success: same0.7.1(9) installed executable, native Cancel/reopen unchecked, acknowledged owned128MB image only, actual MBR/FAT32 format/copy/verify/flush/detach; no physical media exposed to qualification adapter"
     },
     "retained_actions": "Source inventory in docs/AUDIT.md; native Profiles, factory status/picker cancellation, inventory/report, knowledge search/index, Recovery tabs and Development tools exercised. Account/physical operations remain blocked as labeled.",
-    "restart": "Passed native Quit and relaunch of the same installed bundle; two existing profiles loaded, no scanning indicator"
+    "restart": "Passed native Quit and relaunch of the same installed bundle; two existing profiles loaded, no scanning indicator",
+    "development_actions": "Build Portable Products completed through native menu with target/simulator smoke-test report; Qualification Center inspection loaded persisted host/ARM evidence and explicit QNX/factory/physical blockers",
+    "restart_history": "After restart, Recovery > Activity retained actual USB ready/safely ejected event"
   },
   "simulator_native_acceptance": {
     "startup": "installed shared-engine application mode loaded",
@@ -179,6 +182,16 @@
     "after_both_native_quit": "No Manager, Simulator, owned worker or QEMU process remained",
     "after_final_manager_relaunch": "One installed Manager only, no resident Python worker or HTTP listener; optional login helper off",
     "owned_disk_image": "detached; private synthetic archives retained",
-    "unrelated_services": "untouched"
-  }
+    "unrelated_services": "untouched",
+    "final_idle_sample": {
+      "percent_cpu": 0.0,
+      "rss_bytes": 80314368,
+      "cpu_elapsed": "0:02.12",
+      "scope": "Single macOS host sample with Manager visible; no physical APIM resource qualification",
+      "network_endpoints": "none reported by lsof",
+      "simulator_or_qemu_running": false
+    }
+  },
+  "installed_source_commit": "38d6788d167b5326558f51bf824562c40e9c27fd",
+  "ci_portability_followup": "Linux-only unsupported Darwin confstr EINVAL fallback and regression corrected after installed source. No physical preparation or native UI path changed; installed source remains reproducible at38d6788."
 }

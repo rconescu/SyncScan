@@ -20,7 +20,7 @@ def private_temporary_root():
     # _CS_DARWIN_USER_TEMP_DIR in Apple unistd.h. The bundled CPython
     # supports its numeric constant but omits the symbolic mapping.
     try: return Path(os.confstr(65537)).resolve()
-    except (ValueError,AttributeError): return Path(tempfile.gettempdir()).resolve()
+    except (OSError,ValueError,AttributeError): return Path(tempfile.gettempdir()).resolve()
 
 
 class QualificationDisks(MacDisks):
