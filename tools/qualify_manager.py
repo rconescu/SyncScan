@@ -40,12 +40,20 @@ def main():
             if hashlib.sha256((sim_resources / relative).read_bytes()).hexdigest() != expected:
                 raise ValueError("Standalone simulator component integrity failed")
         checks.append({"check": "standalone-simulator-components", "count": len(sim_manifest), "exit_code": 0})
+        if any((sim_resources/p).exists() for p in ("runtime","engine","SyncScan Native.app")):
+            raise ValueError("Legacy simulation resources remain in the radio product")
+        receipt=json.loads((sim_resources/"source-receipt.json").read_text())
+        if not receipt["source_sha256"] or any(hashlib.sha256((ROOT/p).read_bytes()).hexdigest()!=h for p,h in receipt["source_sha256"].items()):
+            raise ValueError("Installed radio source identity mismatch")
+        linked=subprocess.check_output(["/usr/bin/otool","-L",str(simulator/"Contents/MacOS/SyncScanSimulator")],text=True)
+        if "WebKit" in linked: raise ValueError("Radio product links the discarded browser interface")
+        checks.append({"check":"native-radio-only-product","exit_code":0,"browser_or_Python_runtime":False,"QNX_booted":False,"factory_SYNC_booted":False})
         manifest = json.loads((resources / "components.json").read_text())
         for relative, expected in manifest.items():
             if hashlib.sha256((resources / relative).read_bytes()).hexdigest() != expected:
                 raise ValueError("Installed component failed integrity: " + relative)
         checks.append({"check": "installed-component-sha256", "count": len(manifest), "exit_code": 0})
-        for product_resources in (resources, sim_resources):
+        for product_resources in (resources,):
             product_manifest = json.loads((product_resources / "engine/build/products.json").read_text())
             for binary in product_manifest["products"].values():
                 if hashlib.sha256((product_resources / binary["path"]).read_bytes()).hexdigest() != binary["sha256"]:

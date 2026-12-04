@@ -1,3 +1,51 @@
+# Installed radio product and execution gates
+
+The installed SYNC 3 Simulator is a minimal SwiftUI/AppKit window: native
+800x480-aspect display, power/retry, restart and virtual USB controls. The display
+accepts actual guest framebuffer pixels only. It has no WebKit, Python runtime,
+application/vehicle mocks, ARM Linux modes, fixture selectors, licensing panels,
+research reports or qualification dashboards. Missing operating environment means
+black display and a concise boot error. Process launch/display pixels never imply
+that QNX or Ford has booted. No compatible normal-radio boot profile is qualified.
+
+Internal tools remain in SyncScanEngineeringHarness, apps/simulator and
+ tools/development. They are not installed or selectable consumer modes. The
+legacy root Start Simulator shortcut now opens the installed radio product only.
+Old executable build/installation rollbacks are retained as verified ZIPs rather
+than competing launchable apps; source and regression history remain intact.
+
+The native RFB3.8 client consumes bounded raw/resize rectangles over private UNIX
+sockets and maps pointer positions after aspect-preserving letterboxing. QMP
+owns reset, device attachment/removal and process control. macOS deny-default
+isolation confines temporary files to the owned guest directory; no physical
+volume is forwarded. The internal test uses authored ARM code and QEMU ramfb,
+not Ford software or QNX. It paints a known non-Ford pattern through actual guest
+memory; native decoding verifies those bytes and creates a CGImage. It exercises
+pointer packets, actual QMP USB attachment/DEVICE_DELETED, reset and process exit.
+This demonstrates the bridge, not guest touchscreen-driver or filesystem safety.
+[Receipt](radio-bridge-qualification.json).
+
+| Gate | Current evidence | Missing requirement |
+|---|---|---|
+| A: native product correction | Installed build26 native window, blank failure, retry, disabled unavailable controls, scaling, close/relaunch/quit observed | No claim of a working emulated radio |
+| B: genuine QNX execution | Independent native ELF startup/link work and earlier OMAP component probe | Lawfully usable ARM32 QNX runtime/startup/BSP and actual boot/execution evidence |
+| C: genuine factory SYNC | Retained23188 analyzed; framebuffer/control bridge works with own guest | Normal-radio services, storage/graphics/input/CIP-VIP, suitable execution rights and genuine factory process/frame evidence |
+| D: native SyncScan | Console and production-entry executables link with own startup and actual libc exports; shared production engine retained | Actual QNX initialization/execution, Screen/SDL/input/factory priority, homebrew and independent recovery qualification |
+| E: Manager | Native four-area workflow and private real scan records; installed worker/signature checks | Physical install/update/recovery and factory-provider account connection remain gated; host GUI results do not qualify the radio |
+
+QNX updater materials are retained for inert analysis, not presumed licensed for
+standalone execution or equivalent to a complete normal-radio environment. No
+vendor registration, purchase or licensing correspondence is an Owner action.
+Alternative review: Qine targets QNX4 and still needs its Slib; it does not supply
+ARM32 Neutrino6.5/IPC. Historical QEMU nto-user appears as proposed work, not a
+complete available ARM Neutrino implementation. The community generic-virt BSP
+still has separately licensed runtime components. See QNX-ACCESS.md.
+
+---
+
+Historical research and internal test capabilities follow. They do not describe
+ordinary installed Simulator modes.
+
 # Current reference and saved-radio evidence
 
 ## OMAP5 direction and actual execution boundaries

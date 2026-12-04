@@ -665,9 +665,11 @@ import ManagerShared
     }
     func compareAsBuilt() {
         guard let runtime else { return }
-        let factory = NSOpenPanel(); factory.message = "Choose the downloaded factory As-Built XML"; factory.canChooseDirectories = false
+        let factory = NSOpenPanel(); factory.title = "Compare Factory Settings"; factory.message = "Choose the Ford factory settings file."; factory.canChooseDirectories = false
+        factory.allowedContentTypes = ["xml", "ab"].compactMap { UTType(filenameExtension: $0) }; factory.allowsMultipleSelection = false
         guard factory.runModal() == .OK, let first = factory.url else { return }
-        let current = NSOpenPanel(); current.message = "Choose the current configuration XML"; current.canChooseDirectories = false
+        let current = NSOpenPanel(); current.title = "Compare Factory Settings"; current.message = "Choose the saved settings file to compare."; current.canChooseDirectories = false
+        current.allowedContentTypes = ["xml", "ab"].compactMap { UTType(filenameExtension: $0) }; current.allowsMultipleSelection = false
         guard current.runModal() == .OK, let second = current.url else { return }
         let alert = NSAlert(); alert.messageText = "Verify vehicle association"; alert.informativeText = "Enter the expected VIN. Both files must match. This offline comparison cannot change a vehicle."
         let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 320, height: 26)); field.placeholderString = "17-character VIN"; alert.accessoryView = field

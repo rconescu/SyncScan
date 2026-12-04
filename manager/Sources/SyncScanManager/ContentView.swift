@@ -304,9 +304,9 @@ struct ContentView: View {
     private var backups: some View {
         VStack(alignment: .leading, spacing: 22) {
             heading("Backups", "Imported scan files are verified and kept privately on this Mac.")
-            card("Compare saved settings", symbol: "square.split.2x1") {
-                Text("Compare two saved configuration files offline. This does not change your vehicle.")
-                Button("Compare Settings Files…") { model.compareAsBuilt() }
+            card("Compare factory settings", symbol: "square.split.2x1") {
+                Text("Compare a Ford factory file with a saved settings file. This does not change your vehicle.")
+                Button("Compare Factory Settings…") { model.compareAsBuilt() }
             }
             ForEach(model.imports.indices, id: \.self) { i in importCard(model.imports[i]) }
             if model.imports.isEmpty { Text("Your imported vehicle scans will appear here.").foregroundStyle(.secondary) }

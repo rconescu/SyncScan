@@ -1,3 +1,10 @@
+> Current Simulator interface policy (2026-12-04): the installed native radio
+> product has only its display, power/restart and virtual USB surface. Application
+> simulation, ARM Linux labs, fixtures and qualification dashboards are internal
+> engineering tools, never fallback consumer modes. A missing lawful operating
+> environment leaves a blank display and truthful error. QNX, factory execution,
+> native SyncScan and host acceptance are separate gates.
+
 > Current development constraint (2026-12-04): additional tooling budget is $0.
 > No QNX account registration, vendor correspondence, SDK purchase or commercial
 > development agreement is an active requirement. Use freely available, lawfully

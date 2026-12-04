@@ -77,6 +77,7 @@ while read -r command; do
       echo SSLAB_NETWORK_DISABLED
       /usr/bin/offline-guard --control || { echo SSLAB_OFFLINE_FAILED; continue; }
       for suite in diagnostics obdlink runtime offline; do /usr/bin/offline-guard /usr/bin/$suite-tests || { echo SSLAB_OFFLINE_PROTOCOL_FAILURE; exit 76; }; done
+      /usr/bin/offline-guard /usr/bin/radio-entry > /srv/http/radio-entry.json || { echo SSLAB_NATIVE_ENTRY_FAILED; exit 76; }
       seconds=$(cat /etc/lab-endurance)
       case "$seconds" in 60|300|600) ;; *) echo SSLAB_OFFLINE_FAILED; continue;; esac
       for startup in 1 2 3 4 5 6 7 8 9 10; do /usr/bin/offline-guard /mnt/internal/releases/current/syncscan --snapshot > /srv/http/native.json || { echo SSLAB_OFFLINE_FAILED; exit 76; }; done

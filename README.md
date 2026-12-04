@@ -14,7 +14,7 @@ unverified. See [USB-GUIDE.md](docs/USB-GUIDE.md) for current instructions.
 ## Open SyncScan Manager
 
 Launch **`/Applications/SyncScan Manager.app`** through Spotlight, Finder or the
-Dock. Current corrective release: **0.7.3**. The native SwiftUI application bundles
+Dock. Current release: **0.8.0 build 26**. The native SwiftUI application bundles
 its Python runtime and shared native engine. No prerequisite installation,
 Terminal commands or archive extraction are required for ordinary use.
 
@@ -26,8 +26,12 @@ Returned scan XML imports automatically into private archives and a vehicle repo
 Factory settings and current radio settings remain separate; unavailable vehicle
 installation, configuration writes and recovery executors are hidden.
 
-The separate **`/Applications/SYNC 3 Simulator.app`** owns application simulation
-and the supported ARM Linux lab. Neither is genuine factory SYNC/QNX execution.
+The separate **`/Applications/SYNC 3 Simulator.app`** is a minimal native radio
+window with an actual guest-display surface and power/USB controls. No compatible
+boot environment is available yet: it shows a blank display and a truthful boot
+error. Application/vehicle simulations and ARM Linux tests remain internal
+engineering tools, never fallback product modes. Genuine QNX and factory screens
+have not executed.
 SYNC3.4.23188 is the sole retained active application-software reference; proprietary
 packages remain outside Git. Radio hardware and actual FMods operation are still
 unverified. The separate advanced homebrew entry test is0.5.3; comprehensive custom
@@ -47,10 +51,13 @@ into a vehicle. Mac-side preparation is not physical radio compatibility proof.
 - [Emulation boundaries](docs/EMULATION.md), [tests](docs/TESTING.md),
   [feature inventory](docs/PARITY.md), [roadmap](docs/ROADMAP.md)
 
-Manager and the standalone SYNC 3 Simulator use native SwiftUI shells in
-`manager/`. The portable SyncScan target is in `apps/syncscan/`; the headless
-simulator is in `apps/simulator/`. Both execute `core/src/application.c` and the
-same diagnostic engine. Host lifecycle/ingestion code remains in
+Manager uses SwiftUI/AppKit and bundled host tools. The lightweight native radio
+window uses `manager/Sources/RadioEmulation/` with RFB/QMP guest I/O; it has no
+WebKit, Python, synthetic screens or engineering dashboards. Internal harnesses
+remain in `manager/Sources/SyncScanEngineeringHarness/`, `apps/simulator/` and
+`tools/development/`. The actual target in `apps/syncscan/` and internal tests use
+the shared C99 engine. Independent QNX startup and complete executable links are
+research targets; runtime execution and native QNX graphics remain unqualified. Host lifecycle/ingestion code remains in
 `tools/syncscan/`. `python3 tools/build_products.py --install` is an
 engineering build/install entry point, not an Owner setup step. `tools/check.sh`
 and `tools/qualify.py` run regression qualification. Legacy scripts, collector,

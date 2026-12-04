@@ -1,0 +1,32 @@
+{
+  "guest_framebuffer": true,
+  "width": 800,
+  "height": 480,
+  "ARM_guest_pixels": true,
+  "RFB_pointer_sent": true,
+  "QEMU_absolute_input_device": true,
+  "guest_touch_driver_qualified": false,
+  "QMP_USB_attached": true,
+  "QMP_USB_removed_confirmed": true,
+  "QMP_reset": true,
+  "owned_process_stopped": true,
+  "QNX": false,
+  "factory_SYNC": false,
+  "source_sha256": {
+    "emulation/qualification/display.c": "ed64e036ad5106cb8aa4cc6476d8216da9cff5aadad4952ec605b5577cd8cdb6",
+    "emulation/qualification/display.S": "b7a835f4e11b03e769abf0b02ee8f5e2c12406fff9738e2e88794245f31dca7a",
+    "emulation/qualification/display.ld": "4535b2f39cd5ba19e18c867fc84514f7abd65e2b1179ce80a7c12849f7fc2eb3",
+    "manager/Sources/RadioEmulation/EmulatorProcess.swift": "cd26f3d4f0c99fa35b1eb95434e5b7552a06b1a201f34a70a023cabd12268973",
+    "manager/Sources/RadioEmulation/GuestControl.swift": "202f3ce4719c2ce1478cb7e627a0441022313dfd8da1654951b558141b1ad55f",
+    "manager/Sources/RadioEmulation/GuestDisplay.swift": "9d64a48e937b4840419872bcadb32262c0a270958d2298e5d452460d464cc458",
+    "manager/Sources/RadioEmulation/GuestFramebuffer.swift": "ad6feb8b8f1418c33385d51f92d7683b500e896ffdb797b62085615bfb21730a",
+    "manager/Sources/RadioEmulation/RadioSession.swift": "bcda07e217d3a3b5dc71c5b65605ba9188fb849b97e77b1d3d38a28bd74b3bb8",
+    "manager/Sources/RadioEmulation/UnixChannel.swift": "56cb1f68c4dfeafe9d23fa723d43c8ea8c159cd96d3bb5b0faba3d1f5e882c9d",
+    "manager/Sources/RadioBridgeProbe/main.swift": "02338401f859745576f7f05a118c83637935add91e2820611e7b451a146b5fb5",
+    "tools/qualify_radio_bridge.py": "1405477cacd961fba4d38d4d6745def2f6b1d5ecab338391191660dbb11b4efc"
+  },
+  "QEMU_sha256": "86125ef8c0591043620499f6110e77af78524305747d14b3303738e983db9951",
+  "isolation": "macOS deny-default sandbox; only system libraries and private guest folder; UNIX IPC; no network or physical disks",
+  "guest_binary_sha256": "2a3481aeb814b609f62942db7e980994947f56a7c349dcca7fa9b12dd7bb203b",
+  "scope": "Internal own-code ARM guest/framebuffer bridge; no consumer simulation fallback"
+}

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "directive-feature-inventory",
   "source": "docs/MASTER-DIRECTIVE.md",
-  "source_sha256": "ef7910901361967901b722f38eafb00ec6303d61ec553337f5ca6083e45bb6cc",
+  "source_sha256": "5344edf0e136bd6092f7580e8d112f90171b50c55168bc12e4412c3682352327",
   "states": [
     "not researched",
     "documented",
@@ -3561,46 +3561,48 @@
       {
         "id": "S01",
         "product": "Simulator",
-        "required": "Shared production application simulation",
-        "state": "partial",
+        "required": "Minimal native radio emulator shell",
+        "state": "demonstrated",
         "implementation": [
-          "tools/syncscan/model.py",
-          "simulator/web/app.js",
-          "core/src/application.c"
+          "manager/Sources/SyncScanSimulator/App.swift",
+          "manager/Sources/RadioEmulation/RadioSession.swift",
+          "tools/build_manager.py"
         ],
         "execution": [
-          "docs/manager-verification.json"
+          "docs/radio-bridge-qualification.json",
+          "docs/checkpoint.json"
         ],
-        "remaining": "Factory screens are not reproduced or claimed",
+        "remaining": "Genuine boot is a separate gate and remains unavailable; minimal native failure UI and actual installed lifecycle accepted",
         "dependencies": [
-          "Physical transport and target interface qualification"
+          "Actual suitable operating environment"
         ],
-        "acceptance": "Explicit simulation: real shared engine, six menus, safety/failure/recovery scenarios",
+        "acceptance": "Native minimal display/power/retry/USB; no mock, browser, dashboard or Linux fallback; blank display and truthful failure",
         "physical_qualified": false
       },
       {
         "id": "S02",
         "product": "Simulator",
-        "required": "Native touchscreen application execution",
+        "required": "Actual guest framebuffer/input/control bridge",
         "state": "partial",
         "implementation": [
-          "apps/syncscan/native/main.c",
-          "manager/Sources/ManagerShared/NativeApplicationSession.swift"
+          "manager/Sources/RadioEmulation/GuestDisplay.swift",
+          "manager/Sources/RadioEmulation/GuestFramebuffer.swift",
+          "manager/Sources/RadioEmulation/EmulatorProcess.swift"
         ],
         "execution": [
-          "docs/verification.json"
+          "docs/radio-bridge-qualification.json"
         ],
-        "remaining": "Installed graphical acceptance required for final artifact",
+        "remaining": "Own ARM/QEMU framebuffer and pointer packets demonstrated internally; no QNX graphics, guest touchscreen driver or factory screen",
         "dependencies": [
-          "SDL2 source build; bundled runtime after build"
+          "Compatible factory graphics/runtime/peripherals"
         ],
-        "acceptance": "C renderer, real input events, verified journal/Undo, Park/Drive/Reverse behavior; no browser required for native window",
+        "acceptance": "Real guest bytes reach native display at native aspect ratio; pointer mapping, virtual USB and owned process cleanup; no synthetic screen",
         "physical_qualified": false
       },
       {
         "id": "S03",
-        "product": "Simulator",
-        "required": "Actual ARM guest execution",
+        "product": "Internal engineering",
+        "required": "Actual ARM Linux regression execution (not a consumer mode)",
         "state": "partial",
         "implementation": [
           "tools/syncscan/native_lab.py",
@@ -3627,14 +3629,19 @@
           "tools/syncscan/qnx_toolchain.py",
           "tools/qualify_qnx_compiler.py",
           "tools/qualify_qnx_engine.py",
-          "platforms/qnx/analysis-include/stdio.h"
+          "platforms/qnx/analysis-include/stdio.h",
+          "platforms/qnx/startup.c",
+          "platforms/qnx/startup.S",
+          "apps/syncscan/qnx/main.c",
+          "tools/qualify_qnx_executable.py"
         ],
         "execution": [
           "docs/QNX-ACCESS.md",
           "docs/qnx-engine-link-qualification.json",
-          "docs/community-toolchain-review.json"
+          "docs/community-toolchain-review.json",
+          "docs/qnx-executable-qualification.json"
         ],
-        "remaining": "Actual full shared-engine inert link demonstrated with independent C99 declarations; normal CRT/startup, QNX boot and execution remain unavailable",
+        "remaining": "Independent startup and real console/production-engine executables link; runtime ABI and execution are unqualified. No compatible lawful boot environment established.",
         "dependencies": [
           "Freely and lawfully usable matching ARM32 startup/runtime/BSP and hosted interfaces; no vendor acquisition workflow"
         ],
@@ -3663,7 +3670,7 @@
       },
       {
         "id": "S06",
-        "product": "Simulator",
+        "product": "Manager/internal engineering",
         "required": "APIM Digital Twin and APIM-only mode",
         "state": "partial",
         "implementation": [
@@ -3673,7 +3680,7 @@
         "execution": [
           "docs/manager-verification.json"
         ],
-        "remaining": "Manifest and measured partitions are not hardware emulation",
+        "remaining": "Plans and measured partitions remain host tools, not an installed Simulator mode or hardware execution",
         "dependencies": [
           "Missing APIM hardware/QNX/interfaces and a lawfully usable runtime"
         ],
@@ -3706,10 +3713,12 @@
         "implementation": [
           "tools/syncscan/native_lab.py",
           "manager/Sources/ManagerShared/SimulatorSession.swift",
-          "manager/Sources/ManagerShared/NativeApplicationSession.swift"
+          "manager/Sources/ManagerShared/NativeApplicationSession.swift",
+          "manager/Sources/RadioEmulation/EmulatorProcess.swift"
         ],
         "execution": [
-          "docs/verification.json"
+          "docs/verification.json",
+          "docs/radio-bridge-qualification.json"
         ],
         "remaining": "Embedded timing remains provisional",
         "dependencies": [

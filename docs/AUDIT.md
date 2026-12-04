@@ -1,3 +1,31 @@
+# Build26 product correction
+
+Simulator's former four-mode dashboard, browser application, fixture/vehicle
+selectors, synthetic menus/gauges, native-demo launcher and runtime access panels
+are removed from the installed product. Useful code remains in the internal
+SyncScanEngineeringHarness and automated tooling. Only the native display,
+power/retry, restart, USB and concise status remain. No qualified operating
+environment exists, so the installed display stays black and boot fails safely.
+Actual QNX/Ford/FMods execution is not claimed. Native launch/relaunch, failure,
+retry, scaling and shutdown were graphically exercised on the installed app.
+
+Manager's four sections, actual saved vehicle/software/storage records, physical
+USB recognition, Settings/integrity and comparison cancellation were exercised.
+The comparison control described generic files but invoked factory-versus-saved
+comparison: label and dialog prompts were corrected without changing validation.
+No returned USB was written. Host tests do not qualify radio installation/recovery.
+
+Installed-code ARM testing exposed a further defect: default native graphics
+builds used the source-root build directory, which is inside the signed bundle
+when invoked from Manager. The owned test was stopped, generated files were
+preserved privately, and removal of only those new files restored signature
+verification. Defaults now use private native-development/build storage; the
+regression test treats the source bundle as read-only, verifies cache reuse,
+and rejects a changed cached binary. The final installed run must leave the
+application signature and component hashes unchanged.
+
+---
+
 # Physical data recovery audit — 0.7.3
 
 The real returned USB was archived privately before repairs and remained

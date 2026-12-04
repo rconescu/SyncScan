@@ -56,6 +56,28 @@ class NativeLabArchiveTests(unittest.TestCase):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
         self.root=Path(self.tmp.name).resolve()
 
+    def test_installed_graphics_build_uses_private_storage_not_signed_bundle(self):
+        from syncscan import native_ui
+        import hashlib
+        bundle=self.root/'ReadOnly.app/Contents/Resources/engine'
+        bundle.mkdir(parents=True);bundle.chmod(0o500)
+        home=self.root/'private-home'
+        manifest={'source':'fixture-sha'}
+        def finish(home,destination,*,cross):
+            self.assertTrue(destination.is_relative_to(home))
+            self.assertFalse(destination.is_relative_to(bundle))
+            self.assertTrue(cross.is_file())
+            binary=destination/'syncscan_native';binary.write_bytes(b'not executable test data')
+            report={'target':'ARM Linux reference','binary_sha256':hashlib.sha256(binary.read_bytes()).hexdigest(),'source_sha256':manifest}
+            (destination/'native-build.json').write_text(json.dumps(report))
+            return binary,report
+        with patch.object(native_ui,'ROOT',bundle),patch.object(native_ui,'build',side_effect=finish),patch.object(native_ui,'source_inputs',return_value=manifest):
+            binary,report=native_ui.arm_build(home,zig=self.root/'reviewed-compiler')
+            self.assertEqual(native_ui.verified_arm_binary(home),(binary,report))
+            self.assertEqual(list(bundle.iterdir()),[])
+            binary.write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError,'identity changed'):native_ui.verified_arm_binary(home)
+
     def test_safe_name_canonicalizes_only_reviewed_relative_paths(self):
         self.assertEqual(safe_name('./usr/bin/syncscan'),'usr/bin/syncscan')
         self.assertEqual(safe_name('usr/bin/'),'usr/bin')

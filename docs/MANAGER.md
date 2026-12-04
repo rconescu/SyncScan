@@ -1,3 +1,19 @@
+# Current native product separation
+
+Manager retains Home, USB Manager, My Vehicles and Backups with standard Settings.
+The standalone Simulator is now a thin native radio window with no consumer test
+modes or dashboards. Manager launches it and does not embed a second emulator.
+The former simulation interfaces are internal engineering source, not relocated
+consumer controls. Backups' comparison action is explicitly factory-versus-saved
+settings; its two native dialogs now name the requested files accurately.
+
+Actual returned USB is protected during this campaign: recognition/import/report
+inspection only. No formatting, preparation, ejection or physical radio operation
+was authorized or performed. Build/package tests use owned files/images. Existing
+private F-150 and Explorer records remain independent and preserved.
+
+---
+
 # SyncScan Manager — current Owner workflow
 
 The native SwiftUI/AppKit application is installed in `/Applications`.

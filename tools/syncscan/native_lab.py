@@ -299,6 +299,7 @@ class NativeLab:
         http=folder/'arm-http';run(common+[ROOT/'emulation/guest/http.c','-o',http],timeout=120,env=env)
         guard=folder/'offline-guard';run(common+[ROOT/'emulation/guest/offline_guard.c','-o',guard],timeout=120,env=env)
         verifier=folder/'verify-offline';run(common+[ROOT/'apps/syncscan/verify_offline.c',ROOT/'core/src/offline.c','-o',verifier],timeout=120,env=env)
+        run(common+[ROOT/p for p in CORE]+[ROOT/'apps/syncscan/qnx/main.c',catalog,'-o',folder/'radio-entry'],timeout=180,env=env)
         for suite in ('diagnostics','obdlink','runtime','offline'):
             run(common+[ROOT/p for p in CORE]+[ROOT/'core/tests'/('test_'+suite+'.c'),catalog,'-lm','-o',folder/(suite+'-tests')],timeout=180,env=env)
         return target,probe
@@ -386,12 +387,13 @@ class NativeLab:
             zig,kernel,entries=self.prepare(assets)
             target,probe=self.build(zig,folder)
             from .native_ui import verified_arm_binary,arm_build
-            graphics,graphics_build=verified_arm_binary() or arm_build(self.home,zig=zig)
+            graphics,graphics_build=verified_arm_binary(self.home) or arm_build(self.home,zig=zig)
             from .reference_packages import inspect_elf
             result['results']['native_binary']=inspect_elf(target);result['results']['probe_binary']=inspect_elf(probe)
             stage(2,'Cross-compiled actual SyncScan production target',{'target_sha256':digest_file(target),'abi':'ARMv7 Linux musl EABI hard-float; not QNX'})
             for suite in ('diagnostics','obdlink','runtime','offline'):
                 entries['usr/bin/'+suite+'-tests']=(stat.S_IFREG|0o755,(folder/(suite+'-tests')).read_bytes(),0,0)
+            entries['usr/bin/radio-entry']=(stat.S_IFREG|0o755,(folder/'radio-entry').read_bytes(),0,0)
             entries['usr/bin/offline-guard']=(stat.S_IFREG|0o755,(folder/'offline-guard').read_bytes(),0,0)
             entries['usr/bin/verify-offline']=(stat.S_IFREG|0o755,(folder/'verify-offline').read_bytes(),0,0)
             entries['usr/bin/arm-http']=(stat.S_IFREG|0o755,(folder/'arm-http').read_bytes(),0,0)
@@ -452,6 +454,10 @@ class NativeLab:
                 endurance=json.loads(get('endurance.json'))
                 if endurance.get('errors')!=0 or endurance.get('seconds',0)<endurance_seconds or endurance.get('ticks',0)<endurance_seconds*20:raise ValueError('Production offline endurance acceptance failed')
                 result['results']['offline']={'seccomp_control_SIGSYS_verified':True,'timed_out_child_killed_and_reaped':True,'corrupt_and_wrong_vehicle_packages_rejected':True,'repeated_startups':10,'network_route_removed':True,'DNS_removed':True,'network_syscall_attempts_during_target':0,'guard_scope':'Linux ARM socket/connect/send syscalls; not a physical QNX instrument'}
+                radio_entry=json.loads(get('radio-entry.json'))
+                if radio_entry.get('engine')!='shared-C99' or radio_entry.get('profile_id')!='unidentified' or radio_entry.get('modules')!=[] or len(radio_entry.get('menus',[]))!=6 or any(radio_entry.get(k) is not False for k in ('simulated','live_execution','hardware_validated')):
+                    raise ValueError('Native radio entry fabricated identity or hardware qualification')
+                result['results']['native_radio_entry']={'same_production_C_entry':True,'Linux_CRT':True,'QNX_CRT_executed':False,'offline':True,'simulated':False,'profile_id':'unidentified','modules':0,'menus':radio_entry['menus'],'source_sha256':digest_file(ROOT/'apps/syncscan/qnx/main.c')}
                 result['results']['endurance']=endurance
                 result['results']['offline_package']=json.loads(get('offline-package.json'))
                 stage(7,'Offline production execution with active syscall rejection',result['results']['offline'])

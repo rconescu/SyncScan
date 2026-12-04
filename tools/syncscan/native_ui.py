@@ -27,7 +27,8 @@ def source_inputs():
 def arm_build(home,destination=None,zig=None):
     """Explicit Linux-musl cross compiler; never labels this a QNX build."""
     import shlex
-    home=Path(home);destination=Path(destination or ROOT/'build/native-ui-arm').resolve();destination.mkdir(parents=True,exist_ok=True)
+    home=Path(home);destination=Path(destination) if destination else private_root(home/'native-development/build/arm-linux')
+    destination=destination.resolve();destination.mkdir(parents=True,exist_ok=True)
     if zig is None:
         from .native_lab import NativeLab
         lab=NativeLab(home)
@@ -40,8 +41,8 @@ def arm_build(home,destination=None,zig=None):
         wrapper.write_text('#!/bin/sh\nexport ZIG_GLOBAL_CACHE_DIR='+shlex.quote(str(cache))+'\nexport ZIG_LOCAL_CACHE_DIR='+shlex.quote(str(cache))+'\nexec '+shlex.quote(str(zig))+' '+command+' "$@"\n');wrapper.chmod(0o700)
     return build(home,destination,cross=cc)
 
-def verified_arm_binary():
-    folder=ROOT/'build/native-ui-arm';binary=folder/'syncscan_native';receipt=folder/'native-build.json'
+def verified_arm_binary(home):
+    folder=Path(home)/'native-development/build/arm-linux';binary=folder/'syncscan_native';receipt=folder/'native-build.json'
     if not binary.is_file() or binary.is_symlink() or not receipt.is_file() or receipt.is_symlink():return None
     report=json.loads(receipt.read_text())
     if report.get('target')!='ARM Linux reference' or report.get('binary_sha256')!=digest_file(binary):raise ValueError('Native ARM application identity changed; preserving it for review')
@@ -91,7 +92,8 @@ def sdl_source(home):
 
 def build(home,destination=None,*,cross=None):
     started=time.monotonic();source,spec=sdl_source(home)
-    destination=Path(destination or ROOT/'build/native-ui').resolve();destination.mkdir(parents=True,exist_ok=True)
+    destination=Path(destination) if destination else private_root(Path(home)/'native-development/build/host')
+    destination=destination.resolve();destination.mkdir(parents=True,exist_ok=True)
     sdl_build=destination/'sdl';args=['cmake','-S',source,'-B',sdl_build,'-DCMAKE_BUILD_TYPE=Release','-DSDL_SHARED=OFF','-DSDL_STATIC=ON','-DSDL_TEST=OFF','-DSDL_TESTS=OFF','-DSDL_AUDIO=OFF','-DSDL_HAPTIC=OFF','-DSDL_JOYSTICK=OFF','-DSDL_HIDAPI=OFF','-DSDL_SENSOR=OFF']
     if cross:
         args+=['-DCMAKE_SYSTEM_NAME=Linux','-DCMAKE_SYSTEM_PROCESSOR=arm','-DCMAKE_C_COMPILER='+str(cross),'-DCMAKE_AR='+str(Path(cross).with_name('arm-ar')),'-DCMAKE_RANLIB='+str(Path(cross).with_name('arm-ranlib')),'-DSDL_X11=OFF','-DSDL_WAYLAND=OFF','-DSDL_KMSDRM=OFF','-DSDL_OPENGL=OFF','-DSDL_OPENGLES=OFF','-DSDL_VIDEO=ON','-DCMAKE_C_FLAGS=-static']
