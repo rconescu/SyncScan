@@ -2,13 +2,13 @@
   "schema_version": 1,
   "kind": "native-corrective-qualification",
   "release": "0.7.1",
-  "build": "9",
+  "build": "10",
   "baseline_commit": "7cb5f3c1d1d4672f0a1c434e9164e7308c65deb4",
   "hardware_validated": false,
   "physical_apim_qualification": false,
   "native_graphical_automation": "CUA against installed Applications bundles; screenshots and accessibility observations in development conversation",
   "automated": {
-    "python_tests": 465,
+    "python_tests": 468,
     "swift_tests": 19,
     "native_suites": 13,
     "sanitizer_suites": 13,
@@ -20,22 +20,22 @@
     {
       "path": "/Applications/SyncScan Manager.app",
       "version": "0.7.1",
-      "build": "9",
+      "build": "10",
       "signature": "valid local ad-hoc; not notarized",
       "components_verified": 1346,
-      "regular_file_bytes": 69898554,
-      "executable_sha256": "ea0e9c196740c8f6928f41010083747e7922d67223e8835af19c4946436ab8b8",
-      "component_manifest_sha256": "799fec13f5fe09d723cbe729b45d3966e7b9485277c1619d6b968f5fad7b1331"
+      "regular_file_bytes": 69882041,
+      "executable_sha256": "549cc46c9d71fb6ff7563fe41756d5e70b6eb7272c8584db5f364927735eb5df",
+      "component_manifest_sha256": "d0b7b7a354ca9fad6368127a3bd7781ce7d0baf91cf1752ccebc4386715c90ec"
     },
     {
       "path": "/Applications/SYNC 3 Simulator.app",
       "version": "0.7.1",
-      "build": "9",
+      "build": "10",
       "signature": "valid local ad-hoc; not notarized",
       "components_verified": 1346,
-      "regular_file_bytes": 65388754,
-      "executable_sha256": "9d2c5d3ebf2f5965076e31542d6074f571bfe9a45753bfb8f310ca47c813aebe",
-      "component_manifest_sha256": "d193df9207e43756a0e58e49cd00f1db8dfa06f1718a9167bec44336b7b6edbc"
+      "regular_file_bytes": 65373789,
+      "executable_sha256": "c6e981711f1c75016de23f661d6c187cfe23c02ea9038f5900267b78279d6f2f",
+      "component_manifest_sha256": "1dc34c1a3c3aa46a90798e52fe35c39933e5d8ab97a0c83b7dde8b9725548b67"
     }
   ],
   "manager_native_acceptance": {
@@ -69,7 +69,9 @@
       "writes_flushed": true,
       "safely_ejected": true,
       "physical_erasure_authorized": false,
-      "physical_erasure_performed": false
+      "physical_erasure_performed": false,
+      "tested_build": "0.7.1(9)",
+      "final_build_equivalence": "Final source regenerates exactly the previously verified9-file manifest and package bytes for the same private identities; physical disk executor unchanged. This is equivalence evidence, not another physical preparation."
     },
     "disposable_image": {
       "actual_formatting": true,
@@ -82,7 +84,9 @@
       "duplicate_successful_import_count": 1,
       "prerequisite_refusal": "production0.5.2 entry with host-only mount binding: exit78; native automatic quarantine/review; no APIM promotion",
       "evidence_boundary": "host/Darwin/Linux fixtures; not physical APIM or actual FMods execution",
-      "final_installed_build_rehearsal": "Passed again after physical USB success: same0.7.1(9) installed executable, native Cancel/reopen unchecked, acknowledged owned128MB image only, actual MBR/FAT32 format/copy/verify/flush/detach; no physical media exposed to qualification adapter"
+      "final_installed_build_rehearsal": "Passed again after physical USB success: same0.7.1(9) installed executable, native Cancel/reopen unchecked, acknowledged owned128MB image only, actual MBR/FAT32 format/copy/verify/flush/detach; no physical media exposed to qualification adapter",
+      "build10_rehearsal": "Passed against final installed0.7.1(10): Cancel, fresh unchecked acknowledgement, actual owned128MB MBR/FAT32 format, copy/all hashes/flush/detach; updated prerequisite-only Ready instructions verified",
+      "build10_return_import": "Production0.5.2 gate, only host USB mount binding adapted, ran on Darwin and exited78. Native reinsertion automatically archived refusal, showed Needs Review and protected original. Verified SHA archive report and separate prerequisite-review handoff; no current APIM promotion."
     },
     "retained_actions": "Source inventory in docs/AUDIT.md; native Profiles, factory status/picker cancellation, inventory/report, knowledge search/index, Recovery tabs and Development tools exercised. Account/physical operations remain blocked as labeled.",
     "restart": "Passed native Quit and relaunch of the same installed bundle; two existing profiles loaded, no scanning indicator",
@@ -173,10 +177,21 @@
         },
         "stored_files_bytes": 84130994,
         "wall_seconds": 181.547
-      }
+      },
+      "tested_build": "0.7.1(9); final C/ARM input files unchanged; build10 inspected evidence, not a second graphical ARM run"
     },
     "final_restart_shutdown": "Passed: fresh shared-engine loopback session after Restart, then native Quit; no owned simulator worker or QEMU remained",
-    "digital_twin": "Replication manifest/evidence view loaded; logical-only boundary visible"
+    "digital_twin": "Replication manifest/evidence view loaded; logical-only boundary visible",
+    "restart_recovery_fix": "Reproduced old durable indeterminate installation. Final installed build10 loaded its journal reference, explicit Test Independent Recovery succeeded, original became reconciled and new recovery completed. Previously blocked synthetic indicator procedure then verified3/3. Restart preserved completed recovery and service history.",
+    "final_build10_workflows": [
+      "All six functional menus loaded",
+      "Configuration readback succeeded after operation-specific recovery",
+      "Driving dashboard activated; configuration rejected; layout controls disabled",
+      "Reverse yielded factory-priority screen; Park restored normal mode",
+      "APIM-only stock and homebrew models started without external ECUs",
+      "QNX mode reported missing matching licensed runtime; ARM evidence and logical Twin views loaded",
+      "Restart and native Quit completed; process cleanup checked separately"
+    ]
   },
   "resource_cleanup": {
     "after_both_native_quit": "No Manager, Simulator, owned worker or QEMU process remained",
@@ -192,6 +207,5 @@
       "simulator_or_qemu_running": false
     }
   },
-  "installed_source_commit": "38d6788d167b5326558f51bf824562c40e9c27fd",
-  "ci_portability_followup": "Linux-only unsupported Darwin confstr EINVAL fallback and regression corrected after installed source. No physical preparation or native UI path changed; installed source remains reproducible at38d6788."
+  "installed_source_revision": "Final corrective recovery source; recorded commit after tests"
 }

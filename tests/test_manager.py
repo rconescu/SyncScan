@@ -361,6 +361,9 @@ class ManagerCollectionTests(unittest.TestCase):
         plan = self.manager.plan("disk99", self.manager.profiles()[0]["id"], housekeeping_authorized=True)
         result = self.manager.prepare(plan["id"], housekeeping_authorized=True)
         self.assertTrue(result["ready"]); self.assertEqual(self.manager.store.rows("preparations")[0]["state"], "ready")
+        self.assertIn('generic FMods Done message is not SyncScan completion proof',result['instructions'])
+        self.assertIn('confirm SYNC has fully shut down before retrieving USB',result['instructions'])
+        self.assertNotIn('remove the USB only after its final completion message',result['instructions'])
         self.disks.ejected = False
         self.assertIn("no collection results yet", self.manager.inspect_drives()[0]["recommendation"])
     def test_preparation_collection_import_and_reuse_lifecycle(self):

@@ -26,16 +26,16 @@
   },
   "qualification": {
     "host": "passed; docs/verification.json",
-    "python_tests": 465,
+    "python_tests": 468,
     "swift_tests": 19,
     "native_suites": 13,
     "sanitizer_suites": 13,
     "browser_checks": 20,
-    "native_gui": "docs/manager-verification.json",
+    "native_gui": "Final installed0.7.1(10) Simulator recovery/all6menus/driving/restart and Manager owned-image formatting/preparation/import passed; physical USB nonerase passed onbuild9 with identical packaged bytes/disk executor.",
     "physical_usb_preparation": "passed non-destructively through installed Manager",
     "physical_usb_erasure": "not authorized; not performed",
     "physical_apim": "unqualified",
-    "remote_ci": "Corrective source pushed; initial real ARM CI passed; Linux EINVAL adapter fix now locally passed, remote rerun pending",
+    "remote_ci": "ac172d8 passed Linux host/browser, macOS host/Swift and actual ARM. Final journal-recovery correction awaits own CI push.",
     "arm_linux_gui": "12 stages passed through installed Simulator; actual shared production target,60second workload,virtualUSB/recovery,guestshutdown; noQNX/FMods"
   },
   "feature_inventory": {
@@ -333,12 +333,14 @@
       "f2518ee",
       "5d95e39",
       "591a1c2",
-      "8967e82"
+      "8967e82",
+      "38d6788",
+      "ac172d8"
     ],
     "verification_method": "Compare git ls-remote branch ref to local HEAD after each push; latest tracked branch HEAD identifies final source",
     "main_strategy": "Normal reviewed PR/merge after current-main comparison and passing CI; no force-push or history replacement",
     "latest_implementation": "38d6788d167b5326558f51bf824562c40e9c27fd",
-    "source_ci": "https://github.com/rconescu/SyncScan/actions/runs/47206777988",
+    "source_ci": "https://github.com/rconescu/SyncScan/actions/runs/47236006080",
     "pending_corrective_milestone": true,
     "corrective_ci_initial": {
       "url": "https://github.com/rconescu/SyncScan/actions/runs/47234494642",
@@ -346,7 +348,13 @@
       "linux": "failed in qualification-only Darwin confstr EINVAL fallback; fix under test",
       "macos": "cancelled by matrix fail-fast"
     },
-    "installed_application_source": "38d6788d167b5326558f51bf824562c40e9c27fd"
+    "corrective_ci_portability_fixed": {
+      "commit": "ac172d80bb282b621709637611c7c23e1224ffe6",
+      "url": "https://github.com/rconescu/SyncScan/actions/runs/47236006080",
+      "linux": "passed",
+      "macos": "passed",
+      "actual_arm": "passed"
+    }
   },
   "source_architecture": "docs/ARCHITECTURE.md",
   "installed_simulator": "/Applications/SYNC 3 Simulator.app",
@@ -367,19 +375,21 @@
       {
         "product": "SyncScan Manager.app",
         "release": "0.7.1",
-        "regular_file_bytes": 69898554,
+        "build": "10",
+        "regular_file_bytes": 69882041,
         "hardware_validated": false
       },
       {
         "product": "SYNC 3 Simulator.app",
         "release": "0.7.1",
-        "regular_file_bytes": 65388754,
+        "build": "10",
+        "regular_file_bytes": 65373789,
         "hardware_validated": false
       }
     ],
     "physical_qnx_footprint": "unknown; target installation unavailable",
-    "manager_installed_bytes": 69898554,
-    "simulator_installed_bytes": 65388754
+    "manager_installed_bytes": 69882041,
+    "simulator_installed_bytes": 65373789
   },
   "digital_twin": {
     "architecture": "docs/DIGITAL-TWIN.md",

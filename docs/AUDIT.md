@@ -62,8 +62,30 @@ flush and detach after the physical test. These remain separate qualifications.
 Linux CI then exposed an `EINVAL` from the test adapter's Darwin `confstr`
 query. Its portability fallback now also catches `OSError`, with a regression
 vector. This qualification-only follow-up does not change the macOS physical
-preparation implementation. The installed Mac build is reproducible from
-`38d6788`; current CI includes that portability correction.
+preparation implementation. The installed build9 at that checkpoint is reproducible from
+`38d6788`; CI on `ac172d8` passed Linux, macOS and actual ARM execution.
+
+A subsequent final native check reproduced a second Simulator defect: an
+interrupted isolated installation remained durable and correctly blocked new
+mutations after restart, but `AssuranceSimulation.last_install` was only in
+memory. Test Independent Recovery consequently reported no transaction, while
+Configuration read-back lacked an installation adapter. Recovery now resolves
+the authenticated original transaction and any interrupted recovery chain from
+the existing shared journal. It binds target, firmware, module and resources;
+unrelated pending work and ambiguous records cannot be used. Restoration remains
+an explicit, Park-gated action with the existing current-state and health checks.
+History is preserved. Cleanup recovery takes precedence over an older completed
+installation. Regression tests reproduce restart, interrupted restoration,
+profile mismatch, idempotency and cleanup precedence.
+
+The Simulator now labels an indeterminate installation as requiring recovery and
+replaces stale error text only after verified isolated completion. Configuration
+read-back directs installation failures to Storage Manager. Manager's Ready
+instructions also no longer refer to a completion screen that prerequisite audit
+0.5.2 cannot promise; generic FMods Done is explicitly not safe-removal proof.
+These final corrections require build10. The physical USB preparation receipt
+remains build9 evidence; the disk executor and actual packaged USB bytes are
+unchanged. Final build10 native and owned-image acceptance is recorded separately.
 
 ### Reachable functionality inventory
 

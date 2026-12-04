@@ -16,6 +16,16 @@ from .manager_package import payload
 from .manager_store import Store, now
 from .package import ROOT
 
+PREREQUISITE_INSTRUCTIONS = (
+    "This USB contains prerequisite audit 0.5.2 only. Comprehensive discovery is disabled. "
+    "No SyncScan touchscreen completion or safe-removal message is promised. A generic FMods Done message is not SyncScan completion proof. "
+    "Park outdoors, set the parking brake, keep the engine running and allow SYNC to start. Leave the original OBDLink MX unplugged, then insert this USB. "
+    "If no verified SyncScan feedback appears within one minute, stop the attempt; this is an abort limit, never proof of completion. "
+    "For this audit, leave USB connected, shut the parked vehicle down normally, open the driver door and confirm SYNC has fully shut down before retrieving USB. "
+    "If full shutdown cannot be confirmed, leave USB connected and seek help. Do not keep the vehicle running indefinitely. "
+    "Return USB with Manager open for automatic review. Do not repeat the vehicle attempt or install/repair FMods before reviewing the evidence."
+)
+
 
 def valid_id(value):
     if not isinstance(value, str) or str(uuid.UUID(value)) != value:
@@ -396,7 +406,7 @@ class Manager:
             self.store.event("Discovery USB ready", f"{self.profile(plan['profile'])['model']} · {result['volume']} · safely ejected")
             return {**result, "collection_id": collection, "profile": self.profile(plan["profile"]),
                     "package_kind": plan.get("kind","discovery"),
-                    "instructions": "Rescue audit media only: no physical restoration executor is qualified. It exports a refusal receipt if supported FMods can run. It cannot recover an unbootable APIM." if plan.get("kind")=="rescue-audit" else "This package performs a minimal prerequisite audit only; comprehensive discovery is disabled pending a qualified Installer operational/version contract. It does not promise a touchscreen notification. Park, set the parking brake, keep the engine running outdoors and let SYNC start. Insert this USB. Leave the original MX unplugged for this pass. Follow the SYNC screen; remove the USB only after its final completion message. Screen feedback is documented but not yet hardware qualified on your APIM. If no SyncScan feedback appears within one minute, or no final message appears within five minutes, abort: leave USB connected, turn the parked vehicle off normally, open the driver door and let SYNC fully shut down before retrieving it. These are abort limits, never completion or safe-removal proof. Return the drive with Manager open; do not repeat the vehicle attempt before reviewing the imported report."}
+                    "instructions": "Rescue audit media only: no physical restoration executor is qualified. It exports a refusal receipt if supported FMods can run. It cannot recover an unbootable APIM." if plan.get("kind")=="rescue-audit" else PREREQUISITE_INSTRUCTIONS}
         except BaseException as error:
             with self.store.db:
                 self.store.db.execute("UPDATE preparations SET state='interrupted' WHERE id=?", (collection,))

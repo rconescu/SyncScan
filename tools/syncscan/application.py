@@ -160,6 +160,8 @@ class Application:
                     packed.append(round(audio['preamp']*100));current={'packed_controls':packed}
                 elif row['operation']=='synthetic-service':
                     service=self.snapshot()['service'];current={'packed_controls':[service['phase'],service['result']]}
+                elif row['operation'] in ('application-installation','application-recovery'):
+                    raise ValueError('Installation recovery required: open Storage Manager and choose Test Independent Recovery. Configuration read-back cannot restore application files.')
                 else:raise ValueError('Operation-specific readback adapter unavailable')
                 self.ledger.reconcile(row,current); self.ledger.acknowledge_reconciled(row)
         self.check(self.lib.ss_app_reconcile(self.handle))

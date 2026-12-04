@@ -138,7 +138,11 @@ document.addEventListener('click',event=>{
   if(button.dataset.go)return navigate(button.dataset.go);
   handleAction(async()=>{
     if(button.dataset.undo){if(confirm('Restore only this transaction’s previous values? Intervening changes and identity are checked before execution.')){await api('undo',{id:button.dataset.undo});await refresh();}}
-    if(button.dataset.assurance){await api('assurance/execute',{operation:button.dataset.assurance});await refresh();}
+    if(button.dataset.assurance){
+      const report=await api('assurance/execute',{operation:button.dataset.assurance});await refresh();
+      const unresolved=report.recovery_transactions.some(r=>['executing','verifying','indeterminate','recovering'].includes(r.state));
+      notify(unresolved?'Simulated operation requires recovery. Choose Test Independent Recovery before another mutation.':'Isolated fixture operation verified. No physical radio was modified.',unresolved);
+    }
     if(button.id==='audio-preset-save'){await api('audio/preset/save',{name:$('audio-preset-name').value});await refresh();}
     if(button.id==='audio-preset-apply'){if(confirm('Apply this saved fixture preset? Previous settings will be journaled.')){await api('audio/preset/apply',{name:$('audio-preset').value});await refresh();}}
     if(button.id==='audio-apply'||button.id==='audio-flat'){

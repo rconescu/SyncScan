@@ -15,6 +15,28 @@ class FixtureDeployment:
     def __init__(self,root,target='SIM-APIM',firmware='SIM-QNX',ledger=None):
         self.root=private_root(root);self.target=target;self.firmware=firmware
         self.ledger=ledger or Ledger(self.root/'recovery');self.active=self.root/'active.json'
+    def recovery_candidate(self):
+        """Resolve explicit recovery from the authenticated journal after restart.
+
+        This selects evidence only. It neither restores on startup nor guesses
+        across targets, unrelated pending work or installation generations.
+        """
+        pending=[r for r in self.ledger.records if r['state'] in ('executing','verifying','indeterminate','recovering')]
+        if len(pending)>1:raise ValueError('Multiple unresolved transactions require recovery review')
+        if pending:
+            row=pending[0]
+            if row['operation']=='application-recovery':
+                row=next((r for r in self.ledger.records if r['id']==row['related']),None)
+            elif row['operation']!='application-installation':return None
+        else:
+            row=next((r for r in reversed(self.ledger.records) if r['operation']=='application-installation' and r['target']==self.target and r['firmware']==self.firmware),None)
+        if row is None:return None
+        self.ledger._check_record(row)
+        if (row['operation']!='application-installation' or row['target']!=self.target or row['firmware']!=self.firmware
+                or row['module']!='SIM-APIM' or row['simulated'] is not True
+                or row['resources']!=['active.json'] or row['recovery']!='signed-version-pointer'):
+            return None
+        return row
     def healthy(self,version):
         return version=={'version':None,'sha256':None} or any(r['target']==self.target and r['firmware']==self.firmware and r['operation']=='application-installation' and r['intended']==version and r['state']=='completed' and all(r['verification'].get(k) is True for k in ('readback','communication','reboot','identity','startup')) and r['verification'].get('new_faults') is False for r in self.ledger.records)
     def install(self,content,partition,budget,*,authorized,parked,fault=None):

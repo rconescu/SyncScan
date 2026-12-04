@@ -13,7 +13,7 @@ class AssuranceSimulation:
         self.root.mkdir(parents=True,exist_ok=True)
         self.deployment=FixtureDeployment(self.root/'versions',target=application.target,ledger=application.ledger)
         self.files=SandboxFiles(self.root/'scratch',ledger=application.ledger)
-        self.last_install=None;self.last_cleanup=None;self.fault='normal';self.reset_partitions()
+        self.last_install=self.deployment.recovery_candidate();self.last_cleanup=None;self.fault='normal';self.reset_partitions()
     def close(self):
         if self.temporary:self.temporary.cleanup()
     def reset_partitions(self):
@@ -37,6 +37,10 @@ class AssuranceSimulation:
             if not Policies().storage(self.partitions['usb'],self.budget)['allowed']:raise ValueError('External staging USB unavailable; no internal fallback')
             self.last_install=self.deployment.install(b'SyncScan isolated version fixture\n',self.partitions['images'],self.budget,authorized=True,parked=True,fault=self.fault)
         elif operation=='restore':
+            # The durable journal, rather than a lost in-memory pointer, owns
+            # recovery selection. An unresolved cleanup takes precedence over
+            # a previous completed installation. No restoration is automatic.
+            self.last_install=self.deployment.recovery_candidate()
             if self.last_install is None:
                 pending=next((r for r in reversed(self.application.ledger.records) if r['operation']=='storage-cleanup' and r['state']=='indeterminate'),None)
                 if pending is None:raise ValueError('No deployment transaction to recover')
@@ -57,4 +61,6 @@ class AssuranceSimulation:
         else:raise ValueError('Unsupported fixture operation')
         return self.report()
     def report(self):
+        self.deployment.target=self.application.target
+        self.last_install=self.deployment.recovery_candidate()
         return {'kind':'authored-storage-and-recovery-fixture','physical_execution':False,'scenario':self.fault,'partitions':[{'mount':'/fixture/'+k,**v,'budget':Policies().storage(v,self.budget)} for k,v in self.partitions.items()],'components':[{'name':'Navigation','bytes':240*1048576,'essential':True,'removable':False},{'name':'Gracenote','bytes':32*1048576,'essential':False,'removable':False},{'name':'Voice','bytes':64*1048576,'essential':True,'removable':False},{'name':'Synthetic inactive log','bytes':4096,'essential':False,'removable':True}], 'last_cleanup':self.last_cleanup,'recovery_transactions':[r for r in self.deployment.ledger.records if r['operation'] in ('application-installation','application-recovery','storage-cleanup')],'installation':self.last_install}

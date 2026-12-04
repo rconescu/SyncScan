@@ -73,6 +73,8 @@ immediately before erase. The normal worker then revalidates and copies without
 formatting a second time. No persistent privileged service or password storage
 is installed. File-copy interruptions and ejection failure cannot produce Ready.
 
+The standalone Simulator resolves interrupted isolated installation recovery from its authenticated durable journal after restart. Use Storage Manager’s explicit **Test Independent Recovery** action; Configuration read-back cannot restore installation files. History and profile binding remain intact. This is a host simulation executor, not a qualified physical APIM recovery facility.
+
 ## Current prerequisite gate
 
 Package 0.5.2 refuses comprehensive collection until a qualified Installer version/liveness contract exists. It records minimal bounded evidence on USB without executing unknown notification tools or staging into internal storage. No physical graphical or safe-removal promise is made for that refusal. See USB-GUIDE.md for the normal-shutdown contingency. The following collector description applies to retained, inactive collector 0.5.1, not the current authorized entry.

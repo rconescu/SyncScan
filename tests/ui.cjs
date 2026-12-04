@@ -171,6 +171,14 @@ async function ready(){for(let i=0;i<100;i++){try{const r=await fetch(origin+'/a
     await page.getByRole('button',{name:'Test Isolated Installation',exact:true}).click(); await settled();
     await page.waitForFunction(()=>document.querySelector('#page pre').textContent.includes('completed'));
     await page.getByRole('button',{name:'Test Independent Recovery',exact:true}).click(); await settled();
+    assert.match(await page.locator('#notice').textContent(),/Isolated fixture operation verified/);
+    assert.equal(await page.locator('#notice.error').count(),0);
+    await page.getByLabel('Storage failure scenario',{exact:true}).selectOption('interrupted-replacement'); await settled();
+    await page.getByRole('button',{name:'Test Isolated Installation',exact:true}).click(); await settled();
+    assert.match(await page.locator('#notice.error').textContent(),/requires recovery/);
+    await page.getByRole('button',{name:'Test Independent Recovery',exact:true}).click(); await settled();
+    assert.match(await page.locator('#notice').textContent(),/Isolated fixture operation verified/);
+    assert.equal(await page.locator('#notice.error').count(),0);
     check('Storage Manager refuses full partition and runs isolated recovery through shared transaction policy');
     await page.getByLabel('Vehicle scenario',{exact:true}).selectOption('reverse'); await settled();
     await page.getByRole('heading',{name:'Factory interface has priority',exact:true}).waitFor();
