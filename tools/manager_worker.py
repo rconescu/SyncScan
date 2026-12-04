@@ -110,15 +110,18 @@ def main():
     action = request["action"]
     args.home.mkdir(parents=True, exist_ok=True)
     # Agent and GUI share one event-driven import/preparation coordinator lock.
+    # The independent ARM lab has its own process lock and cache locks. Holding
+    # the USB coordinator throughout a guest run would block normal Mac use.
+    coordinates_usb = action not in ("state", "lab-report", "lab-qualify")
     lock = args.home / "operation.lock"
     with lock.open("a+") as stream:
-        if action != "state":
+        if coordinates_usb:
             fcntl.flock(stream, fcntl.LOCK_EX)
         manager = Manager(args.home, args.repository, progress=progress)
         if args.qualification_image:
             from syncscan.qualification_disks import QualificationDisks
             manager.disks=QualificationDisks(args.home)
-        if action != "state":
+        if coordinates_usb:
             # Owning the coordinator lock proves no copy worker is still active.
             with manager.store.db:
                 manager.store.db.execute("UPDATE preparations SET state='interrupted' WHERE state='preparing'")
