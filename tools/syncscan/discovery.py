@@ -275,7 +275,49 @@ def replication_inputs(blobs, successful, system, storage, interfaces, homebrew)
             "missing_components":missing,"hardware_validated":False,"live_transmit_enabled":False}
 
 
-def parse_interrogator(raw):
+def interrogator_document(raw):
+    """Parse an inert Ford document; quarantine invalid response values intact.
+
+    Some genuine utilities emit XML-forbidden control characters in unavailable
+    DID responses. Only a complete, simple Response body may be quarantined;
+    its remaining text is never interpreted as a repaired measurement.
+    """
+    if not isinstance(raw,bytes) or not 1<=len(raw)<=1048576:raise ValueError('Interrogator input must be bounded bytes')
+    try:
+        encoding='utf-16' if raw.startswith((b'\xff\xfe',b'\xfe\xff')) else 'utf-8-sig'
+        text=raw.decode(encoding)
+    except UnicodeError as e:raise ValueError('Unsupported scan file encoding') from e
+    if '<!' in text:raise ValueError('Declarations, DTDs, entities and comments are not accepted')
+    marker='SYNCSCAN_QUARANTINED_FORD_RESPONSE'
+    if marker in text:raise ValueError('Reserved scan response marker')
+    forbidden=re.compile('[\x00-\x08\x0b\x0c\x0e-\x1f]')
+    quarantined=0
+    def response(match):
+        nonlocal quarantined
+        if not forbidden.search(match[3]):return match[0]
+        quarantined+=1
+        return match[1]+marker+match[4]
+    text=re.sub(r'(<((?:[A-Za-z_][A-Za-z0-9_.-]*:)?Response)\s*>)([^<]*)(</\2\s*>)',response,text)
+    if forbidden.search(text):raise ValueError('Invalid control character outside a scan response')
+    try:root=ET.fromstring(text)
+    except ET.ParseError as e:raise ValueError('Malformed interrogator XML') from e
+    local=lambda tag:tag.rsplit('}',1)[-1]
+    if local(root.tag)!='OTAModuleSnapShot':raise ValueError('Unsupported official interrogator root')
+    nodes=[];stack=[(root,0)];unavailable=[]
+    while stack:
+        node,depth=stack.pop()
+        if depth>24 or len(nodes)>=4096 or len(node.attrib)>32:raise ValueError('Interrogator structure limit exceeded')
+        nodes.append(node);stack.extend((child,depth+1) for child in node)
+        for child in node:
+            if local(child.tag)=='Response' and child.text==marker:
+                child.text=None
+                number=node.get('didValue','').upper()
+                unavailable.append(number if re.fullmatch('[A-F0-9]{4}',number) else 'unknown')
+    return root,{'quarantined_response_count':quarantined,'unavailable_fields':sorted(set(unavailable)),
+                 'original_modified':False,'recovered_values_used':False,'encoding':encoding}
+
+
+def parse_interrogator(raw, *, document=None):
     """Independent read-only metadata adapter for Owner-supplied Ford log bytes.
 
     Format research: CyanLabs public v3 Interrogator.cs, GPL-3.0. No implementation
@@ -283,12 +325,7 @@ def parse_interrogator(raw):
     VIN/serial/MAC/certificate/configuration and personal installation information.
     No network fetch, script, DID command or configuration mutation is performed.
     """
-    if not isinstance(raw,bytes) or not 1<=len(raw)<=1048576:raise ValueError('Interrogator input must be bounded bytes')
-    try:text=raw.decode('utf-8-sig')
-    except UnicodeDecodeError as e:raise ValueError('UTF-8 interrogator XML required') from e
-    if '<!' in text or '\x00' in text:raise ValueError('Declarations, DTDs, entities and comments are not accepted')
-    try:root=ET.fromstring(text)
-    except ET.ParseError as e:raise ValueError('Malformed interrogator XML') from e
+    root,quality=interrogator_document(raw) if document is None else document
     local=lambda tag:tag.rsplit('}',1)[-1]
     if local(root.tag)!='OTAModuleSnapShot':raise ValueError('Unsupported official interrogator root')
     nodes=[];stack=[(root,0)]
@@ -313,6 +350,9 @@ def parse_interrogator(raw):
             identity=(number,kind)
             if identity in dids:raise ValueError('Duplicate recognized DID')
             value=response(node);dids[identity]=value
+            if not value:
+                quality['unavailable_fields']=sorted(set(quality['unavailable_fields']+[number]))
+                continue
             if number in software_dids:
                 if not re.fullmatch(r'[A-Z0-9-]{4,64}',value):raise ValueError('Invalid reported module identifier')
                 apim[software_dids[number]]=value
@@ -354,9 +394,20 @@ def parse_interrogator(raw):
                 ambiguous.add(mount);partitions.pop(mount,None)
             else:partitions[mount]=observation
     if not dids and not observations:raise ValueError('No supported interrogator metadata')
+    attributes=[n for n in nodes if local(n.tag)=='AdditionalAttributes']
+    reported={}
+    if len(attributes)==1:
+        ram=attributes[0].get('RAM','')
+        if re.fullmatch('[0-9]{1,12}',ram) and 0<int(ram)<=2**40:reported['reported_ram_bytes']=int(ram)
+        vmcu=attributes[0].get('vmcuVersion','')
+        if re.fullmatch('[A-Za-z0-9_.-]{1,80}',vmcu):reported['reported_vmcu_version']=vmcu
+        generated=attributes[0].get('logGeneratedDateTime','')
+        if re.fullmatch(r'[0-9T:+.Z-]{10,40}',generated):reported['generated_timestamp_unverified']=generated
+    quality['status']='partial' if quality['unavailable_fields'] else 'reported'
     return {"schema_version":1,"kind":"syncscan-apim-replication-inputs","source":"owner-supplied official interrogator XML; metadata only",
             "source_sha256":hashlib.sha256(raw).hexdigest(),"apim":apim,
-            "system":{"os":None,"release":None,"version":None,"architecture":None,"executable_abi":executable_header(b'')},
+            "system":{"os":None,"release":None,"version":None,"architecture":None,"executable_abi":executable_header(b''),**reported},
+            "collection_quality":quality,
             "packages":[packages[p] for p in sorted(packages)],"package_inventory_complete":False,
             "partitions":[partitions[p] for p in sorted(partitions)],"partition_observations":observations,"ambiguous_partition_mounts":sorted(ambiguous),"image_names":[],"interfaces":{},"homebrew":{},
             "configuration":{"status":"not imported; separate authorized sanitized snapshot required","mutation_authority":False},

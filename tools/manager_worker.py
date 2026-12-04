@@ -178,6 +178,8 @@ def main():
             result=manager.package_import(request['file'])
         elif action == "interrogator-import" and set(request)=={"action","file","profile","environment"}:
             result=manager.interrogator_import(request['file'],request['profile'],request['environment'])
+        elif action == "ford-saved-import" and set(request)=={"action","id","profile"}:
+            result=manager.import_saved_ford_scan(request['id'],request['profile'])
         elif action == "knowledge-report" and set(request)=={"action","query","platform","module","hardware","firmware"}:
             result=manager.knowledge_report(**{k:v for k,v in request.items() if k!='action'})
         elif action == "knowledge-build" and set(request)=={"action","profile","deployment"}:

@@ -94,8 +94,9 @@ class OfficialInterrogatorTests(unittest.TestCase):
         self.assertEqual([p['part_number'] for p in result['packages']],[PN,'ABCD-14G423-AAA'])
         self.assertEqual(result['packages'][1]['kind'],'gracenote')
     def test_rejects_dtd_entities_invalid_encoding_and_structure(self):
-        for raw in (b'<!DOCTYPE x [<!ENTITY s SYSTEM "file:///etc/passwd">]><OTAModuleSnapShot/>',xml().decode().encode('utf-16'),b'<other/>',b'X'*1048577,b'<OTAModuleSnapShot/>'):
+        for raw in (b'<!DOCTYPE x [<!ENTITY s SYSTEM "file:///etc/passwd">]><OTAModuleSnapShot/>',b'\xffinvalid',b'<other/>',b'X'*1048577,b'<OTAModuleSnapShot/>'):
             with self.subTest(raw=raw[:20]),self.assertRaises(ValueError):parse_interrogator(raw)
+        self.assertEqual(parse_interrogator(xml().decode().encode('utf-16'))['apim']['part_number'],APIM)
         with self.assertRaises(ValueError):parse_interrogator(b'<OTAModuleSnapShot>'+b'<x>'*26+b'</x>'*26+b'</OTAModuleSnapShot>')
     def test_duplicate_did_is_rejected_but_partition_alias_is_preserved_without_guessing(self):
         with self.assertRaises(ValueError):parse_interrogator(xml(extra=f'<DID didType="ECU Delivery Assembly Number" didValue="F113"><Response>{APIM}</Response></DID>'))

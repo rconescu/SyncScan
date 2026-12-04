@@ -2,6 +2,16 @@ import XCTest
 @testable import SyncScanManager
 
 final class SelectionTests:XCTestCase {
+    @MainActor func testMountRetriesAreBoundedAndResetAfterAHealthyRefresh() {
+        let m=ManagerModel()
+        XCTAssertEqual(m.nextImportRetryDelay(true),0.5)
+        XCTAssertEqual(m.nextImportRetryDelay(true),1.5)
+        XCTAssertEqual(m.nextImportRetryDelay(true),3)
+        XCTAssertNil(m.nextImportRetryDelay(true))
+        XCTAssertNil(m.nextImportRetryDelay(false))
+        XCTAssertEqual(m.nextImportRetryDelay(true),0.5)
+        m.stopMonitoring()
+    }
     @MainActor func testSecondDriveCancelsAnAutomaticChoiceButKeepsAnExplicitChoice() {
         let m=ManagerModel();let first:[String:Any]=["device":"disk90","fingerprint":"a","eligible":true]
         let second:[String:Any]=["device":"disk91","fingerprint":"b","eligible":true]

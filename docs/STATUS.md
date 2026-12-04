@@ -1,3 +1,22 @@
+# Physical Ford result recovery — 0.7.3 in qualification
+
+Baseline `c3ed924` independently matched origin. The returned physical Ford scan
+contains one11,105-byte result and11 files total (79,578 bytes). All files and
+the directory inventory were privately preserved and SHA-256 verified before
+source changes; the USB remains unchanged. The Owner reports Ford completion
+and APIM restart. This establishes that particular utility execution, not FMods
+or SyncScan installation.
+
+The root cause is six XML-forbidden vertical tabs in optional identification
+responses. The parser now quarantines each entire affected response, retains
+the original bytes, and imports unaffected software/storage observations without
+guessing hardware identifiers. UTF-8/UTF-16 BOM, namespaces, bounded nested result
+discovery, per-file preservation, wrong-vehicle review and restart recovery are
+covered. DTD/entity expansion, links and invalid markup remain rejected.
+Focused validation passed29 Ford tests and21 Swift tests; installed production
+import and full regression qualification follow. Current data reports15 software
+identifiers but no usable hardware part number, strategy or calibration.
+
 # Production correction — 0.7.2 (18)
 
 Baseline `96ed8b4` verified against origin. Owner reports three failed physical

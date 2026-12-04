@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "date": "2026-12-03",
+  "date": "2026-12-04",
   "timezone": "America/New_York",
   "release": "0.7.2",
-  "phase": "Host corrections and installed native acceptance complete; physical Ford media erase requires Owner approval",
+  "phase": "Returned physical Ford data preserved; import fix implemented; installed acceptance pending",
   "production_ready": false,
   "hardware_validated": false,
   "full_forscan_parity": false,
@@ -658,5 +658,17 @@
   "historical_source_evidence": [
     "docs/verification.json",
     "docs/discovery-verification.json"
-  ]
+  ],
+  "physical_return": {
+    "archive_private": true,
+    "files": 11,
+    "bytes": 79578,
+    "xml_bytes": 11105,
+    "source_usb_modified": false,
+    "reported_completion": "Owner observed Ford removal message and APIM restart",
+    "root_cause": "Six XML-forbidden vertical tabs in unavailable DID responses",
+    "usable_packages": 15,
+    "hardware_identifiers_available": false,
+    "installed_import_demonstrated": false
+  }
 }

@@ -32,7 +32,7 @@ struct ContentView: View {
                 List(selection: Binding<String?>(get: { model.section }, set: { if let value = $0 { model.section = value } })) {
                     ForEach(sections, id: \.0) { item in Label { Text(item.0) } icon: { if item.0 == "My Vehicles" { truckMark.resizable().scaledToFit().frame(width: 20, height: 20) } else { Image(systemName: item.1) } }.tag(item.0).padding(.vertical, 4) }
                 }.listStyle(.sidebar)
-                VStack(alignment: .leading, spacing: 5) { Label("Your data stays on this Mac", systemImage: "lock.shield").font(.caption); Text("Vehicle scans · v0.7.2").font(.caption2).foregroundStyle(.secondary) }.padding(18)
+                VStack(alignment: .leading, spacing: 5) { Label("Your data stays on this Mac", systemImage: "lock.shield").font(.caption); Text("Vehicle scans · v0.7.3").font(.caption2).foregroundStyle(.secondary) }.padding(18)
             }.navigationSplitViewColumnWidth(min: 200, ideal: 218, max: 260)
         } detail: {
             VStack(spacing: 0) {
@@ -309,11 +309,17 @@ struct ContentView: View {
     private var reports: some View {
         VStack(alignment: .leading, spacing: 22) {
             heading("Vehicle scans", "Imported information and any scan problems appear here.")
+            if model.reviews.contains(where: { $0["can_assign_saved_scan"] as? Bool == true }) {
+                Picker("Select vehicle",selection:$model.selectedProfile) { ForEach(model.profiles.indices,id:\.self) { i in Text(model.profiles[i]["model"] as? String ?? "Vehicle").tag(model.profiles[i]["id"] as? String ?? "") } }
+            }
             if model.imports.isEmpty { card("No scans imported yet", symbol: "doc.text") { Text("Return your scan USB with Manager open. Your vehicle information will import automatically.").foregroundStyle(.secondary) } }
             ForEach(model.imports.indices, id: \.self) { i in importCard(model.imports[i]) }
             ForEach(model.reviews.indices, id: \.self) { i in
                 let review = model.reviews[i]
-                card("Collection needs review", symbol: "exclamationmark.triangle") { Text(review["reason"] as? String ?? "Collection could not be verified"); Text("Your original files are preserved.").font(.caption).foregroundStyle(.secondary); Button("View Failure Report") { if let runtime = model.runtime, let path = review["path"] as? String, let data = try? Data(contentsOf: runtime.home.appendingPathComponent(path)) { model.reportText = prettyJSON(data); model.showingReport = true } } }
+                card("Collection needs review", symbol: "exclamationmark.triangle") { Text(review["reason"] as? String ?? "Collection could not be verified"); Text("Your original files are preserved.").font(.caption).foregroundStyle(.secondary)
+                    if review["can_assign_saved_scan"] as? Bool == true { Button("Import Saved Scan for Selected Vehicle") { model.importSavedFordScan(review["id"] as? String ?? "") }.disabled(model.busy || model.selectedProfile.isEmpty) }
+                    Button("View Failure Report") { if let runtime = model.runtime, let path = review["path"] as? String, let data = try? Data(contentsOf: runtime.home.appendingPathComponent(path)) { model.reportText = prettyJSON(data); model.showingReport = true } }
+                }
             }
         }
     }

@@ -110,19 +110,20 @@ class Manager:
         finally:twins.cache.close()
 
     def interrogator_import(self,path,profile,environment='stock'):
-        import stat
         self.profile(profile)
-        fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
-        with os.fdopen(fd,'rb') as stream:
-            if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):raise ValueError('Select a regular interrogator XML file')
-            raw=stream.read(1048577)
-        if len(raw)>1048576:raise ValueError('Interrogator log exceeds import limit')
-        inputs=discovery.parse_interrogator(raw)
+        from . import ford_results
+        raw=ford_results.read_result(path)
+        digest,inbox=ford_results.archive(self.home,raw)
+        try:
+            document=discovery.interrogator_document(raw)
+            inputs=discovery.parse_interrogator(raw,document=document)
+        except ValueError as error:
+            ford_results.review(self.home,raw,error)
+            raise
         # Owner-authorized radio logs remain private, outside the repository.
         # The normalized twin deliberately omits personal identifiers.
-        import xml.etree.ElementTree as ET
         from .vehicle_onboarding import _folder
-        root=ET.fromstring(raw.decode('utf-8-sig'))
+        root=document[0]
         vins={v.strip().upper() for n in root.iter() for k,v in n.attrib.items() if k.lower()=='vin'}
         vins.update((n.text or '').strip().upper() for n in root.iter() if n.tag.rsplit('}',1)[-1].lower()=='vin')
         vins.discard('')
@@ -130,21 +131,23 @@ class Manager:
         identity_path=private/'identity.json'
         identity=read_json(identity_path) if identity_path.exists() else {}
         if len(vins)>1 or (identity.get('vin') and vins!={identity['vin']}):
-            raise ValueError('This scan belongs to a different vehicle. The USB has not been changed.')
-        digest=hashlib.sha256(raw).hexdigest()
+            ford_results.review(self.home,raw,'Vehicle association did not match the saved identity')
+            raise ValueError('These results do not match the selected vehicle. Choose the correct vehicle in Import results. The original scan is saved.')
+        association={'source_sha256':digest,'profile':profile,'environment':environment,
+                    'basis':'prepared vehicle or explicit local selection; saved VIN checked where present'}
+        if not (inbox/'association.json').exists() or read_json(inbox/'association.json')!=association:
+            atomic_json(inbox/'association.json',association)
         from .assurance import private_root
         archive=private_root(private/'ford-scans'/digest)
         source=archive/'original.xml'
-        if source.is_symlink():raise ValueError('Unsafe scan archive')
-        if source.exists() and source.read_bytes()!=raw:raise ValueError('Scan archive changed')
-        if not source.exists():
-            with source.open('xb') as out:
-                os.chmod(source,0o600);out.write(raw);out.flush();os.fsync(out.fileno())
-        if hashlib.sha256(source.read_bytes()).hexdigest()!=digest:raise ValueError('Scan archive verification failed')
+        ford_results.preserve(archive,raw)
         previous=next((r for r in self.store.setting('ford-scans',[]) if r['id']==digest),None)
         if previous:
             if previous['profile']!=profile:raise ValueError('This scan is already associated with another vehicle')
-            return {'import':previous,'duplicate':True}
+            if (inbox/'completed.json').is_file():
+                complete=read_json(inbox/'completed.json')
+                if complete.get('source_sha256')!=digest or complete.get('profile')!=profile:raise ValueError('Saved import record needs review')
+                return {'import':previous,'duplicate':True}
         inputs['privacy']['raw_log_archived']=True
         inputs['privacy']['archive_scope']='private Manager storage only; identifiers omitted from normalized twin'
         configuration={}
@@ -154,6 +157,7 @@ class Manager:
             responses=[c for c in node if c.tag.rsplit('}',1)[-1]=='Response']
             if len(responses)!=1 or list(responses[0]):raise ValueError('Ambiguous current settings response')
             value=''.join((responses[0].text or '').split()).upper()
+            if number in inputs['collection_quality']['unavailable_fields'] or not value:continue
             if number in configuration or not re.fullmatch(r'(?:[0-9A-F]{2}){1,256}',value):raise ValueError('Invalid current settings data')
             configuration[number]=value
         if configuration:
@@ -178,14 +182,17 @@ class Manager:
             result=twins.build(profile,self.profile(profile)['model'],inputs,environment=environment,source_id=digest,progress=self.progress)
             records=self.store.setting('ford-scans',[])
             summary={'id':digest,'profile':profile,'vehicle':self.profile(profile)['model'],'state':'imported',
-                     'created':now(),'summary':'Radio information imported and archived. Factory settings and current settings remain separate.',
+                     'created':previous['created'] if previous else now(),'summary':'Radio information imported and archived. Factory settings and current settings remain separate.',
                      'report_path':str((archive/'radio-information.json').relative_to(self.home)),
                      'source_archive':str(source.relative_to(self.home)), 'system':inputs['system'],'kind':'ford-interrogator','hardware_validated':False}
             summary['radio_part_number']=inputs['apim'].get('part_number')
             summary['reported_packages']=len(inputs['packages'])
             summary['reported_storage']=inputs['partitions']
+            summary['collection_quality']=inputs['collection_quality']
+            if inputs['collection_quality']['status']=='partial':
+                summary['summary']='Radio software and storage information saved. Some radio identification fields were unavailable; no replacement values were guessed.'
             duplicate=any(r['id']==digest for r in records)
-            records=[r for r in records if r['id']!=digest];records.insert(0,summary)
+            records=[r for r in records if r['id']!=digest];records.append(summary);records.sort(key=lambda r:r['created'],reverse=True)
             self.store.set_setting('ford-scans',records[:256])
             checkpoint={'schema_version':1,'source':'ford-interrogator','profile':profile,'source_sha256':digest,'replication_inputs':inputs,
                         'next_action':'Review actual hardware, package inventory and storage; custom homebrew execution is still unverified.',
@@ -193,42 +200,80 @@ class Manager:
             atomic_json(self.home/'ford-scan-handoff.json',checkpoint)
             if self.repository and (self.repository/'.git').exists():atomic_json(self.repository/'var/manager/ford-scan-handoff.json',checkpoint)
             self.store.event('Vehicle scan imported','Private original archived and verified; current radio information updated')
+            atomic_json(inbox/'completed.json',{'source_sha256':digest,'profile':profile,'report_path':summary['report_path']})
             result={**result,'import':summary,'duplicate':duplicate}
             return result
         finally:twins.cache.close()
 
     def ford_logs(self,mount):
-        folder=Path(mount)/'SyncMyRide'
-        if folder.is_symlink():raise DiskError('Unexpected linked scan folder')
-        if not folder.is_dir():return []
-        values=[]
-        for index,path in enumerate(folder.iterdir()):
-            if index>=1024:raise DiskError('Too many files on scan media')
-            if path.name.startswith('Sync_') and path.suffix.lower()=='.xml':values.append(path)
-        return values
+        from .ford_results import discover
+        return discover(mount)
 
     def import_ford_media(self,mount):
         marker=Path(mount)/'SyncScan-scan.json'
         logs=self.ford_logs(mount)
         if not logs:return []
-        if marker.is_symlink() or not marker.is_file():raise ValueError('Select a vehicle to import this Ford scan')
+        from . import ford_results
+        preserved=[];results=[]
+        for path in logs:
+            try:
+                ford_results.archive(self.home,ford_results.read_result(path));preserved.append(path)
+            except OSError:results.append({'state':'waiting','retryable':True,'duplicate':True,'original_protected':True})
+            except ValueError as error:results.append(self.ford_review(mount,error,source=path))
+        logs=preserved
+        if marker.is_symlink() or not marker.is_file():
+            return [self.ford_review(mount,'Select a vehicle to import this scan',source=p) for p in logs]
         data=read_json(marker,32768)
         row=self.store.db.execute('SELECT * FROM preparations WHERE id=?',(data.get('collection_id'),)).fetchone()
         if not row or row['package']!=data.get('package_id') or row['profile']!=data.get('profile_id'):
-            raise ValueError('This USB scan is not associated with a vehicle prepared on this Mac')
-        return [self.interrogator_import(p,row['profile'])['import'] for p in logs]
+            return [self.ford_review(mount,'Select the vehicle for these saved scan results',source=p) for p in logs]
+        for path in logs:
+            try:
+                imported=self.interrogator_import(path,row['profile'])
+                results.append({**imported['import'],'duplicate':imported['duplicate']})
+                self.resolve_ford_review(imported['import']['id'],mount)
+            except OSError:
+                results.append({'state':'waiting','retryable':True,'duplicate':True,'original_protected':True})
+            except (ValueError,KeyError,TypeError) as error:
+                results.append(self.ford_review(mount,error,source=path))
+        return results
 
-    def ford_review(self,mount,error):
-        reason=str(error)[:1200]
-        identity=hashlib.sha256((str(mount)+'\n'+reason).encode()).hexdigest()
+    def ford_review(self,mount,error,source=None):
+        technical=str(error)[:1200]
+        reason=('Choose the correct vehicle, then import the saved scan.' if 'vehicle' in technical.lower()
+                else 'Some scan information could not be read. Your original files are saved; another vehicle scan is not needed yet.')
+        digest=None
+        if source is not None:
+            from . import ford_results
+            try:digest,_=ford_results.review(self.home,ford_results.read_result(source),technical)
+            except (OSError,ValueError):pass
+        if source is not None and digest is None:
+            reason='This scan could not be saved. Keep the USB connected and try Import results again.'
+        identity=digest or hashlib.sha256((str(mount)+'\n'+technical).encode()).hexdigest()
         previous=self.store.db.execute('SELECT id FROM reviews WHERE id=?',(identity,)).fetchone()
         if not previous:
             path=self.home/'reviews'/(identity+'.json')
-            atomic_json(path,{'kind':'ford-scan-review','reason':reason,'source_archived':False,
+            atomic_json(path,{'kind':'ford-scan-review','reason':reason,'technical_reason':technical,'source_archived':bool(digest),'source_sha256':digest,
                              'original_usb_unchanged':True,'next_action':'Keep this USB connected for review. Do not erase it or repeat the vehicle scan yet.',
                              'vehicle_mutation_authorized':False})
             with self.store.db:self.store.db.execute('INSERT INTO reviews VALUES(?,?,?,?)',(identity,now(),reason,str(path.relative_to(self.home))))
         return {'id':identity,'state':'needs-review','reason':reason,'original_protected':True,'duplicate':bool(previous)}
+
+    def resolve_ford_review(self,digest,mount=None):
+        ids=[digest]
+        if mount is not None:ids.append(hashlib.sha256((str(mount)+'\nMalformed interrogator XML').encode()).hexdigest())
+        for identity in ids:
+            row=self.store.db.execute('SELECT path FROM reviews WHERE id=?',(identity,)).fetchone()
+            if not row:continue
+            path=self.home/row['path'];record=read_json(path);record.update(resolved=True,resolved_import=digest)
+            atomic_json(path,record)
+            with self.store.db:self.store.db.execute('DELETE FROM reviews WHERE id=?',(identity,))
+
+    def import_saved_ford_scan(self,identity,profile):
+        if not re.fullmatch('[a-f0-9]{64}',identity):raise ValueError('Invalid saved scan')
+        result=self.interrogator_import(self.home/'ford-inbox'/identity/'original.xml',profile)
+        self.resolve_ford_review(identity)
+        return result
 
     def entry_test_import(self,mount,archive_allowed=True):
         folder=Path(mount)/'SyncMyMod/SyncScan-entry-test'
@@ -794,13 +839,14 @@ class Manager:
 
     def auto_import(self):
         self.recover_twin_plans()
-        result = []
+        result = self.recover_ford_imports()
         for disk in self.disks.list():
             for volume in disk.get("volumes", []):
                 if not volume.get("mount"):
                     continue
                 try:result.extend(self.import_ford_media(volume['mount']))
-                except (OSError,ValueError) as error:result.append(self.ford_review(volume['mount'],error))
+                except OSError:result.append({'state':'waiting','retryable':True,'duplicate':True,'original_protected':True})
+                except ValueError as error:result.append(self.ford_review(volume['mount'],error))
                 try:result.extend(self.entry_test_import(volume['mount']))
                 except (OSError,ValueError) as error:result.append({'state':'needs-review','reason':str(error),'original_protected':True})
                 for rescue in self.rescue_runs(volume['mount']):
@@ -816,6 +862,28 @@ class Manager:
                             result.append({"state": "needs-review", "reason": str(nested), "original_protected": True})
         return result
 
+    def recover_ford_imports(self):
+        from .ford_results import read_result
+        pending=self.home/'ford-inbox'
+        if not pending.exists():return []
+        results=[]
+        for index,folder in enumerate(sorted(pending.iterdir())):
+            if index>=256:break
+            if folder.is_symlink() or not re.fullmatch('[a-f0-9]{64}',folder.name):continue
+            association=folder/'association.json'
+            if not association.is_file() or (folder/'completed.json').exists():continue
+            try:
+                request=read_json(association,32768)
+                if request['source_sha256']!=folder.name:raise ValueError('Saved scan identity changed')
+                raw=read_result(folder/'original.xml')
+                if hashlib.sha256(raw).hexdigest()!=folder.name:raise ValueError('Saved scan failed verification')
+                value=self.interrogator_import(folder/'original.xml',request['profile'],request.get('environment','stock'))
+                results.append({**value['import'],'duplicate':value['duplicate']})
+                self.resolve_ford_review(folder.name)
+            except (OSError,ValueError,KeyError,TypeError) as error:
+                results.append(self.ford_review(pending,error,source=folder/'original.xml'))
+        return results
+
     def state(self):
         imports = self.store.setting('entry-tests',[])+self.store.setting('ford-scans',[])+[json.loads(r["report"]) for r in self.store.rows("imports")]
         software={}
@@ -824,8 +892,14 @@ class Manager:
             if path.is_file() and not path.is_symlink():
                 record=read_json(path,32768)
                 software[p['id']]={k:record[k] for k in ('sync_version','sync_build','maps','gracenote_version','source') if k in record}
-        return {"version": "0.7.2", "vehicle_software":software, "profiles": self.profiles(), "drives": self.inspect_drives(),
-                "imports": imports, "reviews": self.store.rows("reviews"), "recovery_issue": self.recovery_issue, "next_passes": self.next_passes(),
+        reviews=self.store.rows('reviews')
+        for row in reviews:
+            try:
+                detail=read_json(self.home/row['path'])
+                row['can_assign_saved_scan']=detail.get('kind')=='ford-scan-review' and detail.get('source_sha256')==row['id'] and 'vehicle' in detail.get('technical_reason','').lower()
+            except (OSError,ValueError):row['can_assign_saved_scan']=False
+        return {"version": "0.7.3", "vehicle_software":software, "profiles": self.profiles(), "drives": self.inspect_drives(),
+                "imports": imports, "reviews": reviews, "recovery_issue": self.recovery_issue, "next_passes": self.next_passes(),
                 "preparations": self.store.rows("preparations"), "activity": self.store.rows("activity"),
                 "handoff": str(self.handoff_path()) if self.handoff_path() else None,
                 "storage": str(self.home), "repository": str(self.repository) if self.repository else None,

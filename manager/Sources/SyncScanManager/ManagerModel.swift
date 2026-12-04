@@ -50,6 +50,17 @@ import ManagerShared
     var scanInFlight = false
     var needsScan = false
     var started = false
+    private var importRetryCount = 0
+    private var importRetryTask: Task<Void, Never>?
+
+    func nextImportRetryDelay(_ needed: Bool) -> Double? {
+        if !needed { importRetryCount = 0; return nil }
+        let delays: [Double] = [0.5, 1.5, 3]
+        guard importRetryCount < delays.count else { return nil }
+        defer { importRetryCount += 1 }
+        return delays[importRetryCount]
+    }
+    func stopMonitoring() { importRetryTask?.cancel(); importRetryTask=nil;monitor=nil;providerMonitor?.stop() }
 
     var profiles: [[String: Any]] { state["profiles"] as? [[String: Any]] ?? [] }
     var drives: [[String: Any]] { state["drives"] as? [[String: Any]] ?? [] }
@@ -116,8 +127,9 @@ import ManagerShared
         }
     }
 
-    func scan() {
+    func scan(resetRetryBudget: Bool = true) {
         guard let runtime else { return }
+        if resetRetryBudget { importRetryCount=0;importRetryTask?.cancel();importRetryTask=nil }
         if busy || scanInFlight { needsScan = true; return }
         scanInFlight = true
         Task {
@@ -126,6 +138,14 @@ import ManagerShared
                 let value = dictionary(try await runtime.run(["action": "refresh"]))
                 apply(value["state"] as? [String: Any] ?? [:])
                 let fresh = (value["detected_imports"] as? [[String: Any]] ?? []).filter { $0["duplicate"] as? Bool != true }
+                let retry = (value["detected_imports"] as? [[String:Any]] ?? []).contains { $0["retryable"] as? Bool == true }
+                if let delay=nextImportRetryDelay(retry) {
+                    importRetryTask=Task { [weak self] in
+                        try? await Task.sleep(nanoseconds:UInt64(delay * 1_000_000_000))
+                        guard !Task.isCancelled else { return }
+                        self?.scan(resetRetryBudget:false)
+                    }
+                } else if retry { show("Some USB files are not ready. Keep the USB connected, then use Refresh to try again.",error:true) }
                 let packages = (value["provider_imports"] as? [[String: Any]] ?? []).filter { $0["duplicate"] as? Bool != true && $0["status"] as? String == "indexed-untrusted" }
                 if !packages.isEmpty {
                     providerNotice = "\(packages.count) provider package(s) indexed locally. Package indexing does not qualify compatibility or execution."
@@ -489,10 +509,26 @@ import ManagerShared
             defer { finishManagedAction() }
             do {
                 let result = try await runtime.run(["action": "interrogator-import", "file": file.path, "profile": selectedProfile, "environment": twinEnvironment])
-                reportText = prettyJSON(result); showingReport = true
-                twinReport = dictionary(try await runtime.run(["action": "digital-twin-report"]))
+                _ = result
+                scan()
                 show("Vehicle information imported and archived on this Mac.")
             } catch { show(error.localizedDescription, error: true) }
+        }
+    }
+
+    func importSavedFordScan(_ id: String) {
+        guard let runtime,!busy,!selectedProfile.isEmpty else { return }
+        let alert=NSAlert();alert.messageText="Import saved scan for \(profileName)?"
+        alert.informativeText="Manager will check that the saved scan matches this vehicle. Your USB will not be changed."
+        alert.addButton(withTitle:"Import Results");alert.addButton(withTitle:"Cancel")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        busy=true;activity="Checking the saved vehicle scan"
+        Task {
+            defer { finishManagedAction() }
+            do {
+                _ = try await runtime.run(["action":"ford-saved-import","id":id,"profile":selectedProfile])
+                scan();show("Vehicle information imported and saved on this Mac.")
+            } catch { show(error.localizedDescription,error:true) }
         }
     }
 

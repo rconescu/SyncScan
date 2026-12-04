@@ -9,7 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         do { instance=try ApplicationInstance(home: Runtime().home,name:"manager") }
         catch { NSApp.terminate(nil) }
     }
-    func applicationWillTerminate(_ notification: Notification) { MainActor.assumeIsolated { model?.monitor=nil;model?.providerMonitor?.stop() } }
+    func applicationWillTerminate(_ notification: Notification) { MainActor.assumeIsolated { model?.stopMonitoring() } }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 }
 
