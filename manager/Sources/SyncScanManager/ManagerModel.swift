@@ -133,7 +133,7 @@ import ManagerShared
                 if !fresh.isEmpty {
                     ready=nil
                     let attention = fresh.contains { ["needs-review", "failed"].contains($0["state"] as? String ?? "") }
-                    show(attention ? "Returned discovery data is preserved and needs review. Open USB Manager → Returned Results for details." : "Vehicle information imported and saved on this Mac.", error: attention)
+                    show(attention ? "Scan files need review. Open USB Manager → Import results for details. Your originals are preserved." : "Vehicle information imported and saved on this Mac.", error: attention)
                     NSApp.requestUserAttention(.informationalRequest)
                     NSApp.dockTile.badgeLabel = "\(fresh.count)"
                 }
@@ -484,7 +484,7 @@ import ManagerShared
         alert.informativeText = "The original scan contains private vehicle information. Manager will verify and archive it on this Mac and update the selected vehicle. It will not upload the file or change your vehicle."
         alert.addButton(withTitle: "Import Results"); alert.addButton(withTitle: "Cancel")
         guard alert.runModal() == .alertFirstButtonReturn else { return }
-        busy = true; progressIsDeterminate = false; activity = "Validating and sanitizing official interrogator metadata"
+        busy = true; progressIsDeterminate = false; activity = "Checking the vehicle scan file"
         Task {
             defer { finishManagedAction() }
             do {

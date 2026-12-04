@@ -88,17 +88,19 @@ struct ContentView: View {
     }
     private func small(_ title: String, _ value: String) -> some View { VStack(alignment: .leading, spacing: 7) { Text(title.uppercased()).font(.caption2.weight(.semibold)).foregroundStyle(.secondary); Text(value).font(.title3.weight(.medium)) }.frame(maxWidth: .infinity, alignment: .leading) }
     private var home: some View {
-        VStack(alignment: .leading, spacing: 22) {
+        let hasScan = model.imports.contains { $0["profile"] as? String == model.selectedProfile && $0["kind"] as? String == "ford-interrogator" && $0["state"] as? String == "imported" }
+        let showVehicleInformation = model.ready == nil && hasScan
+        return VStack(alignment: .leading, spacing: 22) {
             heading("Your vehicle, ready for the next step.", "Scan your radio to check its software and available storage.")
             card(model.profileName, symbol: "car") {
                 vehicleSummary
                 Button("Select Vehicle") { model.section = "My Vehicles" }
             }
-            card(model.ready == nil ? "Scan your vehicle" : "USB ready", symbol: "externaldrive") {
-                Text(model.ready == nil ? "Connect a spare USB drive. Manager prepares Ford’s radio information utility and imports the results when you return." : "Open USB Manager for the vehicle instructions.")
-                Button("Open USB Manager") { model.section = "USB Manager" }.buttonStyle(.borderedProminent).tint(.teal)
+            card(model.ready != nil ? "USB ready" : showVehicleInformation ? "Scan imported" : "Scan your vehicle", symbol: "externaldrive") {
+                Text(model.ready != nil ? "Open USB Manager for the vehicle instructions." : showVehicleInformation ? "Your radio information is saved. Review it with your vehicle’s records; another scan is not needed unless requested." : "Connect a spare USB drive. Manager prepares Ford’s radio information utility and imports the results when you return.")
+                Button(showVehicleInformation ? "View Vehicle Information" : "Open USB Manager") { if showVehicleInformation { model.section = "My Vehicles"; vehiclePage = "Scan reports" } else { model.section = "USB Manager" } }.buttonStyle(.borderedProminent).tint(.teal)
             }
-            if let latest=model.imports.first { importCard(latest) }
+            if let latest=model.imports.first(where: { $0["profile"] as? String == model.selectedProfile }) { importCard(latest) }
         }
     }
     private var vehicleSummary: some View {
@@ -108,7 +110,7 @@ struct ContentView: View {
             Text(info["sync_build"] as? String == nil ? "Software information not available yet" : "SYNC \(info["sync_version"] as? String ?? "") · \(info["sync_build"] as? String ?? "")")
             if let maps = info["maps"] as? String { Text("Navigation maps: \(maps)").foregroundStyle(.secondary) }
             if let grace = info["gracenote_version"] as? String { Text("Media information: Gracenote \(grace)").foregroundStyle(.secondary) }
-            if !info.isEmpty { Text("Reported from the radio’s About screen. Hardware and available storage still need a scan.").font(.caption).foregroundStyle(.secondary) }
+            if !info.isEmpty { Text(model.imports.contains(where: { $0["profile"] as? String == model.selectedProfile && $0["kind"] as? String == "ford-interrogator" }) ? "Software shown above is from the About screen. See the scan report for radio and storage information." : "Reported from the radio’s About screen. Hardware and available storage still need a scan.").font(.caption).foregroundStyle(.secondary) }
         }
     }
     private var usbManager: some View {
@@ -319,6 +321,15 @@ struct ContentView: View {
         card(report["vehicle"] as? String ?? "Discovery report", symbol: "doc.text.magnifyingglass") {
             HStack { Text((report["state"] as? String ?? "Unknown").capitalized).font(.caption.weight(.semibold)); Spacer(); Text(report["created"] as? String ?? "").font(.caption2).foregroundStyle(.secondary) }
             Text(report["summary"] as? String ?? "")
+            if let part=report["radio_part_number"] as? String { Text("Reported radio part number: \(part)").font(.callout) }
+            if let count=report["reported_packages"] as? Int { Text("\(count) software packages reported").font(.callout).foregroundStyle(.secondary) }
+            let storage=report["reported_storage"] as? [[String:Any]] ?? []
+            ForEach(storage.indices,id: \.self) { index in
+                let partition=storage[index]
+                let names=["/":"Operating system","/fs/rwdata":"Settings storage","/fs/images":"System storage","/fs/mp":"Application storage","/fs/Nuance":"Voice files","/fs/Nuance/grace":"Media information","/fs/sd/MAP":"Navigation maps"]
+                Text("\(names[partition["mount"] as? String ?? ""] ?? "Radio storage"): \(bytes(partition["available_bytes"])) available of \(bytes(partition["total_bytes"]))").font(.callout)
+            }
+            if !storage.isEmpty { Text("Rounded figures reported by the radio.").font(.caption).foregroundStyle(.secondary) }
             Button("View Diagnostic Report") { model.openReport(report) }
         }
     }

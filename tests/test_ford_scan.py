@@ -59,6 +59,8 @@ class FordScanTests(unittest.TestCase):
   p=self.root/'scan.xml';p.write_bytes(XML)
   one=self.m.interrogator_import(p,self.profile);two=self.m.interrogator_import(p,self.profile)
   self.assertFalse(one['duplicate']);self.assertTrue(two['duplicate'])
+  self.assertEqual(one['import']['reported_storage'][0]['available_bytes'],512*1024**2)
+  self.assertIsNone(one['import']['radio_part_number'])
   archive=self.m.home/one['import']['source_archive'];self.assertEqual(archive.read_bytes(),XML)
   self.assertEqual(archive.stat().st_mode&0o777,0o600)
   report=json.loads((self.m.home/one['import']['report_path']).read_text());self.assertTrue(report['privacy']['raw_log_archived'])
@@ -81,6 +83,12 @@ class FordScanTests(unittest.TestCase):
  def test_corrupt_xml_never_executes_or_archives(self):
   p=self.root/'scan.xml';p.write_bytes(b'<!DOCTYPE x [<!ENTITY x SYSTEM "file:///etc/passwd">]><OTAModuleSnapShot/>')
   with self.assertRaises(ValueError):self.m.interrogator_import(p,self.profile)
+ def test_failed_automatic_import_has_a_durable_reachable_report(self):
+  folder=self.disks.root/'SyncMyRide';folder.mkdir();source=folder/'Sync_broken.xml';source.write_bytes(b'broken data')
+  first=self.m.auto_import()[0];second=self.m.auto_import()[0]
+  self.assertEqual(first['state'],'needs-review');self.assertTrue(second['duplicate'])
+  review=self.m.store.rows('reviews');self.assertEqual(len(review),1)
+  self.assertTrue((self.m.home/review[0]['path']).is_file());self.assertEqual(source.read_bytes(),b'broken data')
  def test_prepared_media_automatic_return_import_duplicate_and_archive_protection(self):
   files,package=self.files()
   plan=self.m.plan('disk99',self.profile,True,kind='ford-interrogator')

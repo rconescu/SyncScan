@@ -181,6 +181,9 @@ class Manager:
                      'created':now(),'summary':'Radio information imported and archived. Factory settings and current settings remain separate.',
                      'report_path':str((archive/'radio-information.json').relative_to(self.home)),
                      'source_archive':str(source.relative_to(self.home)), 'system':inputs['system'],'kind':'ford-interrogator','hardware_validated':False}
+            summary['radio_part_number']=inputs['apim'].get('part_number')
+            summary['reported_packages']=len(inputs['packages'])
+            summary['reported_storage']=inputs['partitions']
             duplicate=any(r['id']==digest for r in records)
             records=[r for r in records if r['id']!=digest];records.insert(0,summary)
             self.store.set_setting('ford-scans',records[:256])
@@ -214,6 +217,18 @@ class Manager:
         if not row or row['package']!=data.get('package_id') or row['profile']!=data.get('profile_id'):
             raise ValueError('This USB scan is not associated with a vehicle prepared on this Mac')
         return [self.interrogator_import(p,row['profile'])['import'] for p in logs]
+
+    def ford_review(self,mount,error):
+        reason=str(error)[:1200]
+        identity=hashlib.sha256((str(mount)+'\n'+reason).encode()).hexdigest()
+        previous=self.store.db.execute('SELECT id FROM reviews WHERE id=?',(identity,)).fetchone()
+        if not previous:
+            path=self.home/'reviews'/(identity+'.json')
+            atomic_json(path,{'kind':'ford-scan-review','reason':reason,'source_archived':False,
+                             'original_usb_unchanged':True,'next_action':'Keep this USB connected for review. Do not erase it or repeat the vehicle scan yet.',
+                             'vehicle_mutation_authorized':False})
+            with self.store.db:self.store.db.execute('INSERT INTO reviews VALUES(?,?,?,?)',(identity,now(),reason,str(path.relative_to(self.home))))
+        return {'id':identity,'state':'needs-review','reason':reason,'original_protected':True,'duplicate':bool(previous)}
 
     def entry_test_import(self,mount,archive_allowed=True):
         folder=Path(mount)/'SyncMyMod/SyncScan-entry-test'
@@ -785,7 +800,7 @@ class Manager:
                 if not volume.get("mount"):
                     continue
                 try:result.extend(self.import_ford_media(volume['mount']))
-                except (OSError,ValueError) as error:result.append({'state':'needs-review','reason':str(error),'original_protected':True})
+                except (OSError,ValueError) as error:result.append(self.ford_review(volume['mount'],error))
                 try:result.extend(self.entry_test_import(volume['mount']))
                 except (OSError,ValueError) as error:result.append({'state':'needs-review','reason':str(error),'original_protected':True})
                 for rescue in self.rescue_runs(volume['mount']):

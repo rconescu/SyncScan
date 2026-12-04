@@ -190,7 +190,7 @@ def prepare(system, device, expected, files, result_guard, erase_authorized=Fals
     disk = system.snapshot(device)
     guard(disk, expected)
     result_guard(disk)
-    progress(1, 7, "Verified the selected USB device and protected existing results")
+    progress(1, 7, "Checking the selected USB and existing scan files")
     if filesystem not in ('FAT32','ExFAT'):raise DiskError('Unsupported preparation filesystem')
     compatible = compatible_volumes(disk,filesystem)
     if not compatible or force_format:
@@ -233,11 +233,11 @@ def prepare(system, device, expected, files, result_guard, erase_authorized=Fals
                 stream.write(raw)
                 stream.flush()
                 os.fsync(stream.fileno())
-        progress(3, 7, "Copied the verified discovery components")
+        progress(3, 7, "Copying scan files")
         for name, raw in files.items():
             if (staging / name).read_bytes() != raw:
                 raise DiskError("USB verification failed. The package is not ready.")
-        progress(4, 7, "Verified every staged file against its source SHA-256")
+        progress(4, 7, "Checking copied files")
         guard(system.snapshot(device), expected)
         result_guard(system.snapshot(device))
         if retire_existing is not None and ((mount / "SyncMyMod").exists() or has_ford):
@@ -261,7 +261,7 @@ def prepare(system, device, expected, files, result_guard, erase_authorized=Fals
                 raise DiskError("Installed package verification failed. Leave the drive connected and retry after review.")
         guard(system.snapshot(device), expected)
         shutil.rmtree(staging)
-        progress(5, 7, "Verified the installed package and recorded its manifest")
+        progress(5, 7, "Verified all scan files")
         guard(system.snapshot(device), expected)
         system.flush()
         progress(6, 7, "Flushed pending USB writes")
