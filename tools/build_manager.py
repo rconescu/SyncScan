@@ -11,6 +11,7 @@ import subprocess
 import tarfile
 import tempfile
 import urllib.request
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 URL = "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.13.18%2B20261201-aarch64-apple-darwin-install_only_stripped.tar.gz"
@@ -28,10 +29,28 @@ def bundle_budget(app):
     apparent=sum(p.stat().st_size for p in files)
     ceiling=json.loads((ROOT/'data/storage.json').read_text())['budgets']['native_bundle_ceiling_bytes']
     if apparent>ceiling:raise RuntimeError('Native application exceeds its release storage budget')
-    return {'release':'0.7.2','product':app.name,'apparent_installed_bytes':apparent,
+    return {'release':'0.7.3','product':app.name,'apparent_installed_bytes':apparent,
             'allocated_blocks_bytes_estimate':sum(p.stat().st_blocks*512 for p in files),
             'ceiling_bytes':ceiling,'files':len(files),'hardware_validated':False,
             'physical_qnx_footprint':'unavailable; native runtime/graphics and target ABI unqualified'}
+
+
+def archive_installation(app,archive):
+    """Retain a verified rollback copy without an executable Spotlight duplicate."""
+    app,archive=Path(app),Path(archive)
+    if app.is_symlink() or archive.is_symlink():raise RuntimeError('Linked installation backup is protected')
+    temporary=archive.with_suffix('.staging.zip')
+    if temporary.exists() or temporary.is_symlink():raise RuntimeError('Previous backup staging needs review; original application preserved')
+    try:
+        with temporary.open('xb') as stream:
+            with zipfile.ZipFile(stream,'w',compression=zipfile.ZIP_DEFLATED) as output:
+                for path in app.rglob('*'):
+                    if path.is_file():output.write(path,str(path.relative_to(app.parent)))
+            stream.flush();os.fsync(stream.fileno())
+        with zipfile.ZipFile(temporary) as check:
+            if check.testzip() is not None:raise RuntimeError('Application rollback archive failed verification')
+        os.replace(temporary,archive)
+    finally:temporary.unlink(missing_ok=True)
 
 
 def build(install=False, product="manager"):
@@ -75,7 +94,7 @@ def build(install=False, product="manager"):
     run(["/usr/bin/xcrun", "swift", "manager/Icon.swift", str(resources / "ManagerIcon.icns"), str(ROOT / "assets/syncscan-truck.svg"), product])
     shutil.copy2(binary_dir / executable, contents / "MacOS" / executable)
     with (contents / "Info.plist").open("wb") as stream:
-        plistlib.dump({"CFBundleIdentifier": identifier, "CFBundleExecutable": executable, "CFBundleName": application_name, "CFBundleDisplayName": application_name, "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "0.7.2", "CFBundleVersion": "18", "LSMinimumSystemVersion": "14.0", "NSHighResolutionCapable": True, "NSRemovableVolumesUsageDescription": "SyncScan Manager prepares the USB drive you select and archives returned vehicle discovery data.", "NSLocalNetworkUsageDescription": "SyncScan Simulator uses this Mac's loopback interface only.", "CFBundleIconFile": "ManagerIcon"}, stream)
+        plistlib.dump({"CFBundleIdentifier": identifier, "CFBundleExecutable": executable, "CFBundleName": application_name, "CFBundleDisplayName": application_name, "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "0.7.3", "CFBundleVersion": "19", "LSMinimumSystemVersion": "14.0", "NSHighResolutionCapable": True, "NSRemovableVolumesUsageDescription": "SyncScan Manager prepares the USB drive you select and archives returned vehicle discovery data.", "NSLocalNetworkUsageDescription": "SyncScan Simulator uses this Mac's loopback interface only.", "CFBundleIconFile": "ManagerIcon"}, stream)
     shutil.copy2(binary_dir / "SyncScanDiskInventory", resources / "SyncScanDiskInventory")
     runtime = resources / "runtime"
     runtime.mkdir()
@@ -119,7 +138,7 @@ def build(install=False, product="manager"):
         (agent / "Resources").mkdir()
         shutil.copy2(resources / "ManagerIcon.icns", agent / "Resources/AgentIcon.icns")
         with (agent / "Info.plist").open("wb") as stream:
-            plistlib.dump({"CFBundleIdentifier": "com.syncscan.manager.agent", "CFBundleExecutable": "SyncScanAgent", "CFBundleName": "SyncScan Import Agent", "CFBundlePackageType": "APPL", "CFBundleVersion": "18", "CFBundleIconFile": "AgentIcon", "LSUIElement": True, "LSMinimumSystemVersion": "14.0"}, stream)
+            plistlib.dump({"CFBundleIdentifier": "com.syncscan.manager.agent", "CFBundleExecutable": "SyncScanAgent", "CFBundleName": "SyncScan Import Agent", "CFBundlePackageType": "APPL", "CFBundleVersion": "19", "CFBundleIconFile": "AgentIcon", "LSUIElement": True, "LSMinimumSystemVersion": "14.0"}, stream)
     (resources / "dependency-receipt.json").write_text(json.dumps({"python_version": "3.13.18", "architecture": "aarch64-apple-darwin", "source": URL, "archive_sha256": SHA256, "redistribution": "CPython and bundled dependency license notices retained in runtime"}, indent=2) + "\n")
     # Re-sign relocated native components; no Gatekeeper or quarantine bypass.
     signed = set()
@@ -157,10 +176,17 @@ def build(install=False, product="manager"):
         applications = Path("/Applications") if os.access("/Applications", os.W_OK) else Path.home() / "Applications"
         applications.mkdir(parents=True, exist_ok=True)
         destination = applications / target.name
+        backup = ROOT / ("var/" + product + "-install-backup.app")
+        if destination.exists():
+            active=subprocess.run(['/usr/sbin/lsof','-t','-a','-d','txt',str(destination/'Contents/MacOS'/executable)],capture_output=True,text=True)
+            if active.stdout.strip():raise RuntimeError('Close '+application_name+' before updating. The installed application is preserved.')
+        if backup.exists():
+            active=subprocess.run(['/usr/sbin/lsof','-t','-a','-d','txt',str(backup/'Contents/MacOS'/executable)],capture_output=True,text=True)
+            if active.stdout.strip():raise RuntimeError('Close the older '+application_name+' before updating. Both installations are preserved.')
         # Existing installations/backups already occupy measured used space.
         # Count new staging and cross-filesystem backup copying at peak.
         backup_home=ROOT/'var';backup_home.mkdir(exist_ok=True)
-        backup_copy=bundle_budget(destination)['apparent_installed_bytes'] if destination.exists() and destination.stat().st_dev!=backup_home.stat().st_dev else 0
+        backup_copy=sum(bundle_budget(p)['apparent_installed_bytes'] for p in (destination,backup) if p.exists())
         if shutil.disk_usage(applications).free<footprint['apparent_installed_bytes']+backup_copy+4194304:
             raise RuntimeError('Insufficient Mac application staging/recovery capacity; installed app preserved')
         staging = applications / ("." + application_name + ".installing.app")
@@ -168,11 +194,19 @@ def build(install=False, product="manager"):
         shutil.copytree(target, staging, symlinks=True)
         run(["/usr/bin/codesign", "--verify", "--deep", "--strict", str(staging)])
         if destination.exists():
-            backup = ROOT / ("var/" + product + "-install-backup.app")
-            if backup.exists(): shutil.rmtree(backup)
+            registration='/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister'
+            if backup.exists():
+                subprocess.run([registration,'-u',str(backup)],check=True,capture_output=True)
+                archive_installation(backup,backup_home/(product+'-previous-backup.zip'))
+                shutil.rmtree(backup)
+            subprocess.run([registration,'-u',str(destination)],check=True,capture_output=True)
             shutil.move(str(destination), str(backup))
         staging.rename(destination)
         run(["/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister", "-f", str(destination)])
+        if backup.exists():
+            archive_installation(backup,backup_home/(product+'-install-backup.zip'))
+            shutil.rmtree(backup)
+        subprocess.run(['/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister','-u',str(target)],capture_output=True)
         print("Installed:", destination)
     return target
 

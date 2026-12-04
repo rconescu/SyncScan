@@ -303,17 +303,19 @@ def interrogator_document(raw):
     except ET.ParseError as e:raise ValueError('Malformed interrogator XML') from e
     local=lambda tag:tag.rsplit('}',1)[-1]
     if local(root.tag)!='OTAModuleSnapShot':raise ValueError('Unsupported official interrogator root')
-    nodes=[];stack=[(root,0)];unavailable=[]
+    nodes=[];stack=[(root,0)];unavailable=[];placeholders=0
     while stack:
         node,depth=stack.pop()
         if depth>24 or len(nodes)>=4096 or len(node.attrib)>32:raise ValueError('Interrogator structure limit exceeded')
         nodes.append(node);stack.extend((child,depth+1) for child in node)
         for child in node:
-            if local(child.tag)=='Response' and child.text==marker:
+            missing=local(child.tag)=='Response' and (child.text==marker or (child.text or '').strip().casefold()=='blank')
+            if missing:
+                if child.text!=marker:placeholders+=1
                 child.text=None
                 number=node.get('didValue','').upper()
                 unavailable.append(number if re.fullmatch('[A-F0-9]{4}',number) else 'unknown')
-    return root,{'quarantined_response_count':quarantined,'unavailable_fields':sorted(set(unavailable)),
+    return root,{'quarantined_response_count':quarantined,'unavailable_placeholder_count':placeholders,'unavailable_fields':sorted(set(unavailable)),
                  'original_modified':False,'recovered_values_used':False,'encoding':encoding}
 
 

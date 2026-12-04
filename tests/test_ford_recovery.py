@@ -22,7 +22,7 @@ def returned_log():
     values=[d.format('8033','Embedded Consumer Operating System Part Number','TEST-14G381-AB'),
             d.format('8060','Packages',('TEST-14G423-AB\0').encode().hex())]
     values += [d.format(n,'Unavailable optional identification','\x0b') for n in ('F110','F111','F113','F124','F188','F18C')]
-    values += [d.format('DE00','Current settings','010203')]
+    values += [d.format('DE00','Current settings','Blank')]
     return ('<?xml version="1.0" encoding="UTF-8"?><p:OTAModuleSnapShot xmlns:p="urn:ford/com/productdesign/ipp/ModuleSnapshot/v2.0" xmlns:d="urn:ford/Vehicle/Module/Info"><d:VIN>1FTFW1ET0GFA00000</d:VIN>'+''.join(values)+
             '<d:AdditionalAttributes RAM="536870912" vmcuVersion="TEST_1.0"><d:PartitionHealth type="/fs/rwdata/" total="2G" available="1G"/><d:PartitionHealth type="/fs/sd/MAP/" total="5G" available="1M"/><d:PartitionHealth type="/fs/sd/MAP/" total="6G" available="2M"/></d:AdditionalAttributes></p:OTAModuleSnapShot>').encode()
 
@@ -32,6 +32,7 @@ class FordDocumentRecoveryTests(unittest.TestCase):
         raw=returned_log();result=discovery.parse_interrogator(raw)
         self.assertEqual(result['source_sha256'],hashlib.sha256(raw).hexdigest())
         self.assertEqual(result['collection_quality']['quarantined_response_count'],6)
+        self.assertEqual(result['collection_quality']['unavailable_placeholder_count'],1)
         self.assertEqual(result['collection_quality']['status'],'partial')
         self.assertIsNone(result['apim']['part_number'])
         self.assertEqual(result['apim']['sync_package'],'TEST-14G381-AB')
@@ -76,6 +77,9 @@ class FordImportRecoveryTests(unittest.TestCase):
         before=p.stat().st_mtime_ns;value=self.m.interrogator_import(p,self.profile)
         self.assertEqual(p.read_bytes(),raw);self.assertEqual(p.stat().st_mtime_ns,before)
         self.assertEqual(value['import']['collection_quality']['status'],'partial')
+        report=json.loads((self.m.home/value['import']['report_path']).read_text())
+        self.assertIn('did not return current settings',report['configuration']['status'])
+        self.assertFalse((self.m.home/value['import']['report_path']).with_name('current-settings.json').exists())
         self.assertEqual((self.m.home/value['import']['source_archive']).read_bytes(),raw)
         self.assertTrue(self.m.interrogator_import(p,self.profile)['duplicate'])
         self.assertEqual(len(self.m.store.setting('ford-scans')),1)

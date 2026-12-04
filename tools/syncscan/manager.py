@@ -164,6 +164,8 @@ class Manager:
             atomic_json(archive/'current-settings.json',{'source':'Ford Interrogator current APIM configuration, not factory settings',
                          'fields':configuration,'checksums_included':False,'restoration_qualified':False,'mutation_authority':False})
             inputs['configuration']['status']='Current APIM settings archived privately; not factory settings. Checksums not provided; restoration unavailable.'
+        elif any(n in inputs['collection_quality']['unavailable_fields'] for n in ('DE00','DE01','DE02','DE03','DE04','DE05','DE06')):
+            inputs['configuration']['status']='The radio did not return current settings. Original unavailable responses are archived; no settings or checksums were invented.'
         atomic_json(archive/'radio-information.json',inputs)
         matches=[]
         for observed in inputs['packages']:
