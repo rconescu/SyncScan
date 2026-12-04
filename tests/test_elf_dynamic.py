@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from syncscan.elf_dynamic import dynamic_view, observed_symbols, linker_section_view
+from syncscan.elf_dynamic import dynamic_view, observed_symbols, linker_section_view, observed_relocations
 from syncscan.compatibility_analysis import inspect_symbols
 
 
@@ -82,6 +82,25 @@ class DynamicTests(unittest.TestCase):
         b=fixture();struct.pack_into('<H',b,44,4)
         struct.pack_into('<IIIIIIII',b,148,4,3000,0,0,16,0,4,4)
         self.assertEqual(len(dynamic_view(bytes(b))['symbols']),4)
+
+    def test_relocations_in_stripped_objects_and_legacy_loader_risk(self):
+        b = fixture()
+        tags = [(4, 0x10600), (5, 0x10400), (6, 0x10500), (10, 64), (11, 16),
+                (17, 0x11b00), (18, 16), (19, 8), (0, 0)]
+        struct.pack_into('<I', b, 116 + 16, len(tags)*8)
+        for n, pair in enumerate(tags): struct.pack_into('<II', b, 2304+n*8, *pair)
+        struct.pack_into('<IIII', b, 2816, 0x11c00, (2 << 8) | 22, 0x11c04, (1 << 8) | 3)
+        result = observed_relocations(bytes(b))
+        self.assertEqual(result['count'], 2)
+        self.assertEqual(result['types'], {'22':1, '3':1})
+        self.assertTrue(result['R_ARM_REL32_present'])
+        self.assertFalse(result['loader_support_qualified'])
+        for offset, value in ((2816, 0x90000000), (2820, 4 << 8 | 22),
+                              (2304+6*8+4, 15), (2304+7*8+4, 12),
+                              (2304+5*8+4, 0x90000000)):
+            damaged = bytearray(b); struct.pack_into('<I', damaged, offset, value)
+            with self.subTest(offset=offset), self.assertRaises(ValueError): observed_relocations(bytes(damaged))
+        self.assertEqual(observed_relocations(bytes(fixture()))['count'], 0)
 
     def test_unsupported_architecture_and_input_bounds(self):
         for raw in (b'', bytes(60), bytes(fixture()).replace(b'\x7fELF\x01', b'\x7fELF\x02', 1)):

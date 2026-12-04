@@ -38,7 +38,7 @@ def source_manifest():
     return {str(p.relative_to(ROOT)):digest_file(p) for p in sorted(set(paths)) if p.is_file()}
 
 PROFILE='alpine-armv7-reference'
-LIMITATIONS=['ARM Linux reference execution is not QNX ABI/runtime qualification','No licensed QNX6.5SP1/6.6 runtime/SDK/BSP supplied','Ford off-device execution entitlement is not established; acquired factory reference is restricted to inert inspection','FMods execution and APIM-specific peripherals remain unqualified']
+LIMITATIONS=['ARM Linux reference execution is not QNX ABI/runtime qualification','A lawfully usable matching QNX6.5 runtime/startup environment is not available through the reviewed free components','Ford off-device execution entitlement is not established; acquired factory reference is restricted to inert inspection','FMods execution and APIM-specific peripherals remain unqualified']
 
 def run(args,*,timeout=120,env=None):
     r=subprocess.run([str(a) for a in args],capture_output=True,timeout=timeout,env=env)

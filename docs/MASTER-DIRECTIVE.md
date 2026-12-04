@@ -1,3 +1,10 @@
+> Current development constraint (2026-12-04): additional tooling budget is $0.
+> No QNX account registration, vendor correspondence, SDK purchase or commercial
+> development agreement is an active requirement. Use freely available, lawfully
+> usable community resources and existing authorized software. Historical vendor
+> acquisition instructions are superseded. Public SDK availability is not a
+> license; no proprietary component or off-device execution right is inferred.
+
 # SyncScan — Master Development Directive
 
 ## 1. Project mission

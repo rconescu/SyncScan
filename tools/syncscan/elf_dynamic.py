@@ -63,7 +63,7 @@ def dynamic_view(raw):
     for at in range(dyn['offset'], dyn['offset'] + dyn['filesz'], 8):
         tag, value = struct.unpack('<II', read(at, 8))
         if tag == 0: terminated = True; break
-        if tag in (4, 5, 6, 10, 11):
+        if tag in (2, 4, 5, 6, 7, 8, 9, 10, 11, 17, 18, 19, 20, 23):
             if tag in tags: raise ValueError('Duplicate dynamic singleton')
             tags[tag] = value
     if not terminated: raise ValueError('Unterminated dynamic segment')
@@ -117,6 +117,47 @@ def observed_symbols(view):
                 symbols_observed=len(view['symbols']), invalid_symbol_addresses=invalid,
                 symbol_source='PT_DYNAMIC/SysV hash; no section-count inference',
                 symbol_versions_qualified=False, calling_signatures_qualified=False)
+
+
+def observed_relocations(raw):
+    """Observe dynamic ARM relocations, including section-stripped IFS objects.
+
+    Does not apply relocations or claim loader support. In particular, ELF EABI5
+    alone says nothing about an old loader's support for R_ARM_REL32.
+    """
+    view = dynamic_view(raw); tags = view['tags']; rows = []
+    tables = []
+    for address, size, entry, width, label in ((17, 18, 19, 8, 'REL'), (7, 8, 9, 12, 'RELA')):
+        present = {address, size, entry} & tags.keys()
+        if present:
+            if present != {address, size, entry} or tags[entry] != width:
+                raise ValueError('Incomplete or invalid relocation table')
+            tables.append((tags[address], tags[size], width, label))
+    if {2, 20, 23} & tags.keys():
+        if not {2, 20, 23} <= tags.keys() or tags[20] not in (7, 17):
+            raise ValueError('Incomplete or invalid PLT relocation table')
+        tables.append((tags[23], tags[2], 12 if tags[20] == 7 else 8, 'PLT'))
+    for address, size, width, label in tables:
+        if size % width or size // width + len(rows) > MAX_SYMBOLS:
+            raise ValueError('Relocation count bound')
+        if not size: continue
+        mappings = [p['offset'] + address - p['address'] for p in view['loads']
+                    if p['address'] <= address and address + size <= p['address'] + p['filesz']]
+        if len(mappings) != 1:
+            raise ValueError('Missing or ambiguous relocation mapping')
+        for at in range(mappings[0], mappings[0] + size, width):
+            target, info = struct.unpack_from('<II', raw, at)
+            symbol, kind = info >> 8, info & 255
+            if symbol >= len(view['symbols']): raise ValueError('Relocation symbol index bound')
+            # R_ARM_NONE is allowed to have an unused zero destination.
+            if kind and not any(p['address'] <= target and target + 4 <= p['address'] + p['memsz'] for p in view['loads']):
+                raise ValueError('Relocation destination outside loaded memory')
+            rows.append({'table':label, 'type':kind, 'symbol':view['symbols'][symbol]['name']})
+    counts = {}
+    for row in rows: counts[str(row['type'])] = counts.get(str(row['type']), 0) + 1
+    return {'count':len(rows), 'types':counts, 'symbols':sorted({r['symbol'] for r in rows if r['symbol']}),
+            'R_ARM_REL32_present':any(r['type'] == 3 for r in rows),
+            'loader_support_qualified':False, 'executed':False}
 
 
 def linker_section_view(raw):

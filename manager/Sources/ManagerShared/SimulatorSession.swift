@@ -157,9 +157,9 @@ public struct VirtualLabView: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             Label("ARM Linux Reference Lab", systemImage: "cpu").font(.title2.bold())
-            Text("Execute and inspect a genuine ARM Linux reference guest. Matching licensed QNX, Ford APIM peripherals and factory SYNC execution have separate qualification gates.").foregroundStyle(.secondary)
+            Text("Execute and inspect a genuine ARM Linux reference guest. Matching QNX runtime, Ford APIM peripherals and factory SYNC execution have separate qualification gates.").foregroundStyle(.secondary)
             Text("QNX and factory SYNC remain blocked until a lawfully available matching runtime, toolchain and required platform interfaces are qualified. A Linux guest does not remove these dependencies.").font(.callout).foregroundStyle(.secondary)
-            QNXAccessView()
+            CommunityRuntimeView()
             HStack {
                 Picker("Guest memory", selection: $model.memoryMiB) {
                     Text("256 MiB").tag(256); Text("512 MiB").tag(512); Text("1 GiB").tag(1024)

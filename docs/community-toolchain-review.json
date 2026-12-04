@@ -1,0 +1,74 @@
+{
+  "reviewed_commit": "baa45224f18ae6b13c2e9c77c6663bb8181eb6a1",
+  "url": "https://github.com/luka-dev/qnx65-armv7-toolchain/tree/baa45224f18ae6b13c2e9c77c6663bb8181eb6a1",
+  "root_license_file_observed": false,
+  "reviewed_source_files": [
+    {
+      "path": "sdp/target/qnx6/usr/include/stdio.h",
+      "sha256": "f5c25dabd800874fd6c2f080488c0e72fba525762b09b06247428bdb3b119d21",
+      "bytes": 15079,
+      "finding": "QNXtpLicenseC and Plauger restrictions"
+    },
+    {
+      "path": "sdp/target/qnx6/usr/include/sys/startup.h",
+      "sha256": "56c3af438480c350b8cd8fde691a692d41a7a15aacffb16d6ff497354bf2007f",
+      "bytes": 12982,
+      "finding": "Apache-2.0 header; not a license for its dependencies"
+    },
+    {
+      "path": "tests/qemu/README.md",
+      "sha256": "6e9090a95b0e1ced6d932d92e5d449766e39b83590351d4fd10b91e89f9dc1e4",
+      "bytes": 2402,
+      "finding": "Research only; no whole-repository reuse grant established"
+    },
+    {
+      "path": "gcc/README.md",
+      "sha256": "b55e3fbe7bf911b374ea2a3d5707e9658b275a74396b838356fa0d7135513eec",
+      "bytes": 7344,
+      "finding": "Research only; no whole-repository reuse grant established"
+    },
+    {
+      "path": "gcc/build.sh",
+      "sha256": "8bac671216e6d98cbe96a613053253891c880f2bf08dc31bf3a6d923ccf53ceb",
+      "bytes": 9578,
+      "finding": "Research only; no whole-repository reuse grant established"
+    },
+    {
+      "path": "tools/README.md",
+      "sha256": "1f0ac2a4070ce8eaf9fc19ab08a5753aca53e7d2132ee406bb2f789a7f714454",
+      "bytes": 4806,
+      "finding": "Research only; no whole-repository reuse grant established"
+    }
+  ],
+  "sysroot_tree_entries": 3509,
+  "SDK_or_container_acquired_or_executed": false,
+  "root_license_absence_is_not_a_blanket_component_license_finding": true,
+  "boot_dependencies": [
+    "generic virt Cortex-A15; not APIM",
+    "startup-virt, libstartup.a, devc-serdebug, u-boot.bin prebuilt; originating BSP omitted",
+    "Virtual timer PPI11 / GIC27, not SGI1; require elapsed-time and sleep acceptance"
+  ],
+  "reuse": [
+    "Retain existing GPL GNU11 native Apple Silicon compiler",
+    "Reuse GNU Runtime Exception integer header from pinned existing source",
+    "Retain existing source-built QEMU; no second container",
+    "Retain zlib SDL production renderer; QNX touch unqualified"
+  ],
+  "other_routes": [
+    {
+      "repository": "vocho/openqnx",
+      "commit": "cc95df3543a1c481d4f8ad387e29f0d1ff0c87fe",
+      "finding": "Actual ARM CRT, stdio and init_cpu files require separate written license; not an unrestricted SDK"
+    },
+    {
+      "repository": "joexue/qemu-virt",
+      "commit": "01437f23c75260fc2fcbb24fbc08608947c88f40",
+      "license": "MIT",
+      "finding": "AArch64 BSP, requires external SDP and virtualization drivers; no ARM32 QNX6.5 runtime supplied"
+    }
+  ],
+  "budget_usd": 0,
+  "vendor_registration_or_contact_workflow": false,
+  "genuine_QNX_executed": false,
+  "factory_SYNC_executed": false
+}

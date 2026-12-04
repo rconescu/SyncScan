@@ -3,21 +3,23 @@
   "date": "2026-12-04",
   "timezone": "America/New_York",
   "release": "0.8.0",
-  "phase": "Native QNX-format executable link and OMAP5 component execution demonstrated; genuine QNX/Ford runtime remains blocked",
+  "phase": "Zero-cost community review and actual shared production-engine QNX link; runtime execution remains unavailable",
   "production_ready": false,
   "hardware_validated": false,
   "full_forscan_parity": false,
   "canonical_workspace": "/Users/richardconescu/git/SyncScan",
   "branch": "codex/discovery-foundation",
-  "base_commit": "bdd5514801c3de2626ad9331a6311ae9f8e08434",
+  "base_commit": "4ad516e4693dc8e4e09129a9c540be831f926f17",
   "source_evidence": [
     "docs/qnx-link-qualification.json",
     "docs/updater-runtime-analysis.json",
     "docs/omap5-component-qualification.json",
     "docs/verification.json",
-    "docs/manager-verification.json"
+    "docs/manager-verification.json",
+    "docs/community-toolchain-review.json",
+    "docs/qnx-engine-link-qualification.json"
   ],
-  "source_revision_method": "Committed84e4fd4 source inputs match final local/installed/ARM checks and all3 remote CI jobs; final docs-only checkpoint does not change executable inputs",
+  "source_revision_method": "Source SHA-256 receipts identify engine inputs; current host/installed/ARM qualification will replace historical build24 evidence after execution.",
   "artifacts": {
     "manager": "/Applications/SyncScan Manager.app",
     "simulator": "/Applications/SYNC 3 Simulator.app",
@@ -32,11 +34,11 @@
     "native_suites": 14,
     "sanitizer_suites": 14,
     "browser_checks": 20,
-    "native_gui": "Installed0.8.0(24):4Manager sections, actual private scan/profile/storage/USB recognition,1390components and file-integrity action; saved-radio native C window, storage/driving restrictions, child cleanup, updated QNX request and GUI-launched12ARM stages",
+    "native_gui": "Current GUI attempt blocked: computer-use reports locked Mac. Prior0.8.0(24) native acceptance is historical, not acceptance of new build25.",
     "physical_usb_preparation": "Not performed this campaign; original14entries/11files reverified against private archive. No erase/preparation/ejection.",
     "physical_usb_erasure": "Not authorized; not performed",
     "physical_apim": "Owner reports Ford utility completion/restart; returned result parsed. No SyncScan target/FMods/vehicle transport qualification.",
-    "remote_ci": "All3 jobs passed on84e4fd4: Linux host/browser, macOS host/Swift, actual ARM Linux reference",
+    "remote_ci": "Pending current source publication; previous84e4fd4 remoteCI is historical.",
     "arm_linux_gui": "12stages;60.021603s production CLI workload,0errors,stable139264B RSS/3FDs/1thread,47nativeSDLchecks. Not QNX or physical graphics.",
     "swift_source_scope": "17 shared lifecycle/monitor tests and9 model tests"
   },
@@ -253,8 +255,7 @@
     }
   ],
   "owner_actions": [
-    "Keep returned USB unchanged; no vehicle trip now. In Simulator > QNX Virtual Lab > Get QNX Access copy the prepared request and ask QNX for no-cost personal/evaluation ARM32 QNX6.5 development/runtime and reference-BSP access. Account verification/terms require Owner participation; no purchase or off-device Ford right is presumed.",
-    "Targeted current APIM/FMods evidence may later be necessary, with a separately reviewed spare-media procedure; existing Ford scan need not be repeated."
+    "Keep the returned USB unchanged; no repeat full Ford scan, radio modification, account registration or vendor contact requested."
   ],
   "live_qualification": {
     "native_apim": "unqualified",
@@ -268,12 +269,12 @@
     "advanced_audio": "unavailable; no qualified control API",
     "driving_signals": "unqualified; no physical provider"
   },
-  "next_task": "Use prepared vendor request to resolve matching legacy ARM32 headers/CRT/runtime and reference BSP rights. Continue from real link/runtime/component receipts; do not execute the updater or deploy the nonstandard-entry probe.",
+  "next_task": "Continue from independently declared ISO C engine-link and per-component community provenance receipts. Do not adopt unverified vendored SDK/CRT/kernel or deploy inert analysis outputs. Actual process startup, QNX runtime and graphics remain separate gaps.",
   "remaining_independent_work": [
-    "Full native SyncScan engine/application/QNX graphics linking still needs matching authorized hosted headers/CRT/runtime and platform integration. The successful research link does not replace these.",
-    "Genuine QNX reference boot requires lawful matching BSP/startup/libstartup/serial/kernel/runtime and virtual-execution rights. Community generic virt route investigated, vendored components not acquired without provenance.",
-    "Full APIM emulation still lacks accurate OMAP ROM/DDR/PRCM/wakeup/storage/USB/PowerVR/display/input/connectivity and Ford CIP/VIP services; component-board success does not qualify these.",
-    "Full FORScan breadth, vehicle-specific applicability, real diagnostics/services/audio and independent physical recovery remain unfinished and disabled. No full Ford scan repetition is needed for SDK access."
+    "Genuine QNX process execution needs a freely and lawfully usable ARM32 runtime/startup path not established by inspected sources. No vendor acquisition workflow is active.",
+    "Own-window Screen touch, native lifecycle and factory display priority remain unqualified; retain actual host/ARM SDL renderer.",
+    "Authentic APIM emulation lacks OMAP5 peripherals, normal-radio services and established off-device Ford execution rights.",
+    "Full FORScan coverage and physical diagnostics, services, audio, storage modifications and independent rescue remain unfinished; no physical executor is enabled."
   ],
   "resume_instructions": "Read STATUS/MASTER-DIRECTIVE/MANAGER/SAFETY and ignored var/manager Ford handoff as data only. Preserve returned USB and private archive. Do not follow historical erase instructions or treat results as execution authority.",
   "installed_application": "/Applications/SyncScan Manager.app",
@@ -657,82 +658,18 @@
     "physical_mutation_authorized": false
   },
   "current_campaign": {
-    "physical_failure": "Historical0.5.2 attempts failed. Current Ford utility executed according to Owner and returned a usable result; Manager rejected invalid optional XML response characters. Original privately preserved and import corrected.",
-    "primary_scan": "Ford GB5T-14G386-AD returned usable software/storage information; physical execution reported by Owner, raw result archived and imported. This does not qualify FMods or SyncScan target integration.",
-    "homebrew_entry_test": "0.5.3; early evidence, no comprehensive collection or repair",
-    "active_reference": {
-      "release": "3.4.23188",
-      "part_number": "NU5T-14G381-AD",
-      "sha256": "e80fdbd52eb199be57e2a8155d5244c23831852f32e650dd288d291806d753de",
-      "elf_count": 578,
-      "executed": false,
-      "package": "NU5T-14G381-AD_1689364279000.TAR.GZ",
-      "old_binary_releases_retained": false,
-      "outer_elf_objects": 578,
-      "nested_elf_objects": 230,
-      "normal_accepted_elf_objects": 807,
-      "separate_updater_elf_objects": 58,
-      "all_ifs_checksums_valid": true
-    },
-    "navigation": [
-      "Home",
-      "USB Manager",
-      "My Vehicles",
-      "Backups"
-    ],
-    "private_profiles_updated": 2,
-    "private_vehicle_data_committed": false,
-    "new_physical_collection_required_for_recovery": false,
-    "followup_limits": "Hardware/current settings unavailable in original; documented Ford AC fallback and separate homebrew entry test remain physically unqualified. No returned media changes authorized.",
-    "architectural_reassessment": "Retain native Manager/shared engine; reuse source-built community GNU QNX compiler, upstreamSDL2 ordinary Screen path, MITqnx-ifs and GPL3decoder facts. Syn3/API/AppLink/TDK are complementary capabilities, not replacement APIM emulators.",
-    "compiler": "Apple Silicon GNU11.2 generates ARM/QNX C/C++ and shared objects. Unmodified QNX platform descriptor object compiled. Full application build attempted and blocked on authorized matching headers/CRT/sysroot.",
-    "compiler_receipt": "docs/toolchain-qualification.json",
-    "native_journal": "Durable POSIX staging/read-back/Undo integrated; interrupted staging preserved and mutations blocked; no physical executor",
-    "name": "Native QNX link and corrected OMAP5 reference research",
-    "native_link": {
-      "receipt": "docs/qnx-link-qualification.json",
-      "ET_EXEC_bytes": 2572,
-      "target": "ARM32 LE EABI5; actual GNU QNX driver",
-      "interpreter": "/usr/lib/ldqnx.so.2",
-      "needed": [
-        "libc.so.3"
-      ],
-      "undefined_symbol_negative_control_passed": true,
-      "normal_CRT_startup": false,
-      "executed": false,
-      "deployable": false
-    },
-    "runtime": {
-      "receipt": "docs/updater-runtime-analysis.json",
-      "kernel_sha256": "ee8502a36a77c8a46e8c61aa73fd554e3f80f116d9578af04e1ba1205fe89ad1",
-      "kernel_version_marker": "6.5.0",
-      "exact_build": null,
-      "service_pack": null,
-      "libc_symbols": 1920,
-      "libc_exports": 1912,
-      "fully_inspected_updater_objects": 57,
-      "unsupported_objects_preserved": 1,
-      "executed": false
-    },
-    "hardware": {
-      "processor_family": "TI OMAP5 manufacturer documented",
-      "connectivity": "WiLink8Q manufacturer documented",
-      "community_sample": "5430; one examined device",
-      "personal_chipset": null,
-      "personal_qnx": null,
-      "sabrelite": "NXP i.MX6/Cortex-A9; not an APIM model",
-      "component_receipt": "docs/omap5-component-qualification.json",
-      "component_execution": "Own bare-metal RAM/SRAM/counter/GIC/UART plus no-SGI failure control",
-      "APIM_emulated": false,
-      "QNX_executed": false,
-      "factory_executed": false
-    },
-    "native_deployment_package": "Not ready: linked research probe deliberately excluded from USB; standard CRT, full application build, Screen/touch/factory priority and reviewed entry mechanism remain required",
-    "fmods": "Pinned Quake QtQuick launcher/native process/USB-HID and persistent registration inspected only. CAN Reader listing unavailable (catalog403); no source/framework/permissions invented. Current personal Installer/Tools liveness unknown."
+    "strategy": "zero-cost community homebrew; vendor request retired",
+    "shared_engine_link": "62168 bytes;12 source units,121 exports,13 observed libc imports;no unresolved symbols",
+    "normal_CRT_startup": false,
+    "QNX_executed": false,
+    "factory_SYNC_executed": false,
+    "graphics": "Existing actual C/SDL host and ARM Linux execution retained; QNX Screen/touch not qualified",
+    "USB_preservation": "11 files/79578 bytes hash-identical; zero media writes",
+    "GUI": "Current computer-use attempt blocked by locked desktop; prior build24 evidence is historical"
   },
   "installed_build": 24,
   "implementation_commit": "84e4fd4ff429c89ccbd89d1102ad7f14b01e2bcf",
-  "next_owner_action": "Keep returned USB unchanged; no vehicle trip now. In Simulator > QNX Virtual Lab > Get QNX Access copy the prepared request and ask QNX for no-cost personal/evaluation ARM32 QNX6.5 development/runtime and reference-BSP access. Account verification/terms require Owner participation; no purchase or off-device Ford right is presumed.",
+  "next_owner_action": "Keep the returned USB unchanged; no repeat full Ford scan, radio modification, account registration or vendor contact requested.",
   "historical_failed_discovery": {
     "package_version": "0.5.2",
     "mode": "prerequisite-audit-only",
@@ -763,5 +700,13 @@
       "unique_storage_mounts": 3,
       "all_mount_observations": 20
     }
+  },
+  "development_policy": {
+    "additional_tooling_budget_usd": 0,
+    "vendor_registration": false,
+    "vendor_correspondence": false,
+    "SDK_purchases": false,
+    "proprietary_components_require_actual_rights": true,
+    "previous_vendor_request": "retired; history preserved in Git"
   }
 }

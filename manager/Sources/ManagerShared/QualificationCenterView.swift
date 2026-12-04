@@ -60,7 +60,7 @@ public struct QualificationCenterView: View {
                 if stages.isEmpty { Text("No individual stage results were returned. The application does not infer passed stages.").font(.callout).foregroundStyle(.secondary) }
                 if let resources = report["resources"] { DisclosureGroup("Measured resource use") { evidenceText(resources) } }
                 if let evidence = report["evidence"] { DisclosureGroup("Execution evidence") { evidenceText(evidence) } }
-                QNXAccessView()
+                CommunityRuntimeView()
             }
         }
     }

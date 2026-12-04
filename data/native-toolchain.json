@@ -3,11 +3,42 @@
   "target": "arm-fmods-nto-qnx6.5.0eabi",
   "scope": "Source-built compiler and freestanding ABI inspection. No licensed QNX sysroot or runtime is acquired by this recipe.",
   "sources": [
-    {"id":"binutils-2.42","archive":"binutils-2.42.tar.xz","prefix":"binutils-2.42","url":"https://sourceware.org/pub/binutils/releases/binutils-2.42.tar.xz","bytes":27567160,"sha256":"f6e4d41fd5fc778b06b7891457b3620da5ecea1006c6a4a41ae998109f85a800","license":"GNU component licenses retained in source","provenance":"https://sourceware.org/pipermail/binutils/2024-January/132213.html"},
-    {"id":"gcc-qnx-11.2.0","archive":"gcc-a07570b6.tar.gz","prefix":"gcc-a07570b654eb6e70adaf5af813b73799d94c9df8","url":"https://codeload.github.com/bigunclemax/gcc/tar.gz/a07570b654eb6e70adaf5af813b73799d94c9df8","bytes":125590006,"sha256":"130014580b52f292df5958461ccea39d7aa9d3f9e02a7f13a309e9ada6302518","license":"GPL-3.0-or-later, per-file notices and GCC Runtime Library Exception where applicable","provenance":"https://github.com/bigunclemax/gcc/tree/a07570b654eb6e70adaf5af813b73799d94c9df8"}
+    {
+      "id": "binutils-2.42",
+      "archive": "binutils-2.42.tar.xz",
+      "prefix": "binutils-2.42",
+      "url": "https://sourceware.org/pub/binutils/releases/binutils-2.42.tar.xz",
+      "bytes": 27567160,
+      "sha256": "f6e4d41fd5fc778b06b7891457b3620da5ecea1006c6a4a41ae998109f85a800",
+      "license": "GNU component licenses retained in source",
+      "provenance": "https://sourceware.org/pipermail/binutils/2024-January/132213.html"
+    },
+    {
+      "id": "gcc-qnx-11.2.0",
+      "archive": "gcc-a07570b6.tar.gz",
+      "prefix": "gcc-a07570b654eb6e70adaf5af813b73799d94c9df8",
+      "url": "https://codeload.github.com/bigunclemax/gcc/tar.gz/a07570b654eb6e70adaf5af813b73799d94c9df8",
+      "bytes": 125590006,
+      "sha256": "130014580b52f292df5958461ccea39d7aa9d3f9e02a7f13a309e9ada6302518",
+      "license": "GPL-3.0-or-later, per-file notices and GCC Runtime Library Exception where applicable",
+      "provenance": "https://github.com/bigunclemax/gcc/tree/a07570b654eb6e70adaf5af813b73799d94c9df8"
+    }
   ],
-  "community_instructions":"https://gist.github.com/bigunclemax/7f431fad223232b9c9e59ce0fbef4760",
-  "sysroot":"Not downloaded. The linked third-party QNX sysroot has no independently established redistribution entitlement.",
-  "resource_limits":{"jobs":2,"managed_storage_bytes":6442450944,"minimum_host_free_bytes":8589934592,"step_seconds":3600,"maximum_output_bytes":8388608},
-  "runtime_qualification":false
+  "community_instructions": "https://gist.github.com/bigunclemax/7f431fad223232b9c9e59ce0fbef4760",
+  "sysroot": "Not downloaded. The linked third-party QNX sysroot has no independently established redistribution entitlement.",
+  "resource_limits": {
+    "jobs": 2,
+    "managed_storage_bytes": 6442450944,
+    "minimum_host_free_bytes": 8589934592,
+    "step_seconds": 3600,
+    "maximum_output_bytes": 8388608
+  },
+  "runtime_qualification": false,
+  "development_policy": {
+    "additional_tooling_budget_usd": 0,
+    "vendor_registration_required": false,
+    "vendor_contact_workflow": false,
+    "proprietary_SDK_acquisition": false,
+    "public_availability_is_not_a_license": true
+  }
 }

@@ -94,7 +94,7 @@ def build(install=False, product="manager"):
     run(["/usr/bin/xcrun", "swift", "manager/Icon.swift", str(resources / "ManagerIcon.icns"), str(ROOT / "assets/syncscan-truck.svg"), product])
     shutil.copy2(binary_dir / executable, contents / "MacOS" / executable)
     with (contents / "Info.plist").open("wb") as stream:
-        plistlib.dump({"CFBundleIdentifier": identifier, "CFBundleExecutable": executable, "CFBundleName": application_name, "CFBundleDisplayName": application_name, "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "0.8.0", "CFBundleVersion": "24", "LSMinimumSystemVersion": "14.0", "NSHighResolutionCapable": True, "NSRemovableVolumesUsageDescription": "SyncScan Manager prepares the USB drive you select and archives returned vehicle discovery data.", "NSLocalNetworkUsageDescription": "SyncScan Simulator uses this Mac's loopback interface only.", "CFBundleIconFile": "ManagerIcon"}, stream)
+        plistlib.dump({"CFBundleIdentifier": identifier, "CFBundleExecutable": executable, "CFBundleName": application_name, "CFBundleDisplayName": application_name, "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "0.8.0", "CFBundleVersion": "25", "LSMinimumSystemVersion": "14.0", "NSHighResolutionCapable": True, "NSRemovableVolumesUsageDescription": "SyncScan Manager prepares the USB drive you select and archives returned vehicle discovery data.", "NSLocalNetworkUsageDescription": "SyncScan Simulator uses this Mac's loopback interface only.", "CFBundleIconFile": "ManagerIcon"}, stream)
     shutil.copy2(binary_dir / "SyncScanDiskInventory", resources / "SyncScanDiskInventory")
     runtime = resources / "runtime"
     runtime.mkdir()
@@ -138,7 +138,7 @@ def build(install=False, product="manager"):
         shutil.copy2(binary,native/"MacOS/syncscan_native")
         shutil.copy2(resources/"ManagerIcon.icns",native/"Resources/NativeIcon.icns")
         with (native/"Info.plist").open("wb") as stream:
-            plistlib.dump({"CFBundleIdentifier":"com.syncscan.native", "CFBundleExecutable":"syncscan_native", "CFBundleName":"SyncScan Native", "CFBundlePackageType":"APPL", "CFBundleVersion":"24", "CFBundleShortVersionString":"0.8.0", "CFBundleIconFile":"NativeIcon", "NSHighResolutionCapable":True, "LSMinimumSystemVersion":"14.0"},stream)
+            plistlib.dump({"CFBundleIdentifier":"com.syncscan.native", "CFBundleExecutable":"syncscan_native", "CFBundleName":"SyncScan Native", "CFBundlePackageType":"APPL", "CFBundleVersion":"25", "CFBundleShortVersionString":"0.8.0", "CFBundleIconFile":"NativeIcon", "NSHighResolutionCapable":True, "LSMinimumSystemVersion":"14.0"},stream)
         sdl, _ = sdl_source(Path.home()/"Library/Application Support/SyncScan Manager")
         shutil.copy2(sdl/"LICENSE.txt",notices/"SDL2-LICENSE.txt")
         shutil.copy2(ROOT/"apps/syncscan/native/FONT-NOTICE.txt",notices/"Native-Font-NOTICE.txt")
@@ -156,7 +156,7 @@ def build(install=False, product="manager"):
         (agent / "Resources").mkdir()
         shutil.copy2(resources / "ManagerIcon.icns", agent / "Resources/AgentIcon.icns")
         with (agent / "Info.plist").open("wb") as stream:
-            plistlib.dump({"CFBundleIdentifier": "com.syncscan.manager.agent", "CFBundleExecutable": "SyncScanAgent", "CFBundleName": "SyncScan Import Agent", "CFBundlePackageType": "APPL", "CFBundleVersion": "24", "CFBundleIconFile": "AgentIcon", "LSUIElement": True, "LSMinimumSystemVersion": "14.0"}, stream)
+            plistlib.dump({"CFBundleIdentifier": "com.syncscan.manager.agent", "CFBundleExecutable": "SyncScanAgent", "CFBundleName": "SyncScan Import Agent", "CFBundlePackageType": "APPL", "CFBundleVersion": "25", "CFBundleIconFile": "AgentIcon", "LSUIElement": True, "LSMinimumSystemVersion": "14.0"}, stream)
     (resources / "dependency-receipt.json").write_text(json.dumps({"python_version": "3.13.18", "architecture": "aarch64-apple-darwin", "source": URL, "archive_sha256": SHA256, "redistribution": "CPython and bundled dependency license notices retained in runtime"}, indent=2) + "\n")
     # Re-sign relocated native components; no Gatekeeper or quarantine bypass.
     signed = set()

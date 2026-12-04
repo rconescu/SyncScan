@@ -1,3 +1,37 @@
+# Current checkpoint — zero-cost community development
+
+Continued from 4ad516e. QNX vendor registration, correspondence, purchases and the
+prepared access request are retired. No new paid dependency, container, SDK,
+navigation download or persistent service was introduced.
+
+- Reviewed the actual community toolchain at pinned baa45224, including Docker,
+  compiler recipes, QEMU tests, sysroot tree and individual copyright notices.
+  A startup header is Apache-2.0; stdio and ARM CRT notices require a separate
+  grant. These cannot be treated as a generally licensed SDK. The MIT AArch64
+  alternative still depends on an external SDP. Detailed component decisions:
+  [QNX-ACCESS.md](QNX-ACCESS.md), [pinned review](community-toolchain-review.json).
+- Retained the native Apple Silicon GNU11 compiler and existing SDL/QEMU builds.
+  The unmodified shared production engine now links into a 62,168-byte ARM32LE
+  EABI5 shared library: 12 source units, 121 exports, all 13 imports resolved
+  against actual retained libc exports. Independent ISO C declarations and the
+  existing GNU integer header replace no proprietary implementation. Mandatory
+  guards reject use of this subset as a deployable SDK.
+- Added bounded dynamic-relocation inspection. The linked engine has 147 observed
+  relocations (RELATIVE/GLOB_DAT/JUMP_SLOT), no R_ARM_REL32; loader support remains
+  unqualified. No object is executed or published. Ordinary executable CRT,
+  QNX boot, native QNX SDL/touch, factory HMI and actual FMods remain unachieved.
+- Removed all QNX registration/request controls; Simulator retains a truthful
+  community-runtime explanation. Manager's four-section navigation is unchanged.
+- Returned USB: 11 original files, 79,578 bytes, all archive hashes unchanged;
+  no erase, preparation, ejection or vehicle operation. Fresh native graphical
+  acceptance is currently blocked: computer use reports the Mac is locked.
+
+Build, regression, ARM and installed-bundle results are recorded below when
+completed. Historical checkpoint evidence follows; superseded Owner actions do
+not override the zero-cost directive. **No vehicle trip or vendor action now.**
+
+---
+
 # Native link and OMAP5 component qualification — 0.8.0 (24)
 
 Verified baseline `bdd5514`. Source commits **445f890** and **84e4fd4** are pushed.
@@ -42,16 +76,14 @@ changes, not a version increment for research alone.
 
 Genuine QNX boot, normal native SyncScan execution, factory screens and FMods
 execution remain **unachieved**. Exact development/runtime/board/graphics and
-execution-rights gaps are in [QNX-ACCESS.md](QNX-ACCESS.md), with separate vendor
-and community requests prepared but not sent. Quake integration/source was
+execution-rights gaps are in [QNX-ACCESS.md](QNX-ACCESS.md). The zero-cost directive
+subsequently retired the vendor request and acquisition workflow. Quake integration/source was
 inspected; its persistent registration is not copied into a first temporary test.
 CAN Reader's current listing/catalog was unavailable; no framework is invented.
 Full FORScan parity and physical vehicle integration remain unfinished.
 
-**Next Owner action:** no truck trip or full Ford scan now. Keep the returned
-USB unchanged. Simulator > QNX Virtual Lab > Get QNX Access contains the exact
-request for matching legacy ARM32 development/runtime/reference-BSP access.
-Registration/verification/terms need the Owner; no paid dependency is authorized.
+**Historical next action superseded:** no QNX registration or vendor contact is
+requested. Keep the returned USB unchanged; no repeat full Ford scan is needed.
 
 ---
 
@@ -138,8 +170,8 @@ original package/scan evidence was preserved. APFS allocation figures are estima
 runtime/graphics and off-device execution rights, plus a suitable board/service
 environment. The personal APIM's CPU/QNX/part number and current FMods liveness
 remain unknown. Do not repeat the successful full Ford scan. Keep the returned
-USB unchanged. The standalone Simulator's QNX access panel contains the vendor
-request; account verification and license acceptance require the Owner.
+USB unchanged. The prior vendor request has been retired under the zero-cost directive; no
+registration, purchase or vendor correspondence is an Owner action.
 
 ---
 

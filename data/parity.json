@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "directive-feature-inventory",
   "source": "docs/MASTER-DIRECTIVE.md",
-  "source_sha256": "3d474dbe2ac090a75e40124389d653d4236bc36a8adfae5ab08780f0b190894d",
+  "source_sha256": "ef7910901361967901b722f38eafb00ec6303d61ec553337f5ca6083e45bb6cc",
   "states": [
     "not researched",
     "documented",
@@ -3626,16 +3626,19 @@
           "platforms/qnx/platform.c",
           "tools/syncscan/qnx_toolchain.py",
           "tools/qualify_qnx_compiler.py",
-          "cmake/qnx.cmake"
+          "tools/qualify_qnx_engine.py",
+          "platforms/qnx/analysis-include/stdio.h"
         ],
         "execution": [
-          "docs/QNX-ACCESS.md"
+          "docs/QNX-ACCESS.md",
+          "docs/qnx-engine-link-qualification.json",
+          "docs/community-toolchain-review.json"
         ],
-        "remaining": "GNU ARM/QNX C/C++ freestanding compilation demonstrated; complete authorized sysroot, guest boot and native application execution remain blocked",
+        "remaining": "Actual full shared-engine inert link demonstrated with independent C99 declarations; normal CRT/startup, QNX boot and execution remain unavailable",
         "dependencies": [
-          "Authorized matching QNX headers/CRT, runtime execution rights, compatible board and graphics support"
+          "Freely and lawfully usable matching ARM32 startup/runtime/BSP and hosted interfaces; no vendor acquisition workflow"
         ],
-        "acceptance": "Boot a licensed guest; compile and execute native test and actual SyncScan; record serial/graphics receipts",
+        "acceptance": "Boot a lawfully usable guest; execute normal native test and actual SyncScan; record serial/graphics evidence independently of linking",
         "physical_qualified": false
       },
       {
@@ -3672,7 +3675,7 @@
         ],
         "remaining": "Manifest and measured partitions are not hardware emulation",
         "dependencies": [
-          "Missing APIM hardware/QNX/interfaces and licensed runtime"
+          "Missing APIM hardware/QNX/interfaces and a lawfully usable runtime"
         ],
         "acceptance": "Saved 15 package identities and unambiguous capacities; no fabricated ECU inventory in radio-only mode",
         "physical_qualified": false
@@ -3730,7 +3733,7 @@
         ],
         "remaining": "QNX graphics compilation and factory integration unavailable",
         "dependencies": [
-          "Licensed legacy SDK, renderer dependencies and verified priority/registration adapters"
+          "Lawfully usable matching runtime/startup and renderer interfaces; verified factory priority/registration adapters"
         ],
         "acceptance": "Same core builds/runs on macOS and ARM Linux; QNX compilation/execution separately demonstrated",
         "physical_qualified": false

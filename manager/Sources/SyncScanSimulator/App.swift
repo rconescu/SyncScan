@@ -156,7 +156,7 @@ private struct SimulatorRootView: View {
                 ScrollView { VStack(alignment:.leading,spacing:20) {
                     Text("Genuine QNX execution is unavailable").font(.title2.bold())
                     Text("Matching legacy ARM32 QNX headers, startup files, runtime and board support are required. A source-built GNU compiler alone does not supply them. Neither the application simulator nor ARM Linux execution is QNX or full APIM emulation.")
-                    QNXAccessView()
+                    CommunityRuntimeView()
                     Button("Return to Application Simulator") { model.mode = .application }
                 }.padding(28).frame(maxWidth:.infinity,alignment:.leading) }
             } else { twinView }
