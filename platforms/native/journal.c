@@ -53,7 +53,7 @@ static int valid(ss_native_journal *j,const uint8_t p[512]){
  return 1;
 }
 static int snapshot(ss_native_journal *j,const uint8_t p[512],const char *name){
- int fd;uint8_t check[512];char temp[64];(void)snprintf(temp,sizeof(temp),".native-%ld.tmp",(long)getpid());
+ int fd;uint8_t check[512];const char *temp=".native-record.tmp";
  fd=openat(j->directory,temp,O_CREAT|O_EXCL|O_NOFOLLOW|O_WRONLY,0600);if(fd<0)return 0;
  {int ok=write_all(fd,p,512)&&fsync(fd)==0;close(fd);if(!ok){unlinkat(j->directory,temp,0);return 0;}}
  /* Never replace a linked/non-owned recovery record. */
@@ -72,7 +72,7 @@ static int append(ss_native_journal *j,const uint8_t p[512]){
 }
 int ss_native_journal_open(ss_native_journal *j,const char *path,ss_app *app){
  ss_app_view v;int fd,status;uint8_t p[512];unsigned lastseq=0;int values[SS_MAX_CONFIG];size_t i;
- struct flock lock;
+ struct flock lock;struct stat staging;
  if(!j)return 0;
  memset(j,0,sizeof(*j));j->directory=-1;j->lock=-1;
  if(!path||!app||ss_app_read_view(app,&v)!=SS_COMPLETE||!v.simulated)return 0;
@@ -80,6 +80,9 @@ int ss_native_journal_open(ss_native_journal *j,const char *path,ss_app *app){
  j->lock=openat(j->directory,"journal.lock",O_CREAT|O_RDWR|O_NOFOLLOW,0600);
  memset(&lock,0,sizeof(lock));lock.l_type=F_WRLCK;lock.l_whence=SEEK_SET;
  if(j->lock<0||!same_file(j->lock,0)||fcntl(j->lock,F_SETLK,&lock)<0)goto bad;
+ /* One fixed staging slot bounds crash accumulation. Unknown interrupted
+  * data is preserved and blocks edits, never silently removed or replaced. */
+ if(fstatat(j->directory,".native-record.tmp",&staging,AT_SYMLINK_NOFOLLOW)==0||errno!=ENOENT)goto bad;
  if(strlen(v.profile_id)>=64||strlen(ss_definitions.revision)!=64)goto bad;
  strcpy(j->profile,v.profile_id);strcpy(j->definitions,ss_definitions.revision);j->healthy=1;
  fd=openat(j->directory,"history.bin",O_RDONLY|O_NOFOLLOW);
