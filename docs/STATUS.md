@@ -26,9 +26,27 @@ navigation download or persistent service was introduced.
   no erase, preparation, ejection or vehicle operation. Fresh native graphical
   acceptance is currently blocked: computer use reports the Mac is locked.
 
-Build, regression, ARM and installed-bundle results are recorded below when
-completed. Historical checkpoint evidence follows; superseded Owner actions do
-not override the zero-cost directive. **No vehicle trip or vendor action now.**
+- **Qualified source:** 34eb671;524 Python,26 Swift,14native,14sanitizer and20browser
+  checks passed. All3 remote jobs passed: Ubuntu,macOS,actualARM Linux. Source
+  hashes match host and installed receipts; this final docs-only checkpoint
+  changes no executable input.
+- **Installed:** /Applications/SyncScan Manager.app and /Applications/SYNC 3
+  Simulator.app, both0.8.0(25), signatures/bundled workers/storage budgets passed;
+ 1399/1408 integrity entries. App regular-file sizes70414297/69813798bytes.
+- **Installed-code ARM run:**12stages passed;300.003761s production CLI workload,
+ 0errors,136->140KiB RSS(+4KiB),3FDs/1thread/0children;21046ticks and85024
+  simulated diagnostic-provider exchanges. These are Linux reference measurements,
+  not physical diagnostics. CPU15.626048s; no unbounded logging. Guest256MiB/1CPU;
+  host QEMU sampled peak445169664bytes. Separate SDL dummy-driver rendering/input
+ 47checks,12frames,8input events,4durable records. USB/snapshot/rollback/offline
+  guard tests passed. Guest closed; no owned QEMU/worker/server remains running.
+- **Preserved:** firmware cache3836036935bytes under8GiB; engine-link workspace
+ 296356bytes. No duplicate SDK, container or firmware. Private identifiers were
+ checked against292candidate source files:0matches. ReturnedUSB originals unchanged.
+
+Historical checkpoint evidence follows; superseded Owner actions do not override
+this policy. **No vehicle trip or vendor action now.** Fresh visual acceptance
+requires the Mac to be unlocked; no alternate GUI-access mechanism was used.
 
 ---
 

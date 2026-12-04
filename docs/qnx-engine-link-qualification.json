@@ -293,5 +293,22 @@
     "Symbol resolution does not qualify runtime behavior, calling signatures or float ABI",
     "Production simulator implementation is compiled unchanged; no physical provider is qualified",
     "No SDL/Screen or POSIX filesystem ABI is supplied by the ISO C subset"
-  ]
+  ],
+  "additional_static_observation": {
+    "method": "inspect_symbols on the hash-identified linked engine; no target execution",
+    "ARM_attributes": {
+      "observed_file_attributes": {
+        "cpu_name": "7-A",
+        "cpu_arch": 10,
+        "cpu_profile": 65,
+        "arm_isa": 1,
+        "thumb_isa": 2,
+        "fp_arch": 3
+      },
+      "unparsed_tags": [],
+      "absent_attributes": "not inferred; whole-binary ABI compatibility unqualified"
+    },
+    "normal_CRT_qualified": false,
+    "calling_ABI_qualified": false
+  }
 }
