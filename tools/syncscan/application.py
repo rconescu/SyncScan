@@ -47,6 +47,7 @@ class Application:
             "ss_app_receive": ([pointer, integer, unsigned, C.POINTER(C.c_ubyte), C.c_size_t, C.c_uint64], integer),
             "ss_app_check_operation": ([pointer, integer], integer),
             "ss_app_storage_available": ([pointer,C.c_uint64], integer),
+            "ss_app_storage_model": ([pointer,C.c_uint64,C.c_uint64], integer),
             "ss_app_warning": ([pointer,unsigned,unsigned,integer], integer),
             "ss_app_dismiss_warning": ([pointer,unsigned], integer),
             "ss_app_audio_hardware": ([pointer,integer], integer),
@@ -167,8 +168,12 @@ class Application:
         self.check(self.lib.ss_app_reconcile(self.handle))
     def require(self,activity):self.check(self.lib.ss_app_check_operation(self.handle,ACTIVITIES.index(activity)))
     def storage_available(self,available):
-        if type(available) is not int or not 0<=available<=128*1024*1024:raise ValueError('Invalid storage fixture')
+        if type(available) is not int or not 0<=available<2**63:raise ValueError('Invalid storage fixture')
         self.check(self.lib.ss_app_storage_available(self.handle,available))
+
+    def storage_model(self,total,available):
+        if type(total) is not int or type(available) is not int or not 0<=available<=total<2**63 or total==0:raise ValueError('Invalid observed capacity')
+        self.check(self.lib.ss_app_storage_model(self.handle,total,available))
     def warning(self,identifier,active=True):
         if type(identifier) is not int or not 1<=identifier<=64 or type(active) is not bool:raise ValueError('Invalid observed warning')
         return bool(self.lib.ss_app_warning(self.handle,identifier,1,active))

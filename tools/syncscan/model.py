@@ -78,7 +78,7 @@ class Simulator:
             self.application.restore(self.config, self.revision, any(tx["status"] in ("unknown", "sent", "verification-failed") for tx in self.journal))
             self._persist()
         self._sync_application()
-        self.assurance = AssuranceSimulation(self.application,storage)
+        self.assurance = AssuranceSimulation(self.application,storage,self.target_context)
 
     def close(self):
         if getattr(self,"assurance",None):self.assurance.close()

@@ -6,8 +6,38 @@ import IOKit
 // block when invoked from a GUI application), mount, erase, or authorize writes.
 let args=CommandLine.arguments
 func fail(_ message:String) -> Never { FileHandle.standardError.write(Data(message.utf8)); exit(1) }
-guard args.count==2, args[1].range(of:"^disk[0-9]+(s[0-9]+)*$",options:.regularExpression) != nil,
-      let session=DASessionCreate(kCFAllocatorDefault),
+func physicalUSB(_ media:io_registry_entry_t) -> Bool {
+    var current=media;IOObjectRetain(current)
+    for _ in 0..<32 {
+        if IOObjectConformsTo(current,"IOUSBHostDevice") != 0 || IOObjectConformsTo(current,"IOUSBDevice") != 0 { IOObjectRelease(current);return true }
+        var parent:io_registry_entry_t=0
+        let code=IORegistryEntryGetParentEntry(current,kIOServicePlane,&parent)
+        IOObjectRelease(current)
+        if code != KERN_SUCCESS { return false }
+        current=parent
+    }
+    IOObjectRelease(current);return false
+}
+guard args.count==2,let session=DASessionCreate(kCFAllocatorDefault) else { fail("Disk Arbitration unavailable") }
+if args[1]=="list" {
+    var iterator:io_iterator_t=0
+    guard IOServiceGetMatchingServices(kIOMainPortDefault,IOServiceMatching("IOMedia"),&iterator)==KERN_SUCCESS else { fail("USB inventory unavailable") }
+    defer { IOObjectRelease(iterator) }
+    var devices:[String]=[]
+    while case let media=IOIteratorNext(iterator),media != 0 {
+        defer { IOObjectRelease(media) }
+        guard IORegistryEntryCreateCFProperty(media,"Whole" as CFString,kCFAllocatorDefault,0)?.takeRetainedValue() as? Bool == true,
+              physicalUSB(media),let disk=DADiskCreateFromIOMedia(kCFAllocatorDefault,session,media),
+              let description=DADiskCopyDescription(disk) as? [String:Any],
+              description[kDADiskDescriptionDeviceInternalKey as String] as? Bool == false,
+              let name=DADiskGetBSDName(disk) else { continue }
+        devices.append(String(cString:name))
+        if devices.count>128 { fail("USB inventory limit exceeded") }
+    }
+    FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject:["devices":devices.sorted(),"source":"IOKit physical USB ancestry"]))
+    exit(0)
+}
+guard args[1].range(of:"^disk[0-9]+(s[0-9]+)*$",options:.regularExpression) != nil,
       let disk=DADiskCreateFromBSDName(kCFAllocatorDefault,session,"/dev/"+args[1]),
       let description=DADiskCopyDescription(disk) as? [String:Any] else { fail("Disk Arbitration metadata unavailable") }
 let media=DADiskCopyIOMedia(disk)
@@ -15,6 +45,7 @@ guard media != 0 else { fail("Disk registry identity unavailable") }
 defer { IOObjectRelease(media) }
 func value(_ key:CFString) -> Any? { description[key as String] }
 var result:[String:Any] = ["DeviceIdentifier":args[1]]
+result["PhysicalUSB"]=physicalUSB(media)
 for (key,source) in [
     ("Internal",kDADiskDescriptionDeviceInternalKey), ("BusProtocol",kDADiskDescriptionDeviceProtocolKey),
     ("MediaName",kDADiskDescriptionMediaNameKey), ("TotalSize",kDADiskDescriptionMediaSizeKey),

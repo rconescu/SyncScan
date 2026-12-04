@@ -82,6 +82,15 @@ int main(void) {
     CHECK(ss_app_step(physical,10)==SS_COMPLETE); CHECK(ss_app_snapshot(physical,snapshot,sizeof(snapshot))>0);
     CHECK(strstr(snapshot,"\"provider_exchanges\":0")); CHECK(strstr(snapshot,"\"modules\":[]"));
     CHECK(strstr(snapshot,"\"profile_id\":\"unidentified\""));
+    CHECK(ss_app_storage_model(physical,25ull*1024*1024*1024,3ull*1024*1024*1024)==SS_ERROR);
+    ss_app *capacity=ss_app_create(SS_SIMULATED,"sim-f150-2016"); CHECK(capacity);
+    CHECK(ss_app_storage_model(capacity,25ull*1024*1024*1024,3ull*1024*1024*1024)==SS_COMPLETE);
+    CHECK(ss_app_storage_model(capacity,1024,1025)==SS_ERROR);
+    CHECK(ss_app_scenario(capacity,SS_PARKED)==SS_COMPLETE); CHECK(ss_app_step(capacity,1)==SS_COMPLETE);
+    CHECK(ss_app_check_operation(capacity,SS_INSTALL)==SS_COMPLETE);
+    CHECK(ss_app_storage_available(capacity,0)==SS_COMPLETE);
+    CHECK(ss_app_check_operation(capacity,SS_INSTALL)==SS_ERROR);
+    ss_app_destroy(capacity);
     ss_app_destroy(physical); ss_app_destroy(a);
     puts("Shared production application tests passed"); return 0;
 }

@@ -1,3 +1,29 @@
+# Current reference and saved-radio evidence
+
+The returned Ford information is now usable as a private saved-radio profile.
+Only measurements actually returned are replayed: capacities, rounded free space,
+package identities and reported RAM/VMCU information. Missing identification,
+processor, QNX and ABI fields remain unknown. The shared C storage policy accepts
+replayed capacities only in explicit simulation; physical mode rejects that setter.
+Imported profiles default to APIM-only scope, and unscanned profiles cannot silently
+fall back to fictional vehicle data. Synthetic ECU behavior remains a separate scope.
+
+The matching retained23188 application archive provides ARM32/ldqnx reference
+observations, not proof of the radio's board or active runtime. QEMU10.1.2 on this
+Mac lists SABRE Lite/i.MX6 and generic `virt` machines but no OMAP5432 board model.
+QNX's [OMAP5432 BSP page](https://community.qnx.com/sf/wiki/do/viewPage/projects.bsp/wiki/TexasInstrumentsOMAP5432EVM?version=23)
+requires Momentics6.5SP1 or SDP6.6;6.5 also needs Cortex-A15 kernel/libc patches,
+and its graphics support directs users to sales. Both BSP downloads and the user
+guide required account permission during this campaign. Neither an Apache BSP
+license nor an acquired Ford update grants SDK/runtime or factory execution rights.
+[Legacy SDK access](https://www.qnx.com/developers/docs/qsc/com.qnx.doc.qsc.user_guide/topic/view_registered_products.html)
+requires the applicable registered product; a current learning license is not proof
+of legacy ARM32 entitlement. Public reference information does not identify this
+physical radio as OMAP5432. Native QNX execution remains blocked; actual ARM Linux
+execution is an independent supported qualification route.
+
+---
+
 # Simulation, runtime emulation and hardware qualification
 
 ## A — application and vehicle simulator

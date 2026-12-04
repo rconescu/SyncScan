@@ -70,3 +70,25 @@ while jailbreak/Tools may survive. Any maintenance is a separate reviewed operat
 The retained 0.5.1 collector and 0.5.2 prerequisite gate remain in source and tests;
 they are not activated by the new entry test. No later vehicle stage is authorized
 by a successful scan.
+
+## Recovering a returned scan
+
+Do not reprepare a USB merely because import reports a problem. Manager privately
+preserves candidate files before interpretation. Genuine unavailable responses may
+contain XML-forbidden controls or the literal `Blank`: entire affected responses
+are classified unavailable, while intact software/storage information is retained.
+Malformed markup, entities, linked files and unsupported values remain rejected.
+A saved scan with a vehicle mismatch can be reassociated only after choosing the
+correct vehicle and passing the saved identity check. Individual bad files do not
+stop other valid files. Transient reads receive three bounded native retries.
+
+If the original scan lacks hardware identification, **Collect Missing Radio
+Information** selects the documented alternate Ford AC utility for a spare USB.
+This is a separately reviewed information scan, not an application update, cleanup,
+Master Reset or homebrew repair. The returned original USB must remain unchanged
+during recovery. AD remains the standard path for other vehicles. AC compatibility
+is documented fallback guidance, not a successful physical receipt on this radio.
+No follow-up is required to recover information already present in the first scan.
+
+Fallback source: [publisher's compatibility guidance](https://community.cyanlabs.net/t/apim-interrogator-utility-create-interrogator-log/1856/1),
+[AC package record](https://cyanlabs.net/fhub/sync3/sw-db/?ivsu=GB5T-14G386-AC).

@@ -94,6 +94,11 @@ int ss_app_storage_available(ss_app *a, uint64_t available) {
     if(!a || a->mode!=SS_SIMULATED || available>a->storage.total) return SS_ERROR;
     a->storage.available=available; return SS_COMPLETE;
 }
+int ss_app_storage_model(ss_app *a,uint64_t total,uint64_t available) {
+    if(!a || a->mode!=SS_SIMULATED || !total || available>total) return SS_ERROR;
+    a->storage.total=total;a->storage.available=available;
+    return SS_COMPLETE;
+}
 int ss_app_warning(ss_app *a, unsigned id, unsigned priority, int active) {
     if(!a || a->mode!=SS_SIMULATED) return SS_ERROR;
     return ss_warning_observe(&a->warnings,id,priority,active,a->motion.integrity,a->motion.now_ms);

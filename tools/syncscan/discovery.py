@@ -406,6 +406,8 @@ def parse_interrogator(raw, *, document=None):
         generated=attributes[0].get('logGeneratedDateTime','')
         if re.fullmatch(r'[0-9T:+.Z-]{10,40}',generated):reported['generated_timestamp_unverified']=generated
     quality['status']='partial' if quality['unavailable_fields'] else 'reported'
+    if not packages and not observations and not any(apim.values()) and not reported:
+        raise ValueError('The radio did not return readable identification, software or storage information')
     return {"schema_version":1,"kind":"syncscan-apim-replication-inputs","source":"owner-supplied official interrogator XML; metadata only",
             "source_sha256":hashlib.sha256(raw).hexdigest(),"apim":apim,
             "system":{"os":None,"release":None,"version":None,"architecture":None,"executable_abi":executable_header(b''),**reported},

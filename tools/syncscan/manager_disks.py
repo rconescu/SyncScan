@@ -49,6 +49,18 @@ def compatible_volumes(disk, filesystem='FAT32'):
 
 
 class MacDisks:
+    @property
+    def inventory_helper(self):
+        return Path(__file__).resolve().parents[3] / 'SyncScanDiskInventory'
+
+    def external_devices(self):
+        if self.inventory_helper.is_file():
+            raw=self.run([str(self.inventory_helper),'list'])
+            if len(raw)>32768:raise DiskError('USB inventory exceeded its limit')
+            values=json.loads(raw)['devices']
+            if not isinstance(values,list) or len(values)>128 or len(set(values))!=len(values) or not all(isinstance(v,str) and re.fullmatch(r'disk[0-9]+',v) for v in values):raise DiskError('Invalid USB device inventory')
+            return values
+        return self.plist(['list','-plist','external','physical']).get('WholeDisks',[])
     def run(self, args, timeout=30):
         try: result = subprocess.run(args, capture_output=True, timeout=timeout)
         except subprocess.TimeoutExpired as error:
@@ -58,7 +70,7 @@ class MacDisks:
         return result.stdout
 
     def plist(self, args):
-        native = Path(__file__).resolve().parents[3] / "SyncScanDiskInventory"
+        native = self.inventory_helper
         if len(args)==3 and args[:2]==["info","-plist"] and re.fullmatch(r"disk[0-9]+",args[2]) and native.is_file():
             # Native read-only Disk Arbitration metadata avoids opening raw
             # storage merely to enumerate a physical USB from a GUI child.
@@ -132,7 +144,7 @@ class MacDisks:
                 "capacity": info.get("TotalSize", info.get("Size", 0)), "media_name": info.get("MediaName", "USB storage"),
                 "model": info.get("Model",info.get("MediaName")), "manufacturer": info.get("Manufacturer"),
                 "protocol": info.get("BusProtocol"), "internal": info.get("Internal"),
-                "physical": device in self.plist(["list", "-plist", "external", "physical"]).get("WholeDisks", []),
+                "physical": info['PhysicalUSB'] if 'PhysicalUSB' in info else device in self.external_devices(),
                 "writable": info.get("WritableMedia", info.get("Writable")),
                 "ejectable": info.get("Ejectable"), "protected": protected, "inventory_complete": complete,
                 "scheme": info.get("Content", row.get("Content", "Unknown")), "volumes": volumes}
@@ -148,11 +160,10 @@ class MacDisks:
                 "writable": info.get("WritableVolume", False), "bootable": info.get("Bootable", False)}
 
     def list(self):
-        rows = self.plist(["list", "-plist", "external", "physical"]).get("AllDisksAndPartitions", [])
         result = []
-        for row in rows:
+        for device in self.external_devices():
             try:
-                disk = self.snapshot(row["DeviceIdentifier"])
+                disk = self.snapshot(device)
                 try:
                     disk["fingerprint"] = guard(disk)
                     disk["eligible"] = True
@@ -161,7 +172,7 @@ class MacDisks:
                     disk["reason"] = str(error)
                 result.append(disk)
             except (DiskError, OSError, KeyError) as error:
-                result.append({"device": row.get("DeviceIdentifier", "unknown"), "eligible": False, "reason": str(error), "volumes": []})
+                result.append({"device": device, "eligible": False, "reason": str(error), "volumes": []})
         return result
 
     def format(self, device, expected, filesystem='FAT32'):

@@ -27,6 +27,7 @@ def main():
     parser.add_argument("--job", type=Path)
     parser.add_argument("--simulator", action="store_true")
     parser.add_argument("--profile")
+    parser.add_argument("--context-home",type=Path)
     parser.add_argument("--apim-only",action="store_true")
     parser.add_argument("--environment",choices=("stock","homebrew"),default="stock")
     parser.add_argument("--authorized-format")
@@ -69,11 +70,17 @@ def main():
         from syncscan.model import Simulator
         from syncscan.server import create_server
         manager = Manager(args.home, args.repository)
-        context = manager.simulation_context(args.profile)
+        source=Manager(args.context_home) if args.context_home else manager
+        try:
+            context=source.simulation_context(args.profile)
+            if args.profile and context is None:raise ValueError('This vehicle has no saved radio scan. Select Reference fixtures explicitly to use synthetic data.')
+        finally:
+            if source is not manager:source.store.close()
+        suffix=('/'+args.profile) if args.profile else ''
         if args.apim_only:
             from syncscan.apim_simulation import APIMSimulator
-            model=APIMSimulator(args.home/("apim-simulator/"+args.environment),target_context=context,environment=args.environment)
-        else:model=Simulator(args.home / "simulator/state.json", target_context=context)
+            model=APIMSimulator(args.home/("apim-simulator/"+args.environment+suffix),target_context=context,environment=args.environment)
+        else:model=Simulator(args.home / ('simulator'+suffix+'/state.json'), target_context=context)
         server = create_server(0, model)
         print(json.dumps({"url": f"http://127.0.0.1:{server.server_port}"}), flush=True)
         def stop(_signal, _frame):raise SystemExit(0)
@@ -112,7 +119,7 @@ def main():
     # Agent and GUI share one event-driven import/preparation coordinator lock.
     # The independent ARM lab has its own process lock and cache locks. Holding
     # the USB coordinator throughout a guest run would block normal Mac use.
-    coordinates_usb = action not in ("state", "lab-report", "lab-qualify")
+    coordinates_usb = action not in ("state", "lab-report", "lab-qualify", "simulation-profiles", "simulation-select")
     lock = args.home / "operation.lock"
     with lock.open("a+") as stream:
         if coordinates_usb:
@@ -137,6 +144,14 @@ def main():
             result=manager.disks.snapshot(plan['device']);guard(result,plan['fingerprint']);manager.protect_results(result)
         elif action == "state":
             result = manager.state()
+        elif action == "simulation-profiles" and set(request)=={'action'}:
+            imported={r['profile'] for r in manager.store.setting('ford-scans',[])}|{r['profile'] for r in manager.store.rows('imports')}
+            choices=[{**p,'has_context':p['id'] in imported} for p in manager.profiles()]
+            selected=manager.store.setting('simulator-profile',None)
+            result={'profiles':choices,'selected':selected if selected is not None else (manager.store.setting('ford-scans',[{}]) or [{}])[0].get('profile','')}
+        elif action == 'simulation-select' and set(request)=={'action','profile'}:
+            if request['profile']!='':manager.profile(request['profile'])
+            manager.store.set_setting('simulator-profile',request['profile']);result={'selected':request['profile']}
         elif action == "refresh":
             imported = manager.auto_import()
             result = {"state": manager.state(), "detected_imports": imported, "provider_imports":manager.import_provider_downloads()}
@@ -177,7 +192,11 @@ def main():
         elif action == "packages-import" and set(request)=={"action","file"}:
             result=manager.package_import(request['file'])
         elif action == "interrogator-import" and set(request)=={"action","file","profile","environment"}:
-            result=manager.interrogator_import(request['file'],request['profile'],request['environment'])
+            try:result=manager.interrogator_import(request['file'],request['profile'],request['environment'])
+            except (OSError,ValueError) as error:
+                review=manager.ford_review(Path(request['file']).parent,error,source=request['file'])
+                message=str(error) if 'vehicle' in str(error).lower() else ('This scan could not be imported. Its original is saved on this Mac. Open Import results to review it.' if review['source_archived'] else 'This scan could not be opened. Keep the USB connected and try Import results again.')
+                raise ValueError(message) from error
         elif action == "ford-saved-import" and set(request)=={"action","id","profile"}:
             result=manager.import_saved_ford_scan(request['id'],request['profile'])
         elif action == "knowledge-report" and set(request)=={"action","query","platform","module","hardware","firmware"}:

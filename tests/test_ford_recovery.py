@@ -23,6 +23,7 @@ def returned_log():
             d.format('8060','Packages',('TEST-14G423-AB\0').encode().hex())]
     values += [d.format(n,'Unavailable optional identification','\x0b') for n in ('F110','F111','F113','F124','F188','F18C')]
     values += [d.format('DE00','Current settings','Blank')]
+    values += [d.format('F141','Private subnode serial','SIM-SERIAL-001'),d.format('F1D0','ECU MAC','02:00:00:00:00:01')]
     return ('<?xml version="1.0" encoding="UTF-8"?><p:OTAModuleSnapShot xmlns:p="urn:ford/com/productdesign/ipp/ModuleSnapshot/v2.0" xmlns:d="urn:ford/Vehicle/Module/Info"><d:VIN>1FTFW1ET0GFA00000</d:VIN>'+''.join(values)+
             '<d:AdditionalAttributes RAM="536870912" vmcuVersion="TEST_1.0"><d:PartitionHealth type="/fs/rwdata/" total="2G" available="1G"/><d:PartitionHealth type="/fs/sd/MAP/" total="5G" available="1M"/><d:PartitionHealth type="/fs/sd/MAP/" total="6G" available="2M"/></d:AdditionalAttributes></p:OTAModuleSnapShot>').encode()
 
@@ -42,6 +43,8 @@ class FordDocumentRecoveryTests(unittest.TestCase):
         altered=raw.replace(b'>\x0b<',b'>FAKE-14G371-AB\x0b<')
         self.assertIsNone(discovery.parse_interrogator(altered)['apim']['part_number'])
         self.assertNotIn('1FTFW1ET0GFA00000',json.dumps(result))
+        with self.assertRaises(ValueError):
+            discovery.parse_interrogator(b'<OTAModuleSnapShot><DID didValue="F113"><Response>Blank</Response></DID></OTAModuleSnapShot>')
 
     def test_invalid_markup_attributes_entities_and_controls_outside_leaf_still_rejected(self):
         for raw in (returned_log().replace(b'<p:OTAModule',b'<\x0bp:OTAModule'),
@@ -70,6 +73,17 @@ class FordDocumentRecoveryTests(unittest.TestCase):
 class FordImportRecoveryTests(unittest.TestCase):
     setUp=ford_tests.FordScanTests.setUp
     files=ford_tests.FordScanTests.files
+    def test_targeted_alternate_is_only_offered_after_missing_identification(self):
+        with self.assertRaises(ValueError):self.m.plan('disk99',self.profile,True,kind='ford-interrogator-identification')
+        p=self.root/'returned.xml';p.write_bytes(returned_log());self.m.interrogator_import(p,self.profile)
+        self.disks.disk['volumes'][0].update(filesystem='exfat',fat32=False)
+        plan=self.m.plan('disk99',self.profile,True,kind='ford-interrogator-identification')
+        self.assertEqual(plan['filesystem'],'ExFAT')
+        with patch('syncscan.ford_scan.acquire',return_value='isolated fixture'),patch('syncscan.ford_scan.verified',return_value=b'inert utility fixture'):
+            files,manifest=__import__('syncscan.ford_scan',fromlist=['payload']).payload(self.m.home,self.profile,'AC')
+        self.assertEqual(manifest['version'],'GB5T-14G386-AC')
+        self.assertIn('SyncMyRide/GB5T-14G386-AC_1587495565000.TAR.GZ',files)
+        self.assertNotIn('SyncMyMod',str(files))
     def test_actual_failure_shape_imports_without_touching_original(self):
         p=self.root/'returned.xml';raw=returned_log();p.write_bytes(raw)
         identity=self.m.home/'vehicles'/self.profile/'identity.json'

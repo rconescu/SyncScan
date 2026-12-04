@@ -15,7 +15,7 @@ import SwiftUI
     private var generation = UUID()
     public init() {}
 
-    public func launch(runtime: Runtime, profile: String? = nil, apimOnly: Bool = false, environment: String = "stock") throws {
+    public func launch(runtime: Runtime, profile: String? = nil, contextHome: URL? = nil, apimOnly: Bool = false, environment: String = "stock") throws {
         if process?.isRunning == true { return }
         _ = try runtime.verify()
         let lifetime = UUID(); generation = lifetime
@@ -28,6 +28,7 @@ import SwiftUI
         task.executableURL = runtime.python
         task.arguments = ["-I", "-B", runtime.worker.path, "--home", runtime.home.path, "--simulator"]
         if let profile { task.arguments! += ["--profile", profile] }
+        if let contextHome { task.arguments! += ["--context-home", contextHome.path] }
         if apimOnly { task.arguments! += ["--apim-only", "--environment", environment == "homebrew" ? "homebrew" : "stock"] }
         task.currentDirectoryURL = runtime.home
         task.environment = ["PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": FileManager.default.homeDirectoryForCurrentUser.path, "SYNCSCAN_OWNED_SESSION": "1"]

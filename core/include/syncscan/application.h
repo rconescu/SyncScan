@@ -70,6 +70,9 @@ int ss_app_receive(ss_app *, int network, unsigned source, const uint8_t *, size
 int ss_app_motion(ss_app *, const ss_motion *);
 int ss_app_check_operation(ss_app *, int activity);
 int ss_app_storage_available(ss_app *, uint64_t available);
+/* Replay observed capacities through the same policy; never enables live mode
+ * or qualifies the authored simulation reserves/writability for a real radio. */
+int ss_app_storage_model(ss_app *, uint64_t total, uint64_t available);
 int ss_app_warning(ss_app *, unsigned id, unsigned priority, int active);
 int ss_app_dismiss_warning(ss_app *, unsigned id);
 int ss_app_audio_hardware(ss_app *, int bands);

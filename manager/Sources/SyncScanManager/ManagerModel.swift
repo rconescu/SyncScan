@@ -25,6 +25,7 @@ import ManagerShared
     @Published var section = "Home"
     @Published var selectedDevice = ""
     @Published var selectedProfile = ""
+    @Published var identificationProfile = ""
     @Published var busy = false
     @Published var activity = "Starting SyncScan Manager"
     @Published var completed = 0.0
@@ -140,10 +141,10 @@ import ManagerShared
                 let fresh = (value["detected_imports"] as? [[String: Any]] ?? []).filter { $0["duplicate"] as? Bool != true }
                 let retry = (value["detected_imports"] as? [[String:Any]] ?? []).contains { $0["retryable"] as? Bool == true }
                 if let delay=nextImportRetryDelay(retry) {
-                    importRetryTask=Task { [weak self] in
+                    importRetryTask=Task { [weak retryOwner=self] in
                         try? await Task.sleep(nanoseconds:UInt64(delay * 1_000_000_000))
                         guard !Task.isCancelled else { return }
-                        self?.scan(resetRetryBudget:false)
+                        retryOwner?.scan(resetRetryBudget:false)
                     }
                 } else if retry { show("Some USB files are not ready. Keep the USB connected, then use Refresh to try again.",error:true) }
                 let packages = (value["provider_imports"] as? [[String: Any]] ?? []).filter { $0["duplicate"] as? Bool != true && $0["status"] as? String == "indexed-untrusted" }
@@ -164,18 +165,20 @@ import ManagerShared
 
     func prepareUSB(kind: String = "ford-interrogator") {
         guard let runtime, prepareDisabledReason == nil else { if let reason=prepareDisabledReason { show(reason,error:true) }; return }
+        let requestKind=kind == "ford-interrogator" && identificationProfile == selectedProfile ? "ford-interrogator-identification" : kind
         let device=selectedDevice, profile=selectedProfile
         show(""); busy = true; progressIsDeterminate = true; ready = nil; activity = "Checking device identity and protecting existing results"; completed = 0; total = 7
         Task {
             defer { finishManagedAction() }
             do {
                 let housekeeping = NSAlert()
-                housekeeping.messageText = kind == "ford-interrogator" ? "Prepare Ford scan USB?" : "Prepare homebrew entry test?"
-                housekeeping.informativeText = kind != "ford-interrogator" ? "This separate test checks whether the existing homebrew installer starts a USB script. It does not install or repair homebrew. Comprehensive scanning remains disabled; follow the normal-shutdown removal instructions." : "Manager will download and verify the original Ford scan utility, then prepare your selected USB. Earlier SyncScan files are preserved. The Ford utility creates small cache files on the radio; it does not update SYNC or change vehicle settings. USB erasure, if needed, requires a separate confirmation."
-                housekeeping.addButton(withTitle: kind == "ford-interrogator" ? "Prepare Scan USB" : "Prepare Entry Test")
+                let ford=requestKind.hasPrefix("ford-interrogator")
+                housekeeping.messageText = requestKind == "ford-interrogator-identification" ? "Prepare additional radio scan?" : ford ? "Prepare Ford scan USB?" : "Prepare homebrew entry test?"
+                housekeeping.informativeText = requestKind == "ford-interrogator-identification" ? "The first scan did not return some radio identifiers. This uses Ford’s documented alternate information utility on a spare USB. Keep your original scan USB unchanged. The utility creates small radio cache files; it does not update SYNC or repair homebrew. Any USB erasure needs separate confirmation." : !ford ? "This separate test checks whether the existing homebrew installer starts a USB script. It does not install or repair homebrew. Comprehensive scanning remains disabled; follow the normal-shutdown removal instructions." : "Manager will download and verify the original Ford scan utility, then prepare your selected USB. Earlier SyncScan files are preserved. The Ford utility creates small cache files on the radio; it does not update SYNC or change vehicle settings. USB erasure, if needed, requires a separate confirmation."
+                housekeeping.addButton(withTitle: ford ? "Prepare Scan USB" : "Prepare Entry Test")
                 housekeeping.addButton(withTitle: "Cancel")
                 guard housekeeping.runModal() == .alertFirstButtonReturn else { show("Preparation cancelled. No housekeeping or formatting was authorized."); return }
-                let plan = dictionary(try await runtime.run(["action": "plan", "device": device, "profile": profile, "housekeeping_authorized": true, "kind": kind]))
+                let plan = dictionary(try await runtime.run(["action": "plan", "device": device, "profile": profile, "housekeeping_authorized": true, "kind": requestKind]))
                 let erase = plan["needs_format"] as? Bool == true
                 if erase {
                     formatPreviewOnly=false;formatPlan=plan;return
@@ -387,7 +390,13 @@ import ManagerShared
     func openStandaloneSimulator() {
         let url = URL(fileURLWithPath: "/Applications/SYNC 3 Simulator.app")
         guard FileManager.default.fileExists(atPath: url.path) else { show("The standalone simulator is unavailable. Its installed package needs repair.", error: true); return }
-        NSWorkspace.shared.openApplication(at: url, configuration: .init())
+        guard let runtime else { return }
+        Task {
+            do {
+                if !selectedProfile.isEmpty { _ = try await runtime.run(["action":"simulation-select","profile":selectedProfile]) }
+                _ = try await NSWorkspace.shared.openApplication(at:url,configuration:.init())
+            } catch { show(error.localizedDescription,error:true) }
+        }
     }
     func openOfficialProvider() {
         let application = URL(fileURLWithPath: "/Applications/Syn3 Updater.app")

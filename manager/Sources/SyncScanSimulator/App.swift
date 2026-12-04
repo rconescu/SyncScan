@@ -14,9 +14,40 @@ import ManagerShared
     @Published var laboratoryBusy = false
     @Published var laboratoryFailure = ""
     @Published var twinFailure = ""
+    @Published var vehicleProfiles: [[String:Any]] = []
+    @Published var selectedVehicle = ""
+    private var loadingProfiles = false
+    private var initialized = false
     let virtualLab = VirtualLabModel()
     var runtime: Runtime?
     var managementRuntime: Runtime?
+    func initialize() {
+        guard !loadingProfiles else { return };loadingProfiles=true
+        Task {
+            defer { loadingProfiles=false }
+            do {
+                let value=dictionary(try await sharedRuntime().run(["action":"simulation-profiles"]))
+                vehicleProfiles=value["profiles"] as? [[String:Any]] ?? []
+                let choice=value["selected"] as? String ?? ""
+                let changed=selectedVehicle != choice
+                selectedVehicle=choice
+                if !initialized { apimOnly = !choice.isEmpty;initialized=true;start() }
+                else if changed && mode == .application { session.stop();apimOnly = !choice.isEmpty;start() }
+            } catch { status="Saved vehicle profiles could not be loaded. \(error.localizedDescription)" }
+        }
+    }
+    func changeVehicle(_ selection:String) {
+        guard initialized else { return }
+        selectedVehicle=selection
+        session.stop()
+        Task {
+            do {
+                _ = try await sharedRuntime().run(["action":"simulation-select","profile":selectedVehicle])
+                if !selectedVehicle.isEmpty { apimOnly=true }
+                start()
+            } catch { status=error.localizedDescription }
+        }
+    }
     func start() {
         guard mode == .application else { return }
         do {
@@ -25,7 +56,10 @@ import ManagerShared
                 runtime = try Runtime(home: home)
                 session.changed = { [weak self] in self?.url = self?.session.url; self?.status = self?.session.status ?? "Stopped" }
             }
-            try session.launch(runtime: runtime!, apimOnly: apimOnly, environment: environment)
+            if !selectedVehicle.isEmpty && vehicleProfiles.first(where: { $0["id"] as? String == selectedVehicle })?["has_context"] as? Bool != true {
+                status="Scan this vehicle in Manager first, or select Reference fixtures explicitly. No vehicle data will be invented.";return
+            }
+            try session.launch(runtime: runtime!, profile:selectedVehicle.isEmpty ? nil : selectedVehicle, contextHome:selectedVehicle.isEmpty ? nil : try sharedRuntime().home, apimOnly: apimOnly, environment: environment)
         } catch { status = error.localizedDescription }
     }
     func changeMode() {
@@ -75,7 +109,8 @@ final class SimulatorDelegate: NSObject, NSApplicationDelegate {
         WindowGroup("SYNC 3 Simulator") {
             SimulatorRootView(model: model)
                 .frame(minWidth: 900, minHeight: 680)
-                .task { delegate.model = model; model.start() }
+                .task { delegate.model = model; model.initialize() }
+                .onReceive(NotificationCenter.default.publisher(for:NSApplication.didBecomeActiveNotification)) { _ in model.initialize() }
         }.defaultSize(width: 1080, height: 850)
     }
 }
@@ -112,6 +147,14 @@ private struct SimulatorRootView: View {
         }
     }
     private var applicationControls: some View {
+        VStack(alignment:.leading) {
+        HStack {
+            Picker("Saved vehicle",selection:Binding(get:{model.selectedVehicle},set:{model.changeVehicle($0)})) {
+                Text("Reference fixtures").tag("")
+                ForEach(model.vehicleProfiles.indices,id:\.self) { i in Text(model.vehicleProfiles[i]["model"] as? String ?? "Vehicle").tag(model.vehicleProfiles[i]["id"] as? String ?? "") }
+            }.frame(maxWidth:350)
+            Text(model.selectedVehicle.isEmpty ? "Synthetic reference data" : "Saved radio observations; operations remain simulated").font(.caption).foregroundStyle(.secondary)
+        }
         HStack {
             Text("Reference: SYNC 3.4.23188 · application simulation, not factory execution").font(.caption).foregroundStyle(.secondary)
             Picker("Scope", selection: $model.apimOnly) { Text("Full vehicle").tag(false); Text("APIM only").tag(true) }
@@ -123,6 +166,7 @@ private struct SimulatorRootView: View {
             Label(model.status, systemImage: "display").font(.caption)
             Spacer()
             Button("Restart") { model.session.stop(); model.start() }
+        }
         }.padding(12)
     }
     private var twinView: some View {

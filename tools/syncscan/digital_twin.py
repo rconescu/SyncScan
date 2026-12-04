@@ -23,6 +23,13 @@ def normalize(inputs):
     if not isinstance(inputs,dict):raise ValueError('Replication inputs must be data')
     system=inputs.get('system') or {};apim=inputs.get('apim') or {}
     result={'schema_version':1,'apim':{k:short(apim.get(k)) for k in ('part_number','sync_version','sync_package','cip_version','vip_version')},'system':{k:short(system.get(k)) for k in ('os','release','version','architecture')},'packages':[],'partitions':[],'configuration':{'status':'unavailable; no qualified sanitized current configuration supplied'}}
+    for key in ('core_assembly','delivery_assembly','calibration','strategy','sound_configuration','illumination_configuration'):
+        if key in apim:result['apim'][key]=short(apim[key])
+    if 'reported_ram_bytes' in system:
+        ram=system['reported_ram_bytes']
+        if type(ram) is not int or not 0<ram<=2**40:raise ValueError('Invalid reported RAM')
+        result['system']['reported_ram_bytes']=ram
+    if 'reported_vmcu_version' in system:result['system']['reported_vmcu_version']=short(system['reported_vmcu_version'],80)
     abi=system.get('executable_abi')
     if isinstance(abi,dict):result['system']['executable_abi']={k:v for k,v in abi.items() if k in ('class','bits','endianness','machine','machine_name','status','flags','header_bytes','arm_eabi_version') and isinstance(v,(str,int,type(None)))}
     elif isinstance(abi,str):result['system']['executable_abi']=short(abi)
@@ -53,6 +60,10 @@ def normalize(inputs):
         result['partitions'].append({'mount':mount,'source':short(reading.get('source')),'filesystem':short(reading.get('filesystem')),'approximate':p.get('approximate') is True or p.get('precision','').startswith('approximate'),**measured})
     result['packages'].sort(key=lambda p:(p['part_number'],p['exact_version'] or ''))
     result['partitions'].sort(key=lambda p:p['mount'])
+    if 'partition_observations' in inputs:
+        observations=inputs['partition_observations']
+        if not isinstance(observations,list) or len(observations)>128:raise ValueError('Partition observation limit exceeded')
+        result['partition_observations']=[normalize({'partitions':[p]})['partitions'][0] for p in observations]
     result['homebrew']={k:short(v) for k,v in (inputs.get('homebrew') or {}).items() if k in ('installer_version','tools_version','loader_version','FMODS_TOOLS','FMODS_INSTALLER','CUSTOM_APPS_LOADER') and isinstance(v,(str,type(None)))}
     result['hardware_validated']=False
     return result

@@ -13,8 +13,9 @@ the original bytes, and imports unaffected software/storage observations without
 guessing hardware identifiers. UTF-8/UTF-16 BOM, namespaces, bounded nested result
 discovery, per-file preservation, wrong-vehicle review and restart recovery are
 covered. DTD/entity expansion, links and invalid markup remain rejected.
-Focused validation passed29 Ford tests and21 Swift tests; installed production
-import and full regression qualification follow. Current data reports15 software
+The actual result imported automatically through installed0.7.3(19). Final
+build20 adds saved-profile replay, shared native storage models and the verified
+alternate Ford scan plan. Final regression/native acceptance is in progress. Current data reports15 software
 identifiers but no usable hardware part number, strategy or calibration.
 
 # Production correction — 0.7.2 (18)

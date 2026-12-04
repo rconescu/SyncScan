@@ -91,7 +91,7 @@ struct ContentView: View {
         let hasScan = model.imports.contains { $0["profile"] as? String == model.selectedProfile && $0["kind"] as? String == "ford-interrogator" && $0["state"] as? String == "imported" }
         let showVehicleInformation = model.ready == nil && hasScan
         return VStack(alignment: .leading, spacing: 22) {
-            heading("Your vehicle, ready for the next step.", "Scan your radio to check its software and available storage.")
+            heading(hasScan ? "Your vehicle information." : "Your vehicle, ready for the next step.", hasScan ? "Your latest scan is saved on this Mac." : "Scan your radio to check its software and available storage.")
             card(model.profileName, symbol: "car") {
                 vehicleSummary
                 Button("Select Vehicle") { model.section = "My Vehicles" }
@@ -117,7 +117,13 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 22) {
             Picker("USB workflow", selection: $usbPage) { Text("Scan vehicle").tag("Discovery"); Text("Import results").tag("Returned Results") }.pickerStyle(.segmented)
             if usbPage == "Returned Results" { reports; Button("Import Ford Scan File…") { model.importInterrogatorLog() }.disabled(model.selectedProfile.isEmpty || model.busy) }
-            else { usb }
+            else {
+                if model.identificationProfile == model.selectedProfile && !model.selectedProfile.isEmpty {
+                    Text("Additional radio scan selected. Use a spare USB and keep the first scan unchanged.")
+                    Button("Use Standard Vehicle Scan") { model.identificationProfile="" }
+                }
+                usb
+            }
         }
     }
     private var vehicleManager: some View {
@@ -326,7 +332,8 @@ struct ContentView: View {
     private func importCard(_ report: [String: Any]) -> some View {
         card(report["vehicle"] as? String ?? "Discovery report", symbol: "doc.text.magnifyingglass") {
             HStack { Text((report["state"] as? String ?? "Unknown").capitalized).font(.caption.weight(.semibold)); Spacer(); Text(report["created"] as? String ?? "").font(.caption2).foregroundStyle(.secondary) }
-            Text(report["summary"] as? String ?? "")
+            if let quality=report["collection_quality"] as? [String:Any],quality["status"] as? String == "partial" { Text("Available radio information saved. Some details were not reported.") }
+            else { Text(report["summary"] as? String ?? "") }
             if let part=report["radio_part_number"] as? String { Text("Reported radio part number: \(part)").font(.callout) }
             if let count=report["reported_packages"] as? Int { Text("\(count) software packages reported").font(.callout).foregroundStyle(.secondary) }
             let storage=report["reported_storage"] as? [[String:Any]] ?? []
@@ -336,6 +343,9 @@ struct ContentView: View {
                 Text("\(names[partition["mount"] as? String ?? ""] ?? "Radio storage"): \(bytes(partition["available_bytes"])) available of \(bytes(partition["total_bytes"]))").font(.callout)
             }
             if !storage.isEmpty { Text("Rounded figures reported by the radio.").font(.caption).foregroundStyle(.secondary) }
+            if let quality=report["collection_quality"] as? [String:Any],(quality["unavailable_fields"] as? [String] ?? []).contains("F113") {
+                Button("Collect Missing Radio Information") { model.selectedProfile=report["profile"] as? String ?? "";model.identificationProfile=model.selectedProfile;model.section="USB Manager";usbPage="Discovery" }
+            }
             Button("View Diagnostic Report") { model.openReport(report) }
         }
     }

@@ -1,3 +1,38 @@
+# Physical data recovery audit — 0.7.3
+
+The real returned USB was archived privately before repairs and remained
+unmodified. Native Manager reproduced the error. The Ford file contained six
+XML-forbidden vertical tabs in unavailable identification responses and literal
+`Blank` current-settings responses. Neither is usable configuration. Entire bad
+response bodies are quarantined; their remaining text is never converted into a
+hardware value. The original bytes and all intact information remain archived.
+DTD/entity declarations, invalid surrounding markup and unsafe links remain denied.
+
+Recovery now includes bounded nested/case-varied discovery, BOM-aware parsing,
+per-file archival, duplicate handling, wrong-vehicle reassociation, persisted review,
+mount-delay retries and interrupted-import recovery without requiring the USB.
+The actual file imported automatically through installed build19; generated
+assessments, inventories and Twin inputs remain private. Raw identifiers/settings
+are excluded from Simulator context and public fixtures. Missing information stays
+unavailable; a saved settings snapshot is never relabeled factory data.
+
+Native acceptance also found an older build running from an executable installation
+backup. Backups are now verified ZIP recovery archives, obsolete registrations are
+removed, and the installer refuses to move a running application. A transient
+empty USB inventory was separately observed while the device remained present.
+The bundled disk helper now enumerates whole external devices by positive USB
+ancestry in IOKit; selected-device identity/protection checks remain mandatory.
+The native helper positively identified the actual USB without opening raw storage.
+
+Saved radio profiles drive the shared production storage engine in simulation.
+Authored reserve/writability assumptions remain labeled and cannot qualify physical
+installation. A missing scan is an explicit prerequisite rather than fabricated
+vehicle information. No physical write, cleanup, homebrew repair, module request or
+new vehicle procedure was performed. Final build20 receipts follow in
+manager-verification.json; the historical audit below is retained.
+
+---
+
 # Production correction audit — 0.7.2
 
 ## Failed physical scan

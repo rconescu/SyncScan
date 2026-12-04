@@ -89,14 +89,17 @@ class Manager:
                     if continuation.get('source_import')==entry.get('source_id'):
                         entry['discovery_continuation']=continuation
             from .vehicle_onboarding import historical_reference
-            value['historical_references']=[{'profile':p['id'],'reference':history,'comparison':'current discovery pending; no equivalence inferred'} for p in self.store.rows('profiles') if (history:=historical_reference(self.home,p['id']))]
+            value['historical_references']=[{'profile':p['id'],'reference':history,'comparison':'Historical reference only; saved current radio scan available' if any(r['profile']==p['id'] for r in self.store.setting('ford-scans',[])) else 'current discovery pending; no equivalence inferred'} for p in self.store.rows('profiles') if (history:=historical_reference(self.home,p['id']))]
             return value
         finally:twins.cache.close()
 
     def digital_twin_build(self,profile,environment='stock',acquire=False):
         vehicle=self.profile(profile);inputs={};source=None
         imported=next((row for row in self.store.rows('imports') if row['profile']==profile),None)
-        if imported:
+        ford=next((row for row in self.store.setting('ford-scans',[]) if row['profile']==profile),None)
+        if ford and (not imported or ford['created']>=imported['created']):
+            inputs=self.ford_inputs(ford);source=ford['id']
+        elif imported:
             summary=json.loads(imported['report']);path=self.home/summary['report_path']
             report=read_json(path);discovery.validate_run(path.parent/report['source_archive'])
             inputs=report.get('replication_inputs',{});source=summary['id']
@@ -108,6 +111,61 @@ class Manager:
             self.store.event('APIM Digital Twin evidence updated',environment+'; logical environment only; no downloaded program executed')
             return result
         finally:twins.cache.close()
+
+    def ford_inputs(self,summary):
+        from .ford_results import read_result
+        raw=read_result(self.home/summary['source_archive'])
+        if hashlib.sha256(raw).hexdigest()!=summary['id']:raise ValueError('Saved vehicle scan failed verification')
+        inputs=discovery.parse_interrogator(raw)
+        report=read_json(self.home/summary['report_path'])
+        if report.get('source_sha256')!=summary['id']:raise ValueError('Saved vehicle report needs recovery')
+        inputs['configuration']=report.get('configuration',inputs['configuration'])
+        return inputs
+
+    def write_ford_assessment(self,summary):
+        from .ford_assessment import assess
+        from .ford_results import read_result
+        inputs=self.ford_inputs(summary);archive=(self.home/summary['report_path']).parent
+        root,_=discovery.interrogator_document(read_result(self.home/summary['source_archive']))
+        identifiers={}
+        for node in root.iter():
+            number=node.get('didValue','').upper()
+            if number not in ('F141','F18C','F1D0','F1D1'):continue
+            responses=[c for c in node if c.tag.rsplit('}',1)[-1]=='Response']
+            if len(responses)!=1:continue
+            value=(responses[0].text or '').strip()
+            if (number in ('F141','F18C') and re.fullmatch('[A-Za-z0-9-]{4,32}',value)) or (number in ('F1D0','F1D1') and re.fullmatch(r'(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}',value)):
+                identifiers[number]=value
+        atomic_json(archive/'private-identifiers.json',{'source_sha256':summary['id'],'reported_fields':identifiers,
+                    'field_meanings':{'F141':'Private subnode serial; not necessarily main ECU serial','F18C':'ECU serial','F1D0':'ECU MAC1','F1D1':'ECU MAC2'},
+                    'export_to_repository':False})
+        availability=read_json(archive/'software-availability.json')['packages']
+        analysis=assess(inputs,availability)
+        atomic_json(archive/'assessment.json',analysis)
+        atomic_json(self.home/'vehicles'/summary['profile']/'current-radio.json',{
+            'source_import':summary['id'],'source':'saved Ford scan; original verified',
+            'facts':inputs,'assessment':analysis,'physical_deployment_allowed':False})
+        return analysis
+
+    def refresh_ford_assessments(self):
+        from .ford_assessment import REVISION
+        seen=set()
+        for summary in self.store.setting('ford-scans',[]):
+            if summary['profile'] in seen:continue
+            seen.add(summary['profile']);archive=(self.home/summary['report_path']).parent
+            try:
+                path=archive/'assessment.json'
+                if not path.exists() or read_json(path).get('schema_version')!=REVISION:
+                    analysis=self.write_ford_assessment(summary)
+                    self.digital_twin_build(summary['profile'])
+                    handoff=self.home/'ford-scan-handoff.json'
+                    if handoff.exists():
+                        checkpoint=read_json(handoff)
+                        if checkpoint.get('source_sha256')==summary['id']:
+                            checkpoint['assessment']=analysis;atomic_json(handoff,checkpoint)
+                            if self.repository and (self.repository/'.git').exists():atomic_json(self.repository/'var/manager/ford-scan-handoff.json',checkpoint)
+            except (OSError,ValueError,KeyError,TypeError):
+                self.recovery_issue='Saved radio information needs review. Your original scan is preserved.'
 
     def interrogator_import(self,path,profile,environment='stock'):
         self.profile(profile)
@@ -192,13 +250,14 @@ class Manager:
             summary['reported_storage']=inputs['partitions']
             summary['collection_quality']=inputs['collection_quality']
             if inputs['collection_quality']['status']=='partial':
-                summary['summary']='Radio software and storage information saved. Some radio identification fields were unavailable; no replacement values were guessed.'
+                summary['summary']='Available radio information saved. Some details were not reported.'
             duplicate=any(r['id']==digest for r in records)
             records=[r for r in records if r['id']!=digest];records.append(summary);records.sort(key=lambda r:r['created'],reverse=True)
             self.store.set_setting('ford-scans',records[:256])
+            assessment=self.write_ford_assessment(summary)
             checkpoint={'schema_version':1,'source':'ford-interrogator','profile':profile,'source_sha256':digest,'replication_inputs':inputs,
                         'next_action':'Review actual hardware, package inventory and storage; custom homebrew execution is still unverified.',
-                        'physical_execution_authorized':False}
+                        'assessment':assessment,'physical_execution_authorized':False}
             atomic_json(self.home/'ford-scan-handoff.json',checkpoint)
             if self.repository and (self.repository/'.git').exists():atomic_json(self.repository/'var/manager/ford-scan-handoff.json',checkpoint)
             self.store.event('Vehicle scan imported','Private original archived and verified; current radio information updated')
@@ -259,7 +318,7 @@ class Manager:
                              'original_usb_unchanged':True,'next_action':'Keep this USB connected for review. Do not erase it or repeat the vehicle scan yet.',
                              'vehicle_mutation_authorized':False})
             with self.store.db:self.store.db.execute('INSERT INTO reviews VALUES(?,?,?,?)',(identity,now(),reason,str(path.relative_to(self.home))))
-        return {'id':identity,'state':'needs-review','reason':reason,'original_protected':True,'duplicate':bool(previous)}
+        return {'id':identity,'state':'needs-review','reason':reason,'source_archived':bool(digest),'original_protected':True,'duplicate':bool(previous)}
 
     def resolve_ford_review(self,digest,mount=None):
         ids=[digest]
@@ -550,19 +609,23 @@ class Manager:
         return disks
 
     def plan(self, device, profile, housekeeping_authorized=False, kind="discovery"):
-        if housekeeping_authorized is not True or kind not in ("discovery","rescue-audit","ford-interrogator"):
+        if housekeeping_authorized is not True or kind not in ("discovery","rescue-audit","ford-interrogator","ford-interrogator-identification"):
             raise DiskError("Explicit bounded housekeeping authorization is required")
         self.profile(profile)
         disk = self.disks.snapshot(device)
         identity = guard(disk)
         self.protect_results(disk)
-        if kind=='ford-interrogator':
+        if kind=='ford-interrogator-identification':
+            last=next((r for r in self.store.setting('ford-scans',[]) if r['profile']==profile),None)
+            if not last or 'F113' not in self.ford_inputs(last).get('collection_quality',{}).get('unavailable_fields',[]):
+                raise ValueError('This vehicle does not have a saved scan with missing radio identification.')
+        if kind.startswith('ford-interrogator'):
             # Verify the utility before offering destructive authorization.
             # A network/package failure must never leave an already-erased USB.
             from .ford_scan import acquire
-            acquire(self.home)
+            acquire(self.home,'AC' if kind.endswith('-identification') else 'AD')
             guard(self.disks.snapshot(device),identity)
-        filesystem='ExFAT' if kind=='ford-interrogator' else 'FAT32'
+        filesystem='ExFAT' if kind.startswith('ford-interrogator') else 'FAT32'
         fat = compatible_volumes(disk,filesystem)
         existing = len(fat) == 1 and (Path(fat[0]["mount"]) / "SyncMyMod").exists()
         needs_format = not fat or (existing and self.known_package(fat[0]["mount"]) is None)
@@ -613,9 +676,9 @@ class Manager:
                 raise DiskError("Explicit formatting authorization is required")
             db.execute("DELETE FROM plans WHERE id=?", (plan_id,))
         self.profile(plan["profile"])
-        if plan.get('kind')=='ford-interrogator':
+        if plan.get('kind','').startswith('ford-interrogator'):
             from .ford_scan import payload as ford_payload
-            files, package = ford_payload(self.home, plan['profile'])
+            files, package = ford_payload(self.home, plan['profile'],'AC' if plan['kind'].endswith('-identification') else 'AD')
         elif plan.get('kind')=='rescue-audit':
             from .recovery import rescue_payload
             files, package=rescue_payload(plan['profile'])
@@ -632,7 +695,7 @@ class Manager:
             self.store.event("Discovery USB ready", f"{self.profile(plan['profile'])['model']} · {result['volume']} · safely ejected")
             return {**result, "collection_id": collection, "profile": self.profile(plan["profile"]),
                     "package_kind": plan.get("kind","discovery"),
-                    "instructions": __import__('syncscan.ford_scan', fromlist=['INSTRUCTIONS']).INSTRUCTIONS if plan.get('kind')=='ford-interrogator' else "Rescue audit media only: no physical restoration executor is qualified. It exports a refusal receipt if supported FMods can run. It cannot recover an unbootable APIM." if plan.get("kind")=="rescue-audit" else PREREQUISITE_INSTRUCTIONS}
+                    "instructions": (("Additional radio identification scan. The alternate Ford utility may retrieve fields missing from the first scan; it does not update firmware or repair homebrew. " if plan.get('kind')=='ford-interrogator-identification' else "")+__import__('syncscan.ford_scan', fromlist=['INSTRUCTIONS']).INSTRUCTIONS) if plan.get('kind','').startswith('ford-interrogator') else "Rescue audit media only: no physical restoration executor is qualified. It exports a refusal receipt if supported FMods can run. It cannot recover an unbootable APIM." if plan.get("kind")=="rescue-audit" else PREREQUISITE_INSTRUCTIONS}
         except BaseException as error:
             with self.store.db:
                 self.store.db.execute("UPDATE preparations SET state='interrupted' WHERE id=?", (collection,))
@@ -733,6 +796,15 @@ class Manager:
     def simulation_context(self, profile=None):
         if profile:
             self.profile(profile)
+        ford=next((r for r in self.store.setting('ford-scans',[]) if r['profile']==profile),None)
+        if ford:
+            inputs=self.ford_inputs(ford)
+            return {'kind':'saved-Ford-radio-observations','vehicle':self.profile(profile)['model'],
+                    'collection':ford['id'],'system':inputs['system'],'apim':inputs['apim'],
+                    'packages':inputs['packages'],'partitions':inputs['partitions'],
+                    'partition_observations':inputs.get('partition_observations',[]),
+                    'collection_quality':inputs.get('collection_quality',{}),
+                    'live_execution':False,'scope':'Radio capacities and package identifiers come from the saved scan. Operating signals, reserve policies and test operations remain simulated; no vehicle is connected.'}
         row = next((r for r in self.store.rows("imports") if r["profile"] == profile), None) if profile else None
         if not row:
             return None
@@ -841,6 +913,7 @@ class Manager:
 
     def auto_import(self):
         self.recover_twin_plans()
+        self.refresh_ford_assessments()
         result = self.recover_ford_imports()
         for disk in self.disks.list():
             for volume in disk.get("volumes", []):
@@ -974,7 +1047,10 @@ class Manager:
         if (ledger/'transactions.json').exists():
             from .assurance import Ledger
             history=Ledger(ledger).records
-        return {'release':'0.7.1','storage':{'partitions':partitions,'status':'measured imported metadata only; filesystem policies unqualified'},'policy':catalog['policy'],'budgets':catalog['budgets'],'optimization':catalog['optimization'],'history':history,'recovery':{'status':'Host isolated version-pointer recovery tested; physical executor unavailable','media':'SyncScan Rescue audit media only; no APIM restoration','authentication':'Host-authenticated manifests do not establish target authorization','independent_path':'QNX and FMods USB execution must remain available'},'audio':{'status':'No qualified hardware control interface','sources':'AM/FM, Bluetooth, USB, CarPlay and Android Auto separately unqualified','factory_controls':'Tone/occupancy profiles do not establish programmable equalization'}}
+        for scan in self.store.setting('ford-scans',[]):
+            for partition in self.ford_inputs(scan)['partitions']:
+                partitions.append({'profile':scan['profile'],**partition,'physical_policy_qualified':False})
+        return {'release':'0.7.3','storage':{'partitions':partitions,'status':'measured imported metadata only; filesystem policies unqualified'},'policy':catalog['policy'],'budgets':catalog['budgets'],'optimization':catalog['optimization'],'history':history,'recovery':{'status':'Host isolated version-pointer recovery tested; physical executor unavailable','media':'SyncScan Rescue audit media only; no APIM restoration','authentication':'Host-authenticated manifests do not establish target authorization','independent_path':'QNX and FMods USB execution must remain available'},'audio':{'status':'No qualified hardware control interface','sources':'AM/FM, Bluetooth, USB, CarPlay and Android Auto separately unqualified','factory_controls':'Tone/occupancy profiles do not establish programmable equalization'}}
 
     def rescue_plan(self,profile):
         self.profile(profile)

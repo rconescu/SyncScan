@@ -14,7 +14,7 @@ unverified. See [USB-GUIDE.md](docs/USB-GUIDE.md) for current instructions.
 ## Open SyncScan Manager
 
 Launch **`/Applications/SyncScan Manager.app`** through Spotlight, Finder or the
-Dock. Current corrective release: **0.7.2**. The native SwiftUI application bundles
+Dock. Current corrective release: **0.7.3**. The native SwiftUI application bundles
 its Python runtime and shared native engine. No prerequisite installation,
 Terminal commands or archive extraction are required for ordinary use.
 

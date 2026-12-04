@@ -6,8 +6,9 @@ from .assurance import Policies, SandboxFiles
 from .recovery import FixtureDeployment
 
 class AssuranceSimulation:
-    def __init__(self,application,storage=None):
+    def __init__(self,application,storage=None,target_context=None):
         self.application=application
+        self.observed_partitions=(target_context or {}).get('partitions',[])
         self.temporary=tempfile.TemporaryDirectory(prefix='syncscan-storage-fixture-') if storage is None else None
         self.root=Path(self.temporary.name if self.temporary else str(storage)+'.rig').resolve()
         self.root.mkdir(parents=True,exist_ok=True)
@@ -17,8 +18,17 @@ class AssuranceSimulation:
     def close(self):
         if self.temporary:self.temporary.cleanup()
     def reset_partitions(self):
+        self.partition_sources={}
         self.partitions={name:{'total':total,'available':free,'minimum_free':reserve,'recovery_reserve':reserve,'writable':1,'policy_qualified':1} for name,total,free,reserve in (
             ('rwdata',128*1048576,64*1048576,8*1048576),('images',512*1048576,64*1048576,16*1048576),('tmpfs',8*1048576,4*1048576,1048576),('usb',256*1048576,128*1048576,2*1048576))}
+        for key,mount in (('rwdata','/fs/rwdata'),('images','/fs/images')):
+            observations=[p for p in self.observed_partitions if p.get('mount')==mount]
+            if len(observations)!=1:continue
+            p=observations[0];total=p.get('total_bytes');free=p.get('available_bytes')
+            if type(total) is not int or type(free) is not int or not 0<=free<=total<2**63 or total==0:raise ValueError('Invalid saved partition measurement')
+            self.partitions[key].update(total=total,available=free)
+            self.partition_sources[key]={'observed_mount':mount,'capacity_source':'saved rounded Ford observation','physical_policy_qualified':False}
+        self.application.storage_model(self.partitions['rwdata']['total'],self.partitions['rwdata']['available'])
         self.budget={'compressed':1024,'installed':4096,'extraction':65536,'existing':0,'rollback':4096,'journal':1048576,'overhead':4096,'runtime':98304,'external_staging':1}
     def scenario(self,name):
         choices=('normal','low-rwdata','full-images','usb-removed','active-log','obsolete-log','interrupted-cleanup','extraction-full','storage-exhaustion','interrupted-replacement','readback','reboot','startup','factory-interface','dependency','new-dtc')
@@ -63,4 +73,5 @@ class AssuranceSimulation:
     def report(self):
         self.deployment.target=self.application.target
         self.last_install=self.deployment.recovery_candidate()
-        return {'kind':'authored-storage-and-recovery-fixture','physical_execution':False,'scenario':self.fault,'partitions':[{'mount':'/fixture/'+k,**v,'budget':Policies().storage(v,self.budget)} for k,v in self.partitions.items()],'components':[{'name':'Navigation','bytes':240*1048576,'essential':True,'removable':False},{'name':'Gracenote','bytes':32*1048576,'essential':False,'removable':False},{'name':'Voice','bytes':64*1048576,'essential':True,'removable':False},{'name':'Synthetic inactive log','bytes':4096,'essential':False,'removable':True}], 'last_cleanup':self.last_cleanup,'recovery_transactions':[r for r in self.deployment.ledger.records if r['operation'] in ('application-installation','application-recovery','storage-cleanup')],'installation':self.last_install}
+        components=[] if self.observed_partitions else [{'name':'Navigation','bytes':240*1048576,'essential':True,'removable':False},{'name':'Gracenote','bytes':32*1048576,'essential':False,'removable':False},{'name':'Voice','bytes':64*1048576,'essential':True,'removable':False}]
+        return {'kind':'isolated-storage-and-recovery-model','capacity_origin':'saved Ford scan' if self.observed_partitions else 'authored fixture','reserve_policy':'authored simulation only; physical reserves and writable mounts remain unqualified','physical_execution':False,'scenario':self.fault,'partitions':[{'mount':'/fixture/'+k,**v,**self.partition_sources.get(k,{}),'budget':Policies().storage(v,self.budget)} for k,v in self.partitions.items()],'observed_radio_partitions':self.observed_partitions,'components':components, 'last_cleanup':self.last_cleanup,'recovery_transactions':[r for r in self.deployment.ledger.records if r['operation'] in ('application-installation','application-recovery','storage-cleanup')],'installation':self.last_install}
