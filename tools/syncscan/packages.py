@@ -90,7 +90,7 @@ class Providers:
     def authorize(self,p):
         if not isinstance(p,dict) or p.get('id') not in self.packages or p!=self.packages[p['id']]:raise ValueError('Unreviewed exact package descriptor')
         provider=self.providers[p['provider']]
-        permitted=(p.get('kind') in ('source','fixture') and p.get('license') in ('MIT','BSD-2-Clause','BSD-3-Clause','CC0-1.0')) or (p['provider']=='alpine-reference' and p.get('kind')=='reference-guest' and p.get('license')=='Alpine-per-package-licenses') or (p['provider']=='zig-toolchain' and p.get('kind')=='cross-compiler' and p.get('license')=='Zig-MIT-and-components')
+        permitted=(p.get('kind') in ('source','fixture') and p.get('license') in ('MIT','BSD-2-Clause','BSD-3-Clause','CC0-1.0','Zlib')) or (p['provider']=='alpine-reference' and p.get('kind')=='reference-guest' and p.get('license')=='Alpine-per-package-licenses') or (p['provider']=='zig-toolchain' and p.get('kind')=='cross-compiler' and p.get('license')=='Zig-MIT-and-components')
         if provider.get('download_enabled') is not True or not permitted or p.get('entitlement')!='open-source':
             raise ValueError('Provider/license/entitlement authorization unavailable')
         u=urllib.parse.urlsplit(p['url'])

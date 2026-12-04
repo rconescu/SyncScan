@@ -1,0 +1,4 @@
+font8x8_basic.h: Daniel Hepper, Marcel Sondaar and public-domain VGA font sources. Public Domain, as declared in the upstream header.
+Source: https://github.com/dhepper/font8x8/blob/master/font8x8_basic.h
+Downloaded source SHA256: 49d8df366296b203ca3211bc0672cf2a762135bf12710735b6292756b19dffd5
+Modification: const unsigned font bytes for read-only embedded storage.

@@ -4,6 +4,7 @@ External definitions never register executors, prove applicability or promote
 hardware qualification. Native policies remain the final dispatch boundary.
 """
 import copy
+import ast
 import csv
 import ctypes as C
 import hashlib
@@ -356,6 +357,11 @@ class KnowledgeBase:
         notes=json_data(bounded_file(self.root/'research_notes.json'))
         if notes.get('schema_version')!=1 or notes.get('kind')!='syncscan-ford-knowledge' or not isinstance(notes.get('definitions'),list) or len(notes['definitions'])>MAX_ROWS:raise ValueError('Unsupported research note schema')
         rows+=notes['definitions']
+        apim=self.root/'apim_configuration.json'
+        if apim.exists():
+            selected=json_data(bounded_file(apim))
+            if selected.get('schema_version')!=1 or selected.get('kind')!='syncscan-ford-knowledge' or not isinstance(selected.get('definitions'),list):raise ValueError('Unsupported APIM definition schema')
+            rows+=selected['definitions']
         if len(rows)>MAX_ROWS:raise ValueError('Combined catalog exceeds its bound')
         if include_fixtures:
             rows+=json_data(bounded_file(self.root/'fixtures.json'))['definitions']
@@ -513,6 +519,46 @@ class KnowledgeBase:
             result.append({'order':index,'module':field['module'],'address':field['address'],'mask':field['mask'],'before':original,'after':after,'preserved_unmasked_bits':True})
         return {'definition':d['id'],'changes':result,'simulated':True,'physical_execution':False,'executable':False,'reason':'Offline shared-native masked planning only; transaction authorization/dispatch remains separate'}
 
+
+def normalize_apim_decoder(raw,source,*,selected_fields):
+    """Inert, explicit GPL data selection. Python source is never imported/run.
+
+    Only first-segment APIM fields with unambiguous byte/bit locations are
+    accepted. No security, safety, camera, chime or remote-start field is selected.
+    The immutable native operation registry still denies physical execution.
+    """
+    allowed={'Extended Play','Extended Play Time','Auxiliary Input','Type of Volume Knob','Fader in Sound Menu','Bass/Mid/Treble Settings','Tuner Type','DAB','HD Radio','My Temp'}
+    if not isinstance(raw,bytes) or len(raw)>1048576 or source.get('license')!='GPL-3.0-only' or not isinstance(selected_fields,list) or not selected_fields or len(set(selected_fields))!=len(selected_fields) or set(selected_fields)-allowed:raise ValueError('Reviewed APIM field and GPL license selection required')
+    tree=ast.parse(raw.decode('utf-8'))
+    if sum(1 for _ in ast.walk(tree))>100000:raise ValueError('APIM syntax node bound exceeded')
+    selected=set(selected_fields);found=set();rows=[]
+    for cls in tree.body:
+        if not isinstance(cls,ast.ClassDef) or cls.name!='Fields':continue
+        for assignment in cls.body:
+            if not isinstance(assignment,ast.Assign) or len(assignment.targets)!=1 or not isinstance(assignment.targets[0],ast.Name) or not re.fullmatch(r'de0[0-3]',assignment.targets[0].id) or not isinstance(assignment.value,ast.List):continue
+            block=int(assignment.targets[0].id[2:],16)+1
+            for node in assignment.value.elts:
+                if not isinstance(node,ast.Dict):continue
+                names=[v for k,v in zip(node.keys,node.values) if isinstance(k,ast.Constant) and k.value=='name']
+                if len(names)!=1 or not isinstance(names[0],ast.Constant) or names[0].value not in selected:continue
+                field=ast.literal_eval(node);name=field['name']
+                if name in found or field.get('type')!='mask':raise ValueError('Ambiguous APIM field')
+                byte,bit,size=(field.get(k) for k in ('byte','bit','size'))
+                if any(type(v) is not int for v in (byte,bit,size)) or not 0<=byte<5 or not 0<=bit<8 or not 1<=size<=4 or bit+size>8 or field.get('items')!=2**size:raise ValueError('Unsupported APIM field position')
+                shift=48-(byte*8+bit+size);mask=((1<<size)-1)<<shift
+                options=[{'id':short(field[str(n)],80),'value':f'{n<<shift:012X}'} for n in range(2**size)]
+                identity='apim.'+re.sub(r'[^a-z0-9]+','_',name.lower()).strip('_')
+                row={'id':identity,'title':name,'kind':'configuration','description':'Read-only research interpretation. Exact APIM hardware, firmware and equipment applicability remain unverified; no physical write is enabled.',
+                     'applicability':{'manufacturers':['Ford','Lincoln'],'models':[],'platforms':[],'model_years':{'from':None,'to':None},'hardware':[],'firmware':[],'equipment':[]},
+                     'modules':['APIM'],'fields':[{'module':'APIM','address':f'7D0-{block:02X}-01','width_bytes':6,'mask':f'{mask:012X}','values':options,'type':'enum','checksum':'ford-apim-additive-8bit','prerequisites':['Exact installed hardware and firmware applicability must be established'],'postconditions':['No physical execution available']}],
+                     'dependencies':[],'conflicts':[],'ordering':[0],'security':{'classification':'infotainment','operation':'unregistered-research-configuration'},
+                     'recovery':{'classification':'unknown','qualified':False,'method':'Current configuration and independent recovery are not qualified'},
+                     'validation':{'state':'normalized','confidence':'Single GPL community source; not hardware or simulator qualified','evidence':['Pinned literal field location and options only'] ,'hardware_qualified':False,'production_qualified':False},
+                     'provenance':[{'source_id':source['id'],'revision':source['revision'],'locator':'src/statics.py#Fields.'+assignment.targets[0].id+':'+name,'attribution':source['attribution'],'license':'GPL-3.0-only','changes':'Selected literal definitions normalized to six-byte first-segment masks; execution and applicability gates added'}],
+                     'rights':{'redistribution':'allowed-under-license','license':'GPL-3.0-only'}}
+                rows.append(validate_definition(row));found.add(name)
+    if found!=selected:raise ValueError('Selected APIM fields missing from pinned source')
+    return sorted(rows,key=lambda d:d['id'])
 
 def normalize_obdb(document,source,*,signal_ids):
     """Normalize explicitly selected licensed read metadata; never register I/O.

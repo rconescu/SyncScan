@@ -32,7 +32,7 @@ from .package import ROOT
 from .emulation import find_qemu
 
 def source_manifest():
-    names=('data/application.json','data/knowledge.json','data/providers.json','data/storage.json','tools/syncscan/native_lab.py','tools/build_products.py','tools/generate_catalog.py','tools/syncscan/packages.py','tools/syncscan/reference_packages.py','tools/syncscan/offline_deployment.py')
+    names=('data/application.json','data/knowledge.json','data/providers.json','data/storage.json','tools/syncscan/native_lab.py','tools/syncscan/native_ui.py','apps/syncscan/native/font8x8_basic.h','tools/build_products.py','tools/generate_catalog.py','tools/syncscan/packages.py','tools/syncscan/reference_packages.py','tools/syncscan/offline_deployment.py')
     paths=[ROOT/p for p in names]
     for folder,pattern in (('core','*.c'),('core/include','*.h'),('platforms','*.c'),('platforms','*.h'),('apps','*.c'),('emulation/guest','*')):paths.extend((ROOT/folder).rglob(pattern))
     return {str(p.relative_to(ROOT)):digest_file(p) for p in sorted(set(paths)) if p.is_file()}
@@ -385,6 +385,8 @@ class NativeLab:
             assets=self.acquire();stage(1,'Authorized reference acquisition',{k:digest_file(p) for k,p in assets.items()})
             zig,kernel,entries=self.prepare(assets)
             target,probe=self.build(zig,folder)
+            from .native_ui import verified_arm_binary,arm_build
+            graphics,graphics_build=verified_arm_binary() or arm_build(self.home,zig=zig)
             from .reference_packages import inspect_elf
             result['results']['native_binary']=inspect_elf(target);result['results']['probe_binary']=inspect_elf(probe)
             stage(2,'Cross-compiled actual SyncScan production target',{'target_sha256':digest_file(target),'abi':'ARMv7 Linux musl EABI hard-float; not QNX'})
@@ -394,6 +396,7 @@ class NativeLab:
             entries['usr/bin/verify-offline']=(stat.S_IFREG|0o755,(folder/'verify-offline').read_bytes(),0,0)
             entries['usr/bin/arm-http']=(stat.S_IFREG|0o755,(folder/'arm-http').read_bytes(),0,0)
             entries['usr/bin/arm-probe']=(stat.S_IFREG|0o755,probe.read_bytes(),0,0)
+            entries['usr/bin/syncscan-native']=(stat.S_IFREG|0o755,graphics.read_bytes(),0,0)
             from .offline_deployment import create_bundle
             import secrets
             trust_key=secrets.token_bytes(32);vehicle=hashlib.sha256(b'syncscan-linux-reference').digest();hardware=hashlib.sha256(b'arm-linux-reference').digest()
@@ -436,6 +439,12 @@ class NativeLab:
                 native=json.loads(get('native.json'));application=json.loads(get('application.json'))
                 if native['hardware_validated'] is not False or application['apim_only'] is not True or application['provider_exchanges']!=0:raise ValueError('Guest production engine scope failed')
                 result['results']['native_target']=native;result['results']['application']=application
+                guest.command('native-graphics','SSLAB_NATIVE_GRAPHICS:0',timeout=30)
+                graphical=json.loads(get('native-acceptance.json'))
+                if graphical.get('passed') is not True or graphical.get('checks',0)<40 or graphical.get('rendered_frames',0)<12 or graphical.get('QNX') is not False or graphical.get('factory_SYNC') is not False:raise ValueError('Actual native ARM touchscreen acceptance failed')
+                graphical['binary_sha256']=digest_file(graphics);graphical['binary_bytes']=graphics.stat().st_size
+                graphical['build_source_sha256']=graphics_build['source_sha256']
+                result['results']['native_touchscreen']=graphical
                 stage(6,'Virtual USB install and actual production executable',{'native_target_exit':0,'APIM_only_provider_exchanges':0,'QNX':False,'installer':'reference Linux lifecycle, not FMods'})
                 guarded=guest.command('offline','SSLAB_OFFLINE_COMPLETE',timeout=endurance_seconds+40)
                 if any(marker not in guarded for marker in ('SSLAB_OFFLINE_GUARD_VERIFIED','SSLAB_NETWORK_DISABLED','SSLAB_DEADLINE_VERIFIED','SSLAB_PACKAGE_REJECTIONS_VERIFIED')):raise ValueError('Offline syscall control or route proof missing')

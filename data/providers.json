@@ -63,6 +63,16 @@
       ],
       "authorization": "Official pinned Zig distribution, MIT/compiler component notices; only reviewed cross-build driver executes on host.",
       "download_enabled": true
+    },
+    {
+      "id": "sdl-source",
+      "kind": "source",
+      "status": "authorized zlib source build",
+      "hosts": [
+        "www.libsdl.org"
+      ],
+      "authorization": "Pinned upstream SDL2 source; explicitly reviewed native build only. No Ford/QNX execution rights.",
+      "download_enabled": true
     }
   ],
   "packages": [
@@ -193,6 +203,24 @@
         "purpose": "managed-cross-compilation"
       },
       "provenance": "Pinned official HTTPS Zig0.14.1 index checksum"
+    },
+    {
+      "id": "sdl2-source-2.32.10",
+      "version": "2.32.10",
+      "provider": "sdl-source",
+      "part_number": null,
+      "kind": "source",
+      "url": "https://www.libsdl.org/release/SDL2-2.32.10.tar.gz",
+      "bytes": 7630262,
+      "sha256": "5f5993c530f084535c65a6879e9b26ad441169b3e25d789d83287040a9ca5165",
+      "license": "Zlib",
+      "redistribution": true,
+      "entitlement": "open-source",
+      "dependencies": [],
+      "compatibility": {
+        "purpose": "native-touchscreen-frontend-build"
+      },
+      "provenance": "Upstream GitHub release asset size/SHA256; runtime build is separately reviewed, never executes arbitrary downloaded installers."
     }
   ]
 }

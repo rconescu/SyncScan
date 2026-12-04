@@ -4,6 +4,7 @@ import ManagerShared
 
 @MainActor final class SimulatorModel: ObservableObject {
     let session = SimulatorSession()
+    let nativeApplication = NativeApplicationSession()
     @Published var url: URL?
     @Published var status = "Starting SYNC 3 Simulator"
     @Published var apimOnly = false
@@ -32,14 +33,14 @@ import ManagerShared
                 let changed=selectedVehicle != choice
                 selectedVehicle=choice
                 if !initialized { apimOnly = !choice.isEmpty;initialized=true;start() }
-                else if changed && mode == .application { session.stop();apimOnly = !choice.isEmpty;start() }
+                else if changed && mode == .application { session.stop();nativeApplication.stop();apimOnly = !choice.isEmpty;start() }
             } catch { status="Saved vehicle profiles could not be loaded. \(error.localizedDescription)" }
         }
     }
     func changeVehicle(_ selection:String) {
         guard initialized else { return }
         selectedVehicle=selection
-        session.stop()
+        session.stop(); nativeApplication.stop()
         Task {
             do {
                 _ = try await sharedRuntime().run(["action":"simulation-select","profile":selectedVehicle])
@@ -63,12 +64,27 @@ import ManagerShared
         } catch { status = error.localizedDescription }
     }
     func changeMode() {
-        session.stop()
+        session.stop(); nativeApplication.stop()
         switch mode {
         case .application: start()
         case .qnxLab: if virtualLab.report.isEmpty { inspectLab() }
         case .qnxUnavailable: break
         case .digitalTwin: inspectTwin()
+        }
+    }
+    func launchNativeApplication() {
+        let profile = selectedVehicle, scope = apimOnly, environment = self.environment
+        let request = nativeApplication.beginLaunchRequest()
+        Task {
+            do {
+                let owner = try sharedRuntime()
+                let context = profile.isEmpty ? nil : dictionary(try await owner.run(["action":"simulation-context", "profile":profile]))
+                guard nativeApplication.isCurrentLaunchRequest(request), mode == .application,
+                      selectedVehicle == profile, apimOnly == scope, self.environment == environment else { return }
+                try nativeApplication.launch(runtime: Runtime(home: runtime?.home), profile: profile.isEmpty ? nil : profile, apimOnly: scope, context: context)
+            } catch {
+                if nativeApplication.isCurrentLaunchRequest(request) { status = error.localizedDescription }
+            }
         }
     }
     private func sharedRuntime() throws -> Runtime {
@@ -99,7 +115,7 @@ final class SimulatorDelegate: NSObject, NSApplicationDelegate {
         do { instance=try ApplicationInstance(home: FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask)[0].appendingPathComponent("SYNC 3 Simulator"),name:"simulator") }
         catch { NSApp.terminate(nil) }
     }
-    func applicationWillTerminate(_ notification: Notification) { MainActor.assumeIsolated { model?.session.stop() } }
+    func applicationWillTerminate(_ notification: Notification) { MainActor.assumeIsolated { model?.session.stop(); model?.nativeApplication.stop() } }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 }
 @main struct SyncScanSimulatorApp: App {
@@ -139,7 +155,7 @@ private struct SimulatorRootView: View {
             } else if model.mode == .qnxUnavailable {
                 ScrollView { VStack(alignment:.leading,spacing:20) {
                     Text("Genuine QNX execution is unavailable").font(.title2.bold())
-                    Text("A matching licensed ARM32 QNX SDK, runtime and compatible board support are required. Neither the application simulator nor ARM Linux execution is QNX or full APIM emulation.")
+                    Text("Matching legacy ARM32 QNX headers, startup files, runtime and board support are required. A source-built GNU compiler alone does not supply them. Neither the application simulator nor ARM Linux execution is QNX or full APIM emulation.")
                     QNXAccessView()
                     Button("Return to Application Simulator") { model.mode = .application }
                 }.padding(28).frame(maxWidth:.infinity,alignment:.leading) }
@@ -158,15 +174,16 @@ private struct SimulatorRootView: View {
         HStack {
             Text("Reference: SYNC 3.4.23188 · application simulation, not factory execution").font(.caption).foregroundStyle(.secondary)
             Picker("Scope", selection: $model.apimOnly) { Text("Full vehicle").tag(false); Text("APIM only").tag(true) }
-                .frame(width: 220).onChange(of: model.apimOnly) { _, _ in model.session.stop(); model.start() }
+                .frame(width: 220).onChange(of: model.apimOnly) { _, _ in model.session.stop(); model.nativeApplication.stop(); model.start() }
             if model.apimOnly {
                 Picker("Environment", selection: $model.environment) { Text("Stock model").tag("stock"); Text("Homebrew model").tag("homebrew") }
-                    .frame(width: 220).onChange(of: model.environment) { _, _ in model.session.stop(); model.start() }
+                    .frame(width: 220).onChange(of: model.environment) { _, _ in model.session.stop(); model.nativeApplication.stop(); model.start() }
             }
             Label(model.status, systemImage: "display").font(.caption)
             Spacer()
-            Button("Restart") { model.session.stop(); model.start() }
+            Button("Restart") { model.session.stop(); model.nativeApplication.stop(); model.start() }
         }
+        NativeApplicationControls(session:model.nativeApplication, available:model.selectedVehicle.isEmpty || model.apimOnly, launch:model.launchNativeApplication)
         }.padding(12)
     }
     private var twinView: some View {
@@ -193,6 +210,19 @@ private struct SimulatorRootView: View {
                 }
                 if !model.twinReport.isEmpty { DisclosureGroup("Provider, cache and qualification details") { Text(labJSON(model.twinReport)).font(.system(.caption, design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) } }
             }.padding(28).frame(maxWidth: 1000, alignment: .leading).frame(maxWidth: .infinity, alignment: .topLeading)
+        }
+    }
+}
+
+private struct NativeApplicationControls: View {
+    @ObservedObject var session: NativeApplicationSession
+    let available: Bool
+    let launch: () -> Void
+    var body: some View {
+        HStack {
+            Button(session.running ? "Show Native SyncScan" : "Open Native SyncScan", action:launch).disabled(!available)
+            if session.running { Button("Close Native App") { session.stop() } }
+            Text(available ? "SyncScan's C touchscreen renderer. No factory SYNC or QNX execution." : "Use APIM only for a saved radio scan.").font(.caption).foregroundStyle(.secondary)
         }
     }
 }

@@ -31,6 +31,9 @@ int ss_runtime_menu(ss_runtime *,unsigned);
 int ss_runtime_touch(ss_runtime *,unsigned,unsigned);
 int ss_runtime_notify(ss_runtime *,const char *,uint64_t);
 int ss_runtime_save(ss_runtime *);
+/* UI callers cannot bypass the shared vehicle-state guard by setting a layout
+ * or changing presentation preferences through a direct backend call. */
+int ss_runtime_preferences(ss_runtime *,unsigned dashboard,unsigned night);
 int ss_runtime_restore(ss_runtime *,const uint8_t *,size_t);
 int ss_runtime_stop(ss_runtime *);
 int ss_runtime_internet_enabled(void);

@@ -21,6 +21,21 @@ def render():
              "States apply only to the scope shown in the last column; broader parity stays open.", "",
              "Allowed states: " + ", ".join(data["states"]) + ".", ""]
     section = None
+    completion=data.get('completion_matrix',{})
+    requirements=completion.get('requirements',[])
+    if not requirements:raise ValueError('Three-product completion matrix is missing')
+    lines += ['## Current product completion','',completion['scope'],'',
+              '| ID / Product | Required function | Execution evidence | Remaining work / dependencies | Acceptance |',
+              '|---|---|---|---|---|']
+    for item in requirements:
+        required={'id','product','required','state','implementation','execution','remaining','dependencies','acceptance','physical_qualified'}
+        if set(item)!=required or item['id'] in seen or item['state'] not in ('partial','blocked','demonstrated') or item['physical_qualified']:raise ValueError('Invalid completion requirement')
+        seen.add(item['id'])
+        for path in item['implementation']+item['execution']:
+            if not (ROOT/path).is_file():raise ValueError('Missing completion evidence: '+path)
+        cells=[item['id']+' / '+item['product'],item['required'],item['state']+'; '+', '.join(item['execution']),item['remaining']+' '+('; '.join(item['dependencies'])),item['acceptance']]
+        lines.append('| '+' | '.join(c.replace('|','\\|') for c in cells)+' |')
+    lines += ['', '## Detailed original requirements', '']
     for item in data["items"]:
         if item["id"] in seen or item["state"] not in data["states"]:
             raise ValueError("Duplicate id or invalid state")

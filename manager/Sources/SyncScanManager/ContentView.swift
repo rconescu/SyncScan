@@ -32,7 +32,7 @@ struct ContentView: View {
                 List(selection: Binding<String?>(get: { model.section }, set: { if let value = $0 { model.section = value } })) {
                     ForEach(sections, id: \.0) { item in Label { Text(item.0) } icon: { if item.0 == "My Vehicles" { truckMark.resizable().scaledToFit().frame(width: 20, height: 20) } else { Image(systemName: item.1) } }.tag(item.0).padding(.vertical, 4) }
                 }.listStyle(.sidebar)
-                VStack(alignment: .leading, spacing: 5) { Label("Your data stays on this Mac", systemImage: "lock.shield").font(.caption); Text("Vehicle scans · v0.7.3").font(.caption2).foregroundStyle(.secondary) }.padding(18)
+                VStack(alignment: .leading, spacing: 5) { Label("Your data stays on this Mac", systemImage: "lock.shield").font(.caption); Text("Vehicle scans · v0.8.0").font(.caption2).foregroundStyle(.secondary) }.padding(18)
             }.navigationSplitViewColumnWidth(min: 200, ideal: 218, max: 260)
         } detail: {
             VStack(spacing: 0) {

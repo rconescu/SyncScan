@@ -58,6 +58,29 @@ static int connected(const ss_app *a) { return a->mode==SS_SIMULATED && a->scena
 static int ignition(const ss_app *a) { return a->scenario!=SS_IGNITION_OFF; }
 static int stable(const ss_app *a) { return a->scenario!=SS_TIMEOUT && a->scenario!=SS_MALFORMED; }
 static double voltage(const ss_app *a) { return a->scenario==SS_LOW_VOLTAGE ? 11.5 : 13.8; }
+int ss_app_read_view(const ss_app *a,ss_app_view *v) {
+    size_t i;int available;
+    if(!a || !v)return SS_ERROR;
+    memset(v,0,sizeof(*v));
+    v->simulated=a->mode==SS_SIMULATED;v->apim_only=a->apim_only;
+    v->menu=a->menu;v->scenario=a->scenario;v->tick=a->tick;v->revision=a->revision;
+    v->surface=ss_motion_surface(&a->motion);v->fresh_park=ss_motion_check(&a->motion,SS_LAYOUT_EDIT)==0;
+    v->gear=a->motion.gear;v->factory_priority=a->motion.priority;
+    v->blocked=a->blocked;v->transaction=a->tx;v->service_phase=a->service_phase;v->service_result=a->service_result;
+    v->profile_id=v->simulated && !a->apim_only ? profile(a)->id:"unidentified";
+    v->profile_name=v->simulated && !a->apim_only ? profile(a)->name:a->apim_only ? "Radio only":"Vehicle not connected";
+    if(v->simulated)v->storage=a->storage;
+    if(!v->simulated || a->apim_only)return SS_COMPLETE;
+    v->config_count=ss_definitions.config_count;v->config_mask=profile(a)->config;
+    memcpy(v->config_values,a->config,sizeof(v->config_values));
+    v->pid_count=ss_definitions.pids_count;v->pid_mask=profile(a)->pids;
+    available=connected(a) && ignition(a) && stable(a);
+    v->valid_pids=available ? a->valid:0;
+    memcpy(v->pid_values,a->samples,sizeof(v->pid_values));
+    for(i=0;i<ss_definitions.modules_count;i++)if(profile(a)->modules & (1u<<i))v->module_count++;
+    if(available)for(i=0;i<ss_definitions.dtcs_count;i++)if(profile(a)->modules & (1u<<ss_definitions.dtcs[i].module))v->dtc_count++;
+    return SS_COMPLETE;
+}
 int ss_app_check_operation(ss_app *a, int activity) {
     if(a) a->sealed=1;
     uint64_t peak, remaining;

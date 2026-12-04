@@ -29,7 +29,7 @@ def bundle_budget(app):
     apparent=sum(p.stat().st_size for p in files)
     ceiling=json.loads((ROOT/'data/storage.json').read_text())['budgets']['native_bundle_ceiling_bytes']
     if apparent>ceiling:raise RuntimeError('Native application exceeds its release storage budget')
-    return {'release':'0.7.3','product':app.name,'apparent_installed_bytes':apparent,
+    return {'release':'0.8.0','product':app.name,'apparent_installed_bytes':apparent,
             'allocated_blocks_bytes_estimate':sum(p.stat().st_blocks*512 for p in files),
             'ceiling_bytes':ceiling,'files':len(files),'hardware_validated':False,
             'physical_qnx_footprint':'unavailable; native runtime/graphics and target ABI unqualified'}
@@ -78,10 +78,10 @@ def build(install=False, product="manager"):
     if hashlib.sha256(full.read_bytes()).hexdigest() != FULL_SHA256:
         raise RuntimeError("Runtime licensing metadata failed its pinned SHA-256")
     metadata = json.loads(subprocess.check_output(["/usr/bin/tar", "-xOf", str(full), "python/PYTHON.json"]))
-    run(["/usr/bin/xcrun", "swift", "build", "--package-path", "manager", "-c", "release", "--product", executable])
+    run(["/usr/bin/xcrun", "swift", "build", "--package-path", "manager", "-c", "release", "--jobs", "2", "--product", executable])
     if product == "manager":
-        run(["/usr/bin/xcrun", "swift", "build", "--package-path", "manager", "-c", "release", "--product", "SyncScanAgent"])
-    run(["/usr/bin/xcrun", "swift", "build", "--package-path", "manager", "-c", "release", "--product", "SyncScanDiskInventory"])
+        run(["/usr/bin/xcrun", "swift", "build", "--package-path", "manager", "-c", "release", "--jobs", "2", "--product", "SyncScanAgent"])
+    run(["/usr/bin/xcrun", "swift", "build", "--package-path", "manager", "-c", "release", "--jobs", "2", "--product", "SyncScanDiskInventory"])
     binary_dir = Path(subprocess.check_output(["/usr/bin/xcrun", "swift", "build", "--package-path", "manager", "-c", "release", "--show-bin-path"], cwd=ROOT, text=True).strip())
     output = ROOT / "dist"
     output.mkdir(exist_ok=True)
@@ -94,7 +94,7 @@ def build(install=False, product="manager"):
     run(["/usr/bin/xcrun", "swift", "manager/Icon.swift", str(resources / "ManagerIcon.icns"), str(ROOT / "assets/syncscan-truck.svg"), product])
     shutil.copy2(binary_dir / executable, contents / "MacOS" / executable)
     with (contents / "Info.plist").open("wb") as stream:
-        plistlib.dump({"CFBundleIdentifier": identifier, "CFBundleExecutable": executable, "CFBundleName": application_name, "CFBundleDisplayName": application_name, "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "0.7.3", "CFBundleVersion": "22", "LSMinimumSystemVersion": "14.0", "NSHighResolutionCapable": True, "NSRemovableVolumesUsageDescription": "SyncScan Manager prepares the USB drive you select and archives returned vehicle discovery data.", "NSLocalNetworkUsageDescription": "SyncScan Simulator uses this Mac's loopback interface only.", "CFBundleIconFile": "ManagerIcon"}, stream)
+        plistlib.dump({"CFBundleIdentifier": identifier, "CFBundleExecutable": executable, "CFBundleName": application_name, "CFBundleDisplayName": application_name, "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "0.8.0", "CFBundleVersion": "23", "LSMinimumSystemVersion": "14.0", "NSHighResolutionCapable": True, "NSRemovableVolumesUsageDescription": "SyncScan Manager prepares the USB drive you select and archives returned vehicle discovery data.", "NSLocalNetworkUsageDescription": "SyncScan Simulator uses this Mac's loopback interface only.", "CFBundleIconFile": "ManagerIcon"}, stream)
     shutil.copy2(binary_dir / "SyncScanDiskInventory", resources / "SyncScanDiskInventory")
     runtime = resources / "runtime"
     runtime.mkdir()
@@ -129,6 +129,24 @@ def build(install=False, product="manager"):
     shutil.copy2(ROOT / "CMakeLists.txt", engine / "CMakeLists.txt")
     from build_products import build_portable
     build_portable(engine / "build")
+    if product == "simulator":
+        from syncscan.native_ui import build as build_native, sdl_source, arm_build, verified_arm_binary
+        binary, native_receipt = build_native(Path.home()/"Library/Application Support/SyncScan Manager")
+        native = resources/"SyncScan Native.app/Contents"
+        (native/"MacOS").mkdir(parents=True)
+        (native/"Resources").mkdir()
+        shutil.copy2(binary,native/"MacOS/syncscan_native")
+        shutil.copy2(resources/"ManagerIcon.icns",native/"Resources/NativeIcon.icns")
+        with (native/"Info.plist").open("wb") as stream:
+            plistlib.dump({"CFBundleIdentifier":"com.syncscan.native", "CFBundleExecutable":"syncscan_native", "CFBundleName":"SyncScan Native", "CFBundlePackageType":"APPL", "CFBundleVersion":"23", "CFBundleShortVersionString":"0.8.0", "CFBundleIconFile":"NativeIcon", "NSHighResolutionCapable":True, "LSMinimumSystemVersion":"14.0"},stream)
+        sdl, _ = sdl_source(Path.home()/"Library/Application Support/SyncScan Manager")
+        shutil.copy2(sdl/"LICENSE.txt",notices/"SDL2-LICENSE.txt")
+        shutil.copy2(ROOT/"apps/syncscan/native/FONT-NOTICE.txt",notices/"Native-Font-NOTICE.txt")
+        (resources/"native-build.json").write_text(json.dumps(native_receipt,indent=2,sort_keys=True)+"\n")
+        arm, _ = verified_arm_binary() or arm_build(Path.home()/"Library/Application Support/SyncScan Manager")
+        (engine/"build/native-ui-arm").mkdir()
+        shutil.copy2(arm,engine/"build/native-ui-arm/syncscan_native")
+        shutil.copy2(arm.parent/"native-build.json",engine/"build/native-ui-arm/native-build.json")
     from syncscan.knowledge import KnowledgeBase
     KnowledgeBase().build_database(engine / "data/sfkb-research.sqlite3")
     if product == "manager":
@@ -138,7 +156,7 @@ def build(install=False, product="manager"):
         (agent / "Resources").mkdir()
         shutil.copy2(resources / "ManagerIcon.icns", agent / "Resources/AgentIcon.icns")
         with (agent / "Info.plist").open("wb") as stream:
-            plistlib.dump({"CFBundleIdentifier": "com.syncscan.manager.agent", "CFBundleExecutable": "SyncScanAgent", "CFBundleName": "SyncScan Import Agent", "CFBundlePackageType": "APPL", "CFBundleVersion": "22", "CFBundleIconFile": "AgentIcon", "LSUIElement": True, "LSMinimumSystemVersion": "14.0"}, stream)
+            plistlib.dump({"CFBundleIdentifier": "com.syncscan.manager.agent", "CFBundleExecutable": "SyncScanAgent", "CFBundleName": "SyncScan Import Agent", "CFBundlePackageType": "APPL", "CFBundleVersion": "23", "CFBundleIconFile": "AgentIcon", "LSUIElement": True, "LSMinimumSystemVersion": "14.0"}, stream)
     (resources / "dependency-receipt.json").write_text(json.dumps({"python_version": "3.13.18", "architecture": "aarch64-apple-darwin", "source": URL, "archive_sha256": SHA256, "redistribution": "CPython and bundled dependency license notices retained in runtime"}, indent=2) + "\n")
     # Re-sign relocated native components; no Gatekeeper or quarantine bypass.
     signed = set()
@@ -150,6 +168,11 @@ def build(install=False, product="manager"):
                 signed.add(path.resolve())
     if product == "manager":
         run(["/usr/bin/codesign", "--force", "--sign", "-", str(agent.parent)])
+    else:
+        run(["/usr/bin/codesign", "--force", "--sign", "-", str(native.parent)])
+        native_receipt['unsigned_binary_sha256']=native_receipt['binary_sha256']
+        native_receipt['binary_sha256']=hashlib.sha256((native/"MacOS/syncscan_native").read_bytes()).hexdigest()
+        (resources/"native-build.json").write_text(json.dumps(native_receipt,indent=2,sort_keys=True)+"\n")
     # Code signing can change Mach-O bytes. Record final identities and paths
     # relative to Resources, not the ephemeral staging directory.
     product_receipt = engine / "build/products.json"

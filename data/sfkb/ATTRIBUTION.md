@@ -26,10 +26,20 @@ an endorsement by OBDb or evidence that either reference vehicle supports them.
 OBDb requests product-launch contact; a release review must address that request
 before product distribution. No contact message was sent by this implementation.
 
-`research_notes.json` contains an independently written factual compatibility reference
-to https://github.com/consp/apim-asbuilt-decode (GPL-3.0). No decoder code, lookup
-tables or feature masks have been copied. It is references-only, excluded from
-physical deployment and does not license reuse of that upstream implementation.
+`apim_configuration.json` contains ten selected data adaptations from
+**consp/apim-asbuilt-decode contributors**, pinned to
+`32ac8742d10e8cc587224b87ebd629d288c2e2ee`. Upstream also acknowledges Livinitup
+and F150chief. These selected field definitions remain **GPL-3.0-only**; the full
+license is [LICENSE-GPL-3.0.txt](LICENSE-GPL-3.0.txt). Corresponding preferred source
+is this JSON plus the independent normalizer in `tools/syncscan/knowledge.py`;
+the original source is
+https://github.com/consp/apim-asbuilt-decode/blob/32ac8742d10e8cc587224b87ebd629d288c2e2ee/src/statics.py .
+Changes: explicit selection, normalized first-segment byte/bit masks and option
+values, source attribution and fail-closed applicability/recovery gates. No
+upstream Python code is imported or executed. No security, chime, camera,
+driver-assistance or remote-start field is selected. These are research data,
+not qualified configuration operations. They are excluded from radio deployment.
+The independent factual research note remains separate from these licensed data.
 
 `fixtures.json` is independently authored synthetic SyncScan test data, kept
 separate from actual Ford research counts. It describes no physical feature.
@@ -39,7 +49,7 @@ F-150/Explorer behavior and official Ford/Lincoln factory capabilities without
 copying forum/manual text or configuration recipes.
 These are descriptive research leads, not normalized writable fields.
 
-All other sources in `sources.json`, including public spreadsheets and forums,
+Other unlicensed sources in `sources.json`, including public spreadsheets and forums,
 are references-only. Their public visibility does not establish a redistribution
 grant. No proprietary FORScan database or Ford/QNX binary is included. Authorized
 local imports remain owner-local-only pending separate source and rights review.

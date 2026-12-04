@@ -75,11 +75,13 @@
       "id": "consp-apim",
       "title": "Independent APIM decoder research",
       "url": "https://github.com/consp/apim-asbuilt-decode",
-      "license": "GPL-3.0",
-      "status": "references-only",
-      "attribution": "Original source authors",
-      "bulk_ingestion_authorized": false,
-      "review": "References only; no source tables copied. Public access does not establish redistribution permission."
+      "license": "GPL-3.0-only",
+      "status": "reviewed-selected-GPL-data",
+      "attribution": "consp/apim-asbuilt-decode contributors; upstream acknowledges Livinitup and F150chief",
+      "bulk_ingestion_authorized": true,
+      "review": "Only ten explicitly selected non-security/non-safety APIM literal fields. GPL source data adaptations retain attribution and full license; physical applicability remains unqualified.",
+      "revision": "32ac8742d10e8cc587224b87ebd629d288c2e2ee",
+      "content_sha256": "2c58c7e572732f9528e6a8a5b99411744ae944541a4f37d393e20fac88a31d13"
     },
     {
       "id": "altctrlwrench",

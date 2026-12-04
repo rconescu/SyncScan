@@ -119,7 +119,7 @@ def main():
     # Agent and GUI share one event-driven import/preparation coordinator lock.
     # The independent ARM lab has its own process lock and cache locks. Holding
     # the USB coordinator throughout a guest run would block normal Mac use.
-    coordinates_usb = action not in ("state", "lab-report", "lab-qualify", "simulation-profiles", "simulation-select")
+    coordinates_usb = action not in ("state", "lab-report", "lab-qualify", "simulation-profiles", "simulation-select", "simulation-context")
     lock = args.home / "operation.lock"
     with lock.open("a+") as stream:
         if coordinates_usb:
@@ -152,6 +152,9 @@ def main():
         elif action == 'simulation-select' and set(request)=={'action','profile'}:
             if request['profile']!='':manager.profile(request['profile'])
             manager.store.set_setting('simulator-profile',request['profile']);result={'selected':request['profile']}
+        elif action == 'simulation-context' and set(request)=={'action','profile'}:
+            result=manager.simulation_context(request['profile'])
+            if result is None:raise ValueError('Scan this vehicle first, or select reference data.')
         elif action == "refresh":
             imported = manager.auto_import()
             result = {"state": manager.state(), "detected_imports": imported, "provider_imports":manager.import_provider_downloads()}

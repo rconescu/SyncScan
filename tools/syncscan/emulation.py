@@ -45,11 +45,13 @@ def probe_virtual_can(output):
 
 def inspect(output):
     qemu = find_qemu()
+    from .qnx_toolchain import compiled_status
+    compiler=compiled_status()
     receipt = {"schema_version": 1, "kind": "emulation-feasibility", "qemu": qemu,
         "target_os": "unknown until physical discovery", "target_architecture": "unknown until physical discovery",
-        "qnx_compiler": shutil.which("qcc"), "actual_target_binary_executed": False,
+        "qnx_compiler": compiler.get("path") or shutil.which("qcc"), "managed_compiler":compiler, "actual_target_binary_executed": False,
         "full_apim_emulation": "unimplemented; requires board, VIP/CIP and peripheral evidence",
-        "runtime_blocker": "No licensed matching QNX runtime or compiler supplied", "machines": []}
+        "runtime_blocker": "Authorized matching QNX headers/CRT, usable runtime, compatible board/graphics integration and execution rights remain unverified", "machines": []}
     receipt["fidelity_levels"] = {"application_simulation": "shared production engine with virtual ECU routing", "matching_qnx_runtime": "not executed", "partial_apim_hardware": "unimplemented", "full_apim_hardware": "unimplemented", "physical_hardware": "not qualified"}
     if qemu:
         receipt["qemu_version"] = subprocess.run([qemu, "--version"], check=True, text=True, capture_output=True, timeout=10).stdout.splitlines()[0]

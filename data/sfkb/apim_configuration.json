@@ -1,0 +1,885 @@
+{
+  "schema_version": 1,
+  "kind": "syncscan-ford-knowledge",
+  "license": "GPL-3.0-only",
+  "definitions": [
+    {
+      "id": "apim.auxiliary_input",
+      "title": "Auxiliary Input",
+      "kind": "configuration",
+      "description": "Read-only research interpretation. Exact APIM hardware, firmware and equipment applicability remain unverified; no physical write is enabled.",
+      "applicability": {
+        "manufacturers": [
+          "Ford",
+          "Lincoln"
+        ],
+        "models": [],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [
+        {
+          "module": "APIM",
+          "address": "7D0-01-01",
+          "width_bytes": 6,
+          "mask": "000080000000",
+          "values": [
+            {
+              "id": "Audio Only",
+              "value": "000000000000"
+            },
+            {
+              "id": "Audio and Video(Auxillary Input Installed=Present for any effect)",
+              "value": "000080000000"
+            }
+          ],
+          "type": "enum",
+          "checksum": "ford-apim-additive-8bit",
+          "prerequisites": [
+            "Exact installed hardware and firmware applicability must be established"
+          ],
+          "postconditions": [
+            "No physical execution available"
+          ]
+        }
+      ],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [
+        0
+      ],
+      "security": {
+        "classification": "infotainment",
+        "operation": "unregistered-research-configuration"
+      },
+      "recovery": {
+        "classification": "unknown",
+        "qualified": false,
+        "method": "Current configuration and independent recovery are not qualified"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single GPL community source; not hardware or simulator qualified",
+        "evidence": [
+          "Pinned literal field location and options only"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "consp-apim",
+          "revision": "32ac8742d10e8cc587224b87ebd629d288c2e2ee",
+          "locator": "src/statics.py#Fields.de00:Auxiliary Input",
+          "attribution": "consp/apim-asbuilt-decode contributors; upstream acknowledges Livinitup and F150chief",
+          "license": "GPL-3.0-only",
+          "changes": "Selected literal definitions normalized to six-byte first-segment masks; execution and applicability gates added"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "GPL-3.0-only"
+      }
+    },
+    {
+      "id": "apim.bass_mid_treble_settings",
+      "title": "Bass/Mid/Treble Settings",
+      "kind": "configuration",
+      "description": "Read-only research interpretation. Exact APIM hardware, firmware and equipment applicability remain unverified; no physical write is enabled.",
+      "applicability": {
+        "manufacturers": [
+          "Ford",
+          "Lincoln"
+        ],
+        "models": [],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [
+        {
+          "module": "APIM",
+          "address": "7D0-01-01",
+          "width_bytes": 6,
+          "mask": "000002000000",
+          "values": [
+            {
+              "id": "Universal for audio modes",
+              "value": "000000000000"
+            },
+            {
+              "id": "Unique for audio modes",
+              "value": "000002000000"
+            }
+          ],
+          "type": "enum",
+          "checksum": "ford-apim-additive-8bit",
+          "prerequisites": [
+            "Exact installed hardware and firmware applicability must be established"
+          ],
+          "postconditions": [
+            "No physical execution available"
+          ]
+        }
+      ],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [
+        0
+      ],
+      "security": {
+        "classification": "infotainment",
+        "operation": "unregistered-research-configuration"
+      },
+      "recovery": {
+        "classification": "unknown",
+        "qualified": false,
+        "method": "Current configuration and independent recovery are not qualified"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single GPL community source; not hardware or simulator qualified",
+        "evidence": [
+          "Pinned literal field location and options only"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "consp-apim",
+          "revision": "32ac8742d10e8cc587224b87ebd629d288c2e2ee",
+          "locator": "src/statics.py#Fields.de00:Bass/Mid/Treble Settings",
+          "attribution": "consp/apim-asbuilt-decode contributors; upstream acknowledges Livinitup and F150chief",
+          "license": "GPL-3.0-only",
+          "changes": "Selected literal definitions normalized to six-byte first-segment masks; execution and applicability gates added"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "GPL-3.0-only"
+      }
+    },
+    {
+      "id": "apim.dab",
+      "title": "DAB",
+      "kind": "configuration",
+      "description": "Read-only research interpretation. Exact APIM hardware, firmware and equipment applicability remain unverified; no physical write is enabled.",
+      "applicability": {
+        "manufacturers": [
+          "Ford",
+          "Lincoln"
+        ],
+        "models": [],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [
+        {
+          "module": "APIM",
+          "address": "7D0-01-01",
+          "width_bytes": 6,
+          "mask": "000000080000",
+          "values": [
+            {
+              "id": "Not Available",
+              "value": "000000000000"
+            },
+            {
+              "id": "Available",
+              "value": "000000080000"
+            }
+          ],
+          "type": "enum",
+          "checksum": "ford-apim-additive-8bit",
+          "prerequisites": [
+            "Exact installed hardware and firmware applicability must be established"
+          ],
+          "postconditions": [
+            "No physical execution available"
+          ]
+        }
+      ],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [
+        0
+      ],
+      "security": {
+        "classification": "infotainment",
+        "operation": "unregistered-research-configuration"
+      },
+      "recovery": {
+        "classification": "unknown",
+        "qualified": false,
+        "method": "Current configuration and independent recovery are not qualified"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single GPL community source; not hardware or simulator qualified",
+        "evidence": [
+          "Pinned literal field location and options only"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "consp-apim",
+          "revision": "32ac8742d10e8cc587224b87ebd629d288c2e2ee",
+          "locator": "src/statics.py#Fields.de00:DAB",
+          "attribution": "consp/apim-asbuilt-decode contributors; upstream acknowledges Livinitup and F150chief",
+          "license": "GPL-3.0-only",
+          "changes": "Selected literal definitions normalized to six-byte first-segment masks; execution and applicability gates added"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "GPL-3.0-only"
+      }
+    },
+    {
+      "id": "apim.extended_play",
+      "title": "Extended Play",
+      "kind": "configuration",
+      "description": "Read-only research interpretation. Exact APIM hardware, firmware and equipment applicability remain unverified; no physical write is enabled.",
+      "applicability": {
+        "manufacturers": [
+          "Ford",
+          "Lincoln"
+        ],
+        "models": [],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [
+        {
+          "module": "APIM",
+          "address": "7D0-01-01",
+          "width_bytes": 6,
+          "mask": "008000000000",
+          "values": [
+            {
+              "id": "On",
+              "value": "000000000000"
+            },
+            {
+              "id": "Off",
+              "value": "008000000000"
+            }
+          ],
+          "type": "enum",
+          "checksum": "ford-apim-additive-8bit",
+          "prerequisites": [
+            "Exact installed hardware and firmware applicability must be established"
+          ],
+          "postconditions": [
+            "No physical execution available"
+          ]
+        }
+      ],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [
+        0
+      ],
+      "security": {
+        "classification": "infotainment",
+        "operation": "unregistered-research-configuration"
+      },
+      "recovery": {
+        "classification": "unknown",
+        "qualified": false,
+        "method": "Current configuration and independent recovery are not qualified"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single GPL community source; not hardware or simulator qualified",
+        "evidence": [
+          "Pinned literal field location and options only"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "consp-apim",
+          "revision": "32ac8742d10e8cc587224b87ebd629d288c2e2ee",
+          "locator": "src/statics.py#Fields.de00:Extended Play",
+          "attribution": "consp/apim-asbuilt-decode contributors; upstream acknowledges Livinitup and F150chief",
+          "license": "GPL-3.0-only",
+          "changes": "Selected literal definitions normalized to six-byte first-segment masks; execution and applicability gates added"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "GPL-3.0-only"
+      }
+    },
+    {
+      "id": "apim.extended_play_time",
+      "title": "Extended Play Time",
+      "kind": "configuration",
+      "description": "Read-only research interpretation. Exact APIM hardware, firmware and equipment applicability remain unverified; no physical write is enabled.",
+      "applicability": {
+        "manufacturers": [
+          "Ford",
+          "Lincoln"
+        ],
+        "models": [],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [
+        {
+          "module": "APIM",
+          "address": "7D0-01-01",
+          "width_bytes": 6,
+          "mask": "006000000000",
+          "values": [
+            {
+              "id": "20 minutes",
+              "value": "000000000000"
+            },
+            {
+              "id": "30 minutes (FNA)",
+              "value": "002000000000"
+            },
+            {
+              "id": "40 minutes",
+              "value": "004000000000"
+            },
+            {
+              "id": "60 minutes (FoE)",
+              "value": "006000000000"
+            }
+          ],
+          "type": "enum",
+          "checksum": "ford-apim-additive-8bit",
+          "prerequisites": [
+            "Exact installed hardware and firmware applicability must be established"
+          ],
+          "postconditions": [
+            "No physical execution available"
+          ]
+        }
+      ],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [
+        0
+      ],
+      "security": {
+        "classification": "infotainment",
+        "operation": "unregistered-research-configuration"
+      },
+      "recovery": {
+        "classification": "unknown",
+        "qualified": false,
+        "method": "Current configuration and independent recovery are not qualified"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single GPL community source; not hardware or simulator qualified",
+        "evidence": [
+          "Pinned literal field location and options only"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "consp-apim",
+          "revision": "32ac8742d10e8cc587224b87ebd629d288c2e2ee",
+          "locator": "src/statics.py#Fields.de00:Extended Play Time",
+          "attribution": "consp/apim-asbuilt-decode contributors; upstream acknowledges Livinitup and F150chief",
+          "license": "GPL-3.0-only",
+          "changes": "Selected literal definitions normalized to six-byte first-segment masks; execution and applicability gates added"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "GPL-3.0-only"
+      }
+    },
+    {
+      "id": "apim.fader_in_sound_menu",
+      "title": "Fader in Sound Menu",
+      "kind": "configuration",
+      "description": "Read-only research interpretation. Exact APIM hardware, firmware and equipment applicability remain unverified; no physical write is enabled.",
+      "applicability": {
+        "manufacturers": [
+          "Ford",
+          "Lincoln"
+        ],
+        "models": [],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [
+        {
+          "module": "APIM",
+          "address": "7D0-01-01",
+          "width_bytes": 6,
+          "mask": "000008000000",
+          "values": [
+            {
+              "id": "Fader in Sound Menu",
+              "value": "000000000000"
+            },
+            {
+              "id": "Fader not in Sound Menu",
+              "value": "000008000000"
+            }
+          ],
+          "type": "enum",
+          "checksum": "ford-apim-additive-8bit",
+          "prerequisites": [
+            "Exact installed hardware and firmware applicability must be established"
+          ],
+          "postconditions": [
+            "No physical execution available"
+          ]
+        }
+      ],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [
+        0
+      ],
+      "security": {
+        "classification": "infotainment",
+        "operation": "unregistered-research-configuration"
+      },
+      "recovery": {
+        "classification": "unknown",
+        "qualified": false,
+        "method": "Current configuration and independent recovery are not qualified"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single GPL community source; not hardware or simulator qualified",
+        "evidence": [
+          "Pinned literal field location and options only"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "consp-apim",
+          "revision": "32ac8742d10e8cc587224b87ebd629d288c2e2ee",
+          "locator": "src/statics.py#Fields.de00:Fader in Sound Menu",
+          "attribution": "consp/apim-asbuilt-decode contributors; upstream acknowledges Livinitup and F150chief",
+          "license": "GPL-3.0-only",
+          "changes": "Selected literal definitions normalized to six-byte first-segment masks; execution and applicability gates added"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "GPL-3.0-only"
+      }
+    },
+    {
+      "id": "apim.hd_radio",
+      "title": "HD Radio",
+      "kind": "configuration",
+      "description": "Read-only research interpretation. Exact APIM hardware, firmware and equipment applicability remain unverified; no physical write is enabled.",
+      "applicability": {
+        "manufacturers": [
+          "Ford",
+          "Lincoln"
+        ],
+        "models": [],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [
+        {
+          "module": "APIM",
+          "address": "7D0-01-01",
+          "width_bytes": 6,
+          "mask": "000000010000",
+          "values": [
+            {
+              "id": "Not Available",
+              "value": "000000000000"
+            },
+            {
+              "id": "Available",
+              "value": "000000010000"
+            }
+          ],
+          "type": "enum",
+          "checksum": "ford-apim-additive-8bit",
+          "prerequisites": [
+            "Exact installed hardware and firmware applicability must be established"
+          ],
+          "postconditions": [
+            "No physical execution available"
+          ]
+        }
+      ],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [
+        0
+      ],
+      "security": {
+        "classification": "infotainment",
+        "operation": "unregistered-research-configuration"
+      },
+      "recovery": {
+        "classification": "unknown",
+        "qualified": false,
+        "method": "Current configuration and independent recovery are not qualified"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single GPL community source; not hardware or simulator qualified",
+        "evidence": [
+          "Pinned literal field location and options only"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "consp-apim",
+          "revision": "32ac8742d10e8cc587224b87ebd629d288c2e2ee",
+          "locator": "src/statics.py#Fields.de00:HD Radio",
+          "attribution": "consp/apim-asbuilt-decode contributors; upstream acknowledges Livinitup and F150chief",
+          "license": "GPL-3.0-only",
+          "changes": "Selected literal definitions normalized to six-byte first-segment masks; execution and applicability gates added"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "GPL-3.0-only"
+      }
+    },
+    {
+      "id": "apim.my_temp",
+      "title": "My Temp",
+      "kind": "configuration",
+      "description": "Read-only research interpretation. Exact APIM hardware, firmware and equipment applicability remain unverified; no physical write is enabled.",
+      "applicability": {
+        "manufacturers": [
+          "Ford",
+          "Lincoln"
+        ],
+        "models": [],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [
+        {
+          "module": "APIM",
+          "address": "7D0-01-01",
+          "width_bytes": 6,
+          "mask": "000000002000",
+          "values": [
+            {
+              "id": "Not Available",
+              "value": "000000000000"
+            },
+            {
+              "id": "Available(EFP Hard Button Present)",
+              "value": "000000002000"
+            }
+          ],
+          "type": "enum",
+          "checksum": "ford-apim-additive-8bit",
+          "prerequisites": [
+            "Exact installed hardware and firmware applicability must be established"
+          ],
+          "postconditions": [
+            "No physical execution available"
+          ]
+        }
+      ],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [
+        0
+      ],
+      "security": {
+        "classification": "infotainment",
+        "operation": "unregistered-research-configuration"
+      },
+      "recovery": {
+        "classification": "unknown",
+        "qualified": false,
+        "method": "Current configuration and independent recovery are not qualified"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single GPL community source; not hardware or simulator qualified",
+        "evidence": [
+          "Pinned literal field location and options only"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "consp-apim",
+          "revision": "32ac8742d10e8cc587224b87ebd629d288c2e2ee",
+          "locator": "src/statics.py#Fields.de00:My Temp",
+          "attribution": "consp/apim-asbuilt-decode contributors; upstream acknowledges Livinitup and F150chief",
+          "license": "GPL-3.0-only",
+          "changes": "Selected literal definitions normalized to six-byte first-segment masks; execution and applicability gates added"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "GPL-3.0-only"
+      }
+    },
+    {
+      "id": "apim.tuner_type",
+      "title": "Tuner Type",
+      "kind": "configuration",
+      "description": "Read-only research interpretation. Exact APIM hardware, firmware and equipment applicability remain unverified; no physical write is enabled.",
+      "applicability": {
+        "manufacturers": [
+          "Ford",
+          "Lincoln"
+        ],
+        "models": [],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [
+        {
+          "module": "APIM",
+          "address": "7D0-01-01",
+          "width_bytes": 6,
+          "mask": "000000800000",
+          "values": [
+            {
+              "id": "Single Tuner",
+              "value": "000000000000"
+            },
+            {
+              "id": "Dual Tuner or Single Tuner + Data Tuner",
+              "value": "000000800000"
+            }
+          ],
+          "type": "enum",
+          "checksum": "ford-apim-additive-8bit",
+          "prerequisites": [
+            "Exact installed hardware and firmware applicability must be established"
+          ],
+          "postconditions": [
+            "No physical execution available"
+          ]
+        }
+      ],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [
+        0
+      ],
+      "security": {
+        "classification": "infotainment",
+        "operation": "unregistered-research-configuration"
+      },
+      "recovery": {
+        "classification": "unknown",
+        "qualified": false,
+        "method": "Current configuration and independent recovery are not qualified"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single GPL community source; not hardware or simulator qualified",
+        "evidence": [
+          "Pinned literal field location and options only"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "consp-apim",
+          "revision": "32ac8742d10e8cc587224b87ebd629d288c2e2ee",
+          "locator": "src/statics.py#Fields.de00:Tuner Type",
+          "attribution": "consp/apim-asbuilt-decode contributors; upstream acknowledges Livinitup and F150chief",
+          "license": "GPL-3.0-only",
+          "changes": "Selected literal definitions normalized to six-byte first-segment masks; execution and applicability gates added"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "GPL-3.0-only"
+      }
+    },
+    {
+      "id": "apim.type_of_volume_knob",
+      "title": "Type of Volume Knob",
+      "kind": "configuration",
+      "description": "Read-only research interpretation. Exact APIM hardware, firmware and equipment applicability remain unverified; no physical write is enabled.",
+      "applicability": {
+        "manufacturers": [
+          "Ford",
+          "Lincoln"
+        ],
+        "models": [],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [
+        {
+          "module": "APIM",
+          "address": "7D0-01-01",
+          "width_bytes": 6,
+          "mask": "000010000000",
+          "values": [
+            {
+              "id": "Rotary",
+              "value": "000000000000"
+            },
+            {
+              "id": "Horizontal",
+              "value": "000010000000"
+            }
+          ],
+          "type": "enum",
+          "checksum": "ford-apim-additive-8bit",
+          "prerequisites": [
+            "Exact installed hardware and firmware applicability must be established"
+          ],
+          "postconditions": [
+            "No physical execution available"
+          ]
+        }
+      ],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [
+        0
+      ],
+      "security": {
+        "classification": "infotainment",
+        "operation": "unregistered-research-configuration"
+      },
+      "recovery": {
+        "classification": "unknown",
+        "qualified": false,
+        "method": "Current configuration and independent recovery are not qualified"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single GPL community source; not hardware or simulator qualified",
+        "evidence": [
+          "Pinned literal field location and options only"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "consp-apim",
+          "revision": "32ac8742d10e8cc587224b87ebd629d288c2e2ee",
+          "locator": "src/statics.py#Fields.de00:Type of Volume Knob",
+          "attribution": "consp/apim-asbuilt-decode contributors; upstream acknowledges Livinitup and F150chief",
+          "license": "GPL-3.0-only",
+          "changes": "Selected literal definitions normalized to six-byte first-segment masks; execution and applicability gates added"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "GPL-3.0-only"
+      }
+    }
+  ]
+}

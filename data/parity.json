@@ -3374,5 +3374,677 @@
       "path": "docs/DIGITAL-TWIN.md",
       "sha256": "96e6d0955daef2fa7ffa90d6a314bc6a0189c4f3eba7cc0d528115d3bf916dde"
     }
-  ]
+  ],
+  "completion_matrix": {
+    "kind": "three-product-completion-matrix",
+    "revision": "0.8-native-integration",
+    "scope": "Current product completion plus detailed original requirements below; no overall production-complete claim.",
+    "requirements": [
+      {
+        "id": "M01",
+        "product": "Manager",
+        "required": "Native consumer application",
+        "state": "partial",
+        "implementation": [
+          "manager/Sources/SyncScanManager/ContentView.swift",
+          "manager/Sources/SyncScanManager/ManagerModel.swift"
+        ],
+        "execution": [
+          "docs/manager-verification.json"
+        ],
+        "remaining": "Final installed acceptance repeated for each changed build",
+        "dependencies": [],
+        "acceptance": "Installed signed app: four navigation sections, Settings, no fabricated production results",
+        "physical_qualified": false
+      },
+      {
+        "id": "M02",
+        "product": "Manager",
+        "required": "USB detection and identity protection",
+        "state": "partial",
+        "implementation": [
+          "manager/Sources/SyncScanDiskInventory/main.swift",
+          "tools/syncscan/manager_disks.py"
+        ],
+        "execution": [
+          "docs/manager-verification.json"
+        ],
+        "remaining": "Retain device-specific authorization for each erase",
+        "dependencies": [],
+        "acceptance": "Actual external USB detected; multiple-device, re-enumeration and protected-disk tests pass",
+        "physical_qualified": false
+      },
+      {
+        "id": "M03",
+        "product": "Manager",
+        "required": "Ford scan preparation, verification and ejection",
+        "state": "partial",
+        "implementation": [
+          "tools/syncscan/ford_scan.py",
+          "tools/syncscan/manager.py"
+        ],
+        "execution": [
+          "docs/manager-verification.json"
+        ],
+        "remaining": "Physical preparation is not repeated on preserved returned media",
+        "dependencies": [],
+        "acceptance": "Real files copied/verified/ejected on disposable images; Owner Ford execution and original USB import recorded",
+        "physical_qualified": false
+      },
+      {
+        "id": "M04",
+        "product": "Manager",
+        "required": "Automatic result recovery and import",
+        "state": "partial",
+        "implementation": [
+          "tools/syncscan/ford_scan.py",
+          "tools/syncscan/manager.py"
+        ],
+        "execution": [
+          "docs/manager-verification.json"
+        ],
+        "remaining": "No additional full Ford scan required",
+        "dependencies": [],
+        "acceptance": "Original bytes archived, corruption quarantined, correct vehicle matched, duplicates/restart/mount-delay handled",
+        "physical_qualified": false
+      },
+      {
+        "id": "M05",
+        "product": "Manager",
+        "required": "Independent private vehicle profiles",
+        "state": "partial",
+        "implementation": [
+          "tools/syncscan/manager.py"
+        ],
+        "execution": [
+          "docs/manager-verification.json"
+        ],
+        "remaining": "Current settings, CPU and QNX remain unknown",
+        "dependencies": [
+          "Targeted hardware evidence"
+        ],
+        "acceptance": "Real observations preserve provenance and unknowns; Explorer independent; private identifiers excluded from Git",
+        "physical_qualified": false
+      },
+      {
+        "id": "M06",
+        "product": "Manager",
+        "required": "Factory settings onboarding",
+        "state": "partial",
+        "implementation": [
+          "tools/syncscan/factory_provider.py",
+          "tools/syncscan/vehicle_onboarding.py"
+        ],
+        "execution": [
+          "docs/verification.json"
+        ],
+        "remaining": "Actual authenticated Ford retrieval remains unavailable",
+        "dependencies": [
+          "Owner Motorcraft registration/sign-in"
+        ],
+        "acceptance": "Authorized provider, private cache, VIN association, file import/checksum/comparison pass; no invented factory data",
+        "physical_qualified": false
+      },
+      {
+        "id": "M07",
+        "product": "Manager",
+        "required": "Exact authorized package acquisition and cache",
+        "state": "partial",
+        "implementation": [
+          "tools/syncscan/packages.py",
+          "tools/syncscan/reference_packages.py"
+        ],
+        "execution": [
+          "docs/verification.json"
+        ],
+        "remaining": "Provider-restricted catalogs and factory execution rights remain separate",
+        "dependencies": [
+          "Provider authorization where required"
+        ],
+        "acceptance": "Actual 23188 download/hash/archive analysis and offline reuse; bounded shared cache",
+        "physical_qualified": false
+      },
+      {
+        "id": "M08",
+        "product": "Manager",
+        "required": "Backups, restore planning and application maintenance",
+        "state": "partial",
+        "implementation": [
+          "tools/syncscan/recovery.py",
+          "tools/build_manager.py"
+        ],
+        "execution": [
+          "docs/manager-verification.json"
+        ],
+        "remaining": "Physical radio restore/update is disabled",
+        "dependencies": [
+          "Qualified target executor and independent recovery"
+        ],
+        "acceptance": "Actual host installation backups, archived scans and comparisons work; unavailable radio controls hidden",
+        "physical_qualified": false
+      },
+      {
+        "id": "M09",
+        "product": "Manager",
+        "required": "Offline deployment and independent data updates",
+        "state": "partial",
+        "implementation": [
+          "tools/syncscan/offline_deployment.py",
+          "core/src/offline.c"
+        ],
+        "execution": [
+          "docs/verification.json"
+        ],
+        "remaining": "Radio trust provisioning and activation remain unavailable",
+        "dependencies": [
+          "Qualified target filesystem, trust provisioning and recovery"
+        ],
+        "acceptance": "Authenticated category/generation/base/vehicle/hardware checks; real virtual USB install/update/rollback",
+        "physical_qualified": false
+      },
+      {
+        "id": "M10",
+        "product": "Manager",
+        "required": "Durable development continuation",
+        "state": "partial",
+        "implementation": [
+          "tools/syncscan/manager.py"
+        ],
+        "execution": [
+          "docs/manager-verification.json"
+        ],
+        "remaining": "No undocumented Codex session control",
+        "dependencies": [],
+        "acceptance": "Actual imports generate private hardware assessment, Twin and actionable durable handoff",
+        "physical_qualified": false
+      },
+      {
+        "id": "S01",
+        "product": "Simulator",
+        "required": "Shared production application simulation",
+        "state": "partial",
+        "implementation": [
+          "tools/syncscan/model.py",
+          "simulator/web/app.js",
+          "core/src/application.c"
+        ],
+        "execution": [
+          "docs/manager-verification.json"
+        ],
+        "remaining": "Factory screens are not reproduced or claimed",
+        "dependencies": [
+          "Physical transport and target interface qualification"
+        ],
+        "acceptance": "Explicit simulation: real shared engine, six menus, safety/failure/recovery scenarios",
+        "physical_qualified": false
+      },
+      {
+        "id": "S02",
+        "product": "Simulator",
+        "required": "Native touchscreen application execution",
+        "state": "partial",
+        "implementation": [
+          "apps/syncscan/native/main.c",
+          "manager/Sources/ManagerShared/NativeApplicationSession.swift"
+        ],
+        "execution": [
+          "docs/verification.json"
+        ],
+        "remaining": "Installed graphical acceptance required for final artifact",
+        "dependencies": [
+          "SDL2 source build; bundled runtime after build"
+        ],
+        "acceptance": "C renderer, real input events, verified journal/Undo, Park/Drive/Reverse behavior; no browser required for native window",
+        "physical_qualified": false
+      },
+      {
+        "id": "S03",
+        "product": "Simulator",
+        "required": "Actual ARM guest execution",
+        "state": "partial",
+        "implementation": [
+          "tools/syncscan/native_lab.py",
+          "emulation/guest/init.sh"
+        ],
+        "execution": [
+          "docs/verification.json"
+        ],
+        "remaining": "No QNX equivalence",
+        "dependencies": [
+          "Managed QEMU, Alpine reference and Zig"
+        ],
+        "acceptance": "Actual CPU/memory/serial/network/storage/USB/snapshot, production core and native SDL rendering execute",
+        "physical_qualified": false
+      },
+      {
+        "id": "S04",
+        "product": "Simulator",
+        "required": "Genuine QNX boot and native execution",
+        "state": "blocked",
+        "implementation": [
+          "cmake/qnx.cmake",
+          "platforms/qnx/platform.c",
+          "tools/syncscan/qnx_toolchain.py",
+          "tools/qualify_qnx_compiler.py",
+          "cmake/qnx.cmake"
+        ],
+        "execution": [
+          "docs/QNX-ACCESS.md"
+        ],
+        "remaining": "GNU ARM/QNX C/C++ freestanding compilation demonstrated; complete authorized sysroot, guest boot and native application execution remain blocked",
+        "dependencies": [
+          "Authorized matching QNX headers/CRT, runtime execution rights, compatible board and graphics support"
+        ],
+        "acceptance": "Boot a licensed guest; compile and execute native test and actual SyncScan; record serial/graphics receipts",
+        "physical_qualified": false
+      },
+      {
+        "id": "S05",
+        "product": "Simulator",
+        "required": "Genuine factory SYNC screens",
+        "state": "blocked",
+        "implementation": [
+          "tools/syncscan/compatibility_analysis.py",
+          "tools/syncscan/ifs_analysis.py",
+          "tools/ifs-inspector/src/main.rs"
+        ],
+        "execution": [
+          "docs/BINARY-COMPATIBILITY.md"
+        ],
+        "remaining": "Nested IFS/Qt/kernel inventory inspected; no genuine factory process or screen execution",
+        "dependencies": [
+          "Matching QNX runtime/loader/libraries/services; off-device Ford execution rights; compatible graphics/peripherals"
+        ],
+        "acceptance": "Actual authenticated factory binaries render and accept input; reconstructed UI cannot satisfy this criterion",
+        "physical_qualified": false
+      },
+      {
+        "id": "S06",
+        "product": "Simulator",
+        "required": "APIM Digital Twin and APIM-only mode",
+        "state": "partial",
+        "implementation": [
+          "tools/syncscan/digital_twin.py",
+          "tools/syncscan/apim_simulation.py"
+        ],
+        "execution": [
+          "docs/manager-verification.json"
+        ],
+        "remaining": "Manifest and measured partitions are not hardware emulation",
+        "dependencies": [
+          "Missing APIM hardware/QNX/interfaces and licensed runtime"
+        ],
+        "acceptance": "Saved 15 package identities and unambiguous capacities; no fabricated ECU inventory in radio-only mode",
+        "physical_qualified": false
+      },
+      {
+        "id": "S07",
+        "product": "Simulator",
+        "required": "Actual homebrew execution",
+        "state": "blocked",
+        "implementation": [
+          "discovery/manager/entry-test.sh"
+        ],
+        "execution": [
+          "docs/AUDIT.md"
+        ],
+        "remaining": "Only documented contract simulations and inert vendor inspection exist",
+        "dependencies": [
+          "Working authorized QNX environment and qualified FMods components"
+        ],
+        "acceptance": "Actual FMods/native homebrew execution recorded independently of Linux simulation",
+        "physical_qualified": false
+      },
+      {
+        "id": "S08",
+        "product": "Simulator",
+        "required": "Resource ownership and endurance",
+        "state": "partial",
+        "implementation": [
+          "tools/syncscan/native_lab.py",
+          "manager/Sources/ManagerShared/SimulatorSession.swift",
+          "manager/Sources/ManagerShared/NativeApplicationSession.swift"
+        ],
+        "execution": [
+          "docs/verification.json"
+        ],
+        "remaining": "Embedded timing remains provisional",
+        "dependencies": [
+          "Actual APIM measurement for physical budgets"
+        ],
+        "acceptance": "Bounded VM/child lifetimes, fixed logs/history, measured memory/CPU/storage and clean shutdown",
+        "physical_qualified": false
+      },
+      {
+        "id": "T01",
+        "product": "SyncScan",
+        "required": "Portable application and native graphics target",
+        "state": "partial",
+        "implementation": [
+          "apps/syncscan/main.c",
+          "apps/syncscan/native/main.c",
+          "core/src/runtime.c"
+        ],
+        "execution": [
+          "docs/verification.json"
+        ],
+        "remaining": "QNX graphics compilation and factory integration unavailable",
+        "dependencies": [
+          "Licensed legacy SDK, renderer dependencies and verified priority/registration adapters"
+        ],
+        "acceptance": "Same core builds/runs on macOS and ARM Linux; QNX compilation/execution separately demonstrated",
+        "physical_qualified": false
+      },
+      {
+        "id": "T02",
+        "product": "SyncScan",
+        "required": "Home and vehicle state",
+        "state": "partial",
+        "implementation": [
+          "core/src/application.c",
+          "apps/syncscan/native/main.c"
+        ],
+        "execution": [
+          "docs/verification.json"
+        ],
+        "remaining": "Live vehicle identity/state sources unknown",
+        "dependencies": [
+          "Qualified vehicle identity and fresh motion signal provider"
+        ],
+        "acceptance": "Unavailable data remains unavailable; explicit fixture data never claims a physical connection",
+        "physical_qualified": false
+      },
+      {
+        "id": "T03",
+        "product": "SyncScan",
+        "required": "Configuration, comparison and scoped planning",
+        "state": "partial",
+        "implementation": [
+          "tools/syncscan/configuration_compiler.py",
+          "tools/syncscan/knowledge.py",
+          "core/src/security.c"
+        ],
+        "execution": [
+          "docs/verification.json"
+        ],
+        "remaining": "No physical feature masks or executor are qualified",
+        "dependencies": [
+          "Exact hardware/firmware/current configuration and recovery evidence"
+        ],
+        "acceptance": "Masked plans preserve unrelated bits, validate dependencies/checksums; physical dispatch fails closed",
+        "physical_qualified": false
+      },
+      {
+        "id": "T04",
+        "product": "SyncScan",
+        "required": "Services",
+        "state": "partial",
+        "implementation": [
+          "core/src/application.c",
+          "tools/syncscan/knowledge.py"
+        ],
+        "execution": [
+          "docs/verification.json"
+        ],
+        "remaining": "Only named virtual indicator procedure executes; real procedures remain descriptive",
+        "dependencies": [
+          "Documented per-module procedures, safety signals and physical qualification"
+        ],
+        "acceptance": "No real service dispatch inferred from a catalog name; failure and read-back verification tested",
+        "physical_qualified": false
+      },
+      {
+        "id": "T05",
+        "product": "SyncScan",
+        "required": "Diagnostics and original MX protocol",
+        "state": "partial",
+        "implementation": [
+          "core/src/diagnostics.c",
+          "core/src/protocol.c",
+          "core/src/obdlink.c"
+        ],
+        "execution": [
+          "docs/verification.json"
+        ],
+        "remaining": "No live CAN or Bluetooth SPP connection qualified",
+        "dependencies": [
+          "Validated endpoints, trusted motion state and native/Bluetooth transport"
+        ],
+        "acceptance": "Bounded CAN/ISO-TP/OBD/UDS/MX parsers and timing tests; physical writes/security operations denied",
+        "physical_qualified": false
+      },
+      {
+        "id": "T06",
+        "product": "SyncScan",
+        "required": "Gauges and driving dashboard",
+        "state": "partial",
+        "implementation": [
+          "core/src/application.c",
+          "core/src/runtime.c",
+          "simulator/web/app.js",
+          "apps/syncscan/native/main.c"
+        ],
+        "execution": [
+          "docs/verification.json"
+        ],
+        "remaining": "Native renderer supports initial fixed gauge page; configurable browser layouts remain simulation",
+        "dependencies": [
+          "Qualified passive/read-only telemetry and factory priority"
+        ],
+        "acceptance": "Stale/unavailable values explicit; Drive forces dashboard; layout edits fail closed; Reverse yields",
+        "physical_qualified": false
+      },
+      {
+        "id": "T07",
+        "product": "SyncScan",
+        "required": "Radio Enhancements and advanced audio",
+        "state": "partial",
+        "implementation": [
+          "core/src/assurance.c",
+          "core/src/application.c"
+        ],
+        "execution": [
+          "docs/verification.json"
+        ],
+        "remaining": "Audio capabilities are simulated; no actual APIM/ACM/DSP adjustment",
+        "dependencies": [
+          "Verified audio routing, APIs, equipment, recovery and protected audio priority"
+        ],
+        "acceptance": "Capability/range/gain/protection/Park checks are shared production logic; unsupported hardware unavailable",
+        "physical_qualified": false
+      },
+      {
+        "id": "T08",
+        "product": "SyncScan",
+        "required": "Storage protection",
+        "state": "partial",
+        "implementation": [
+          "core/src/assurance.c",
+          "tools/syncscan/assurance.py"
+        ],
+        "execution": [
+          "docs/verification.json"
+        ],
+        "remaining": "Physical cleanup/install policies not qualified",
+        "dependencies": [
+          "Verified per-partition writability, reserves, peak installation and recovery footprint"
+        ],
+        "acceptance": "Measured rounded mounts never sum to eMMC size; extraction/rollback/reserve budgets and bounded logs enforced",
+        "physical_qualified": false
+      },
+      {
+        "id": "T09",
+        "product": "SyncScan",
+        "required": "Durable history, scoped Undo and recovery",
+        "state": "partial",
+        "implementation": [
+          "platforms/native/journal.c",
+          "core/src/application.c",
+          "tools/syncscan/assurance.py"
+        ],
+        "execution": [
+          "docs/verification.json"
+        ],
+        "remaining": "Radio filesystem adapter and independent rescue path unqualified",
+        "dependencies": [
+          "Target filesystem durability, identity, executor and recovery execution mechanism"
+        ],
+        "acceptance": "Pre-change fsync, bounded integrity records, restart reconciliation, conflict/duplicate Undo prevention; no blind retry",
+        "physical_qualified": false
+      },
+      {
+        "id": "T10",
+        "product": "SyncScan",
+        "required": "Offline operation",
+        "state": "partial",
+        "implementation": [
+          "core/src/offline.c",
+          "core/src/runtime.c",
+          "tools/syncscan/offline_deployment.py"
+        ],
+        "execution": [
+          "docs/verification.json"
+        ],
+        "remaining": "Radio credential/trust provisioning not physically established",
+        "dependencies": [
+          "Qualified offline activation on target"
+        ],
+        "acceptance": "No production networking code enabled; ARM network syscall rejection and verified offline data updates",
+        "physical_qualified": false
+      },
+      {
+        "id": "T11",
+        "product": "SyncScan",
+        "required": "Permanent backend safety and security",
+        "state": "partial",
+        "implementation": [
+          "core/src/safety.c",
+          "core/src/security.c",
+          "core/src/assurance.c"
+        ],
+        "execution": [
+          "docs/verification.json"
+        ],
+        "remaining": "No hardware signal provider qualified",
+        "dependencies": [
+          "Trusted fresh Park, speed, voltage and factory priority signals"
+        ],
+        "acceptance": "Direct calls/imported definitions cannot enable prohibited operations or bypass motion/identity/recovery guards",
+        "physical_qualified": false
+      },
+      {
+        "id": "T12",
+        "product": "SyncScan",
+        "required": "Passive warning notifications",
+        "state": "partial",
+        "implementation": [
+          "core/src/assurance.c",
+          "core/src/application.c"
+        ],
+        "execution": [
+          "docs/verification.json"
+        ],
+        "remaining": "Actual factory notification and validated warning signal definitions unavailable",
+        "dependencies": [
+          "Qualified warning sources and nonintrusive display adapter"
+        ],
+        "acceptance": "Deduplication/rate limits/dismissal do not invoke scans or suppress factory warnings",
+        "physical_qualified": false
+      },
+      {
+        "id": "K01",
+        "product": "Shared",
+        "required": "SFKB and useful configuration coverage",
+        "state": "partial",
+        "implementation": [
+          "tools/syncscan/knowledge.py",
+          "data/sfkb/apim_configuration.json",
+          "data/sfkb/definitions.json"
+        ],
+        "execution": [
+          "docs/verification.json"
+        ],
+        "remaining": "307 normalized definitions, including ten research configuration fields; zero hardware-qualified operations",
+        "dependencies": [
+          "Corroborated per-platform hardware/firmware definitions and physical validation"
+        ],
+        "acceptance": "Attributed licensed sources, explicit conflicts/applicability/recovery, compact qualified-only deployment",
+        "physical_qualified": false
+      },
+      {
+        "id": "K02",
+        "product": "Shared",
+        "required": "Comprehensive Ford/Lincoln and FORScan parity",
+        "state": "blocked",
+        "implementation": [
+          "data/parity.json"
+        ],
+        "execution": [
+          "docs/PARITY.md"
+        ],
+        "remaining": "Not complete; detailed feature inventory remains open",
+        "dependencies": [
+          "Per-module definitions, protocols, execution qualification and validation across supported vehicles"
+        ],
+        "acceptance": "Evidence for each feature/module/platform; synthetic success and source counts cannot establish parity",
+        "physical_qualified": false
+      },
+      {
+        "id": "R01",
+        "product": "Deployment",
+        "required": "Independent emergency rescue and first native installation",
+        "state": "blocked",
+        "implementation": [
+          "tools/syncscan/recovery.py",
+          "tools/syncscan/recovery.py"
+        ],
+        "execution": [
+          "docs/verification.json"
+        ],
+        "remaining": "No physical rescue or radio installation authorized/qualified",
+        "dependencies": [
+          "Working FMods execution, exact target identity, external recovery and verified safe activation"
+        ],
+        "acceptance": "Target-matched authenticated idempotent recovery independent of UI before risky integration is enabled",
+        "physical_qualified": false
+      },
+      {
+        "id": "R02",
+        "product": "Deployment",
+        "required": "Minimum targeted follow-up",
+        "state": "partial",
+        "implementation": [
+          "discovery/manager/entry-test.sh",
+          "discovery/manager/prerequisites.sh"
+        ],
+        "execution": [
+          "docs/USB-GUIDE.md"
+        ],
+        "remaining": "Missing CPU/QNX/libraries/FMods liveness and trusted signal information",
+        "dependencies": [
+          "Owner physically available with separate spare USB; no full Ford repeat"
+        ],
+        "acceptance": "Bounded early USB evidence and documented notifications; no cleanup, repair, active requests or persistence",
+        "physical_qualified": false
+      },
+      {
+        "id": "R03",
+        "product": "Deployment",
+        "required": "Authorized stock radio deployment",
+        "state": "blocked",
+        "implementation": [
+          "docs/QNX-ACCESS.md"
+        ],
+        "execution": [
+          "docs/EMULATION.md"
+        ],
+        "remaining": "Ford Interrogator success does not authorize arbitrary applications",
+        "dependencies": [
+          "Manufacturer-supported application/signing/distribution mechanism"
+        ],
+        "acceptance": "No signature/security bypass, exploit or firmware modification; supported route must meet functional needs",
+        "physical_qualified": false
+      }
+    ]
+  }
 }

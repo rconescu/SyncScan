@@ -40,6 +40,10 @@ int ss_runtime_save(ss_runtime *r){
  memcpy(state,"SSSTATE",7);state[7]=1;put32(state+8,r->profile_tag);state[12]=(uint8_t)r->menu;state[13]=(uint8_t)r->dashboard;state[14]=(uint8_t)r->night;put32(state+20,checksum(state,20));
  return r->hooks.save(r->hooks.context,state,sizeof(state));
 }
+int ss_runtime_preferences(ss_runtime *r,unsigned dashboard,unsigned night){
+ if(!r||!r->started||r->stopped||r->faulted||dashboard>7||night>1||ss_app_check_operation(r->app,SS_LAYOUT_EDIT)!=SS_COMPLETE)return SS_ERROR;
+ r->dashboard=dashboard;r->night=night;return SS_COMPLETE;
+}
 int ss_runtime_restore(ss_runtime *r,const uint8_t *p,size_t n){
  if(!r||!r->started||r->stopped||r->faulted||!p||n!=SS_RUNTIME_STATE||memcmp(p,"SSSTATE",7)||p[7]!=1||get32(p+8)!=r->profile_tag||p[12]>=SS_MENU_COUNT||p[13]>7||p[14]>1||p[15]||get32(p+16)||get32(p+20)!=checksum(p,20))return SS_ERROR;
  /* Preferences only; no authorization, motion, transaction or queued operation is restored. */

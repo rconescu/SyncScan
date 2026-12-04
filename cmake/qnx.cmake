@@ -1,16 +1,36 @@
-# Licensed compiler required. Set CC to the exact discovered ABI compiler.
-# Do not substitute a Linux ARM compiler: ELF ISA compatibility is insufficient.
+# QNX target builds need an authorized matching target sysroot. The compiler may
+# be vendor qcc or the independently source-built GNU QNX port, never Linux ARM.
 set(CMAKE_SYSTEM_NAME QNX)
-if(NOT DEFINED ENV{CC} OR NOT DEFINED ENV{QNX_HOST} OR NOT DEFINED ENV{QNX_TARGET})
-  message(FATAL_ERROR "A licensed qcc, QNX_HOST and QNX_TARGET are required; target ABI remains discovery-gated")
+if(NOT DEFINED ENV{CC})
+  message(FATAL_ERROR "A licensed qcc SDK or verified GNU QNX compiler and authorized sysroot are required")
 endif()
 get_filename_component(QCC_NAME "$ENV{CC}" NAME)
-if(NOT QCC_NAME MATCHES "^qcc(\\.exe)?$" OR NOT IS_DIRECTORY "$ENV{QNX_HOST}" OR NOT IS_DIRECTORY "$ENV{QNX_TARGET}")
-  message(FATAL_ERROR "A licensed qcc with its matching SDK is required; a host or Linux compiler cannot be labeled QNX")
-endif()
-if(NOT SYNCSCAN_QNX_VARIANT MATCHES "^[A-Za-z0-9_.,-]+$")
-  message(FATAL_ERROR "SYNCSCAN_QNX_VARIANT must identify the measured target ABI; no compiler variant is guessed")
-endif()
 set(CMAKE_C_COMPILER "$ENV{CC}")
-set(CMAKE_C_COMPILER_ARG1 "-V${SYNCSCAN_QNX_VARIANT}")
+if(QCC_NAME MATCHES "^qcc(\\.exe)?$")
+  if(NOT IS_DIRECTORY "$ENV{QNX_HOST}" OR NOT IS_DIRECTORY "$ENV{QNX_TARGET}")
+    message(FATAL_ERROR "A licensed qcc with its matching SDK is required")
+  endif()
+  if(NOT SYNCSCAN_QNX_VARIANT MATCHES "^[A-Za-z0-9_.,-]+$")
+    message(FATAL_ERROR "SYNCSCAN_QNX_VARIANT must identify the measured target ABI; no variant is guessed")
+  endif()
+  set(CMAKE_C_COMPILER_ARG1 "-V${SYNCSCAN_QNX_VARIANT}")
+else()
+  execute_process(COMMAND "$ENV{CC}" -dumpmachine RESULT_VARIABLE QNX_COMPILER_RESULT
+                  OUTPUT_VARIABLE QNX_COMPILER_TARGET OUTPUT_STRIP_TRAILING_WHITESPACE TIMEOUT 10)
+  if(NOT QNX_COMPILER_RESULT EQUAL 0 OR NOT QNX_COMPILER_TARGET STREQUAL "arm-fmods-nto-qnx6.5.0eabi")
+    message(FATAL_ERROR "A licensed qcc or verified GNU QNX target is required; host/Linux compilers cannot be labeled QNX")
+  endif()
+  if(NOT DEFINED ENV{SYNCSCAN_QNX_SYSROOT} OR
+     NOT EXISTS "$ENV{SYNCSCAN_QNX_SYSROOT}/usr/include/sys/neutrino.h" OR
+     NOT EXISTS "$ENV{SYNCSCAN_QNX_SYSROOT}/usr/include/stdio.h")
+    message(FATAL_ERROR "GNU QNX compiler found; authorized matching headers, CRT and runtime sysroot are still required")
+  endif()
+  set(CMAKE_SYSROOT "$ENV{SYNCSCAN_QNX_SYSROOT}")
+  file(WRITE "${CMAKE_BINARY_DIR}/syncscan-qnx-macros.c" "/* target identity only */\n")
+  execute_process(COMMAND "$ENV{CC}" -dM -E -x c "${CMAKE_BINARY_DIR}/syncscan-qnx-macros.c"
+                  RESULT_VARIABLE QNX_MACRO_RESULT OUTPUT_VARIABLE QNX_MACROS TIMEOUT 10)
+  if(NOT QNX_MACRO_RESULT EQUAL 0 OR NOT QNX_MACROS MATCHES "#define __QNXNTO__ 1")
+    message(FATAL_ERROR "GNU compiler does not declare the QNX Neutrino target")
+  endif()
+endif()
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)

@@ -17,6 +17,32 @@ identify an OMAP5432/Cortex-A15 and QNX6.5.0 family reference; they do not ident
 the Owner's physical APIM, complete boot dependencies or licensed executable
 runtime. The radio's hardware, full ABI and services remain discovery-gated.
 
+The architectural reassessment additionally inspected eight embedded IFS images
+using the MIT `qnx-ifs` 0.2.0 parser, rather than treating the outer filesystem as
+a complete runtime inventory. All eight image checksums pass. They contain 230
+ELF objects: 229 pass the existing ELF structural parser; one navigation library
+is retained with an explicit string-table inspection failure. The 807 accepted
+outer/nested objects leave 26 dependency names absent from those inspected
+namespaces (previously54), with22 ambiguous names. This is not dynamic loader
+resolution: mount order, symbol versions, IPC and hardware remain unqualified.
+
+The 57,346,584-byte `fordhmi.ifs` contains82 ELF objects, including Qt5 Core/Gui/
+Qml/Quick libraries and QNX/offscreen platform plugins. The QNX plugin depends
+on Screen, PPS, EGL/GLES and the legacy C++ runtime. This confirms an existing
+native graphics ecosystem worth reusing; it does not authorize copying Ford's
+HMI bridge or establish that offscreen factory execution is possible.
+
+The separate outer **updater** `QNX-IFS` has111 entries and58 ELF objects, with a
+valid filesystem checksum. It includes a genuine QNX process manager/kernel,
+libc and socket libraries. Earlier blanket claims that this acquired package
+contains no QNX runtime components were too broad. These updater components are
+not substituted into the normal radio namespace or represented as a complete
+bootable radio. No SDK headers/CRT, compatible APIM board model, permitted
+factory execution or successful guest boot has been demonstrated. The public
+[aggregate](nested-runtime-analysis.json) retains identities/checksums/counts;
+full paths/objects stay in private managed inspection storage. No firmware code
+was executed, no host path tree was reconstructed and no library was installed.
+
 Only this active application release is retained locally. Historical 20282/21020
 comparison findings below and their JSON reports/hashes are preserved; old binaries
 and extracted resources were retired after this replacement passed analysis.

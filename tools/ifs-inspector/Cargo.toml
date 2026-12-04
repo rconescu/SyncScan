@@ -1,0 +1,9 @@
+[package]
+name = "syncscan-ifs-inspector"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+qnx-ifs = "=0.2.0"
+serde_json = "=1.0.145"

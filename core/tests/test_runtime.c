@@ -24,9 +24,10 @@ int main(void){
  assert(ss_runtime_menu(&r,SS_GAUGES)==SS_COMPLETE);assert(ss_runtime_render(&r)==SS_COMPLETE);
  assert(ss_runtime_notify(&r,"Discovery complete",0)==SS_COMPLETE);assert(ss_runtime_notify(&r,"Discovery complete",900)==SS_ERROR);
  assert(ss_runtime_notify(&r,"Discovery complete",1000)==SS_COMPLETE);assert(notice_count==2);
- r.dashboard=3;r.night=1;assert(ss_runtime_save(&r)==SS_COMPLETE);r.dashboard=0;r.night=0;assert(ss_runtime_restore(&r,saved,sizeof(saved))==SS_COMPLETE);assert(r.dashboard==3&&r.night==1);
+ assert(ss_runtime_preferences(&r,3,1)==SS_COMPLETE);assert(ss_runtime_preferences(&r,8,1)==SS_ERROR);assert(ss_runtime_preferences(&r,0,2)==SS_ERROR);assert(ss_runtime_save(&r)==SS_COMPLETE);r.dashboard=0;r.night=0;assert(ss_runtime_restore(&r,saved,sizeof(saved))==SS_COMPLETE);assert(r.dashboard==3&&r.night==1);
  saved[8]^=1;assert(ss_runtime_restore(&r,saved,sizeof(saved))==SS_ERROR);saved[8]^=1;saved[14]^=1;assert(ss_runtime_restore(&r,saved,sizeof(saved))==SS_ERROR);
  assert(ss_app_scenario(a,SS_DRIVING)==SS_COMPLETE);assert(ss_runtime_menu(&r,SS_CONFIGURATION)==SS_ERROR);assert(ss_runtime_save(&r)==SS_ERROR);assert(ss_runtime_menu(&r,SS_GAUGES)==SS_COMPLETE);
+ assert(ss_runtime_preferences(&r,0,0)==SS_ERROR);assert(r.dashboard==3&&r.night==1);
  assert(ss_app_scenario(a,SS_REVERSE)==SS_COMPLETE);m=render_count;assert(ss_runtime_render(&r)==SS_COMPLETE);assert(render_count==m&&release_count==1);assert(ss_runtime_touch(&r,0,479)==SS_ERROR);assert(ss_runtime_notify(&r,"Discovery complete",3000)==SS_ERROR);
  assert(ss_runtime_stop(&r)==SS_COMPLETE);assert(ss_runtime_stop(&r)==SS_COMPLETE);assert(stop_count==1);assert(ss_runtime_render(&r)==SS_ERROR);
  assert(ss_app_scenario(a,SS_PARKED)==SS_COMPLETE);h.registration=failed;assert(ss_runtime_boot(&r,a,p,h,800,480,3)==SS_ERROR);assert(r.faulted&&r.stopped);

@@ -48,6 +48,12 @@ while read -r command; do
       simulation=$?
       echo SSLAB_TARGET:$code:$simulation ;;
     update) /usr/bin/lab-install update && echo SSLAB_UPDATED || echo SSLAB_UPDATE_FAILED ;;
+    native-graphics)
+      mkdir -p /mnt/internal/native-acceptance
+      SDL_VIDEODRIVER=dummy /usr/bin/offline-guard --budget 20 /usr/bin/syncscan-native --simulate --profile sim-f150-2016 --state-dir /mnt/internal/native-acceptance/state --self-test /mnt/internal/native-acceptance
+      code=$?
+      [ "$code" = 0 ] && cp /mnt/internal/native-acceptance/native-acceptance.json /srv/http/native-acceptance.json
+      echo SSLAB_NATIVE_GRAPHICS:$code ;;
     interrupted-update) /usr/bin/lab-install interrupted-update; echo SSLAB_INTERRUPTED ;;
     recover) /usr/bin/lab-install recover && echo SSLAB_RECOVERED || echo SSLAB_RECOVERY_FAILED ;;
     uninstall) /usr/bin/lab-install uninstall && echo SSLAB_UNINSTALLED || echo SSLAB_UNINSTALL_FAILED ;;

@@ -234,3 +234,21 @@ not yet included. The corrected source passed actual ARM execution and Linux
 host/browser CI in [run47190601637](https://github.com/rconescu/SyncScan/actions/runs/47190601637).
 The same run passed macOS host/Swift checks. No QNX, proprietary factory
 software or actual FMods execution occurred. See STATUS.md for current gates.
+
+## Reassessment of existing emulators
+
+[Ford's2016 announcement](https://media.lincoln.com/content/fordmedia/feu/de/de/news/2016/07/29/ford-bietet-kostenlosen-sync-3-emulator-als-programmierhilfe-fue.html)
+confirms a downloadable AppLink emulator with simulated vehicle inputs. The old
+`developer.ford.com/pages/ale` and `/pages/tools` routes did not expose an
+accessible authorized download in this investigation. This is availability
+unknown, not proof the product never existed. No unofficial SDK mirror was used.
+The [current SDL Ford program](https://smartdevicelink.com/members/ford/) remains
+a legitimate AppLink/certification route; it does not document arbitrary module
+writes or native homebrew installation.
+
+SmartDeviceLink Core + Generic HMI can test smartphone-to-HMI contracts locally.
+Manticore is cloud provisioning infrastructure, not a Ford firmware emulator.
+Neither is a replacement for QNX system calls, Screen drivers, APIM peripherals
+or factory libraries. QEMU user emulation is not a QNX syscall compatibility
+layer. The new nested-IFS evidence and GNU target-compiler route narrow the
+missing pieces, but no genuine QNX, factory HMI or FMods process has run.

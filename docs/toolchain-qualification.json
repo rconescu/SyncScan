@@ -1,0 +1,198 @@
+{
+  "kind": "source-built-GNU-QNX-compiler-qualification",
+  "target": "arm-fmods-nto-qnx6.5.0eabi",
+  "host": "Mach-O arm64 executable; Apple Silicon macOS",
+  "compiler_sha256": "4e20c94981aff1346c6c940fd906d4b2ccad969e860ba5f41e8f60cb3845d607",
+  "sources": [
+    {
+      "archive": "binutils-2.42.tar.xz",
+      "bytes": 27567160,
+      "id": "binutils-2.42",
+      "license": "GNU component licenses retained in source",
+      "prefix": "binutils-2.42",
+      "provenance": "https://sourceware.org/pipermail/binutils/2024-January/132213.html",
+      "sha256": "f6e4d41fd5fc778b06b7891457b3620da5ecea1006c6a4a41ae998109f85a800",
+      "url": "https://sourceware.org/pub/binutils/releases/binutils-2.42.tar.xz"
+    },
+    {
+      "archive": "gcc-a07570b6.tar.gz",
+      "bytes": 125590006,
+      "id": "gcc-qnx-11.2.0",
+      "license": "GPL-3.0-or-later, per-file notices and GCC Runtime Library Exception where applicable",
+      "prefix": "gcc-a07570b654eb6e70adaf5af813b73799d94c9df8",
+      "provenance": "https://github.com/bigunclemax/gcc/tree/a07570b654eb6e70adaf5af813b73799d94c9df8",
+      "sha256": "130014580b52f292df5958461ccea39d7aa9d3f9e02a7f13a309e9ada6302518",
+      "url": "https://codeload.github.com/bigunclemax/gcc/tar.gz/a07570b654eb6e70adaf5af813b73799d94c9df8"
+    }
+  ],
+  "host_patches": [
+    "GCC r14-9360 include-order backport",
+    "Iain Sandoe 2021-11-05 aarch64 Darwin host hooks"
+  ],
+  "compiler_only_build": true,
+  "freestanding_C_compiled": true,
+  "freestanding_CXX_compiled": true,
+  "freestanding_shared_object_linked": true,
+  "QNX_loader_declared": "/usr/lib/ldqnx.so.2",
+  "production_platform_descriptor_compiled": true,
+  "compiler_ISO_header_sha256": "b404087c50cf80217e1af088fb1e15a085e55a945d7fce34e46898f6e378fd1e",
+  "objects": {
+    "probe-cxx.o": {
+      "abi": {
+        "abi_version": 0,
+        "architecture": "ARM",
+        "arm_eabi_version": 5,
+        "bits": 32,
+        "endianness": "little",
+        "flags": 83886080,
+        "float_abi": "not established",
+        "interpreter": null,
+        "osabi": 0
+      },
+      "ARM_attributes": {
+        "absent_attributes": "not inferred; whole-binary ABI compatibility unqualified",
+        "observed_file_attributes": {
+          "arm_isa": 1,
+          "cpu_arch": 10,
+          "cpu_name": "7-A",
+          "cpu_profile": 65,
+          "fp_arch": 3,
+          "thumb_isa": 2
+        },
+        "unparsed_tags": []
+      },
+      "needed": []
+    },
+    "probe.o": {
+      "abi": {
+        "abi_version": 0,
+        "architecture": "ARM",
+        "arm_eabi_version": 5,
+        "bits": 32,
+        "endianness": "little",
+        "flags": 83886080,
+        "float_abi": "not established",
+        "interpreter": null,
+        "osabi": 0
+      },
+      "ARM_attributes": {
+        "absent_attributes": "not inferred; whole-binary ABI compatibility unqualified",
+        "observed_file_attributes": {
+          "arm_isa": 1,
+          "cpu_arch": 10,
+          "cpu_name": "7-A",
+          "cpu_profile": 65,
+          "fp_arch": 3,
+          "thumb_isa": 2
+        },
+        "unparsed_tags": []
+      },
+      "needed": []
+    },
+    "probe.so": {
+      "abi": {
+        "abi_version": 0,
+        "architecture": "ARM",
+        "arm_eabi_version": 5,
+        "bits": 32,
+        "endianness": "little",
+        "flags": 83886592,
+        "float_abi": "soft-float flag",
+        "interpreter": null,
+        "osabi": 0
+      },
+      "ARM_attributes": {
+        "absent_attributes": "not inferred; whole-binary ABI compatibility unqualified",
+        "observed_file_attributes": {
+          "arm_isa": 1,
+          "cpu_arch": 10,
+          "cpu_name": "7-A",
+          "cpu_profile": 65,
+          "fp_arch": 3,
+          "thumb_isa": 2
+        },
+        "unparsed_tags": []
+      },
+      "needed": []
+    }
+  },
+  "Ford_comparison": {
+    "full_ABI_qualified": false,
+    "performed": true,
+    "samples": [
+      {
+        "ARM_attributes": {
+          "absent_attributes": "not inferred; whole-binary ABI compatibility unqualified",
+          "observed_file_attributes": {
+            "arm_isa": 1,
+            "cpu_arch": 10,
+            "cpu_name": "7-A",
+            "cpu_profile": 65,
+            "fp_arch": 3
+          },
+          "unparsed_tags": []
+        },
+        "generated_flags": 83886592,
+        "header_fields": {
+          "abi_version": 0,
+          "architecture": "ARM",
+          "arm_eabi_version": 5,
+          "bits": 32,
+          "endianness": "little",
+          "osabi": 0
+        },
+        "reference_flags": 83886082,
+        "reference_loader": null,
+        "reference_sha256": "16ce95f02775b3cb3a6a301da490112f984cc4aee15d20d34a850fe2ea670969",
+        "shared_header_fields_equal": true
+      },
+      {
+        "ARM_attributes": {
+          "absent_attributes": "not inferred; whole-binary ABI compatibility unqualified",
+          "observed_file_attributes": {
+            "arm_isa": 1,
+            "cpu_arch": 10,
+            "cpu_name": "7-A",
+            "cpu_profile": 65,
+            "fp_arch": 1
+          },
+          "unparsed_tags": []
+        },
+        "generated_flags": 83886592,
+        "header_fields": {
+          "abi_version": 0,
+          "architecture": "ARM",
+          "arm_eabi_version": 5,
+          "bits": 32,
+          "endianness": "little",
+          "osabi": 0
+        },
+        "reference_flags": 83886082,
+        "reference_loader": "/usr/lib/ldqnx.so.2",
+        "reference_sha256": "ad25204acf360c8fc9eebb50965907be5acc8fc58e9897e8df0bb7e7fea08787",
+        "shared_header_fields_equal": true
+      }
+    ],
+    "scope": "Two hash-verified representative Ford objects; headers/attributes only. Flags differ; full calling, symbol and runtime compatibility is not qualified."
+  },
+  "isolation": {
+    "network_allowed": false,
+    "private_vehicle_data_readable": false,
+    "source_write_allowed": false
+  },
+  "full_SyncScan_linked": false,
+  "QNX_executed": false,
+  "factory_executed": false,
+  "hardware_qualified": false,
+  "licensed_sysroot_supplied": false,
+  "source_sha256": {
+    "driver": "f8f8a131f3f91bb87d5c0e7642bd76d4e6ad043924886ef378a838e561d0f6be",
+    "probe": "ed97df35725cd5c9406d750a982128489cbc671fa1f806746e7f1945fe97da14"
+  },
+  "full_application_build_attempt": {
+    "compiler_executed": true,
+    "result": "blocked-on-authorized-sysroot",
+    "configuration_exit_code": 1,
+    "target_application_executed": false
+  }
+}

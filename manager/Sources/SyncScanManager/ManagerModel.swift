@@ -645,7 +645,7 @@ import ManagerShared
     func verifyComponents() {
         guard let runtime else { return }
         Task {
-            do { let count = try await Task.detached { try runtime.verify() }.value; let result = dictionary(try await runtime.run(["action": "verify"])); components = "\(count) components verified · Python \(result["runtime"] ?? "") · \(result["architecture"] ?? "") · native core ready"; show("Bundled runtime and native diagnostic core passed verification.") }
+            do { let count = try await Task.detached { try runtime.verify() }.value; _ = try await runtime.run(["action": "verify"]); components = "\(count) application files checked."; show("Application files are ready.") }
             catch { show(error.localizedDescription, error: true) }
         }
     }

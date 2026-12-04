@@ -268,6 +268,47 @@ def inspect_reference(path, *, inspection_root=None, timeout=120, cache=None):
             'executed': False, 'physical_qualified': False}
 
 
+def dependency_graph(objects):
+    """Archive namespace candidates, not a loader or an execution decision.
+
+    Identical library names at different paths stay ambiguous. Search order,
+    symbol versions, IPC services and graphics drivers are not guessed.
+    """
+    if not isinstance(objects,dict) or not 1<=len(objects)<=2048:raise ValueError('Bounded executable namespace required')
+    index={}
+    for path,obj in objects.items():
+        if not isinstance(path,str) or not path.startswith('/') or '..' in Path(path).parts or not isinstance(obj,dict):raise ValueError('Invalid executable association')
+        names={Path(path).name}
+        if obj.get('soname'):names.add(obj['soname'])
+        for name in names:
+            if not isinstance(name,str) or '/' in name or not re.fullmatch(r'[A-Za-z0-9_.+-]{1,160}',name):raise ValueError('Invalid library name')
+            index.setdefault(name,[]).append(path)
+    graph={};missing=set();ambiguous=set();loaders=set()
+    for path,obj in objects.items():
+        deps=obj.get('needed',[])
+        if not isinstance(deps,list) or len(deps)>256:raise ValueError('Dependency bound exceeded')
+        edges=[]
+        for name in deps:
+            if not isinstance(name,str) or not re.fullmatch(r'[A-Za-z0-9_.+-]{1,160}',name):raise ValueError('Unsafe library dependency')
+            candidates=sorted(index.get(name,[]));edges.append({'name':name,'namespace_candidates':candidates})
+            if not candidates:missing.add(name)
+            if len(candidates)>1:ambiguous.add(name)
+        interpreter=obj.get('abi',{}).get('interpreter')
+        if interpreter:loaders.add(interpreter)
+        graph[path]=edges
+    return {'objects':graph,'dependency_names':len({e['name'] for edges in graph.values() for e in edges}),
+            'absent_from_inspected_namespace':sorted(missing),'ambiguous_namespace_names':sorted(ambiguous),'declared_loaders':sorted(loaders),
+            'executed':False,'dependency_resolution_qualified':False,
+            'limitations':['Library presence is not loader search-order or ABI compatibility','Package namespace is not the installed operating system','QNX runtime, drivers, IPC services and off-device execution permission remain independent prerequisites']}
+
+def execution_requirements(report_path,output,*,inspection_root=None):
+    ref=inspect_reference(report_path,inspection_root=inspection_root)
+    graph=dependency_graph(ref['objects'])
+    report={'kind':'inert-factory-execution-requirements','schema_version':1,'package':{k:ref[k] for k in ('part_number','version','source_sha256','image_sha256','elf_manifest_sha256','inventory_sha256')},'graph':graph,
+            'families':ref['families'],'startup_resource_metadata':ref['resource_path_metadata'],
+            'source_sha256':digest_file(Path(__file__)),'factory_executed':False,'QNX_booted':False,'physical_qualification':False}
+    atomic_json(output,report);return report
+
 def compare_references(report_paths, output=None, public_output=None, *, inspection_root=None, timeout=120):
     if not isinstance(report_paths, (list, tuple)) or len(report_paths) != 2:
         raise ValueError('Two exact reference reports are required')

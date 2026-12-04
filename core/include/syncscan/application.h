@@ -81,6 +81,19 @@ int ss_app_last_error(const ss_app *);
 int ss_app_surface(const ss_app *);
 size_t ss_app_snapshot(const ss_app *, char *json, size_t capacity);
 size_t ss_app_size(void);
+/* Read-only native presentation data. Never supplies credentials, VIN or a live
+ * transport. Unavailable telemetry stays invalid rather than being zero-filled. */
+typedef struct {
+    int simulated, apim_only, menu, scenario, fresh_park, surface, blocked;
+    int transaction, service_phase, service_result, gear, factory_priority;
+    unsigned tick, revision, config_mask, pid_mask, valid_pids;
+    const char *profile_id, *profile_name;
+    size_t module_count, dtc_count, config_count, pid_count;
+    int config_values[SS_MAX_CONFIG];
+    double pid_values[SS_MAX_PIDS];
+    ss_partition storage;
+} ss_app_view;
+int ss_app_read_view(const ss_app *, ss_app_view *);
 /* Raw block syntax/byte comparison shared with the host XML boundary. */
 int ss_asbuilt_block_valid(const char *label, const char *hex);
 int ss_asbuilt_block_compare(const char *left, const char *right);

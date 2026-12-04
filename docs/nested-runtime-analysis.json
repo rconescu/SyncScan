@@ -1,0 +1,178 @@
+{
+  "package_part": "NU5T-14G381-AD",
+  "package_sha256": "e80fdbd52eb199be57e2a8155d5244c23831852f32e650dd288d291806d753de",
+  "apps_image_sha256": "fb5d9fda544cbd6afb8f70983a22a730c0e0d6b18c3f586c758ecac590411c00",
+  "first_layer_objects": 578,
+  "nested_images": [
+    {
+      "source_path": "fordhmi/fordhmi.ifs",
+      "sha256": "59807bb41de0e0ac571bf79f88eb760d7833367c72718304026460caac3d1a7b",
+      "entries": 390,
+      "elf_objects": 82,
+      "checksum": {
+        "computed": 698594031,
+        "stored": 698594031,
+        "valid": true
+      },
+      "inspection_rejected": 0
+    },
+    {
+      "source_path": "ifs/naviJob2sdk-ifs",
+      "sha256": "402246b7a22141339c3c9eb1cf6d471fb978da4a4c27d85bba4b1300cd98c3ec",
+      "entries": 4,
+      "elf_objects": 2,
+      "checksum": {
+        "computed": 3281162088,
+        "stored": 3281162088,
+        "valid": true
+      },
+      "inspection_rejected": 1
+    },
+    {
+      "source_path": "ifs/navi_nng-ifs",
+      "sha256": "ee243c37878d55c868b3a16ec996bff26468f93b3a5d076a7783192d0d6910c9",
+      "entries": 7,
+      "elf_objects": 4,
+      "checksum": {
+        "computed": 555283496,
+        "stored": 555283496,
+        "valid": true
+      },
+      "inspection_rejected": 0
+    },
+    {
+      "source_path": "ifs/navicommon-ifs",
+      "sha256": "ae859643001ef136c25042f8d4594be8daf6ff9daca3c98b3d9e2f579cfb77b8",
+      "entries": 12,
+      "elf_objects": 4,
+      "checksum": {
+        "computed": 3105664769,
+        "stored": 3105664769,
+        "valid": true
+      },
+      "inspection_rejected": 0
+    },
+    {
+      "source_path": "ifs/navilocationservice-ifs",
+      "sha256": "df0aa0f8114c9c30216256d4925d3906c0069008e5ebd0d14e0052649d8b608d",
+      "entries": 4,
+      "elf_objects": 1,
+      "checksum": {
+        "computed": 180850275,
+        "stored": 180850275,
+        "valid": true
+      },
+      "inspection_rejected": 0
+    },
+    {
+      "source_path": "ifs/quickapps-ifs",
+      "sha256": "9c323fdc7cf288c33ca122ca8216b6a0112753153ed6519b7ed4ed646bbdb784",
+      "entries": 32,
+      "elf_objects": 20,
+      "checksum": {
+        "computed": 4119772416,
+        "stored": 4119772416,
+        "valid": true
+      },
+      "inspection_rejected": 0
+    },
+    {
+      "source_path": "ifs/renderer-ifs",
+      "sha256": "7941e00c34a77c78bb9a9fadddb5e556be17f29a0ec5efda49bc77d8528122e6",
+      "entries": 95,
+      "elf_objects": 63,
+      "checksum": {
+        "computed": 2323217645,
+        "stored": 2323217645,
+        "valid": true
+      },
+      "inspection_rejected": 0
+    },
+    {
+      "source_path": "ifs/second-ifs",
+      "sha256": "147a8485aa7b2031afe3b79aa845b08ec8bd7595be9bf288a88d5aabc64277fe",
+      "entries": 106,
+      "elf_objects": 54,
+      "checksum": {
+        "computed": 3726271718,
+        "stored": 3726271718,
+        "valid": true
+      },
+      "inspection_rejected": 0
+    },
+    {
+      "source_path": "outer/QNX-IFS",
+      "sha256": "0c84baebdd57a3f39429c3285c38a2e297fb20fec01852a328c0548f68e677c9",
+      "entries": 111,
+      "elf_objects": 58,
+      "checksum": {
+        "computed": 133524548,
+        "stored": 133524548,
+        "valid": true
+      },
+      "inspection_rejected": 1
+    }
+  ],
+  "normal_namespace_objects": 807,
+  "dependency_names_absent_from_normal_namespaces": [
+    "libDisplayManager.so",
+    "libEnginio.so.1",
+    "libNAV_TI_Logging.so",
+    "libPlog.so.1",
+    "libQt5Bluetooth.so.5",
+    "libQt5Nfc.so.5",
+    "libQt5QuickParticles.so.5",
+    "libQt5QuickTest.so.5",
+    "libQt5Sql.so.5",
+    "libQt5Svg.so.5",
+    "libQt5Test.so.5",
+    "libQt5Widgets.so.5",
+    "libQt5XmlPatterns.so.5",
+    "libboot_metrics.so",
+    "libc.so.3",
+    "libcam.so.2",
+    "libcpp-ne.so.4",
+    "libcpp.so.4",
+    "libfsshared.so.1",
+    "libm.so.2",
+    "libmmcfg-sync3.so",
+    "libpps.so.1",
+    "libqwa.so",
+    "libqwa_rcs.so",
+    "libsocket.so.3",
+    "libswblit.so"
+  ],
+  "ambiguous_library_names": [
+    "libEGL.so.1",
+    "libGLESv2.so.1",
+    "libINI_FW_API.so.1",
+    "libNAV_Calib_IF.so",
+    "libSS_SCM_Cob_Lib.so",
+    "libWFD.so.1",
+    "libaoi.so.1",
+    "libavutil.so.1",
+    "libkalman.so.1",
+    "libmmcharconv.so.1",
+    "libmmedia.so.1",
+    "libmmfilter.so.1",
+    "libmmplaylist.so.1",
+    "libmmrndclient.so.1",
+    "libmmrndcore.so.1",
+    "libmmro-mmf.so.1",
+    "libqdb.so.1",
+    "libresarb.so.1",
+    "libscreen.so.1",
+    "libstrm.so.1",
+    "libswresample.so.1",
+    "libwfdcfg.so.0"
+  ],
+  "updater_runtime_included_in_normal_closure": false,
+  "factory_executed": false,
+  "hardware_qualified": false,
+  "limitations": [
+    "Namespace presence does not establish runtime loading, calling signatures or permitted execution.",
+    "Outer updater kernel/libraries are not substituted into the normal radio environment.",
+    "One navigation ELF fails strict dynamic string table validation and remains quarantined.",
+    "No private vehicle data or proprietary file contents are included."
+  ]
+}
