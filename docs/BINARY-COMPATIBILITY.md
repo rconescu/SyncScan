@@ -1,3 +1,38 @@
+# Active reference: SYNC 3.4.23188
+
+Ford NU5T-14G381-AD, 912,091,858 bytes, published MD5
+4562682493218bfa1f1826665b9bd6f9, SHA256
+e80fdbd52eb199be57e2a8155d5244c23831852f32e650dd288d291806d753de.
+Downloaded from the public Ford IVSU distribution link identified by the
+[CyanLabs package record](https://cyanlabs.net/fhub/sync3/sw-db/?ivsu=NU5T-14G381-AD).
+Archive members and embedded application payload hashes verified. Vendor CMS
+signature/issuer trust is not established by our static parser; no factory code
+was executed or redistributed.
+
+The bounded QNX6 image analyzer parsed 578 ARM32 little-endian ELF objects,
+237 loader declarations for `/usr/lib/ldqnx.so.2`, and183 dependency names.
+QNX Screen/EGL, Qt4/Qt5, audio, Bluetooth, USB and CANShadow-related paths/symbols
+are observed candidates, not qualified callable APIs. Boot metadata strings
+identify an OMAP5432/Cortex-A15 and QNX6.5.0 family reference; they do not identify
+the Owner's physical APIM, complete boot dependencies or licensed executable
+runtime. The radio's hardware, full ABI and services remain discovery-gated.
+
+Only this active application release is retained locally. Historical 20282/21020
+comparison findings below and their JSON reports/hashes are preserved; old binaries
+and extracted resources were retired after this replacement passed analysis.
+The following comparison is historical, not a current multi-release software cache.
+
+Catalog-only NA companion candidates for23188: Gracenote
+[4U5T-14G423-CC](https://cyanlabs.net/fhub/sync3/sw-db/?ivsu=4U5T-14G423-CC),
+564.23MB compressed, MD5 1cb292178cc6a43e5c122649daf50cee; system voice
+[5U5T-14G391-CS](https://cyanlabs.net/fhub/sync3/sw-db/?ivsu=5U5T-14G391-CS),
+385.50MB compressed, MD5 8c49db996f5354ef672995c1599a6593. Neither was downloaded.
+The About-screen Gracenote display version and map version alone do not prove
+exact installed package identifiers or installed sizes; await the Interrogator
+inventory. Navigation packages are deliberately excluded from acquisition.
+
+---
+
 # Static SYNC reference compatibility
 
 The production platform interfaces are guided by observations from the two

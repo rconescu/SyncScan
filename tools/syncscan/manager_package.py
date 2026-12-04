@@ -6,7 +6,7 @@ from .package import ROOT
 from .integrity import cksum
 
 
-def payload(profile, collection=None, package=None, inventory=True):
+def payload(profile, collection=None, package=None, inventory=True, entry_only=False):
     if type(inventory) is not bool:
         raise ValueError("Inventory selection must be explicit")
     profile = str(uuid.UUID(profile))
@@ -44,7 +44,7 @@ probe() {
             collector = collector.replace(line, '')
         collector = collector.replace('"package_version":"0.5.1"','"package_version":"0.4.0"').replace('"required_probes":24,"finished_probes":24','"required_probes":21,"finished_probes":21')
     folder = ROOT / "discovery/manager/SyncMyMod"
-    files = {"DONTINDX.MSA": b"", "SyncMyMod/autoinstall.sh": (folder / "autoinstall.sh").read_bytes(),
+    files = {"DONTINDX.MSA": b"", "SyncMyMod/autoinstall.sh": (ROOT / "discovery/manager/entry-test.sh").read_bytes(),
              "SyncMyMod/prerequisites.sh": (ROOT / "discovery/manager/prerequisites.sh").read_bytes(),
              "SyncMyMod/collector.sh": collector.encode(), "SyncMyMod/finish.sh": (folder / "finish.sh").read_bytes(),
              "SyncMyMod/profile.id": (profile + "\n").encode(), "SyncMyMod/collection.id": (collection + "\n").encode(),
@@ -55,15 +55,22 @@ probe() {
     ram_staging_bytes = len(files["SyncMyMod/collector.sh"]) + len(files["SyncMyMod/finish.sh"]) + 8192
     if ram_staging_bytes > 65536:
         raise ValueError("Discovery private RAM staging exceeds its qualified file budget")
-    manifest = {"schema_version": 2, "kind": "syncscan-discovery-package", "version": "0.5.2",
+    manifest = {"schema_version": 2, "kind": "syncscan-discovery-package", "version": "0.5.3",
                 "profile_id": profile, "collection_id": collection, "package_id": package,
-                "pass": "prerequisite-audit-only", "comprehensive_collection_enabled": False,
+                "pass": "minimal-entry-test", "comprehensive_collection_enabled": False,
                 "prerequisite_gate": "Refuse until Installer version and operational-liveness contract is qualified; no marker-only authorization",
                 "replication_inventory": {"package_evidence": "version-marker filenames and strict application Version.inf fields; mounted-image hashes not established", "binary_copying": False, "configuration": "unavailable; separately authorized sanitized snapshot required", "executable_header_bytes": 64} if inventory else None, "hardware_validated": False,
                 "storage_policy": {"safe_housekeeping_authorized": True, "internal_deletion_rules": [], "internal_cleanup": "skipped: no platform-qualified rules", "usb_reserve_kib": 2048, "max_output_bytes": 1048576, "max_file_bytes": 32768, "max_seconds": 180, "private_ram_limit_bytes": 65536, "ram_staging_budget_bytes": ram_staging_bytes},
-                "feedback_qualification": "unavailable for prerequisite refusal; normal shutdown contingency required",
+                "feedback_qualification": "existing documented status surface attempted; no renderer launch or safe-removal claim",
                 "installer_reference": {"version":"1.0", "source":"https://syncdb.fmods.net/mods/com.auron89.daemon", "archive_sha256":"9c1e8a54fe51bb0362d6fe717c3627f9d403c2ed0d3f170b9b80ec25b008b03e", "script_sha256":"5546df34d97214a3d78bf12c1ad66d7928cf639ab56ed6640b1be1bc41f5052a", "script_posix_cksum":974117259, "script_bytes":374, "runtime_qualified":False, "host_completion":"three post-child sync calls; no qualified completion acknowledgement"},
                 "prerequisites": ["existing FMods Installer", "FMods Tools native notification utilities"],
                 "files": {name: hashlib.sha256(raw).hexdigest() for name, raw in files.items()}}
+    if entry_only:
+        for name in ('collector.sh','finish.sh','prerequisites.sh'):
+            files.pop('SyncMyMod/'+name)
+        manifest['files']={name:hashlib.sha256(raw).hexdigest() for name,raw in files.items()}
+        manifest['replication_inventory']=None
+        manifest['prerequisites']=['Existing operational FMods Installer; no automatic installation or repair']
+        manifest['storage_policy'].update(max_output_bytes=32768,max_file_bytes=8192,max_seconds=30,private_ram_limit_bytes=0,ram_staging_budget_bytes=0)
     files["SyncMyMod/SyncScan-package.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
     return files, manifest

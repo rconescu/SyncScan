@@ -2,14 +2,14 @@
   "schema_version": 1,
   "date": "2026-12-03",
   "timezone": "America/New_York",
-  "release": "0.7.1",
-  "phase": "0.7.1 corrective maintenance qualified locally/native and Linux/macOS/ARM CI; physical USB prepared non-destructively; comprehensive discovery remains disabled",
+  "release": "0.7.2",
+  "phase": "Production corrections; final installed and physical USB acceptance pending",
   "production_ready": false,
   "hardware_validated": false,
   "full_forscan_parity": false,
   "canonical_workspace": "/Users/richardconescu/git/SyncScan",
   "branch": "codex/discovery-foundation",
-  "base_commit": "7cb5f3c1d1d4672f0a1c434e9164e7308c65deb4",
+  "base_commit": "96ed8b438f0a46f5acf9f4107218fa81f76fd43c",
   "source_evidence": [
     "docs/verification.json",
     "docs/manager-verification.json",
@@ -624,5 +624,25 @@
     "procedure": "docs/USB-GUIDE.md",
     "blocker": "Installer operational/version, notification and post-child host-completion contracts remain unqualified",
     "post_import": "Automatic unverified archive and private prerequisite-review.json; validated legacy collection still uses established analysis/handoff"
+  },
+  "current_campaign": {
+    "physical_failure": "Owner reported three failed 0.5.2 vehicle attempts; original USB archived privately",
+    "primary_scan": "Ford GB5T-14G386-AD; no jailbreak required; physical execution unverified",
+    "homebrew_entry_test": "0.5.3; early evidence, no comprehensive collection or repair",
+    "active_reference": {
+      "release": "3.4.23188",
+      "part_number": "NU5T-14G381-AD",
+      "sha256": "e80fdbd52eb199be57e2a8155d5244c23831852f32e650dd288d291806d753de",
+      "elf_count": 578,
+      "executed": false
+    },
+    "navigation": [
+      "Home",
+      "USB Manager",
+      "My Vehicles",
+      "Backups"
+    ],
+    "private_profiles_updated": 2,
+    "private_vehicle_data_committed": false
   }
 }

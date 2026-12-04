@@ -12,6 +12,7 @@ import uuid
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from syncscan.discovery import ingest, storage_inventory, validate_run
 from syncscan.integrity import cksum
+from syncscan.package import ROOT
 from syncscan.manager_package import payload
 from test_manager import fixture_v2
 
@@ -159,7 +160,7 @@ class StorageDiscoveryTests(unittest.TestCase):
             (usb/'collector.sh').write_text('#!/bin/sh\nexit 0\n')
             script=usb/'autoinstall.sh'
             # Exercise retained legacy storage bootstrap in isolation; production entry now refuses earlier.
-            script.write_text(script.read_text().replace('. \"$BASE/prerequisites.sh\"\nexit 78\n', '').replace('/fs/usb[0-9]/SyncMyMod)',f'"{usb}")').replace('/fs/tmpfs',str(ram)))
+            script.write_text((ROOT/'discovery/manager/SyncMyMod/autoinstall.sh').read_text().replace('. \"$BASE/prerequisites.sh\"\nexit 78\n', '').replace('/fs/usb[0-9]/SyncMyMod)',f'"{usb}")').replace('/fs/tmpfs',str(ram)))
             commands={'uname':'echo QNX', 'df':f'if [ \"$2\" = \"{usb}\" ]; then echo fixture-usb 65536 0 65536 {usb.parent}; else echo fixture 2048 0 {capacity} {ram}; fi', 'ls':'printf \'%s\\n\' '+ ' '.join(f'syncscan-{n:036x}' for n in range(retained)), 'sync':'exit 0'}
             for name,body in commands.items():
                 f=bins/name;f.write_text('#!/bin/sh\n'+body+'\n');f.chmod(0o755)

@@ -296,7 +296,8 @@ def parse_interrogator(raw):
         node,depth=stack.pop()
         if depth>24 or len(nodes)>=4096 or len(node.attrib)>32:raise ValueError('Interrogator structure limit exceeded')
         nodes.append(node);stack.extend((child,depth+1) for child in node)
-    dids={};partitions={};apim={"part_number":None,"sync_package":None};packages={}
+    dids={};partitions={};apim={"part_number":None,"sync_package":None};packages={};ambiguous=set();observations=[]
+    software_dids={'F111':'core_assembly','F113':'delivery_assembly','F124':'calibration','F188':'strategy','F10A':'sound_configuration','F16B':'illumination_configuration'}
     def response(node):
         children=[n for n in node if local(n.tag)=='Response']
         if len(children)!=1 or list(children[0]):raise ValueError('Ambiguous interrogator response')
@@ -307,12 +308,16 @@ def parse_interrogator(raw):
         name=local(node.tag)
         if name=='DID':
             number=node.get('didValue','').upper();kind=node.get('didType','')
-            recognized=number in ('8060','8061') or kind in ('ECU Delivery Assembly Number','Embedded Consumer Operating System Part Number')
+            recognized=number in ('8060','8061',*software_dids) or kind in ('ECU Delivery Assembly Number','Embedded Consumer Operating System Part Number')
             if not recognized:continue
             identity=(number,kind)
             if identity in dids:raise ValueError('Duplicate recognized DID')
             value=response(node);dids[identity]=value
-            if kind=='ECU Delivery Assembly Number':
+            if number in software_dids:
+                if not re.fullmatch(r'[A-Z0-9-]{4,64}',value):raise ValueError('Invalid reported module identifier')
+                apim[software_dids[number]]=value
+                if number=='F113':apim['part_number']=value
+            elif kind=='ECU Delivery Assembly Number':
                 if not re.fullmatch(r'[A-Z0-9]{4}-14G371-[A-Z0-9]{1,8}',value):raise ValueError('Invalid APIM part number')
                 if apim['part_number'] is not None:raise ValueError('Ambiguous APIM identity')
                 apim['part_number']=value
@@ -335,7 +340,6 @@ def parse_interrogator(raw):
             mount=node.get('type','').rstrip('/') or '/'
             allowed={'/','/fs/images','/fs/rwdata','/fs/rwdata/quip','/fs/mp','/fs/mp/resources','/fs/Nuance','/fs/Nuance/grace','/fs/sd/MAP','/fs/tmpfs'}
             if mount not in allowed:continue
-            if mount in partitions:raise ValueError('Duplicate partition observation')
             def size(value):
                 if not isinstance(value,str) or not re.fullmatch(r'[0-9]{1,12}(?:[.][0-9]{1,6})?[BKMGT]',value):raise ValueError('Invalid partition size')
                 scale=1024**'BKMGT'.index(value[-1]);value=decimal.Decimal(value[:-1])*scale
@@ -344,13 +348,17 @@ def parse_interrogator(raw):
                 return int(value)
             total=size(node.get('total'));available=size(node.get('available'))
             if total<=0 or available>total:raise ValueError('Inconsistent partition capacity')
-            partitions[mount]={"mount":mount,"total_bytes":total,"available_bytes":available,"source":"official interrogator reported rounded metadata","precision":"approximate human-readable source units","filesystem":"unknown","writable":"unknown","protected":"unknown"}
-    if not dids and not partitions:raise ValueError('No supported interrogator metadata')
+            observation={"mount":mount,"total_bytes":total,"available_bytes":available,"source":"official interrogator reported rounded metadata","precision":"approximate human-readable source units","filesystem":"unknown","writable":"unknown","protected":"unknown"}
+            observations.append(observation)
+            if mount in partitions or mount in ambiguous:
+                ambiguous.add(mount);partitions.pop(mount,None)
+            else:partitions[mount]=observation
+    if not dids and not observations:raise ValueError('No supported interrogator metadata')
     return {"schema_version":1,"kind":"syncscan-apim-replication-inputs","source":"owner-supplied official interrogator XML; metadata only",
             "source_sha256":hashlib.sha256(raw).hexdigest(),"apim":apim,
             "system":{"os":None,"release":None,"version":None,"architecture":None,"executable_abi":executable_header(b'')},
             "packages":[packages[p] for p in sorted(packages)],"package_inventory_complete":False,
-            "partitions":[partitions[p] for p in sorted(partitions)],"image_names":[],"interfaces":{},"homebrew":{},
+            "partitions":[partitions[p] for p in sorted(partitions)],"partition_observations":observations,"ambiguous_partition_mounts":sorted(ambiguous),"image_names":[],"interfaces":{},"homebrew":{},
             "configuration":{"status":"not imported; separate authorized sanitized snapshot required","mutation_authority":False},
             "privacy":{"raw_log_archived":False,"vin_serial_esn_mac_certificates_removed":True,"configuration_removed":True},
             "missing_components":["QNX build/architecture/complete ABI and homebrew dependencies unavailable from this metadata subset","Exact binary hashes, package entitlement and hardware qualification not established"],

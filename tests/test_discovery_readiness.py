@@ -47,7 +47,7 @@ class DiscoveryReadinessTests(unittest.TestCase):
         self.assertTrue({'boot_executables','homebrew_tools','graphics','integration'} <= set(self.report['interface_inventory']))
     def test_discovery_patch_preserves_all_storage_and_execution_bounds(self):
         files,m=payload(self.package['profile_id'])
-        self.assertEqual(m['version'], '0.5.2')
+        self.assertEqual(m['version'], '0.5.3')
         self.assertEqual(m['storage_policy']['max_seconds'],180)
         self.assertEqual(m['storage_policy']['max_output_bytes'],1048576)
         self.assertEqual(m['storage_policy']['internal_deletion_rules'],[])
@@ -97,6 +97,7 @@ class DiscoveryReadinessTests(unittest.TestCase):
     def test_reinserting_old_collection_cannot_regress_current_profile_or_handoff(self):
         m=Manager(self.root/'support', disks=FakeDisks(self.root/'USB'))
         try:
+            m.save_profile('Test vehicle','Synthetic Ford reference')
             profile=m.profiles()[0]['id'];summaries=[]
             for n in ('a','b'):
                 summary={'id':n*64,'profile':profile,'state':'partial','next_milestone':'old','report_path':'unused'}

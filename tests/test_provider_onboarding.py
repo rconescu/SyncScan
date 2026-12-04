@@ -17,6 +17,7 @@ class PrivateLifecycleTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
         self.home=Path(self.temp.name)/'manager';self.manager=Manager(self.home)
+        self.manager.save_profile('Test vehicle','Synthetic Ford reference')
         self.addCleanup(self.manager.store.close)
         self.profile=self.manager.store.rows('profiles')[0]['id']
     def package(self,path):

@@ -44,7 +44,7 @@ class InventoryDiscoveryTests(unittest.TestCase):
         _,manifest,_,rows=validate_run(self.fixture)
         self.assertEqual(manifest['package_version'],'0.5.1');self.assertEqual(len(rows),24)
         files,package=payload(str(uuid.uuid4()))
-        self.assertEqual(package['version'],'0.5.2');self.assertFalse(package['replication_inventory']['binary_copying'])
+        self.assertEqual(package['version'],'0.5.3');self.assertFalse(package['replication_inventory']['binary_copying'])
         self.assertLessEqual(package['storage_policy']['ram_staging_budget_bytes'],65536)
         self.assertEqual(package['storage_policy']['max_seconds'],180)
         self.assertEqual(package['storage_policy']['max_output_bytes'],1048576)
@@ -97,9 +97,12 @@ class OfficialInterrogatorTests(unittest.TestCase):
         for raw in (b'<!DOCTYPE x [<!ENTITY s SYSTEM "file:///etc/passwd">]><OTAModuleSnapShot/>',xml().decode().encode('utf-16'),b'<other/>',b'X'*1048577,b'<OTAModuleSnapShot/>'):
             with self.subTest(raw=raw[:20]),self.assertRaises(ValueError):parse_interrogator(raw)
         with self.assertRaises(ValueError):parse_interrogator(b'<OTAModuleSnapShot>'+b'<x>'*26+b'</x>'*26+b'</OTAModuleSnapShot>')
-    def test_rejects_duplicate_recognized_did_and_conflicting_partition(self):
-        for extra in (f'<DID didType="ECU Delivery Assembly Number" didValue="F113"><Response>{APIM}</Response></DID>', '<PartitionHealth type="/fs/images/" total="8G" available="1G"/><PartitionHealth type="/fs/images/" total="16G" available="1G"/>'):
-            with self.assertRaises(ValueError):parse_interrogator(xml(extra=extra))
+    def test_duplicate_did_is_rejected_but_partition_alias_is_preserved_without_guessing(self):
+        with self.assertRaises(ValueError):parse_interrogator(xml(extra=f'<DID didType="ECU Delivery Assembly Number" didValue="F113"><Response>{APIM}</Response></DID>'))
+        result=parse_interrogator(xml(extra='<PartitionHealth type="/fs/images/" total="8G" available="1G"/><PartitionHealth type="/fs/images/" total="16G" available="1G"/>'))
+        self.assertEqual(result['partitions'],[])
+        self.assertEqual(result['ambiguous_partition_mounts'],['/fs/images'])
+        self.assertEqual(len(result['partition_observations']),2)
     def test_rejects_invalid_package_or_capacity_instead_of_selecting_arbitrarily(self):
         for raw in (xml(package_hex='41'),xml(package_hex='Z0'),xml(partitions='<PartitionHealth type="/fs/images/" total="1G" available="2G"/>'),xml(partitions='<PartitionHealth type="/fs/images/" total="999999999999T" available="1G"/>')):
             with self.assertRaises(ValueError):parse_interrogator(raw)

@@ -20,7 +20,7 @@ struct ContentView: View {
     @State private var usbPage = "Discovery"
     @State private var vehiclePage = "Profiles"
     @State private var recoveryPage = "History & Storage"
-    private let sections = [("Home", "house"), ("USB Manager", "externaldrive"), ("Vehicles", "car.2"), ("Knowledge Base", "books.vertical"), ("Recovery", "lifepreserver")]
+    private let sections = [("Home", "house"), ("USB Manager", "externaldrive"), ("My Vehicles", "car.2"), ("Backups", "externaldrive.badge.timemachine")]
     @ViewBuilder var body: some View {
         if settingsOnly { ScrollView { VStack(alignment: .leading, spacing: 16) { if !model.message.isEmpty { Text(model.message).foregroundStyle(model.failed ? Color.orange : Color.secondary) }; settings }.padding(28) }.task { model.start() } }
         else { mainWindow }
@@ -30,9 +30,9 @@ struct ContentView: View {
             VStack(alignment: .leading, spacing: 22) {
                 HStack(spacing: 10) { truckMark.resizable().scaledToFit().padding(3).frame(width: 42, height: 42).background(.teal, in: RoundedRectangle(cornerRadius: 11)).accessibilityLabel("SyncScan pickup front"); VStack(alignment: .leading) { Text("SyncScan").font(.title2.bold()); Text("MANAGER").font(.system(size: 9, weight: .semibold)).tracking(3).foregroundStyle(.secondary) } }.padding(.horizontal, 14).padding(.top, 16)
                 List(selection: Binding<String?>(get: { model.section }, set: { if let value = $0 { model.section = value } })) {
-                    ForEach(sections, id: \.0) { item in Label { Text(item.0) } icon: { if item.0 == "Vehicles" { truckMark.resizable().scaledToFit().frame(width: 20, height: 20) } else { Image(systemName: item.1) } }.tag(item.0).padding(.vertical, 4) }
+                    ForEach(sections, id: \.0) { item in Label { Text(item.0) } icon: { if item.0 == "My Vehicles" { truckMark.resizable().scaledToFit().frame(width: 20, height: 20) } else { Image(systemName: item.1) } }.tag(item.0).padding(.vertical, 4) }
                 }.listStyle(.sidebar)
-                VStack(alignment: .leading, spacing: 5) { Label("Your data stays on this Mac", systemImage: "lock.shield").font(.caption); Text("Discovery and simulation · v0.7.1").font(.caption2).foregroundStyle(.secondary) }.padding(18)
+                VStack(alignment: .leading, spacing: 5) { Label("Your data stays on this Mac", systemImage: "lock.shield").font(.caption); Text("Vehicle scans · v0.7.2").font(.caption2).foregroundStyle(.secondary) }.padding(18)
             }.navigationSplitViewColumnWidth(min: 200, ideal: 218, max: 260)
         } detail: {
             VStack(spacing: 0) {
@@ -54,7 +54,7 @@ struct ContentView: View {
         .frame(minWidth: 1020, minHeight: 700)
         .task { model.start() }
         .sheet(isPresented: Binding(get: { model.formatPlan != nil }, set: { if !$0 { model.cancelFormatting() } })) {
-            if let plan=model.formatPlan { DiskFormatConfirmation(disk: plan["disk"] as? [String:Any] ?? [:], previewOnly: model.formatPreviewOnly, cancel: { model.cancelFormatting() }, confirm: { model.confirmFormatting() }).id(plan["id"] as? String ?? "") }
+            if let plan=model.formatPlan { DiskFormatConfirmation(disk: plan["disk"] as? [String:Any] ?? [:], previewOnly: model.formatPreviewOnly, filesystem: plan["filesystem"] as? String ?? "FAT32", cancel: { model.cancelFormatting() }, confirm: { model.confirmFormatting() }).id(plan["id"] as? String ?? "") }
         }
         .sheet(isPresented: $model.showingReport) { VStack(alignment: .leading) { HStack { Text("Diagnostic report").font(.title2); Spacer(); Button("Done") { model.showingReport = false } }; ScrollView { Text(model.reportText).font(.system(.caption, design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) } }.padding(24).frame(width: 800, height: 600) }
     }
@@ -69,7 +69,7 @@ struct ContentView: View {
         switch model.section {
         case "Home": home
         case "USB Manager": usbManager
-        case "Vehicles": vehicleManager
+        case "My Vehicles": vehicleManager
         case "Qualification Center": qualificationCenter
         case "APIM Digital Twin": digitalTwin
         case "Knowledge Base": knowledgeExplorer
@@ -89,37 +89,43 @@ struct ContentView: View {
     private func small(_ title: String, _ value: String) -> some View { VStack(alignment: .leading, spacing: 7) { Text(title.uppercased()).font(.caption2.weight(.semibold)).foregroundStyle(.secondary); Text(value).font(.title3.weight(.medium)) }.frame(maxWidth: .infinity, alignment: .leading) }
     private var home: some View {
         VStack(alignment: .leading, spacing: 22) {
-            heading("Your next step.", "Prepare a discovery USB, then return it for automatic import. No vehicle changes are enabled.")
-            card(model.ready == nil ? "Discover your SYNC system" : "Your USB is ready", symbol: "externaldrive") {
-                Text(model.ready == nil ? "Connect a spare USB and select your vehicle. Compatible storage is reused; erasure always requires a separate exact-device confirmation." : "Follow the vehicle instructions in USB Manager. Keep the original OBDLink MX disconnected.")
+            heading("Your vehicle, ready for the next step.", "Scan your radio to check its software and available storage.")
+            card(model.profileName, symbol: "car") {
+                vehicleSummary
+                Button("Select Vehicle") { model.section = "My Vehicles" }
+            }
+            card(model.ready == nil ? "Scan your vehicle" : "USB ready", symbol: "externaldrive") {
+                Text(model.ready == nil ? "Connect a spare USB drive. Manager prepares Ford’s radio information utility and imports the results when you return." : "Open USB Manager for the vehicle instructions.")
                 Button("Open USB Manager") { model.section = "USB Manager" }.buttonStyle(.borderedProminent).tint(.teal)
             }
-            HStack { small("Vehicles", "\(model.profiles.count)"); small("Connected USB drives", "\(model.drives.count)"); small("Archived collections", "\(model.imports.count)") }
             if let latest=model.imports.first { importCard(latest) }
-            Button("Open SYNC 3 Simulator") { model.openStandaloneSimulator() }
-            Text("Application simulation is separate from physical SYNC compatibility. Use Vehicles for evidence and Recovery for backups and change history.").font(.caption).foregroundStyle(.secondary)
+        }
+    }
+    private var vehicleSummary: some View {
+        let summaries = model.state["vehicle_software"] as? [String: [String: Any]] ?? [:]
+        let info = summaries[model.selectedProfile] ?? [:]
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(info["sync_build"] as? String == nil ? "Software information not available yet" : "SYNC \(info["sync_version"] as? String ?? "") · \(info["sync_build"] as? String ?? "")")
+            if let maps = info["maps"] as? String { Text("Navigation maps: \(maps)").foregroundStyle(.secondary) }
+            if let grace = info["gracenote_version"] as? String { Text("Media information: Gracenote \(grace)").foregroundStyle(.secondary) }
+            if !info.isEmpty { Text("Reported from the radio’s About screen. Hardware and available storage still need a scan.").font(.caption).foregroundStyle(.secondary) }
         }
     }
     private var usbManager: some View {
         VStack(alignment: .leading, spacing: 22) {
-            Picker("USB workflow", selection: $usbPage) { ForEach(["Discovery", "Returned Results", "Deployment", "Recovery Media"], id: \.self) { Text($0) } }.pickerStyle(.segmented)
-            switch usbPage {
-            case "Returned Results": reports
-            case "Deployment":
-                card("Vehicle installation and updates", symbol: "lock") { Text("Physical application and definition deployment is unavailable until the target ABI, trust, storage budget and independent recovery path are qualified. Discovery preparation remains available."); DisclosureGroup("Review deployment requirements") { offlineDeployment }; updates }
-            case "Recovery Media": recoveryPlanning
-            default: usb
-            }
+            Picker("USB workflow", selection: $usbPage) { Text("Scan vehicle").tag("Discovery"); Text("Import results").tag("Returned Results") }.pickerStyle(.segmented)
+            if usbPage == "Returned Results" { reports; Button("Import Ford Scan File…") { model.importInterrogatorLog() }.disabled(model.selectedProfile.isEmpty || model.busy) }
+            else { usb }
         }
     }
     private var vehicleManager: some View {
         VStack(alignment: .leading, spacing: 22) {
-            Picker("Vehicle information", selection: $vehiclePage) { ForEach(["Profiles", "Factory Records", "Reports & Storage", "Software & Compatibility"], id: \.self) { Text($0) } }.pickerStyle(.segmented)
+            Picker("Vehicle information", selection: $vehiclePage) { ForEach(["Profiles", "Factory settings", "Scan reports"], id: \.self) { Text($0) } }.pickerStyle(.segmented)
             switch vehiclePage {
-            case "Factory Records": vehicleOnboarding; factoryConfigurationCache
-            case "Reports & Storage": reports; storageInventory; Button("Inspect Storage") { model.inspectStorageAndRecovery() }
-            case "Software & Compatibility": digitalTwin
-            default: vehicles
+            case "Factory settings": vehicleOnboarding; factoryConfigurationCache
+            case "Scan reports": reports
+            case "Features": card("Vehicle features", symbol: "list.bullet") { Text("No configuration changes are available for this vehicle yet. Imported scan information will help identify compatible features."); Button("Browse Read-Only Reference Data") { model.searchKnowledge(); model.section = "Knowledge Base" } }
+            default: vehicles; vehicleSummary
             }
         }
     }
@@ -136,23 +142,16 @@ struct ContentView: View {
     }
     private var usb: some View {
         VStack(alignment: .leading, spacing: 22) {
-            heading("One drive. One clear next step.", "USB insertion and returned results are detected automatically while Manager is running.")
-            HStack { Text("Vehicle").foregroundStyle(.secondary); Picker("Vehicle profile", selection: $model.selectedProfile) { ForEach(model.profiles.indices, id: \.self) { i in Text(model.profiles[i]["model"] as? String ?? "Vehicle").tag(model.profiles[i]["id"] as? String ?? "") } }.labelsHidden().frame(maxWidth: 350) }
-            if let pass = (model.state["next_passes"] as? [[String: Any]])?.first(where: { $0["profile"] as? String == model.selectedProfile }) {
-                Text(pass["reason"] as? String ?? "").font(.callout).foregroundStyle(.secondary)
-            }
-            if model.drives.isEmpty {
-                card("Insert a spare USB drive", symbol: "externaldrive.badge.plus") { Text("Manager will show its name, capacity, filesystem and recommended action. Internal disks and disk images cannot be preparation targets.").foregroundStyle(.secondary) }
-            }
+            heading("Scan your vehicle.", "Prepare Ford’s radio information utility. No jailbreak is required.")
+            Picker("Select vehicle", selection: $model.selectedProfile) { ForEach(model.profiles.indices, id: \.self) { i in Text(model.profiles[i]["model"] as? String ?? "Vehicle").tag(model.profiles[i]["id"] as? String ?? "") } }.frame(maxWidth: 420)
+            if model.drives.isEmpty { card("Insert a USB drive", symbol: "externaldrive.badge.plus") { Text("Connected USB drives will appear here.") } }
             ForEach(model.drives.compactMap { $0["device"] as? String }, id: \.self) { device in if let drive=model.drives.first(where: { $0["device"] as? String == device }) { driveCard(drive) } }
-            Text("Preparation asks you to authorize bounded cleanup of this collection's own USB and RAM scratch files. Internal storage cleanup is skipped until a specific procedure is qualified.").font(.caption).foregroundStyle(.secondary)
-            Button(model.drive?["needs_format"] as? Bool == true ? "Erase and Prepare Discovery USB…" : "Prepare Discovery USB") { model.prepareUSB() }.buttonStyle(.borderedProminent).tint(.teal).controlSize(.large).disabled(model.prepareDisabledReason != nil)
-            if let reason=model.prepareDisabledReason { Text(reason).font(.callout).foregroundStyle(.secondary) }
-            if model.drive != nil { DisclosureGroup("Disk details and formatting") { Text("Compatible FAT32 storage is reused without erasure."); Button("Review Formatting Confirmation…") { model.reviewFormatting() }.disabled(model.busy) } }
-            if let ready = model.ready {
-                card(model.runtime?.qualificationOnly == true ? "Disposable image prepared" : "Prerequisite-audit USB prepared", symbol: "checkmark.circle.fill") { Text(ready["instructions"] as? String ?? "").fixedSize(horizontal: false, vertical: true); Label("The drive has been safely ejected", systemImage: "eject.fill").foregroundStyle(.teal) }
+            Button(model.drive?["needs_format"] as? Bool == true ? "Erase and Prepare Scan USB…" : "Prepare Scan USB") { model.prepareUSB(kind: "ford-interrogator") }.buttonStyle(.borderedProminent).tint(.teal).controlSize(.large).disabled(model.prepareDisabledReason != nil)
+            if let reason=model.prepareDisabledReason { Text(reason).foregroundStyle(.secondary) }
+            Text("For SYNC 3.4.20282–3.4.23188. Uses the original Ford scan utility. It creates small radio cache files but does not update software, change settings or remove factory packages. Any USB erasure needs your separate confirmation.").font(.caption).foregroundStyle(.secondary)
+            if let ready=model.ready {
+                card("USB ready", symbol: "checkmark.circle") { Text(ready["instructions"] as? String ?? "Follow the radio’s instructions, then return USB to this Mac.").textSelection(.enabled) }
             }
-            card("Prerequisite audit — comprehensive collection is disabled", symbol: "car") { Text("Park, set the parking brake, keep the engine running outdoors and allow SYNC to start. Insert the prepared USB. Leave the original MX unplugged. If no verified final message appears, shut the parked vehicle down normally with USB connected, open the driver door and let SYNC fully shut down before retrieving USB. A timer is never proof of safe removal."); Text("This package stops after bounded prerequisite reporting until Installer operation and version can be qualified. No screen feedback is promised for that refusal. An existing FMods Installer is required even to execute the USB entry. Installed Tools and graphical behavior cannot be confirmed from the Mac before the first pass. Manager does not re-jailbreak, flash firmware, or bundle unlicensed FMods components.").font(.caption).foregroundStyle(.secondary) }
         }
     }
     private func driveCard(_ drive: [String: Any]) -> some View {
@@ -165,23 +164,23 @@ struct ContentView: View {
             }
             Text(drive["eligible"] as? Bool == true ? drive["compatibility"] as? String ?? "" : drive["reason"] as? String ?? "Unavailable").font(.caption).foregroundStyle(.secondary)
             Text(drive["recommendation"] as? String ?? "").font(.callout)
-            Label("\((drive["results"] as? [String] ?? []).count) discovery result folder(s)", systemImage: "doc.text").font(.caption).foregroundStyle(.secondary)
-            HStack { Label(drive["existing_package"] as? Bool == true ? "Existing package preserved" : "No existing FMods package", systemImage: "shippingbox"); Spacer(); Button(model.selectedDevice == id ? "Selected" : "Use This Drive") { model.selectDrive(drive) }.disabled(drive["eligible"] as? Bool != true) }.font(.caption)
+            Label("\((drive["results"] as? [String] ?? []).count) scan result folder(s)", systemImage: "doc.text").font(.caption).foregroundStyle(.secondary)
+            HStack { Label(drive["existing_package"] as? Bool == true ? "Existing package preserved" : "No earlier scan package", systemImage: "shippingbox"); Spacer(); Button(model.selectedDevice == id ? "Selected" : "Use This Drive") { model.selectDrive(drive) }.disabled(drive["eligible"] as? Bool != true) }.font(.caption)
         }
     }
     private var vehicles: some View {
         VStack(alignment: .leading, spacing: 22) {
-            heading("A home for every vehicle.", "Preparations bind each collection to its selected vehicle. Returned filenames cannot change that association.")
+            heading("My Vehicles", "Keep each vehicle’s information separate.")
             ForEach(model.profiles.indices, id: \.self) { i in
                 let profile = model.profiles[i]
-                card(profile["name"] as? String ?? "Vehicle", symbol: "car") { Text(profile["model"] as? String ?? ""); Text("Native and original MX transports remain unqualified until evidence establishes each capability.").font(.caption).foregroundStyle(.secondary); Button("Use for Discovery") { model.selectedProfile = profile["id"] as? String ?? ""; model.section = "USB Manager" } }
+                card(profile["name"] as? String ?? "Vehicle", symbol: "car") { Text(profile["model"] as? String ?? ""); Button("Select Vehicle") { model.selectedProfile = profile["id"] as? String ?? ""; model.section = "USB Manager" } }
             }
             card("Add a vehicle", symbol: "plus.circle") { TextField("Name", text: $newName); TextField("Model and year", text: $newModel); Button("Save Vehicle") { model.saveProfile(name: newName, model: newModel); newName = ""; newModel = "" }.disabled(newName.isEmpty || newModel.isEmpty) }
         }
     }
     private var vehicleOnboarding: some View {
         card("Official vehicle records", symbol: "doc.text.magnifyingglass") {
-            Text("Associate manufacturer identification and available factory records with a vehicle profile. This works across vehicle models; current modules, firmware and configuration still require physical evidence.").foregroundStyle(.secondary)
+            Text("Look up vehicle information or import saved factory settings. These may differ from your current settings.").foregroundStyle(.secondary)
             Picker("Vehicle profile", selection: $model.selectedProfile) {
                 ForEach(model.profiles.indices, id: \.self) { index in
                     Text(model.profiles[index]["model"] as? String ?? "Vehicle").tag(model.profiles[index]["id"] as? String ?? "")
@@ -191,11 +190,11 @@ struct ContentView: View {
             Text("The VIN is private and is not saved in this input. An explicit authorization identifies the official destinations before it is sent. It is cleared from this field after authorization.").font(.caption).foregroundStyle(.secondary)
             HStack {
                 Button("Look Up Official Records…") { if model.onboardVehicle(vin: onboardingVIN) { onboardingVIN = "" } }.buttonStyle(.borderedProminent).tint(.teal).disabled(model.busy || model.selectedProfile.isEmpty || onboardingVIN.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                Button("Read Saved Evidence") { model.inspectVehicleOnboarding() }.disabled(model.busy || model.selectedProfile.isEmpty)
+                Button("View Saved Information") { model.inspectVehicleOnboarding() }.disabled(model.busy || model.selectedProfile.isEmpty)
                 if !onboardingVIN.isEmpty { Button("Clear VIN") { onboardingVIN = "" } }
             }
             HStack { Button("Open Official Motorcraft") { model.openOfficialMotorcraft() }; Text("Complete any required sign-in or terms review directly with Ford.").font(.caption).foregroundStyle(.secondary) }
-            Text("Manufacturer decode identifies reported build attributes. Factory As-Built is a baseline, historical records describe a past observation, and neither proves the vehicle's current configuration. A website account gate is reported rather than bypassed.").font(.caption).foregroundStyle(.secondary)
+            Text("Ford may require account sign-in for factory settings. A factory record does not show later vehicle modifications.").font(.caption).foregroundStyle(.secondary)
             if model.vehicleOnboardingProfile == model.selectedProfile && !model.vehicleOnboardingReport.isEmpty {
                 Divider()
                 reportFacts(model.vehicleOnboardingReport.filter { ["status", "profile", "summary", "homeprofile", "current_configuration_status"].contains($0.key) })
@@ -206,18 +205,18 @@ struct ContentView: View {
                         }
                     }
                 }
-                Button("View Official Evidence Summary") { model.showAssuranceDetail(model.vehicleOnboardingReport) }
+                Button("View Details") { model.showAssuranceDetail(model.vehicleOnboardingReport) }
             }
         }.onDisappear { onboardingVIN = "" }
     }
     private var factoryConfigurationCache: some View {
-        card("Factory configuration cache", symbol: "externaldrive.badge.timemachine") {
-            Text("For \(model.profileName). Review cached factory evidence or import an authorized configuration snapshot. The pinned private identity is reused; you do not need to re-enter the VIN.").foregroundStyle(.secondary)
+        card("Factory settings", symbol: "externaldrive.badge.timemachine") {
+            Text("For \(model.profileName). View saved factory settings or import a settings file. Your saved VIN is used to check that the file belongs to this vehicle.").foregroundStyle(.secondary)
             HStack {
-                Button("Review Factory Cache") { model.inspectFactoryCache() }.disabled(model.busy || model.selectedProfile.isEmpty)
-                Button("Import Authorized Snapshot…") { model.importFactorySnapshot() }.disabled(model.busy || model.selectedProfile.isEmpty)
+                Button("View Saved Factory Settings") { model.inspectFactoryCache() }.disabled(model.busy || model.selectedProfile.isEmpty)
+                Button("Import Settings File…") { model.importFactorySnapshot() }.disabled(model.busy || model.selectedProfile.isEmpty)
             }
-            Text("Ford AB/XML files are checked against the selected profile's embedded VIN. ABT exports lack verified VIN association and remain Owner-selected reference snapshots. Factory baseline, current configuration and historical observations stay separate.").font(.caption).foregroundStyle(.secondary)
+            Text("Ford files are checked against your vehicle’s VIN. Other exported settings remain separate reference files; they do not replace verified factory settings.").font(.caption).foregroundStyle(.secondary)
             if model.factoryCacheProfile == model.selectedProfile && !model.factoryCacheReport.isEmpty {
                 let report = model.factoryCacheReport
                 Divider()
@@ -296,31 +295,30 @@ struct ContentView: View {
     }
     private var backups: some View {
         VStack(alignment: .leading, spacing: 22) {
-            heading("Keep the original. Understand the change.", "Raw discovery bundles are archived before the USB copy can be reused. Nothing is erased automatically.")
-            card("Configuration comparison", symbol: "square.split.2x1") { Text("Compare Owner-downloaded factory and current As-Built XML with VIN association checks. This compares bytes offline; feature semantics, factory originality and restoration suitability are not inferred.").foregroundStyle(.secondary); Button("Compare Configuration Files…") { model.compareAsBuilt() } }
-            card("Simulation backups", symbol: "externaldrive.badge.timemachine") { Text("The simulator preserves pre-change snapshots and its transaction journal. Live vehicle configuration backups require a separately qualified read transport.").foregroundStyle(.secondary); Button("Open Simulator") { model.launchSimulator() } }
+            heading("Backups", "Imported scan files are verified and kept privately on this Mac.")
+            card("Compare saved settings", symbol: "square.split.2x1") {
+                Text("Compare two saved configuration files offline. This does not change your vehicle.")
+                Button("Compare Settings Files…") { model.compareAsBuilt() }
+            }
             ForEach(model.imports.indices, id: \.self) { i in importCard(model.imports[i]) }
+            if model.imports.isEmpty { Text("Your imported vehicle scans will appear here.").foregroundStyle(.secondary) }
         }
     }
     private var reports: some View {
         VStack(alignment: .leading, spacing: 22) {
-            heading("Evidence you can act on.", "Completed, partial and failed collections stay distinct. Reported interfaces are never promoted into transmit authority.")
-            if model.imports.isEmpty { card("No verified collections yet", symbol: "doc.text") { Text("Return a prepared discovery USB. Manager validates it, archives its original files and creates the report automatically.").foregroundStyle(.secondary) } }
+            heading("Vehicle scans", "Imported information and any scan problems appear here.")
+            if model.imports.isEmpty { card("No scans imported yet", symbol: "doc.text") { Text("Return your scan USB with Manager open. Your vehicle information will import automatically.").foregroundStyle(.secondary) } }
             ForEach(model.imports.indices, id: \.self) { i in importCard(model.imports[i]) }
             ForEach(model.reviews.indices, id: \.self) { i in
                 let review = model.reviews[i]
-                card("Collection needs review", symbol: "exclamationmark.triangle") { Text(review["reason"] as? String ?? "Collection could not be verified"); Text("Original data is preserved. No capability qualification was granted.").font(.caption).foregroundStyle(.secondary); Button("View Failure Report") { if let runtime = model.runtime, let path = review["path"] as? String, let data = try? Data(contentsOf: runtime.home.appendingPathComponent(path)) { model.reportText = prettyJSON(data); model.showingReport = true } } }
+                card("Collection needs review", symbol: "exclamationmark.triangle") { Text(review["reason"] as? String ?? "Collection could not be verified"); Text("Your original files are preserved.").font(.caption).foregroundStyle(.secondary); Button("View Failure Report") { if let runtime = model.runtime, let path = review["path"] as? String, let data = try? Data(contentsOf: runtime.home.appendingPathComponent(path)) { model.reportText = prettyJSON(data); model.showingReport = true } } }
             }
-            Button("Continue Development") { model.continueDevelopment() }.disabled(model.runtime?.qualificationOnly == true || model.state["handoff"] as? String == nil)
         }
     }
     private func importCard(_ report: [String: Any]) -> some View {
         card(report["vehicle"] as? String ?? "Discovery report", symbol: "doc.text.magnifyingglass") {
             HStack { Text((report["state"] as? String ?? "Unknown").capitalized).font(.caption.weight(.semibold)); Spacer(); Text(report["created"] as? String ?? "").font(.caption2).foregroundStyle(.secondary) }
             Text(report["summary"] as? String ?? "")
-            Text("\(report["failed_probes"] as? Int ?? 0) unavailable or failed inventory checks · live vehicle access remains unqualified").font(.caption).foregroundStyle(.secondary)
-            let system = report["system"] as? [String: Any] ?? [:]
-            Text("\(system["os"] as? String ?? "OS unknown") · \(system["release"] as? String ?? "Version unknown") · \(system["architecture"] as? String ?? "Architecture unknown")").font(.caption).foregroundStyle(.secondary)
             Button("View Diagnostic Report") { model.openReport(report) }
         }
     }
@@ -636,10 +634,17 @@ struct ContentView: View {
 
     private var settings: some View {
         VStack(alignment: .leading, spacing: 22) {
-            heading("Ready when you are.", "Bundled components, optional background imports and precise troubleshooting.")
-            card("Automatic imports", symbol: "externaldrive.badge.checkmark") { Text("USB detection uses native Disk Arbitration events while Manager is open. There is no permanent polling loop.").foregroundStyle(.secondary); Toggle("Import when Manager is closed / at login", isOn: Binding(get: { model.background }, set: { model.setBackground($0) })); Text("Optional login helper. macOS may require Login Items approval. Disabling it leaves foreground automatic import available.").font(.caption).foregroundStyle(.secondary) }
-            card("Bundled prerequisites", symbol: "shippingbox") { Text(model.components).font(.callout); Button("Verify Runtime and Native Core") { model.verifyComponents() }; Button("Repair / Apply Validated Local Build") { model.repairApplication() } }
-            card("Advanced troubleshooting", symbol: "wrench.and.screwdriver") { Text("Application support: \(model.state["storage"] as? String ?? "Initializing")").font(.caption).textSelection(.enabled); Text("Repository: \(model.runtime?.repository.path ?? "Unavailable")").font(.caption).textSelection(.enabled); Button("View Development Handoff") { model.showHandoff() }.disabled(model.runtime?.qualificationOnly == true || model.state["handoff"] as? String == nil); Button("View Continuation Log") { model.showContinuationLog() }; Text("No active Codex-session injection is assumed. Continue Development uses the installed CLI only after an explicit action; imports remain durable without Codex running.").font(.caption).foregroundStyle(.secondary) }
+            heading("Settings", "Choose how Manager imports vehicle information.")
+            card("Automatic imports", symbol: "externaldrive.badge.checkmark") {
+                Text("USB results import automatically while Manager is open.")
+                Toggle("Also import at login or when Manager is closed", isOn: Binding(get: { model.background }, set: { model.setBackground($0) }))
+                Text("macOS may ask you to enable the login helper.").font(.caption).foregroundStyle(.secondary)
+            }
+            card("Application support", symbol: "wrench.and.screwdriver") {
+                Button("Check Application Files") { model.verifyComponents() }
+                if !model.components.isEmpty { Text(model.components).font(.caption) }
+                Button("Open Support Folder") { if let home=model.runtime?.home { NSWorkspace.shared.open(home) } }
+            }
         }
     }
 }

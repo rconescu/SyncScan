@@ -17,13 +17,12 @@ from .manager_store import Store, now
 from .package import ROOT
 
 PREREQUISITE_INSTRUCTIONS = (
-    "This USB contains prerequisite audit 0.5.2 only. Comprehensive discovery is disabled. "
-    "No SyncScan touchscreen completion or safe-removal message is promised. A generic FMods Done message is not SyncScan completion proof. "
-    "Park outdoors, set the parking brake, keep the engine running and allow SYNC to start. Leave the original OBDLink MX unplugged, then insert this USB. "
-    "If no verified SyncScan feedback appears within one minute, stop the attempt; this is an abort limit, never proof of completion. "
-    "For this audit, leave USB connected, shut the parked vehicle down normally, open the driver door and confirm SYNC has fully shut down before retrieving USB. "
-    "If full shutdown cannot be confirmed, leave USB connected and seek help. Do not keep the vehicle running indefinitely. "
-    "Return USB with Manager open for automatic review. Do not repeat the vehicle attempt or install/repair FMods before reviewing the evidence."
+    "Separate homebrew entry test 0.5.3 only; it does not install or repair anything. "
+    "An operational FMods Installer is required to start it. Screen display remains unverified; a generic FMods Done message is not SyncScan completion proof. "
+    "Park outdoors, apply the parking brake, leave the engine running and let SYNC start. Leave the diagnostic adapter disconnected for this test. "
+    "Insert USB. If no feedback appears within one minute, stop the attempt; that limit is not proof of completion. "
+    "Leave USB connected, shut the parked vehicle down normally, open the driver door and confirm SYNC is fully off before retrieving USB. "
+    "Return USB with Manager open. Review the entry report before any further homebrew test."
 )
 
 
@@ -80,6 +79,7 @@ class Manager:
         twins=self.twins()
         try:
             value=twins.report();value["reference_packages"]=self.store.setting("provider-package-reports",[])
+            value['active_reference']=self.store.setting('active-sync-reference',{})
             from .assurance import bounded_read
             for entry in value['profiles']:
                 profile=valid_id(entry['vehicle_profile'])
@@ -118,13 +118,145 @@ class Manager:
             raw=stream.read(1048577)
         if len(raw)>1048576:raise ValueError('Interrogator log exceeds import limit')
         inputs=discovery.parse_interrogator(raw)
-        # Raw XML may contain VIN/ESN/certificates: never copy it into our archive.
+        # Owner-authorized radio logs remain private, outside the repository.
+        # The normalized twin deliberately omits personal identifiers.
+        import xml.etree.ElementTree as ET
+        from .vehicle_onboarding import _folder
+        root=ET.fromstring(raw.decode('utf-8-sig'))
+        vins={v.strip().upper() for n in root.iter() for k,v in n.attrib.items() if k.lower()=='vin'}
+        vins.update((n.text or '').strip().upper() for n in root.iter() if n.tag.rsplit('}',1)[-1].lower()=='vin')
+        vins.discard('')
+        private=_folder(self.home,profile)
+        identity_path=private/'identity.json'
+        identity=read_json(identity_path) if identity_path.exists() else {}
+        if len(vins)>1 or (identity.get('vin') and vins!={identity['vin']}):
+            raise ValueError('This scan belongs to a different vehicle. The USB has not been changed.')
+        digest=hashlib.sha256(raw).hexdigest()
+        from .assurance import private_root
+        archive=private_root(private/'ford-scans'/digest)
+        source=archive/'original.xml'
+        if source.is_symlink():raise ValueError('Unsafe scan archive')
+        if source.exists() and source.read_bytes()!=raw:raise ValueError('Scan archive changed')
+        if not source.exists():
+            with source.open('xb') as out:
+                os.chmod(source,0o600);out.write(raw);out.flush();os.fsync(out.fileno())
+        if hashlib.sha256(source.read_bytes()).hexdigest()!=digest:raise ValueError('Scan archive verification failed')
+        previous=next((r for r in self.store.setting('ford-scans',[]) if r['id']==digest),None)
+        if previous:
+            if previous['profile']!=profile:raise ValueError('This scan is already associated with another vehicle')
+            return {'import':previous,'duplicate':True}
+        inputs['privacy']['raw_log_archived']=True
+        inputs['privacy']['archive_scope']='private Manager storage only; identifiers omitted from normalized twin'
+        configuration={}
+        for node in root.iter():
+            number=node.get('didValue','').upper()
+            if number not in ('DE00','DE01','DE02','DE03','DE04','DE05','DE06'):continue
+            responses=[c for c in node if c.tag.rsplit('}',1)[-1]=='Response']
+            if len(responses)!=1 or list(responses[0]):raise ValueError('Ambiguous current settings response')
+            value=''.join((responses[0].text or '').split()).upper()
+            if number in configuration or not re.fullmatch(r'(?:[0-9A-F]{2}){1,256}',value):raise ValueError('Invalid current settings data')
+            configuration[number]=value
+        if configuration:
+            atomic_json(archive/'current-settings.json',{'source':'Ford Interrogator current APIM configuration, not factory settings',
+                         'fields':configuration,'checksums_included':False,'restoration_qualified':False,'mutation_authority':False})
+            inputs['configuration']['status']='Current APIM settings archived privately; not factory settings. Checksums not provided; restoration unavailable.'
+        atomic_json(archive/'radio-information.json',inputs)
+        matches=[]
+        for observed in inputs['packages']:
+            available=[]
+            for entry in self.store.setting('provider-package-reports',[]):
+                report_path=self.home/'reports/packages'/(entry['sha256']+'.json')
+                if not report_path.is_file():continue
+                analysis=read_json(report_path,32*1024*1024).get('analysis',{})
+                if analysis.get('part_number')==observed['part_number']:
+                    available.append({'sha256':entry['sha256'],'reference_version':analysis.get('version'),
+                                      'status':'matching identifier in local software library; installed bytes not verified'})
+            matches.append({'part_number':observed['part_number'],'available_references':available})
+        atomic_json(archive/'software-availability.json',{'packages':matches,'automatic_substitution':False})
         twins=self.twins()
         try:
-            result=twins.build(profile,self.profile(profile)['model'],inputs,environment=environment,source_id='sanitized-official-interrogator',progress=self.progress)
-            self.store.event('Interrogator metadata imported','Allowlisted metadata only; raw XML not archived; hardware qualification unchanged')
+            result=twins.build(profile,self.profile(profile)['model'],inputs,environment=environment,source_id=digest,progress=self.progress)
+            records=self.store.setting('ford-scans',[])
+            summary={'id':digest,'profile':profile,'vehicle':self.profile(profile)['model'],'state':'imported',
+                     'created':now(),'summary':'Radio information imported and archived. Factory settings and current settings remain separate.',
+                     'report_path':str((archive/'radio-information.json').relative_to(self.home)),
+                     'source_archive':str(source.relative_to(self.home)), 'system':inputs['system'],'kind':'ford-interrogator','hardware_validated':False}
+            duplicate=any(r['id']==digest for r in records)
+            records=[r for r in records if r['id']!=digest];records.insert(0,summary)
+            self.store.set_setting('ford-scans',records[:256])
+            checkpoint={'schema_version':1,'source':'ford-interrogator','profile':profile,'source_sha256':digest,'replication_inputs':inputs,
+                        'next_action':'Review actual hardware, package inventory and storage; custom homebrew execution is still unverified.',
+                        'physical_execution_authorized':False}
+            atomic_json(self.home/'ford-scan-handoff.json',checkpoint)
+            if self.repository and (self.repository/'.git').exists():atomic_json(self.repository/'var/manager/ford-scan-handoff.json',checkpoint)
+            self.store.event('Vehicle scan imported','Private original archived and verified; current radio information updated')
+            result={**result,'import':summary,'duplicate':duplicate}
             return result
         finally:twins.cache.close()
+
+    def ford_logs(self,mount):
+        folder=Path(mount)/'SyncMyRide'
+        if folder.is_symlink():raise DiskError('Unexpected linked scan folder')
+        if not folder.is_dir():return []
+        values=[]
+        for index,path in enumerate(folder.iterdir()):
+            if index>=1024:raise DiskError('Too many files on scan media')
+            if path.name.startswith('Sync_') and path.suffix.lower()=='.xml':values.append(path)
+        return values
+
+    def import_ford_media(self,mount):
+        marker=Path(mount)/'SyncScan-scan.json'
+        logs=self.ford_logs(mount)
+        if not logs:return []
+        if marker.is_symlink() or not marker.is_file():raise ValueError('Select a vehicle to import this Ford scan')
+        data=read_json(marker,32768)
+        row=self.store.db.execute('SELECT * FROM preparations WHERE id=?',(data.get('collection_id'),)).fetchone()
+        if not row or row['package']!=data.get('package_id') or row['profile']!=data.get('profile_id'):
+            raise ValueError('This USB scan is not associated with a vehicle prepared on this Mac')
+        return [self.interrogator_import(p,row['profile'])['import'] for p in logs]
+
+    def entry_test_import(self,mount,archive_allowed=True):
+        folder=Path(mount)/'SyncMyMod/SyncScan-entry-test'
+        if not folder.exists():return []
+        if folder.is_symlink():raise ValueError('Linked test results are protected')
+        known=self.known_package(mount)
+        if not known:raise ValueError('Homebrew test results have no known vehicle association')
+        allowed={'STARTED.txt','FAILED.txt','RESULT.txt','report.txt','notification.txt'}
+        blobs={}
+        for index,p in enumerate(folder.iterdir()):
+            if index>=16:raise ValueError('Too many homebrew test result files')
+            if p.name.startswith('._') and p.name[2:] in allowed and metadata_sidecar(p):continue
+            if p.name not in allowed or p.is_symlink() or not p.is_file() or p.stat().st_size>8192:
+                raise ValueError('Unexpected homebrew test results are protected')
+            blobs[p.name]=p.read_bytes()
+        if sum(map(len,blobs.values()))>32768 or 'STARTED.txt' not in blobs:raise ValueError('Homebrew test results are incomplete')
+        digest=hashlib.sha256(json.dumps({n:hashlib.sha256(v).hexdigest() for n,v in blobs.items()},sort_keys=True).encode()).hexdigest()
+        records=self.store.setting('entry-tests',[])
+        if old:=next((r for r in records if r['id']==digest),None):
+            archive=self.home/'entry-tests'/digest
+            if archive.is_symlink():raise DiskError('The archived entry test needs review. USB results are protected.')
+            for name,raw in blobs.items():
+                p=archive/name
+                if p.is_symlink() or not p.is_file() or p.stat().st_size!=len(raw) or p.read_bytes()!=raw:
+                    raise DiskError('The archived entry test needs review. USB results are protected.')
+            return [{**old,'duplicate':True}]
+        if not archive_allowed:raise DiskError('Import homebrew test results before preparing this USB again')
+        from .assurance import private_root
+        archive=private_root(self.home/'entry-tests'/digest)
+        for name,raw in blobs.items():
+            p=archive/name
+            if p.is_symlink():raise ValueError('Unsafe entry-test archive')
+            if p.exists() and p.read_bytes()!=raw:raise ValueError('Entry-test archive changed')
+            if not p.exists():
+                with p.open('xb') as out:os.chmod(p,0o600);out.write(raw);out.flush();os.fsync(out.fileno())
+            if p.read_bytes()!=raw:raise ValueError('Entry-test archival verification failed')
+        summary={'id':digest,'profile':known['profile'],'vehicle':self.profile(known['profile'])['model'],
+                 'kind':'homebrew-entry-test','state':'needs-review','created':now(),'hardware_validated':False,
+                 'summary':'Homebrew script execution and USB writing recorded. Review the test before comprehensive scanning. Screen display and safe removal are not established.',
+                 'report_path':str((archive/'analysis.json').relative_to(self.home))}
+        atomic_json(archive/'analysis.json',{'summary':summary,'files':{n:v.decode(errors='replace') for n,v in blobs.items()},'physical_execution_authorized':False})
+        self.store.set_setting('entry-tests',[summary]+records)
+        return [summary]
 
     def package_import(self,path,inventory=None):
         from .packages import PackageCache
@@ -254,6 +386,7 @@ class Manager:
 
     def known_package(self, mount):
         package = Path(mount) / "SyncMyMod/SyncScan-package.json"
+        if not package.exists():package=Path(mount)/'SyncScan-scan.json'
         if not package.is_file() or package.is_symlink():
             return None
         try:
@@ -300,6 +433,18 @@ class Manager:
                 raise DiskError("A volume is locked or not mounted. macOS must unlock it before its contents can be protected.")
             if not volume["mount"]:
                 continue
+            entry=Path(volume['mount'])/'SyncMyMod/SyncScan-entry-test'
+            if entry.exists():
+                # Archive and verify bounded own results before moving an old
+                # package into USB history. No imported text is executable.
+                self.entry_test_import(volume['mount'],archive_allowed=False)
+            for path in self.ford_logs(volume['mount']):
+                if path.is_symlink() or path.stat().st_size>1048576:raise DiskError('Unrecognized Ford scan results are protected')
+                digest=hashlib.sha256(path.read_bytes()).hexdigest()
+                records=[r for r in self.store.setting('ford-scans',[]) if r['id']==digest]
+                if not records:raise DiskError('Import this USB’s vehicle information before preparing it again')
+                archived=self.home/records[0]['source_archive']
+                if archived.is_symlink() or hashlib.sha256(archived.read_bytes()).hexdigest()!=digest:raise DiskError('The archived scan needs review. USB results are protected.')
             for rescue in self.rescue_runs(volume['mount']):
                 self.protect_rescue(rescue)
             for run in self.runs(volume["mount"]):
@@ -328,32 +473,34 @@ class Manager:
             disk["existing_package"] = False
             for volume in disk.get("volumes", []):
                 if volume.get("mount"):
-                    disk["existing_package"] |= (Path(volume["mount"]) / "SyncMyMod").exists()
+                    disk["existing_package"] |= (Path(volume["mount"]) / "SyncMyMod").exists() or (Path(volume['mount'])/'SyncScan-scan.json').exists()
                     disk["results"] += [str(p) for p in self.runs(volume["mount"]) + self.rescue_runs(volume["mount"])]
-            fat = compatible_volumes(disk)
-            known = len(fat) == 1 and self.known_package(fat[0]["mount"]) is not None
+                    disk['results'] += [str(p) for p in self.ford_logs(volume['mount'])]
+            fat = compatible_volumes(disk,'ExFAT')
+            known = any(self.known_package(v['mount']) is not None for v in disk.get('volumes',[]) if v.get('mount'))
             occupied = len(fat) == 1 and (Path(fat[0]["mount"]) / "SyncMyMod").exists()
             disk["needs_format"] = not fat or (occupied and not known)
-            disk["recommendation"] = "Import returned results automatically" if disk["results"] else "Prepare prerequisite audit — comprehensive discovery disabled" if not disk["needs_format"] else "Confirm erase and prepare FAT32"
+            disk["recommendation"] = "Import vehicle information" if disk["results"] else "Ready to prepare a vehicle scan" if not disk["needs_format"] else "Ford scan requires exFAT. Review this drive before erasing."
             if known and not disk["results"]:
-                disk["recommendation"] = "Prepared discovery package found; no collection results yet. If this drive has returned from the vehicle, the FMods startup path needs review."
-            disk["compatibility"] = "FAT32 storage compatible; target FMods prerequisite still requires qualification" if not disk["needs_format"] else "Storage preparation required"
+                disk["recommendation"] = "Earlier scan package found. Its files will be preserved when preparing a new scan."+(' Ford scan requires exFAT; erasure needs your confirmation.' if disk['needs_format'] else '')
+            disk["compatibility"] = "Compatible USB storage" if not disk["needs_format"] else "Storage preparation required"
         return disks
 
     def plan(self, device, profile, housekeeping_authorized=False, kind="discovery"):
-        if housekeeping_authorized is not True or kind not in ("discovery","rescue-audit"):
+        if housekeeping_authorized is not True or kind not in ("discovery","rescue-audit","ford-interrogator"):
             raise DiskError("Explicit bounded housekeeping authorization is required")
         self.profile(profile)
         disk = self.disks.snapshot(device)
         identity = guard(disk)
         self.protect_results(disk)
-        fat = compatible_volumes(disk)
+        filesystem='ExFAT' if kind=='ford-interrogator' else 'FAT32'
+        fat = compatible_volumes(disk,filesystem)
         existing = len(fat) == 1 and (Path(fat[0]["mount"]) / "SyncMyMod").exists()
         needs_format = not fat or (existing and self.known_package(fat[0]["mount"]) is None)
         if len(fat) > 1:
             raise DiskError("This disk has multiple FAT32 volumes; Manager will not choose an ambiguous target")
         plan = {"id": str(uuid.uuid4()), "device": device, "fingerprint": identity, "profile": profile,
-                "kind": kind, "housekeeping_authorized": True, "needs_format": needs_format, "disk": disk, "expires": time.time() + 300}
+                "kind": kind, "filesystem":filesystem, "housekeeping_authorized": True, "needs_format": needs_format, "disk": disk, "expires": time.time() + 300}
         with self.store.db:
             self.store.db.execute("INSERT INTO plans VALUES(?,?,?)", (plan["id"], time.time(), json.dumps(plan)))
         return plan
@@ -369,7 +516,14 @@ class Manager:
         target = root / known["id"]
         if target.exists():
             raise DiskError("Earlier USB history already occupies this collection identifier")
-        (Path(mount) / "SyncMyMod").rename(target)
+        if (Path(mount)/'SyncMyMod').exists():
+            (Path(mount) / "SyncMyMod").rename(target)
+        else:
+            target.mkdir()
+            for name in ('SyncMyRide','autoinstall.lst','SyncScan-scan.json'):
+                path=Path(mount)/name
+                if path.is_symlink():raise DiskError('Linked scan files are protected')
+                if path.exists():path.rename(target/name)
 
     def prepare(self, plan_id, erase_authorized=False, already_formatted=False, housekeeping_authorized=False):
         if housekeeping_authorized is not True:
@@ -390,23 +544,26 @@ class Manager:
                 raise DiskError("Explicit formatting authorization is required")
             db.execute("DELETE FROM plans WHERE id=?", (plan_id,))
         self.profile(plan["profile"])
-        if plan.get('kind')=='rescue-audit':
+        if plan.get('kind')=='ford-interrogator':
+            from .ford_scan import payload as ford_payload
+            files, package = ford_payload(self.home, plan['profile'])
+        elif plan.get('kind')=='rescue-audit':
             from .recovery import rescue_payload
             files, package=rescue_payload(plan['profile'])
-        else:files, package = payload(plan["profile"])
+        else:files, package = payload(plan["profile"],entry_only=True)
         collection = package["collection_id"]
         with self.store.db:
             self.store.db.execute("INSERT INTO preparations VALUES(?,?,?,?,?,?,?,?)", (collection, plan["profile"], package["package_id"], plan["device"], plan["fingerprint"], "preparing", now(), json.dumps(package)))
         try:
             result = prepare(self.disks, plan["device"], plan["fingerprint"], files, self.protect_results,
                              erase_authorized=erase_authorized and not already_formatted, force_format=plan["needs_format"] and not already_formatted,
-                             progress=self.progress, retire_existing=self.retire)
+                             progress=self.progress, retire_existing=self.retire,filesystem=plan.get('filesystem','FAT32'))
             with self.store.db:
                 self.store.db.execute("UPDATE preparations SET state='ready' WHERE id=?", (collection,))
             self.store.event("Discovery USB ready", f"{self.profile(plan['profile'])['model']} · {result['volume']} · safely ejected")
             return {**result, "collection_id": collection, "profile": self.profile(plan["profile"]),
                     "package_kind": plan.get("kind","discovery"),
-                    "instructions": "Rescue audit media only: no physical restoration executor is qualified. It exports a refusal receipt if supported FMods can run. It cannot recover an unbootable APIM." if plan.get("kind")=="rescue-audit" else PREREQUISITE_INSTRUCTIONS}
+                    "instructions": __import__('syncscan.ford_scan', fromlist=['INSTRUCTIONS']).INSTRUCTIONS if plan.get('kind')=='ford-interrogator' else "Rescue audit media only: no physical restoration executor is qualified. It exports a refusal receipt if supported FMods can run. It cannot recover an unbootable APIM." if plan.get("kind")=="rescue-audit" else PREREQUISITE_INSTRUCTIONS}
         except BaseException as error:
             with self.store.db:
                 self.store.db.execute("UPDATE preparations SET state='interrupted' WHERE id=?", (collection,))
@@ -620,6 +777,10 @@ class Manager:
             for volume in disk.get("volumes", []):
                 if not volume.get("mount"):
                     continue
+                try:result.extend(self.import_ford_media(volume['mount']))
+                except (OSError,ValueError) as error:result.append({'state':'needs-review','reason':str(error),'original_protected':True})
+                try:result.extend(self.entry_test_import(volume['mount']))
+                except (OSError,ValueError) as error:result.append({'state':'needs-review','reason':str(error),'original_protected':True})
                 for rescue in self.rescue_runs(volume['mount']):
                     try:result.append(self.import_rescue(rescue))
                     except (OSError,ValueError) as error:result.append({'state':'needs-review','reason':str(error),'original_protected':True})
@@ -634,15 +795,26 @@ class Manager:
         return result
 
     def state(self):
-        imports = [json.loads(r["report"]) for r in self.store.rows("imports")]
-        return {"version": "0.7.1", "profiles": self.profiles(), "drives": self.inspect_drives(),
+        imports = self.store.setting('entry-tests',[])+self.store.setting('ford-scans',[])+[json.loads(r["report"]) for r in self.store.rows("imports")]
+        software={}
+        for p in self.profiles():
+            path=self.home/'vehicles'/p['id']/'current-about.json'
+            if path.is_file() and not path.is_symlink():
+                record=read_json(path,32768)
+                software[p['id']]={k:record[k] for k in ('sync_version','sync_build','maps','gracenote_version','source') if k in record}
+        return {"version": "0.7.2", "vehicle_software":software, "profiles": self.profiles(), "drives": self.inspect_drives(),
                 "imports": imports, "reviews": self.store.rows("reviews"), "recovery_issue": self.recovery_issue, "next_passes": self.next_passes(),
                 "preparations": self.store.rows("preparations"), "activity": self.store.rows("activity"),
-                "handoff": str(self.home / "development-handoff.json") if (self.home / "development-handoff.json").exists() else None,
+                "handoff": str(self.handoff_path()) if self.handoff_path() else None,
                 "storage": str(self.home), "repository": str(self.repository) if self.repository else None,
                 "capabilities": {"app_simulator": "ready", "qnx_runtime": "Matching licensed image and target ABI required", "apim_emulation": "No APIM board model is implemented", "vehicle_installation": "Awaiting target discovery and native runtime qualification", "original_mx": "Bluetooth Classic/SPP and read-only diagnostics remain unqualified", "screen_feedback": "Documented FMods mechanism; physical validation pending"},
                 "catalog": [{"kind": kind, "available": kind == "Discovery", "reason": "Ready for first system/interface discovery" if kind == "Discovery" else "Requires discovered target compatibility, package evidence and a separately qualified operation"}
                             for kind in ("Discovery", "Capability probes", "Initial installation", "Application update", "Vehicle definitions", "Diagnostic definitions", "Service definitions", "Backup export", "Recovery", "Uninstall", "Rollback")]}
+
+    def handoff_path(self):
+        candidates=[self.home/name for name in ('development-handoff.json','ford-scan-handoff.json')]
+        valid=[p for p in candidates if p.is_file() and not p.is_symlink()]
+        return max(valid,key=lambda p:p.stat().st_mtime_ns) if valid else None
 
     def rescue_runs(self,mount):
         found=[]

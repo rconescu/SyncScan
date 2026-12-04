@@ -1,3 +1,51 @@
+# Production correction audit — 0.7.2
+
+## Failed physical scan
+
+Confirmed: returned 0.5.2 contained the expected `SyncMyMod/autoinstall.sh` layout
+and no SyncScan results. The entry intentionally refused before comprehensive
+collection, suppressed notifications and checked utilities/capacity before writing
+STARTED. Therefore absence of files cannot prove that entry never executed. No
+physical radio/root-cause receipt is available. Missing Installer is a hypothesis:
+[FMods FAQ](https://www.fmods.net/community/faqpage) explicitly says SYNC updates
+remove the daemon while preserving jailbreak/Tools. No automatic repair is offered.
+
+Actual vendor examples inspected inertly: Installer1.0 (SHA256
+9c1e8a54fe51bb0362d6fe717c3627f9d403c2ed0d3f170b9b80ec25b008b03e), Tools3.5
+(570957cfee21ab174659ead9cf23db49c648bd4eac89b5c60b131647025b78c8), Fingerprint2.4
+(2026 public download, published MD5 54bb86e17eafd40fd1311d62c3e14343). Tools and
+Fingerprint are LF, no BOM, `/bin/sh`, ZIP permissions0666: executable mode is not
+required when the daemon invokes `sh`. Installer1.0 watches USB0 and invokes the
+fixed `SyncMyMod/autoinstall.sh`; it performs three sync calls after child exit.
+Tools/Fingerprint use `/fs/tmpfs/status` with `instutility`; Fingerprint also uses
+`utserviceutility popup` and explicitly requires Tools and Custom Apps Loader.
+None was installed or run. Jailbreak1.0 was inspected only for outer format
+(root autoinstall.lst, overlay image, SyncMyRide); exploit contents were not executed,
+reimplemented or included on media. Packages remain private and are not redistributed.
+
+## Current reachable functionality
+
+| Surface | Real operation / disposition |
+|---|---|
+| Home | Selected private vehicle, current reported software, next scan action. No fabricated project readiness or simulator preview. |
+| USB Manager | Exact-device selection, real Ford utility download, package-specific exFAT / FAT32 checks and native erase confirmation, copy, byte verification, flush/eject, automatic returned XML import; manual Ford XML import. |
+| My Vehicles | Add/select independent local profiles, official manufacturer lookup, account-gated factory lookup, real settings file import/cache, scan reports and read-only knowledge references. No executable unqualified configuration controls. |
+| Backups | Verified imported archives and actual offline file comparison. No simulated vehicle backup, Undo or recovery success. |
+| Settings | Optional native login import helper, bundled component verification and support folder. |
+| Development | Existing research, software library, separate minimal homebrew test, Qualification Center, build and explicit continuation tools. Useful implementations retained outside ordinary navigation. |
+| Standalone Simulator | Shared C engine application simulation, deterministic vehicle/APIM-only fixtures, ARM Linux lab; reference23188 static library. Simulated gauges, transactions/recovery and faults are labeled simulation. |
+| Unavailable runtime modes | Licensed compatible ARM32 QNX SDK/runtime/board model and factory execution permission remain prerequisites. No actual factory GUI or FMods execution claimed. |
+| Production target | Six-menu portable C99 application and shared offline/protocol/safety/storage/transaction engines. Live hardware hooks and consequential operations remain denied until qualified. |
+
+Regression additions cover authentic Ford layout, hashes, competing entry protection,
+path rejection, real temporary-filesystem copy/import/duplicate handling, wrong
+vehicle, XML injection, early entry evidence and missing optional utilities. Existing
+legacy safety/bootstrap tests remain explicitly bound to retained legacy source.
+Final native acceptance is recorded separately; source or test presence is not UI
+acceptance. All prior physical limitations remain.
+
+---
+
 # Implementation audit — architectural consolidation
 
 Baseline independently verified: `2859fa8` on `codex/discovery-foundation`;

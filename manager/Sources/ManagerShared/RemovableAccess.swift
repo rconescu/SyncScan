@@ -7,7 +7,7 @@ import Foundation
     private var grants:[String:URL]=[:]
     public init() {}
     public func authorize(disk:[String:Any],fingerprint:String) throws {
-        let volumes=(disk["volumes"] as? [[String:Any]] ?? []).filter { $0["fat32"] as? Bool == true && $0["mount"] as? String != nil }
+        let volumes=(disk["volumes"] as? [[String:Any]] ?? []).filter { ($0["fat32"] as? Bool == true || ($0["filesystem"] as? String)?.lowercased() == "exfat") && $0["mount"] as? String != nil }
         guard volumes.count==1,let path=volumes[0]["mount"] as? String else { throw ManagerError.message("The selected USB volume must be mounted before access can be authorized.") }
         let root=URL(fileURLWithPath:path,isDirectory:true).resolvingSymlinksInPath()
         let key=fingerprint+":"+(volumes[0]["uuid"] as? String ?? "unknown")

@@ -34,9 +34,6 @@ class Store:
         CREATE TABLE IF NOT EXISTS plans(id TEXT PRIMARY KEY, created REAL NOT NULL, body TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS reviews(id TEXT PRIMARY KEY, created TEXT NOT NULL, reason TEXT NOT NULL, path TEXT NOT NULL);
         """)
-        if not self.db.execute("SELECT 1 FROM profiles").fetchone():
-            for name, model in (("My F-150", "2016 Ford F-150"), ("Explorer Sport", "2017 Ford Explorer Sport")):
-                self.db.execute("INSERT INTO profiles VALUES(?,?,?)", (str(uuid.uuid4()), name, model))
         self.db.commit()
 
     def close(self):

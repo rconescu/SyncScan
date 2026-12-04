@@ -1,3 +1,38 @@
+# Production correction — 0.7.2 (13)
+
+Baseline `96ed8b4` verified against origin. Owner reports three failed physical
+0.5.2 attempts: no screen feedback and no USB results. The returned media was
+archived and hash-verified privately before replacement. This is a failed vehicle
+acceptance result; previous Mac preparation success did not qualify the radio.
+
+Ford Interrogator GB5T-14G386-AD is now the primary scan path, with private verified
+download, separate standard Ford media, automatic XML archival/import, saved-VIN
+checking, package/storage reports and durable handoff. The separate 0.5.3 homebrew
+entry test records early execution evidence without starting comprehensive
+collection. No jailbreak repair, firmware change, cleanup or vehicle mutation is
+included. See USB-GUIDE.md and AUDIT.md for limits and sources.
+
+Manager navigation is Home, USB Manager, My Vehicles and Backups, with native
+Settings. Unavailable installation/recovery plans and technical research are
+removed from ordinary navigation, not deleted from source. Production no longer
+creates sample vehicle records. The two private Owner vehicle profiles now contain
+independent current 23188 reports; historical 21020 remains historical. No private
+identifiers or factory records are committed.
+
+NU5T-14G381-AD / 3.4.23188 was acquired from Ford's public package distribution and
+verified against CyanLabs' published MD5 and local SHA-256. Embedded payload hashes
+and QNX6 image analysis passed: 578 ARM32 little-endian ELF objects; ldqnx.so.2,
+QNX Screen/EGL/Qt, audio, Bluetooth and CANShadow-related dependencies observed.
+These are static facts, not execution or physical interface authority. Obsolete
+20282/21020 owned binaries/extractions were removed only after replacement passed;
+identities, hashes and analysis evidence remain. Genuine QNX/factory execution and
+physical FMods liveness are still blocked/unverified.
+
+Final installed graphical/physical USB acceptance and regression results are being
+recorded for this build; do not infer them from the historical receipts below.
+
+---
+
 # Current corrective maintenance — 0.7.1
 
 Baseline `7cb5f3c` independently verified. Feature expansion is suspended. The installed native Manager reproduced the reported scanning/preparation defects. Corrections cover the self-triggering refresh loop, whole-disk metadata stall, missing native USB file-access grant, formatting confirmation, duplicate processes, navigation and simulator process ownership. See AUDIT.md and manager-verification.json for action-level evidence.

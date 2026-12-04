@@ -21,10 +21,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Settings { ContentView(settingsOnly: true).environmentObject(model).frame(width: 960, height: 700) }
         .commands {
             CommandMenu("Development") {
+                Button("Knowledge Research") { model.section="Knowledge Base" }
+                Button("Software Library") { model.section="APIM Digital Twin" }
+                Button("Homebrew Entry Test") { model.prepareUSB(kind:"discovery") }
                 Button("Qualification Center") { model.section="Qualification Center" }
                 Button("Build Portable Products") { model.buildNativeProducts() }
                 Button("Open Standalone Simulator") { model.openStandaloneSimulator() }
                 Button("View Development Handoff") { model.showHandoff() }
+                Button("Continue Development With Scan Results") { model.continueDevelopment() }.disabled(model.runtime?.qualificationOnly == true || model.state["handoff"] as? String == nil)
             }
         }
     }

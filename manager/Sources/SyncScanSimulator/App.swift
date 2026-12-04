@@ -113,6 +113,7 @@ private struct SimulatorRootView: View {
     }
     private var applicationControls: some View {
         HStack {
+            Text("Reference: SYNC 3.4.23188 · application simulation, not factory execution").font(.caption).foregroundStyle(.secondary)
             Picker("Scope", selection: $model.apimOnly) { Text("Full vehicle").tag(false); Text("APIM only").tag(true) }
                 .frame(width: 220).onChange(of: model.apimOnly) { _, _ in model.session.stop(); model.start() }
             if model.apimOnly {

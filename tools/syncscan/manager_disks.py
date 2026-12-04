@@ -41,11 +41,11 @@ def guard(disk, expected=None):
     return identity
 
 
-def compatible_volumes(disk):
+def compatible_volumes(disk, filesystem='FAT32'):
     # Conservative supported installer layout; do not assume GPT/FAT16 works.
     if disk.get("scheme") != "FDisk_partition_scheme":
         return []
-    return [v for v in disk.get("volumes", []) if v.get("fat32") is True and v.get("mount") and v.get("writable")]
+    return [v for v in disk.get("volumes", []) if (v.get('filesystem','').lower()=='exfat' if filesystem=='ExFAT' else v.get("fat32") is True) and v.get("mount") and v.get("writable")]
 
 
 class MacDisks:
@@ -83,10 +83,13 @@ class MacDisks:
     def snapshot(self, device):
         if not re.fullmatch(r"disk[0-9]+", device):
             raise DiskError("Invalid disk identifier")
-        listing = self.plist(["list", "-plist"])
+        # Reconcile the selected disk, not a changing inventory of every host
+        # container/image. Global enumeration can be transient during attach /
+        # detach and must not contradict the independent external-device list.
+        listing = self.plist(["list", "-plist", device])
         row = next((r for r in listing.get("AllDisksAndPartitions", []) if r.get("DeviceIdentifier") == device), None)
         if row is None:
-            raise DiskError("The selected USB drive is no longer connected.")
+            raise DiskError("macOS could not confirm the selected USB device "+device+". Nothing was written; select the drive again.")
         info = self.plist(["info", "-plist", device])
         root = self.plist(["info", "-plist", "/"])
         root_stores = {p.get("APFSPhysicalStore") for p in root.get("APFSPhysicalStores", [])}
@@ -161,13 +164,14 @@ class MacDisks:
                 result.append({"device": row.get("DeviceIdentifier", "unknown"), "eligible": False, "reason": str(error), "volumes": []})
         return result
 
-    def format(self, device, expected):
+    def format(self, device, expected, filesystem='FAT32'):
+        if filesystem not in ('FAT32','ExFAT'):raise DiskError('Unsupported preparation filesystem')
         guard(self.snapshot(device), expected)
         self.run(["/usr/sbin/diskutil", "unmountDisk", device])
         guard(self.snapshot(device), expected)
         # macOS Disk Arbitration performs the authorization check. No sudo,
         # shell interpolation, stored password or privileged persistent helper.
-        self.run(["/usr/sbin/diskutil", "eraseDisk", "FAT32", "SYNCSCAN", "MBRFormat", device], timeout=180)
+        self.run(["/usr/sbin/diskutil", "eraseDisk", filesystem, "SYNCSCAN", "MBRFormat", device], timeout=180)
 
     def eject(self, device, expected):
         guard(self.snapshot(device), expected)
@@ -181,31 +185,43 @@ def source_hashes(files):
     return {name: hashlib.sha256(raw).hexdigest() for name, raw in sorted(files.items())}
 
 
-def prepare(system, device, expected, files, result_guard, erase_authorized=False, progress=lambda *_: None, force_format=False, retire_existing=None):
+def prepare(system, device, expected, files, result_guard, erase_authorized=False, progress=lambda *_: None, force_format=False, retire_existing=None, filesystem='FAT32'):
     """Every boundary rechecks the device; writes stage before an atomic rename."""
     disk = system.snapshot(device)
     guard(disk, expected)
     result_guard(disk)
     progress(1, 7, "Verified the selected USB device and protected existing results")
-    compatible = compatible_volumes(disk)
+    if filesystem not in ('FAT32','ExFAT'):raise DiskError('Unsupported preparation filesystem')
+    compatible = compatible_volumes(disk,filesystem)
     if not compatible or force_format:
         if erase_authorized is not True:
             raise DiskError("Formatting requires explicit authorization for this exact USB device.")
-        system.format(device, expected)
+        system.format(device, expected,filesystem)
         disk = system.snapshot(device)
         guard(disk, expected)
-        compatible = compatible_volumes(disk)
+        compatible = compatible_volumes(disk,filesystem)
         if not compatible:
-            raise DiskError("Formatting did not produce a mounted FAT32 volume.")
+            raise DiskError("Formatting did not produce a mounted "+filesystem+" volume.")
     if len(compatible) != 1:
         raise DiskError("Multiple FAT32 volumes are present. Manager cannot choose one safely.")
     volume = compatible[0]
     mount = Path(volume["mount"])
+    ford = 'autoinstall.lst' in files
+    root_name = 'SyncMyRide' if ford else 'SyncMyMod'
+    allowed_roots = {root_name, 'DONTINDX.MSA'} | ({'autoinstall.lst', 'SyncScan-scan.json'} if ford else set())
+    for name in files:
+        parts = Path(name).parts
+        if not parts or Path(name).is_absolute() or '..' in parts or parts[0] not in allowed_roots:
+            raise DiskError('Unsafe package path')
+    # A Ford autoinstall and a homebrew entry point must never compete.
+    has_ford = any((mount/name).exists() or (mount/name).is_symlink() for name in ('autoinstall.lst','SyncMyRide','SyncScan-scan.json'))
+    if has_ford and retire_existing is None:
+        raise DiskError('This USB already contains Ford installation files. Import its results and use another empty USB; existing files are protected.')
     if mount.is_symlink() or not mount.is_dir():
         raise DiskError("The selected volume is not safely mounted.")
     if shutil.disk_usage(mount).free < sum(map(len, files.values())) + 16_000_000:
         raise DiskError("This USB drive needs at least 16 MB of free space.")
-    progress(2, 7, "Validated FAT32 storage and free space")
+    progress(2, 7, "Validated "+filesystem+" storage and free space")
     if ((mount / "SyncMyMod").exists() or (mount / "SyncMyMod").is_symlink()) and retire_existing is None:
         raise DiskError("An existing SyncMyMod package is preserved. Use an empty spare USB drive; Manager will not overwrite another mod or earlier discovery.")
     staging = Path(tempfile.mkdtemp(prefix=".syncscan-preparing-", dir=mount))
@@ -224,11 +240,17 @@ def prepare(system, device, expected, files, result_guard, erase_authorized=Fals
         progress(4, 7, "Verified every staged file against its source SHA-256")
         guard(system.snapshot(device), expected)
         result_guard(system.snapshot(device))
-        if retire_existing is not None and (mount / "SyncMyMod").exists():
+        if retire_existing is not None and ((mount / "SyncMyMod").exists() or has_ford):
             retire_existing(mount)
-        if (mount / "SyncMyMod").exists() or (mount / "SyncMyMod").is_symlink():
+        if any((mount/name).exists() or (mount/name).is_symlink() for name in ('SyncMyMod','SyncMyRide','autoinstall.lst','SyncScan-scan.json')):
             raise DiskError("The drive contents changed during preparation.")
-        (staging / "SyncMyMod").rename(mount / "SyncMyMod")
+        (staging / root_name).rename(mount / root_name)
+        if ford:
+            # Activate the Ford entry point last, after the unchanged utility and
+            # local association receipt are completely written and checked.
+            (staging / 'SyncScan-scan.json').rename(mount / 'SyncScan-scan.json')
+            guard(system.snapshot(device), expected)
+            (staging / 'autoinstall.lst').rename(mount / 'autoinstall.lst')
         marker = mount / "DONTINDX.MSA"
         if marker.is_symlink():
             raise DiskError("Unexpected symlink on USB")

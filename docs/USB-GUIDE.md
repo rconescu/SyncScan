@@ -1,58 +1,72 @@
-# USB discovery and prerequisite qualification
+# Vehicle scan USB
 
-## Current corrective package: 0.5.2
+## Primary scan: Ford GB5T-14G386-AD
 
-**Comprehensive discovery is disabled.** The stricter first-pass requirement
-cannot yet be satisfied by a qualified FMods Installer version/liveness check.
-Jailbreak possession, a marker file, a shell parent or an installed executable
-is not sufficient proof. Manager can prepare and verify USB media; this does not
-establish that a radio will execute it or that a touchscreen notification works.
+Open **SyncScan Manager → USB Manager**, select the vehicle and intended drive,
+then **Prepare Scan USB**. Documented applicability is SYNC 3.4.20282–3.4.23188.
+No jailbreak is required. Manager obtains the original 47,192-byte utility from
+Ford's public distribution URL, checks pinned SHA-256 and published MD5, builds
+standard Ford media, verifies installed files, flushes and ejects. Proprietary
+payloads are downloaded privately, never included in Git or the application bundle.
+Ford scans use MBR/exFAT, following Ford’s current SYNC 3 instructions. Existing exFAT is reused; FAT32 requires explicit formatting approval. Erasure always needs a separate, initially
+unchecked, exact-device confirmation. The utility is small; navigation packages
+are not downloaded. Ford and FMods root entry points are never combined. Earlier
+Manager packages and successfully archived results move to inactive USB history.
+Unknown installation files and unimported results are protected.
 
-Open **SyncScan Manager → USB Manager**, select the intended vehicle and device,
-then choose **Prepare Discovery USB**. Compatible MBR/FAT32 is reused. An
-incompatible device requires a separate native exact-device erase confirmation,
-initially unchecked. Never confirm an unrelated disk. Preparation stages files,
-checks every hash, flushes writes and safely ejects. Original unimported discovery
-data is protected. No ZIP, Terminal, Disk Utility or manual copying is needed.
+The root contains `autoinstall.lst`, `DONTINDX.MSA`, a private scan-association
+receipt, and `SyncMyRide/GB5T-14G386-AD_1606255780000.TAR.GZ`. The entry list follows
+CyanLabs' public TOOL generator (`SYNCGen3.0_ALL_PRODUCT`, `Options=AutoInstall`).
+Ford's unmodified utility uses small internal cache/temp files, including its own
+interrogator cache and decoding description. It is not a zero-internal-write scan.
+It contains no SYNC application update, reformatter, cleaner or jailbreak repair.
 
-The 0.5.2 authorized entry performs a small bounded **prerequisite audit only**:
-OS/release/architecture, effective UID, strict Tools/Installer version-marker
-lines, required-command availability and USB capacity. A report records refusal
-before RAM staging or comprehensive collection. It never activates the retained
-0.5.1 collector. No internal cleanup, factory-file replacement, persistent
-installation, configuration writes, module resets, vehicle requests or CAN
-transmission occur. No personal databases, pairing records, credentials, general
-logs, process arguments or environment are collected. The original OBDLink MX
-must remain disconnected.
+Park outdoors, apply the parking brake, keep the engine running and allow SYNC
+to start. Insert USB and follow the radio's completion message. If no message
+appears within one minute, or an error appears, stop the attempt: leave USB
+connected, shut the parked vehicle down normally, open the driver door and confirm
+SYNC is fully off before retrieving USB. This is an abort limit, never completion
+proof. Do not perform a Master Reset or substitute other utilities automatically.
+Return USB with Manager open. No physical compatibility is claimed before a
+successful radio receipt.
 
-## Physical action and contingency
+Returned `SyncMyRide/Sync_*.xml` files are bounded, parsed without DTD/entity
+execution, associated with the prepared vehicle and checked against its saved VIN
+where present. The original is hashed and privately archived, then normalized into
+radio/package/storage reports and the Digital Twin. Repeated imports do not replace
+newer results. Current APIM DE00–DE06 data has **no As-Built checksums** and is not
+factory Motorcraft data or restoration authority. Duplicate partition aliases are
+retained as observations but excluded from installation capacity decisions. QNX,
+processor/ABI, live homebrew state, CAN signals and notification execution still
+require supplementary evidence. A private durable handoff is written automatically;
+no active Codex session manipulation is used. The existing explicit continuation
+action is available under Development → Continue Development With Scan Results.
 
-Do not treat this package as a ready comprehensive discovery pass. Review the
-Installer qualification limitation in Manager first. If a prerequisite-only
-vehicle attempt is deliberately made, park outdoors, set the parking brake,
-keep the engine running and let SYNC finish startup. Insert the verified USB.
-A missing/stopped Installer means the script may never execute at all.
+Ford specifies exFAT for SYNC 3 in its [current USB update instructions](https://www.ford.ie/support/how-tos/sync/troubleshooting/how-do-i-troubleshoot-usb-installed-sync-software-update-issues).
 
-**No touchscreen or safe-removal confirmation is promised by this prerequisite
-refusal.** If no verified final message is available, do not infer completion from
-a timer or USB inactivity. Leave USB connected, shut the parked vehicle down
-normally, open the driver door and allow SYNC to shut down fully before retrieving
-the drive. If shutdown cannot be confirmed, leave the USB connected and seek
-help; do not keep the engine running indefinitely or repeat the attempt.
+Sources: [utility guide](https://community.cyanlabs.net/t/apim-interrogator-utility-create-interrogator-log/1856),
+[package record](https://cyanlabs.net/fhub/sync3/sw-db/?ivsu=GB5T-14G386-AD).
 
-Return USB with Manager open. It archives bounded incomplete/refused data into
-**USB Manager → Returned Results**, leaves the original intact, prevents duplicate
-imports and writes a private prerequisite review checkpoint for development.
-Refused observations do not become a verified vehicle/APIM inventory. A normal
-validated legacy collection still uses the existing automatic analysis/handoff.
+## Separate homebrew entry test: 0.5.3
 
-## Retained collector, not current execution authority
+Available only through **Development → Homebrew Entry Test**. It requires an
+already operational FMods Installer and does not install or repair any prerequisite.
+Its minimal `SyncMyMod/autoinstall.sh` writes fixed bounded STARTED evidence before
+optional checks. Missing utilities produce a failure report where USB remains
+writable. Metadata commands have output/time bounds. No comprehensive collector,
+cleanup, persistent installation or vehicle request runs. No unknown USB code is
+sourced. The documented `/fs/tmpfs/status` surface is attempted only if an existing
+regular file is present; no renderer is launched. Display remains unverified.
+Use the normal shutdown contingency above; a script exit or generic FMods Done
+message does not establish safe removal. Entry reports import separately and do
+not become a qualified hardware inventory.
 
-The source retains collector 0.5.1, its bounded USB-first metadata collection,
-volatile notification staging, checksum/finalization safeguards and legacy
-importers. Host/Korn-shell rehearsals do not qualify QNX/FMods execution. It may
-be re-enabled only after a documented operational/version contract and supported
-notification path are qualified. Physical runtime, touchscreen behavior and
-factory-interface coexistence remain unverified. No later native application,
-CAN, Bluetooth, installation or recovery stage is authorized by first-pass
-success.
+The failed physical 0.5.2 media was archived before replacement. It deliberately
+had no notification path and could exit before STARTED due to early dependency /
+capacity checks. Missing Installer after the SYNC update is a plausible independent
+cause, not a confirmed diagnosis. FMods' FAQ documents daemon loss after updates,
+while jailbreak/Tools may survive. Any maintenance is a separate reviewed operation.
+
+The retained 0.5.1 collector and 0.5.2 prerequisite gate remain in source and tests;
+they are not activated by the new entry test. No later vehicle stage is authorized
+by a successful scan.

@@ -211,5 +211,24 @@
   "unqualified_symbol_section_markers": [
     446,
     493
-  ]
+  ],
+  "active_reference": {
+    "release": "3.4.23188",
+    "part_number": "NU5T-14G381-AD",
+    "sha256": "e80fdbd52eb199be57e2a8155d5244c23831852f32e650dd288d291806d753de",
+    "bytes": 912091858,
+    "embedded_payload_integrity_verified": true,
+    "vendor_signature_chain_verified": false,
+    "elf_count": 578,
+    "architecture": {
+      "ARM/32/little": 578
+    },
+    "interpreters": {
+      "/usr/lib/ldqnx.so.2": 237
+    },
+    "dependency_names": 183,
+    "executed": false,
+    "physical_hardware_qualified": false,
+    "historical_comparison_retained": true
+  }
 }

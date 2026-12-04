@@ -4,11 +4,12 @@ import SwiftUI
 public struct DiskFormatConfirmation: View {
     public let disk: [String: Any]
     public let previewOnly: Bool
+    public let filesystem: String
     public let cancel: () -> Void
     public let confirm: () -> Void
     @State private var acknowledged = false
-    public init(disk: [String: Any], previewOnly: Bool = false, cancel: @escaping () -> Void, confirm: @escaping () -> Void) {
-        self.disk=disk; self.previewOnly=previewOnly; self.cancel=cancel; self.confirm=confirm
+    public init(disk: [String: Any], previewOnly: Bool = false, filesystem: String = "FAT32", cancel: @escaping () -> Void, confirm: @escaping () -> Void) {
+        self.disk=disk; self.previewOnly=previewOnly; self.filesystem=filesystem; self.cancel=cancel; self.confirm=confirm
     }
     public var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -23,7 +24,7 @@ public struct DiskFormatConfirmation: View {
                 row("Connection", disk["protocol"] as? String ?? "Unknown")
                 row("Current partition scheme", disk["scheme"] as? String ?? "Unknown")
                 row("Volumes / filesystems", volumes)
-                row("New layout", "Master Boot Record (MBR) · FAT32 · SYNCSCAN")
+                row("New layout", "Master Boot Record (MBR) · \(filesystem) · SYNCSCAN")
             }.font(.callout).textSelection(.enabled)
             if previewOnly { Text("Review only. This compatible drive does not need formatting; erasure is disabled in this review.").foregroundStyle(.secondary) }
             Toggle("I have checked these details and this is the intended disk to erase.", isOn: $acknowledged)

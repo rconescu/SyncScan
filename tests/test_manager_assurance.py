@@ -16,6 +16,7 @@ class ManagerAssuranceTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.root=Path(self.tmp.name).resolve()
         self.disks=FakeDisks(self.root/'USB');self.manager=Manager(self.root/'home',disks=self.disks)
+        self.manager.save_profile('Test vehicle','Synthetic Ford reference')
         self.addCleanup(self.manager.store.close);self.profile=self.manager.profiles()[0]['id']
     def prepare(self):
         plan=self.manager.plan('disk99',self.profile,housekeeping_authorized=True,kind='rescue-audit')

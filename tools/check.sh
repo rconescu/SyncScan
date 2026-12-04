@@ -10,6 +10,7 @@ sh -n discovery/manager/SyncMyMod/finish.sh
 sh -n discovery/manager/collector.template.sh
 sh -n discovery/manager/storage-preflight.sh
 sh -n discovery/manager/prerequisites.sh
+sh -n discovery/manager/entry-test.sh
 python3 -m unittest discover -s tests -v
 node --check simulator/web/app.js
 python3 tools/feature_inventory.py --check

@@ -60,11 +60,12 @@ class QualificationDisks(MacDisks):
         info=self.mapping()
         if info is None:return []
         d=self.snapshot(info['DeviceIdentifier']);d.update(eligible=True,fingerprint=guard(d));return [d]
-    def format(self,device,expected):
+    def format(self,device,expected,filesystem='FAT32'):
+        if filesystem not in ('FAT32','ExFAT'):raise DiskError('Unsupported test filesystem')
         guard(self.snapshot(device),expected)
         # Revalidation is immediately before erase, with no caller-supplied path.
         self.mapping()
-        self.run(['/usr/sbin/diskutil','eraseDisk','FAT32','SSUIQA','MBRFormat',device],timeout=120)
+        self.run(['/usr/sbin/diskutil','eraseDisk',filesystem,'SSUIQA','MBRFormat',device],timeout=120)
     def eject(self,device,expected):
         guard(self.snapshot(device),expected);self.mapping()
         self.run(['/usr/bin/hdiutil','detach','/dev/'+device])

@@ -26,6 +26,7 @@ class CorrectiveTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             root=Path(t).resolve();disks=FakeDisks(root/'usb',filesystem='unformatted');m=Manager(root/'manager',disks=disks)
             try:
+                m.save_profile('Test vehicle','Synthetic Ford reference')
                 plan=m.plan('disk99',m.profiles()[0]['id'],True)
                 with self.assertRaises(DiskError):m.prepare(plan['id'],True,already_formatted=True,housekeeping_authorized=True)
                 self.assertNotIn('format',disks.calls)
@@ -34,6 +35,7 @@ class CorrectiveTests(unittest.TestCase):
         import sqlite3
         with tempfile.TemporaryDirectory() as t:
             root=Path(t).resolve();m=Manager(root/'manager',disks=FakeDisks(root/'usb'));identity=str(uuid.uuid4())
+            m.save_profile('Test vehicle','Synthetic Ford reference')
             with m.store.db:m.store.db.execute('INSERT INTO preparations VALUES(?,?,?,?,?,?,?,?)',(identity,m.profiles()[0]['id'],str(uuid.uuid4()),'disk99','fixture','preparing','fixture','{}'))
             m.store.close()
             p=subprocess.run([sys.executable,str(ROOT/'tools/manager_worker.py'),'--home',str(root/'manager')],input='{"action":"handoff"}',text=True,capture_output=True,timeout=10)
@@ -94,6 +96,13 @@ class PrerequisiteGateTests(unittest.TestCase):
         files,manifest=payload(str(uuid.uuid4()))
         for name,raw in files.items():
             p=usb.parent/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(raw)
+        # Preserve regression qualification of the previous fail-closed gate.
+        # 0.5.3 deliberately tests entry execution without invoking that gate.
+        from syncscan.integrity import cksum
+        legacy=(ROOT/'discovery/manager/SyncMyMod/autoinstall.sh').read_text()
+        raw=files['SyncMyMod/prerequisites.sh']
+        check='set -- $(cksum "$BASE/prerequisites.sh")\n[ "$1:$2" = "'+str(cksum(raw))+':'+str(len(raw))+'" ] || bootstrap_failure\n'
+        (usb/'autoinstall.sh').write_text(legacy.replace('. "$BASE/prerequisites.sh"',check+'. "$BASE/prerequisites.sh"'))
         script=usb/'autoinstall.sh'
         script.write_text(script.read_text().replace('/fs/usb[0-9]/SyncMyMod)',f'"{usb}")').replace('PATH=/proc/boot:/bin:/usr/bin:/sbin:/usr/sbin:/fs/rwdata/dev',f'PATH="{bins}:/usr/bin:/bin"'))
         # Only observation fixtures vary. The production gate/policy is unchanged.
@@ -133,8 +142,8 @@ class PrerequisiteGateTests(unittest.TestCase):
                 self.assertFalse((m.home/'prerequisite-review.json').exists())
             finally:m.store.close()
     def test_package_gate_has_no_runtime_bypass_or_modification_commands(self):
-        files,m=payload(str(uuid.uuid4()));self.assertEqual(m['version'],'0.5.2');self.assertFalse(m['comprehensive_collection_enabled'])
+        files,m=payload(str(uuid.uuid4()));self.assertEqual(m['version'],'0.5.3');self.assertFalse(m['comprehensive_collection_enabled'])
         s=files['SyncMyMod/prerequisites.sh'].decode()
         for forbidden in ('rm ','reboot','mount -','slay ','CANShadow','curl ','wget ','ALLOW_','BYPASS_'):
             self.assertNotIn(forbidden,s)
-        self.assertIn('exit 78',s);self.assertIn('cksum "$BASE/prerequisites.sh"',files['SyncMyMod/autoinstall.sh'].decode())
+        self.assertIn('exit 78',s);self.assertNotIn('. "$BASE/prerequisites.sh"',files['SyncMyMod/autoinstall.sh'].decode())

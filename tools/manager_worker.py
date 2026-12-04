@@ -52,12 +52,17 @@ def main():
             raise ValueError("Formatting authorization is unavailable or expired")
         manager = Manager.__new__(Manager)
         manager.home = args.home
-        manager.store = type("ReadOnlyStore", (), {"db": db})()
+        class ReadOnlyStore:
+            def __init__(self,db):self.db=db
+            def setting(self,key,default=None):
+                row=self.db.execute('SELECT value FROM settings WHERE key=?',(key,)).fetchone()
+                return json.loads(row[0]) if row else default
+        manager.store = ReadOnlyStore(db)
         manager.disks = MacDisks()
         disk = manager.disks.snapshot(plan["device"])
         guard(disk, plan["fingerprint"])
         manager.protect_results(disk)
-        manager.disks.format(plan["device"], plan["fingerprint"])
+        manager.disks.format(plan["device"], plan["fingerprint"],plan.get('filesystem','FAT32'))
         print(json.dumps({"ok": True, "plan": plan["id"], "formatted": True}))
         return 0
     if args.simulator:
@@ -218,7 +223,8 @@ def main():
             result = replay_file(request["file"], manager.home / "reports/receive-replay.json")
             manager.store.event("Receive recording replayed", "Offline sensor payloads only; no vehicle requests")
         elif action == "handoff":
-            result = {"path": str(manager.home / "development-handoff.json"), "available": (manager.home / "development-handoff.json").is_file()}
+            path=manager.handoff_path()
+            result = {"path": str(path) if path else None, "available": path is not None}
         else:
             raise ValueError("Unknown Manager action or unexpected fields")
     print(json.dumps({"ok": True, "result": result}, allow_nan=False))

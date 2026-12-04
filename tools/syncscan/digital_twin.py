@@ -42,7 +42,7 @@ def normalize(inputs):
     for p in partitions:
         if not isinstance(p,dict):raise ValueError('Invalid partition observation')
         mount=p.get('mount') or p.get('name')
-        if not isinstance(mount,str) or not re.fullmatch(r'/[A-Za-z0-9_./-]{1,96}',mount) or '..' in mount.split('/') or mount in mounts:raise ValueError('Ambiguous/unsafe partition mount')
+        if not isinstance(mount,str) or (mount!='/' and not re.fullmatch(r'/[A-Za-z0-9_./-]{1,96}',mount)) or '..' in mount.split('/') or mount in mounts:raise ValueError('Ambiguous/unsafe partition mount')
         mounts.add(mount);reading=p.get('after') or p.get('before') or p
         measured={}
         for key in ('total_bytes','available_bytes','used_bytes'):

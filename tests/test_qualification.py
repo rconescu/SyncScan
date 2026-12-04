@@ -22,7 +22,7 @@ class QualificationTests(unittest.TestCase):
     def test_worker_offline_categories_and_unknown_profile_rejected(self):
         worker=Path(__file__).resolve().parents[1]/'tools/manager_worker.py'
         with tempfile.TemporaryDirectory() as temp:
-            manager=Manager(Path(temp));profile=manager.store.rows('profiles')[0]['id'];manager.store.close()
+            manager=Manager(Path(temp));manager.save_profile('Test vehicle','Synthetic Ford reference');profile=manager.store.rows('profiles')[0]['id'];manager.store.close()
             for category in ('application','vehicle-profile','factory-asbuilt','knowledge','diagnostics','services','gauges','recovery'):
                 run=subprocess.run([sys.executable,str(worker),'--home',temp],input=json.dumps({'action':'offline-plan','profile':profile,'category':category}),capture_output=True,text=True,timeout=15)
                 self.assertEqual(run.returncode,0,run.stdout)

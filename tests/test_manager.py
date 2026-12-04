@@ -94,14 +94,14 @@ class FakeDisks:
         if self.ejected: return []
         item = self.snapshot("disk99"); item["eligible"] = True; item["fingerprint"] = guard(item)
         return [item]
-    def format(self, device, expected):
+    def format(self, device, expected, filesystem="FAT32"):
         guard(self.snapshot(device), expected); self.calls.append("format")
         if self.fail_format: raise DiskError("Formatting failed")
         for path in self.root.iterdir():
             if path.is_dir(): shutil.rmtree(path)
             else: path.unlink()
-        self.disk["volumes"][0]["filesystem"] = "msdos"
-        self.disk["volumes"][0]["fat32"] = True
+        self.disk["volumes"][0]["filesystem"] = "exfat" if filesystem == "ExFAT" else "msdos"
+        self.disk["volumes"][0]["fat32"] = filesystem == "FAT32"
     def flush(self): self.calls.append("flush")
     def eject(self, device, expected):
         guard(self.snapshot(device), expected); self.calls.append("eject")
@@ -192,6 +192,7 @@ class ManagerCollectionTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory(); self.base = Path(self.tmp.name).resolve()
         self.disks = FakeDisks(self.base / "USB")
         self.manager = Manager(self.base / "support", self.base / "repo", disks=self.disks)
+        self.manager.save_profile("Test vehicle", "Synthetic Ford reference")
         (self.base / "repo/.git").mkdir(parents=True)
     def tearDown(self): self.tmp.cleanup()
     def copy_run(self):
@@ -362,10 +363,10 @@ class ManagerCollectionTests(unittest.TestCase):
         result = self.manager.prepare(plan["id"], housekeeping_authorized=True)
         self.assertTrue(result["ready"]); self.assertEqual(self.manager.store.rows("preparations")[0]["state"], "ready")
         self.assertIn('generic FMods Done message is not SyncScan completion proof',result['instructions'])
-        self.assertIn('confirm SYNC has fully shut down before retrieving USB',result['instructions'])
+        self.assertIn('confirm SYNC is fully off before retrieving USB',result['instructions'])
         self.assertNotIn('remove the USB only after its final completion message',result['instructions'])
         self.disks.ejected = False
-        self.assertIn("no collection results yet", self.manager.inspect_drives()[0]["recommendation"])
+        self.assertIn("Earlier scan package found", self.manager.inspect_drives()[0]["recommendation"])
     def test_preparation_collection_import_and_reuse_lifecycle(self):
         profile = self.manager.profiles()[0]["id"]
         prepared = self.manager.prepare(self.manager.plan("disk99", profile, housekeeping_authorized=True)["id"], housekeeping_authorized=True)

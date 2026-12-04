@@ -1,3 +1,41 @@
+# SyncScan Manager — current Owner workflow
+
+The native SwiftUI/AppKit application is installed in `/Applications`.
+Primary navigation is **Home, USB Manager, My Vehicles, Backups**. Preferences
+use macOS Settings. Simulator, software research and qualification tools remain
+in the Development menu; Manager has no competing embedded simulator.
+Unavailable radio installation, updates and restoration executors are hidden from
+ordinary navigation. File comparison/import and verified archives are real host
+operations, not vehicle modifications or simulated recovery success.
+
+Select a vehicle and USB in **USB Manager → Scan vehicle**. Manager downloads the
+original Ford GB5T-14G386-AD utility privately and builds Ford-only scan media for
+documented SYNC3.4.20282–23188 compatibility. Ford scans require MBR/exFAT;
+formatting must be acknowledged for the exact device. Existing unimported results,
+internal/system/recovery/Time Machine disks and identity changes are protected.
+The separate minimal homebrew entry test is an advanced action, not a prerequisite
+for this Ford scan, and never repairs or installs FMods.
+
+Returned official scan XML is recognized automatically, securely archived and
+checked against a saved vehicle VIN. Current radio configuration is separate from
+factory settings and lacks restoration checksums. Reports update the vehicle's
+logical Digital Twin and create a private durable continuation file. **Development
+→ Continue Development With Scan Results** exposes the existing explicit Codex CLI
+action; it does not manipulate an active session and cannot grant vehicle authority.
+Private results survive without Codex running. Unknown QNX/graphics/homebrew and
+live vehicle capabilities remain unknown until independently qualified.
+
+The optional native login import helper is off unless the Owner enables it.
+Ordinary Manager operation has no local HTTP server and requires no Owner Python
+installation. Bundled Python performs real disk/file/import orchestration; the
+interface and lifecycle remain native Swift. See USB-GUIDE.md for physical
+instructions and AUDIT.md for the current control inventory and qualification limits.
+
+---
+
+The material below preserves earlier implementation details; current navigation
+and the Ford-first scan workflow above supersede historical homebrew-only steps.
+
 # SyncScan Manager — native companion, 0.7.1
 
 ## Product and scope
