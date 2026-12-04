@@ -27,7 +27,7 @@ def qualify():
     inputs=paths+sorted((ROOT/'manager/Sources/RadioEmulation').glob('*.swift'))+[ROOT/'manager/Sources/RadioBridgeProbe/main.swift',ROOT/'tools/qualify_radio_bridge.py']
     report['source_sha256']={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs}
     report['QEMU_sha256']=hashlib.sha256(Path(qemu).read_bytes()).hexdigest()
-    report['isolation']='macOS deny-default sandbox; only system libraries and private guest folder; UNIX IPC; no network or physical disks' 
+    report['isolation']='macOS deny-default sandbox; only system libraries and private guest folder; UNIX IPC; no network or physical disks'
     report['guest_binary_sha256']=hashlib.sha256(binary.read_bytes()).hexdigest()
     report['scope']='Internal own-code ARM guest/framebuffer bridge; no consumer simulation fallback'
     return report

@@ -23,10 +23,10 @@
     "manager/Sources/RadioEmulation/RadioSession.swift": "bcda07e217d3a3b5dc71c5b65605ba9188fb849b97e77b1d3d38a28bd74b3bb8",
     "manager/Sources/RadioEmulation/UnixChannel.swift": "56cb1f68c4dfeafe9d23fa723d43c8ea8c159cd96d3bb5b0faba3d1f5e882c9d",
     "manager/Sources/RadioBridgeProbe/main.swift": "02338401f859745576f7f05a118c83637935add91e2820611e7b451a146b5fb5",
-    "tools/qualify_radio_bridge.py": "1405477cacd961fba4d38d4d6745def2f6b1d5ecab338391191660dbb11b4efc"
+    "tools/qualify_radio_bridge.py": "bc9ea9ab3f7b5195abf3ba336646e4f1ded420dd5fdc5720bd3c44ea73c34fc4"
   },
   "QEMU_sha256": "86125ef8c0591043620499f6110e77af78524305747d14b3303738e983db9951",
   "isolation": "macOS deny-default sandbox; only system libraries and private guest folder; UNIX IPC; no network or physical disks",
-  "guest_binary_sha256": "2a3481aeb814b609f62942db7e980994947f56a7c349dcca7fa9b12dd7bb203b",
+  "guest_binary_sha256": "dcb7b8e61b470921103725747e514dbc2cab5049c6d22b7c4684cabc5181ddbb",
   "scope": "Internal own-code ARM guest/framebuffer bridge; no consumer simulation fallback"
 }

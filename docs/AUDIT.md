@@ -24,6 +24,14 @@ regression test treats the source bundle as read-only, verifies cache reuse,
 and rejects a changed cached binary. The final installed run must leave the
 application signature and component hashes unchanged.
 
+The first final ARM run and remote CI then failed while fetching the new
+radio-entry result: the fixed read-only guest HTTP exporter omitted that exact
+filename. The C entry had run, but this was not a passed pipeline. The exporter
+now allowlists radio-entry.json; arbitrary paths remain rejected. The actual
+ARM qualification stage fetches and validates it, so removing this route causes
+a real integration failure. The earlier closed-connection annotation was not
+sufficient evidence to attribute failure to an external package provider.
+
 ---
 
 # Physical data recovery audit — 0.7.3

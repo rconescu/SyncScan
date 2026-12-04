@@ -17,7 +17,7 @@ int main(void) {
     for(;;){
         char request[512],path[128],response[128],body[65536];
         int client=accept(server,NULL,NULL),file;ssize_t size;size_t sent=0;
-        const char *names[]={"network.txt","probe.json","native.json","application.json","endurance.json","offline-package.json","native-acceptance.json"};unsigned i,count=(unsigned)(sizeof(names)/sizeof(names[0]));
+        const char *names[]={"network.txt","probe.json","native.json","application.json","endurance.json","offline-package.json","native-acceptance.json","radio-entry.json"};unsigned i,count=(unsigned)(sizeof(names)/sizeof(names[0]));
         struct timeval timeout={5,0};struct stat info;
         if(client<0)continue;
         setsockopt(client,SOL_SOCKET,SO_RCVTIMEO,&timeout,sizeof(timeout));
