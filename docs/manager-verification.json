@@ -91,7 +91,8 @@
     "retained_actions": "Source inventory in docs/AUDIT.md; native Profiles, factory status/picker cancellation, inventory/report, knowledge search/index, Recovery tabs and Development tools exercised. Account/physical operations remain blocked as labeled.",
     "restart": "Passed native Quit and relaunch of the same installed bundle; two existing profiles loaded, no scanning indicator",
     "development_actions": "Build Portable Products completed through native menu with target/simulator smoke-test report; Qualification Center inspection loaded persisted host/ARM evidence and explicit QNX/factory/physical blockers",
-    "restart_history": "After restart, Recovery > Activity retained actual USB ready/safely ejected event"
+    "restart_history": "After restart, Recovery > Activity retained actual USB ready/safely ejected event",
+    "final_owner_session": "Installed build10 Owner home: all5sidebar sections loaded, both private vehicle profiles preserved, Knowledge Search returned297normalized/0qualified, native Settings verified1346components/Python3.13.18/arm64/core; USB success Activity survived restart. Physical USB remains ejected."
   },
   "simulator_native_acceptance": {
     "startup": "installed shared-engine application mode loaded",
@@ -200,12 +201,13 @@
     "unrelated_services": "untouched",
     "final_idle_sample": {
       "percent_cpu": 0.0,
-      "rss_bytes": 80314368,
-      "cpu_elapsed": "0:02.12",
-      "scope": "Single macOS host sample with Manager visible; no physical APIM resource qualification",
-      "network_endpoints": "none reported by lsof",
-      "simulator_or_qemu_running": false
+      "rss_bytes": 91930624,
+      "cpu_elapsed": "0:06.86",
+      "scope": "Single macOS host sample after final installed native acceptance; not APIM performance",
+      "network_endpoints": "none reported by lsof"
     }
   },
-  "installed_source_revision": "Final corrective recovery source; recorded commit after tests"
+  "installed_source_revision": "3446d9b; only README/checkpoint/receipt documentation follows",
+  "installed_source_commit": "3446d9b09e5109e4f5d1ee45e24a982f7f4119bb",
+  "source_evidence_scope": "Final host receipt hashes bind implementation3446d9b; subsequent README/checkpoint/receipt-only clarification does not change executable or test inputs. README is an enumerated documentation hash in that manifest."
 }

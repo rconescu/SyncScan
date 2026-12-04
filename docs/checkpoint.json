@@ -35,8 +35,9 @@
     "physical_usb_preparation": "passed non-destructively through installed Manager",
     "physical_usb_erasure": "not authorized; not performed",
     "physical_apim": "unqualified",
-    "remote_ci": "ac172d8 passed Linux host/browser, macOS host/Swift and actual ARM. Final journal-recovery correction awaits own CI push.",
-    "arm_linux_gui": "12 stages passed through installed Simulator; actual shared production target,60second workload,virtualUSB/recovery,guestshutdown; noQNX/FMods"
+    "remote_ci": "ac172d8: Linux/browser,macOS/Swift,actualARM passed.3446d9b final recovery:468Python/13native/13sanitizer/20browser local passed; GitHub new run not yet registered.",
+    "arm_linux_gui": "12 stages passed through installed Simulator; actual shared production target,60second workload,virtualUSB/recovery,guestshutdown; noQNX/FMods",
+    "swift_source_scope": "19passingSwift tests; no Swift source changed in final Python/JS recovery fix"
   },
   "feature_inventory": {
     "path": "data/parity.json",
@@ -282,9 +283,9 @@
   },
   "next_task": "Owner: use the safely ejected USB only for a deliberate limited prerequisite audit, not comprehensive discovery. Keep original MX disconnected. Follow docs/USB-GUIDE.md shutdown contingency; return USB to Manager for automatic review. Continue from imported prerequisite review in the existing development conversation.",
   "remaining_independent_work": [
-    "Resolve source-specific Installer operational/version and post-child host-sync completion contracts before enabling comprehensive collection",
-    "Keep feature expansion suspended while corrective release/CI qualification is finalized",
-    "Genuine QNX/Motorcraft authorizations and physical APIM evidence remain separate gates"
+    "Verify final push registers and completes Linux/macOS/ARM CI; source regression and installed native/image acceptance passed",
+    "Qualify Installer operational/version and post-child host-sync completion contracts before enabling comprehensive collection",
+    "Keep feature expansion suspended; await prerequisite audit evidence, not assumed hardware qualification"
   ],
   "resume_instructions": [
     "Read AGENTS.md, docs/STATUS.md, docs/SAFETY.md and this checkpoint.",
@@ -335,13 +336,14 @@
       "591a1c2",
       "8967e82",
       "38d6788",
-      "ac172d8"
+      "ac172d8",
+      "3446d9b"
     ],
     "verification_method": "Compare git ls-remote branch ref to local HEAD after each push; latest tracked branch HEAD identifies final source",
     "main_strategy": "Normal reviewed PR/merge after current-main comparison and passing CI; no force-push or history replacement",
-    "latest_implementation": "38d6788d167b5326558f51bf824562c40e9c27fd",
+    "latest_implementation": "3446d9b09e5109e4f5d1ee45e24a982f7f4119bb",
     "source_ci": "https://github.com/rconescu/SyncScan/actions/runs/47236006080",
-    "pending_corrective_milestone": true,
+    "pending_corrective_milestone": false,
     "corrective_ci_initial": {
       "url": "https://github.com/rconescu/SyncScan/actions/runs/47234494642",
       "actual_arm": "passed",
@@ -354,6 +356,11 @@
       "linux": "passed",
       "macos": "passed",
       "actual_arm": "passed"
+    },
+    "installed_application_source": "3446d9b09e5109e4f5d1ee45e24a982f7f4119bb",
+    "latest_source_ci": {
+      "commit": "3446d9b09e5109e4f5d1ee45e24a982f7f4119bb",
+      "status": "No check suite or Actions run registered as of2026-12-04T00:46UTC despite verified remote commit and active push workflow. Last full cross-platform pass ac172d8. Final documentation checkpoint push will provide a fresh normal push event; do not claim unregistered CI passed."
     }
   },
   "source_architecture": "docs/ARCHITECTURE.md",
