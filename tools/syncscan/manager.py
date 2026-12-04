@@ -408,6 +408,7 @@ class Manager:
             with os.scandir(history) as entries:
                 for count,entry in enumerate(entries):
                     if count>=128:raise DiskError('Too many package history entries')
+                    if metadata_sidecar(Path(entry.path)):continue
                     if entry.is_symlink() or not entry.is_dir(follow_symlinks=False):raise DiskError('Unknown package history entry is protected')
                     roots.append(Path(entry.path))
         return roots
@@ -493,6 +494,12 @@ class Manager:
         disk = self.disks.snapshot(device)
         identity = guard(disk)
         self.protect_results(disk)
+        if kind=='ford-interrogator':
+            # Verify the utility before offering destructive authorization.
+            # A network/package failure must never leave an already-erased USB.
+            from .ford_scan import acquire
+            acquire(self.home)
+            guard(self.disks.snapshot(device),identity)
         filesystem='ExFAT' if kind=='ford-interrogator' else 'FAT32'
         fat = compatible_volumes(disk,filesystem)
         existing = len(fat) == 1 and (Path(fat[0]["mount"]) / "SyncMyMod").exists()

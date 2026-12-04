@@ -23,6 +23,15 @@ None was installed or run. Jailbreak1.0 was inspected only for outer format
 (root autoinstall.lst, overlay image, SyncMyRide); exploit contents were not executed,
 reimplemented or included on media. Packages remain private and are not redistributed.
 
+The installed exFAT rehearsal exposed an additional host defect: macOS creates
+AppleDouble companions beside archived package directories. The history reader
+previously rejected them as unknown entries, blocking automatic return import
+after media reuse. It now ignores only bounded valid companions with existing,
+non-linked siblings; malformed/unknown files remain protected. Actual exFAT
+behavior and synthetic positive/negative regression cases provide separate evidence.
+The utility is downloaded and verified **before** an erase plan can be offered;
+network failure cannot cause the application to erase a drive first.
+
 ## Current reachable functionality
 
 | Surface | Real operation / disposition |

@@ -38,10 +38,10 @@ jobs:
         with:
           python-version: '3.13'
       - name: Install public reference emulator dependencies
-        timeout-minutes: 5
+        timeout-minutes: 10
         run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends -y qemu-system-arm qemu-utils libarchive-tools
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install --no-install-recommends -y qemu-system-arm qemu-utils libarchive-tools
           qemu-system-arm --version
           qemu-system-arm -machine help | awk '$1 == "virt-7.2" {found=1} END {exit !found}'
           command -v qemu-img

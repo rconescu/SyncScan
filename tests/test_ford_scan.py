@@ -15,6 +15,7 @@ class FordScanTests(unittest.TestCase):
  def setUp(self):
   self.t=tempfile.TemporaryDirectory();self.addCleanup(self.t.cleanup);self.root=Path(self.t.name).resolve()
   self.disks=FakeDisks(self.root/'usb');self.m=Manager(self.root/'home',disks=self.disks);self.addCleanup(self.m.store.close)
+  acquisition=patch('syncscan.ford_scan.acquire',return_value='inert isolated fixture');acquisition.start();self.addCleanup(acquisition.stop)
   self.m.save_profile('Test car','Synthetic Ford');self.profile=self.m.profiles()[0]['id']
  def files(self):
   self.disks.disk['volumes'][0].update(filesystem='exfat',fat32=False)
@@ -34,6 +35,11 @@ class FordScanTests(unittest.TestCase):
   with self.assertRaises(ValueError):ford_scan.verified(p)
   q=self.root/'link';q.symlink_to(p)
   with self.assertRaises(ValueError):ford_scan.verified(q)
+ def test_unavailable_utility_cannot_offer_an_erase_plan(self):
+  with patch('syncscan.ford_scan.acquire',side_effect=ValueError('Download unavailable')):
+   with self.assertRaises(ValueError):self.m.plan('disk99',self.profile,True,kind='ford-interrogator')
+  self.assertEqual(self.m.store.db.execute('SELECT COUNT(*) FROM plans').fetchone()[0],0)
+  self.assertNotIn('format',self.disks.calls)
  def test_exact_ford_layout_and_no_homebrew(self):
   files,manifest=self.files();self.assertEqual(set(files),{'autoinstall.lst','DONTINDX.MSA','SyncMyRide/'+ford_scan.FILENAME,'SyncScan-scan.json'})
   self.assertIn(b'Options = AutoInstall\r\n',files['autoinstall.lst'])
@@ -97,6 +103,13 @@ class FordScanTests(unittest.TestCase):
   self.assertFalse((self.disks.root/'SyncMyMod').exists())
   self.assertTrue((self.disks.root/'autoinstall.lst').exists());self.assertTrue((self.disks.root/'SyncMyRide').exists())
   self.assertTrue((self.disks.root/'.SyncScan-history'/package['collection_id']/'autoinstall.lst').exists())
+  sidecar=self.disks.root/'.SyncScan-history'/('._'+package['collection_id'])
+  sidecar.write_bytes(bytes.fromhex('0005160700020000')+b'\0'*18)
+  self.disks.ejected=False
+  self.assertTrue(self.m.inspect_drives()[0]['eligible'])
+  self.assertEqual(self.m.auto_import(),[])
+  sidecar.write_bytes(b'unknown content')
+  with self.assertRaises(DiskError):self.m.inspect_drives()
  def test_root_partition_is_retained_and_scan_handoff_is_reachable(self):
   p=self.root/'scan.xml';p.write_bytes(XML.replace(b'/fs/rwdata',b'/'))
   r=self.m.interrogator_import(p,self.profile)

@@ -5,35 +5,36 @@ platform for the factory SYNC 3 touchscreen. Comprehensive vehicle support and
 long-term FORScan functional parity remain the objectives. No live diagnostic
 transport, configuration write or service procedure is qualified yet.
 
+Current scan workflow: **USB Manager → Scan vehicle** prepares Ford’s original
+Interrogator utility for the reported SYNC3.4.23188 release. It uses exFAT and
+requires an exact-device confirmation before erasure. Returned scan files import
+automatically. Custom FMods execution and physical radio compatibility remain
+unverified. See [USB-GUIDE.md](docs/USB-GUIDE.md) for current instructions.
+
 ## Open SyncScan Manager
 
-The native Apple Silicon application is installed at
-**`/Applications/SyncScan Manager.app`**. Launch it using Spotlight, Finder or the
-Dock. It bundles its Python runtime and native core; the Owner does not install
-prerequisites or launch scripts.
+Launch **`/Applications/SyncScan Manager.app`** through Spotlight, Finder or the
+Dock. Current corrective release: **0.7.2**. The native SwiftUI application bundles
+its Python runtime and shared native engine. No prerequisite installation,
+Terminal commands or archive extraction are required for ordinary use.
 
-Current corrective release: **0.7.1 (10)**. Primary navigation is Home,
-USB Manager, Vehicles, Knowledge Base and Recovery; Settings is a native window.
-The separate **`/Applications/SYNC 3 Simulator.app`** owns simulation and virtual
-lab workflows. Manager can launch it but contains no competing simulator.
+Navigation is **Home, USB Manager, My Vehicles, Backups**, with native Settings.
+Select your vehicle and USB, then choose **Prepare Scan USB**. Manager downloads
+and verifies the original Ford utility before offering any erase authorization.
+Compatible exFAT is reused; other filesystems require an exact-device confirmation.
+Returned scan XML imports automatically into private archives and a vehicle report.
+Factory settings and current radio settings remain separate; unavailable vehicle
+installation, configuration writes and recovery executors are hidden.
 
-Insert a spare USB drive and click **Prepare Discovery USB**. Manager handles
-storage checks, explicit erasure confirmation if needed, verified package copying
-and safe ejection. Returned discovery results import automatically. Manager also
-includes vehicle profiles, offline As-Built comparison, reports, history and
-development continuation. The standalone Simulator provides the shared-engine
-six-menu touchscreen environment and recording replay.
-Read [the short vehicle guide](docs/USB-GUIDE.md) before the first physical pass.
+The separate **`/Applications/SYNC 3 Simulator.app`** owns application simulation
+and the supported ARM Linux lab. Neither is genuine factory SYNC/QNX execution.
+SYNC3.4.23188 is the sole retained active application-software reference; proprietary
+packages remain outside Git. Radio hardware and actual FMods operation are still
+unverified. The separate advanced homebrew entry test is0.5.3; comprehensive custom
+collection remains disabled and no jailbreak repair is included.
 
-The Mac workflow has native graphical and actual non-erasing USB preparation
-evidence. **Discovery package 0.5.2 performs only a bounded prerequisite audit;
-comprehensive collection is disabled.** Installer operation/version and
-post-script host completion remain unqualified. A generic FMods Done message is
-not SyncScan safe-removal proof. No SyncScan touchscreen completion is promised
-for this refusal; follow the guide's normal-shutdown contingency. An existing
-FMods Installer is required even to execute the entry. Manager does not install
-or repair a jailbreak/FMods, flash firmware or distribute proprietary
-prerequisites. No native CAN or original OBDLink MX commands are sent.
+Read [the current vehicle guide](docs/USB-GUIDE.md) before inserting prepared media
+into a vehicle. Mac-side preparation is not physical radio compatibility proof.
 
 ## Engineering references
 
