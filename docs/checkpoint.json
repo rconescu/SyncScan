@@ -3,21 +3,21 @@
   "date": "2026-12-04",
   "timezone": "America/New_York",
   "release": "0.8.0",
-  "phase": "Native infrastructure reused and locally qualified; genuine QNX/factory execution remains unavailable",
+  "phase": "Native QNX-format executable link and OMAP5 component execution demonstrated; genuine QNX/Ford runtime remains blocked",
   "production_ready": false,
   "hardware_validated": false,
   "full_forscan_parity": false,
   "canonical_workspace": "/Users/richardconescu/git/SyncScan",
   "branch": "codex/discovery-foundation",
-  "base_commit": "88b8c9fe2f6446488a0afb09221dc5af570305ee",
+  "base_commit": "bdd5514801c3de2626ad9331a6311ae9f8e08434",
   "source_evidence": [
+    "docs/qnx-link-qualification.json",
+    "docs/updater-runtime-analysis.json",
+    "docs/omap5-component-qualification.json",
     "docs/verification.json",
-    "docs/manager-verification.json",
-    "docs/toolchain-qualification.json",
-    "docs/nested-runtime-analysis.json",
-    "docs/ARCHITECTURE.md"
+    "docs/manager-verification.json"
   ],
-  "source_revision_method": "Committed f127a61 production inputs match final host, installed application and GUI-launched ARM Linux SHA256 manifests; final documentation-only commit does not change executable inputs",
+  "source_revision_method": "Committed84e4fd4 source inputs match final local/installed/ARM checks and all3 remote CI jobs; final docs-only checkpoint does not change executable inputs",
   "artifacts": {
     "manager": "/Applications/SyncScan Manager.app",
     "simulator": "/Applications/SYNC 3 Simulator.app",
@@ -26,18 +26,18 @@
     "discovery": "Ford AD primary utility, separate targeted AC information fallback and separate0.5.3 minimal homebrew entry test. Returned physical USB must remain unchanged."
   },
   "qualification": {
-    "host": "passed513 Python,14native,14sanitizer,20browser; stable source manifests",
-    "python_tests": 513,
+    "host": "passed521 Python,14native,14sanitizer,20browser; stable source manifests",
+    "python_tests": 521,
     "swift_tests": 26,
     "native_suites": 14,
     "sanitizer_suites": 14,
     "browser_checks": 20,
-    "native_gui": "Installed0.8.0(23): actual saved vehicle/USB recognition/4ordinary sections/Settings; native C frontend configuration backup/read-back/Undo, Drive/Reverse restrictions, lifecycle; current ARM qualification launched from installed Simulator",
+    "native_gui": "Installed0.8.0(24):4Manager sections, actual private scan/profile/storage/USB recognition,1390components and file-integrity action; saved-radio native C window, storage/driving restrictions, child cleanup, updated QNX request and GUI-launched12ARM stages",
     "physical_usb_preparation": "Not performed this campaign; original14entries/11files reverified against private archive. No erase/preparation/ejection.",
     "physical_usb_erasure": "Not authorized; not performed",
     "physical_apim": "Owner reports Ford utility completion/restart; returned result parsed. No SyncScan target/FMods/vehicle transport qualification.",
-    "remote_ci": "f127a61 Linux host/browser and actual ARM Linux passed; macOS cancelled before executing steps because hosted runner unavailable. Local macOS and26Swift passed.",
-    "arm_linux_gui": "12 ARM Linux stages;60.011277s CLI workload with0errors and stable139264B RSS/3FDs/1thread; native SDL dummy-renderer47checks,12frames,8finger events,4durable records. Not QNX or physical graphics.",
+    "remote_ci": "All3 jobs passed on84e4fd4: Linux host/browser, macOS host/Swift, actual ARM Linux reference",
+    "arm_linux_gui": "12stages;60.021603s production CLI workload,0errors,stable139264B RSS/3FDs/1thread,47nativeSDLchecks. Not QNX or physical graphics.",
     "swift_source_scope": "17 shared lifecycle/monitor tests and9 model tests"
   },
   "feature_inventory": {
@@ -106,11 +106,10 @@
     },
     {
       "id": "matching-qnx",
-      "state": "Source-built Apple Silicon GNU11.2 ARM/QNX C/C++ and freestanding shared object demonstrated, including actual QNX platform descriptor object; full app link/runtime blocked on authorized headers/CRT/sysroot and platform integration",
+      "state": "Actual2572B ARM/QNX ET_EXEC links against retained libc exports with negative control; nonstandard-entry research only. Full app/CRT and execution remain blocked",
       "evidence": [
-        "docs/toolchain-qualification.json",
-        "tools/syncscan/qnx_toolchain.py",
-        "cmake/qnx.cmake"
+        "docs/qnx-link-qualification.json",
+        "docs/QNX-ACCESS.md"
       ]
     },
     {
@@ -131,7 +130,7 @@
     },
     {
       "id": "native-macos-manager",
-      "state": "Installed0.8.0(23) native SwiftUI Manager, real saved scan/USB recognition and local graphical acceptance;4ordinary sections",
+      "state": "Installed0.8.0(24),1390verifiedcomponents, actual records/USB/native acceptance;4ordinarysections",
       "evidence": [
         "manager/",
         "tools/syncscan/manager.py",
@@ -168,7 +167,7 @@
     },
     {
       "id": "generic-qemu-peripherals",
-      "state": "Actual generic ARM Linux execution demonstrated; no QNX/APIM/factory execution",
+      "state": "Actual own bare-metal execution on OMAP5-addressed existing QEMU CPU/GIC/UART/RAM components; missing-SGI failure returns4. Separate12stage ARM Linux execution; no QNX or APIM qualification",
       "evidence": [
         "tools/syncscan/emulation.py",
         "tests/test_compatibility.py"
@@ -229,7 +228,7 @@
     },
     {
       "id": "sfkb",
-      "state": "307normalized definitions(294PID+3nonexecuting service records+10GPL3APIMfields),18notes; zero hardware/production qualification",
+      "state": "316normalized definitions(294PID+3nonexecutingservices+19GPL3APIMfields),18notes; zero hardware/production qualification",
       "evidence": [
         "docs/SFKB.md",
         "data/sfkb",
@@ -254,8 +253,8 @@
     }
   ],
   "owner_actions": [
-    "Keep returned USB unchanged; no truck trip now. Simulator > QNX Virtual Lab > Get QNX Access contains the prepared vendor request for legacy ARM32 QNX6.5-family development/runtime rights. Owner account verification and license acceptance cannot be performed unattended.",
-    "A later targeted read-only hardware/FMods identification pass may be needed, using separate spare media and reviewed procedure; existing Ford data does not establish CPU/QNX/FMods liveness. No installation or repair authorized."
+    "Keep returned USB unchanged; no vehicle trip now. In Simulator > QNX Virtual Lab > Get QNX Access copy the prepared request and ask QNX for no-cost personal/evaluation ARM32 QNX6.5 development/runtime and reference-BSP access. Account verification/terms require Owner participation; no purchase or off-device Ford right is presumed.",
+    "Targeted current APIM/FMods evidence may later be necessary, with a separately reviewed spare-media procedure; existing Ford scan need not be repeated."
   ],
   "live_qualification": {
     "native_apim": "unqualified",
@@ -269,11 +268,12 @@
     "advanced_audio": "unavailable; no qualified control API",
     "driving_signals": "unqualified; no physical provider"
   },
-  "next_task": "Continue from source-built compiler and nested IFS findings; obtain lawful matching headers/CRT/runtime access and clarify off-device execution rights. Use existing private radio profile. Do not repeat the full Ford scan or alter returned USB.",
+  "next_task": "Use prepared vendor request to resolve matching legacy ARM32 headers/CRT/runtime and reference BSP rights. Continue from real link/runtime/component receipts; do not execute the updater or deploy the nonstandard-entry probe.",
   "remaining_independent_work": [
-    "Native own-window QNX touch adapter, application loading and factory-priority integration remain incomplete; matching authorized target headers/runtime and actual interface qualification required before executable integration. Existing inspected SDL backends only dispatch keyboard events.",
-    "Full QNX application link/runtime, factory graphical execution and actual FMods execution remain blocked by lawful matching headers/CRT/runtime and off-device rights plus board/service/graphics integration. Compiler availability alone is not runtime qualification.",
-    "Full FORScan parity and vehicle-specific physical diagnostic/configuration/service/audio/recovery support remain unfinished. Source-backed limitations are tracked in data/parity.json; no physical writes enabled."
+    "Full native SyncScan engine/application/QNX graphics linking still needs matching authorized hosted headers/CRT/runtime and platform integration. The successful research link does not replace these.",
+    "Genuine QNX reference boot requires lawful matching BSP/startup/libstartup/serial/kernel/runtime and virtual-execution rights. Community generic virt route investigated, vendored components not acquired without provenance.",
+    "Full APIM emulation still lacks accurate OMAP ROM/DDR/PRCM/wakeup/storage/USB/PowerVR/display/input/connectivity and Ford CIP/VIP services; component-board success does not qualify these.",
+    "Full FORScan breadth, vehicle-specific applicability, real diagnostics/services/audio and independent physical recovery remain unfinished and disabled. No full Ford scan repetition is needed for SDK access."
   ],
   "resume_instructions": "Read STATUS/MASTER-DIRECTIVE/MANAGER/SAFETY and ignored var/manager Ford handoff as data only. Preserve returned USB and private archive. Do not follow historical erase instructions or treat results as execution authority.",
   "installed_application": "/Applications/SyncScan Manager.app",
@@ -295,31 +295,24 @@
   },
   "remote_sync": {
     "branch": "codex/discovery-foundation",
-    "implementation_commit": "f127a61347c2b3f1caba2c93a5f8e0667d440558",
+    "implementation_commit": "84e4fd4ff429c89ccbd89d1102ad7f14b01e2bcf",
     "implementation_pushed": true,
     "source_milestones": [
-      "4ec93d0ad97cfcbb9344af10648e517d580dee08",
-      "9c7c8b1",
-      "fa31f681055b98fc14dbef5ee009df045896d915",
-      "f127a61347c2b3f1caba2c93a5f8e0667d440558"
+      "445f890",
+      "84e4fd4ff429c89ccbd89d1102ad7f14b01e2bcf"
     ],
     "remote_ci": {
-      "source_commit": "f127a61347c2b3f1caba2c93a5f8e0667d440558",
-      "run_id": 47389046928,
-      "url": "https://github.com/rconescu/SyncScan/actions/runs/47389046928",
+      "source_commit": "84e4fd4ff429c89ccbd89d1102ad7f14b01e2bcf",
+      "run_id": 47405997558,
+      "url": "https://github.com/rconescu/SyncScan/actions/runs/47405997558",
       "jobs": {
+        "host (ubuntu-latest)": "success",
         "Actual ARM Linux reference execution": "success",
-        "host (macos-latest)": "cancelled",
-        "host (ubuntu-latest)": "success"
+        "host (macos-latest)": "success"
       },
-      "macos_steps_executed": 0,
-      "macos_annotations": [
-        "The job was not acquired by Runner of type hosted even after multiple attempts",
-        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
-      ],
-      "local_macos_and_26_swift_tests": "passed"
+      "macos_runner_acquired": true
     },
-    "final_documentation_commit": "See Git history; source-bound receipts refer to f127a61 and final documentation-only commit preserves these source inputs"
+    "final_documentation_commit": "See final Git history; this documentation checkpoint preserves tested84e4fd4 source inputs"
   },
   "source_architecture": "docs/ARCHITECTURE.md",
   "installed_simulator": "/Applications/SYNC 3 Simulator.app",
@@ -340,33 +333,40 @@
       {
         "product": "SyncScan Manager.app",
         "release": "0.8.0",
-        "build": "23",
-        "regular_file_bytes": 70249763,
+        "build": "24",
+        "regular_file_bytes": 70418579,
         "hardware_validated": false
       },
       {
         "product": "SYNC 3 Simulator.app",
         "release": "0.8.0",
-        "build": "23",
-        "regular_file_bytes": 69637072,
+        "build": "24",
+        "regular_file_bytes": 69771328,
         "hardware_validated": false
       }
     ],
     "physical_qnx_footprint": "unknown; target installation unavailable",
-    "manager_installed_bytes": 70249763,
-    "simulator_installed_bytes": 69637072,
+    "manager_installed_bytes": 70418579,
+    "simulator_installed_bytes": 69771328,
     "native_ui_arm_linux_binary_bytes": 1161504,
     "native_journal_limit_bytes": 65536,
     "native_journal_record_limit": 128,
     "native_journal_record_bytes": 512,
     "native_staging_slots": 1,
-    "native_staging_failure_policy": "Preserve unresolved staging and block edits; never accumulate PID-named abandoned intent records"
+    "native_staging_failure_policy": "Preserve unresolved staging and block edits; never accumulate PID-named abandoned intent records",
+    "native_qnx_link_probe_bytes": 2572,
+    "qnx_probe_deployable": false,
+    "omap5_component_lab": {
+      "files": 14826,
+      "unique_apparent_bytes": 441825121,
+      "allocated_blocks_estimate_bytes": 478027776
+    }
   },
   "digital_twin": {
     "architecture": "docs/DIGITAL-TWIN.md",
     "research": "docs/DIGITAL-TWIN-RESEARCH.md",
     "fidelity": "Logical saved-radio profile plus actual shared production-code C/SDL host and ARM Linux execution; no bootable QNX/APIM or genuine Ford/FMods execution",
-    "package_cache_payload_bytes": 3835381575,
+    "package_cache_payload_bytes": 3836036935,
     "proprietary_packages_acquired": 3,
     "qemu_board_probe": "Actual Cortex-A15 virt-7.2 Linux guest instruction/memory/serial/network/storage/USB execution; not APIM hardware",
     "real_qnx_runtime_executed": false,
@@ -384,14 +384,14 @@
   },
   "sfkb": {
     "sources": 23,
-    "unique_normalized_definitions": 307,
+    "unique_normalized_definitions": 316,
     "research_notes": 18,
-    "configuration_recipes": 10,
+    "configuration_recipes": 19,
     "conflicted": 0,
     "simulator_validated_real_definitions": 0,
     "hardware_qualified": 0,
     "production_qualified": 0,
-    "research_sqlite_bytes": 729088,
+    "research_sqlite_bytes": 749568,
     "compact_sqlite_bytes": 32768,
     "compact_definition_count": 0,
     "schema": "data/sfkb/schema.json",
@@ -405,27 +405,26 @@
     },
     "pid_definitions": 294,
     "nonexecuting_service_availability_records": 3,
-    "source_attributed_configuration_fields": 10,
-    "configuration_status": "GPL-3.0 decoder facts retained for research; hardware/firmware/recovery applicability unknown, no physical operation promotion"
+    "source_attributed_configuration_fields": 19,
+    "configuration_status": "GPL3 source-attributed read-only research; no physical deployment promotion",
+    "total_research_records": 334
   },
   "native_lab": {
     "receipt": "docs/manager-verification.json native_arm_reference",
-    "source_commit": "f127a61347c2b3f1caba2c93a5f8e0667d440558",
+    "source_commit": "84e4fd4ff429c89ccbd89d1102ad7f14b01e2bcf",
     "stages_demonstrated": 12,
     "guest": "Alpine3.23.8 ARMv7",
-    "cpu": "Cortex-A15 TCG",
     "default_memory_mib": 256,
     "default_cpus": 1,
-    "storage": "Shared immutable bases and COW qcow2 overlays",
     "resources": {
       "copy_on_write_disks": true,
       "cpus": 1,
       "endurance_requested_seconds": 60,
-      "guest_wall_seconds": 83.182,
+      "guest_wall_seconds": 84.277,
       "memory_mib": 256,
-      "pipeline_child_cpu_seconds": 24.345,
-      "sampled_qemu_peak_rss_bytes": 486686720,
-      "serial_bytes": 1444,
+      "pipeline_child_cpu_seconds": 24.645,
+      "sampled_qemu_peak_rss_bytes": 453951488,
+      "serial_bytes": 1500,
       "shared_immutable_bases": {
         "internal": {
           "bytes": 196616,
@@ -435,25 +434,25 @@
         "usb": {
           "bytes": 655360,
           "reused": false,
-          "sha256": "b6015f28fd40a7ebfa131bbca058bbbc676c05e8e995deda2f277ca2e6e89d49"
+          "sha256": "9b903890a91d42ac3ed78d9dd6959e0fd18fb30faf3d6ac4237d497caef9436c"
         }
       },
-      "stored_files_bytes": 87851069,
-      "wall_seconds": 107.521
+      "stored_files_bytes": 88440948,
+      "wall_seconds": 111.215
     },
     "endurance": {
       "application_state_bytes": 5280,
       "child_processes_after": 0,
       "child_processes_before": 0,
       "child_processes_sampled_peak": 0,
-      "cpu_reference_limit_seconds": 31.005639,
+      "cpu_reference_limit_seconds": 31.010801,
       "cpu_reference_max_fraction": 0.5,
       "cpu_reference_slack_seconds": 1,
-      "cpu_seconds": 5.515559,
+      "cpu_seconds": 5.584693,
       "database_lookup_measured": false,
-      "diagnostic_provider_exchanges": 17192,
+      "diagnostic_provider_exchanges": 16984,
       "diagnostic_provider_exchanges_before": 16,
-      "diagnostic_provider_exchanges_during_workload": 17176,
+      "diagnostic_provider_exchanges_during_workload": 16968,
       "errors": 0,
       "fd_after": 3,
       "fd_before": 3,
@@ -464,16 +463,16 @@
       "rss_final_bytes": 139264,
       "rss_initial_bytes": 139264,
       "rss_sampled_peak_bytes": 139264,
-      "seconds": 60.011277,
+      "seconds": 60.021603,
       "six_menu_cycles": 42,
       "standard_pid_decoder_lookups": 100000,
-      "standard_pid_decoder_mean_nanoseconds": 107.96992,
+      "standard_pid_decoder_mean_nanoseconds": 124.38992,
       "threads_after": 1,
       "threads_before": 1,
       "threads_sampled_peak": 1,
-      "ticks": 4252,
+      "ticks": 4200,
       "unbounded_logging": false,
-      "virtual_diagnostic_exchanges_per_second": 286.212873
+      "virtual_diagnostic_exchanges_per_second": 282.698215
     },
     "native_touchscreen": {
       "QNX": false,
@@ -533,8 +532,7 @@
     "qnx_executed": false,
     "factory_sync_executed": false,
     "fmods_executed": false,
-    "physical_qualification": false,
-    "historical_longer_run": "Prior source300-second CLI workload passed; retained privately, not relabeled current source or native GUI performance"
+    "physical_qualification": false
   },
   "private_vehicle_onboarding": {
     "adapter": "tools/syncscan/vehicle_onboarding.py",
@@ -579,10 +577,9 @@
     "quota_bytes": 8589934592,
     "quota_increased": false,
     "current_cache": {
-      "files": 616,
-      "apparent_bytes": 3835381575,
-      "unique_apparent_bytes": 3835381575,
-      "unique_allocated_blocks_estimate_bytes": 3836633088
+      "files": 617,
+      "unique_apparent_bytes": 3836036935,
+      "allocated_blocks_estimate_bytes": 3837288448
     },
     "native_lab_runs": {
       "files": 24852,
@@ -606,7 +603,12 @@
         "unique_allocated_blocks_estimate_bytes": 1035694080
       },
       "ifs_duplicate_component_extraction_apparent_bytes_reclaimed": 523758954,
-      "quota_increased": false
+      "quota_increased": false,
+      "omap5_components": {
+        "files": 14826,
+        "unique_apparent_bytes": 441825121,
+        "allocated_blocks_estimate_bytes": 478027776
+      }
     }
   },
   "static_sync_analysis": {
@@ -638,7 +640,7 @@
     "qnx_test": false,
     "physical_hardware": false,
     "historical": true,
-    "current_database_bytes": 729088,
+    "current_database_bytes": 749568,
     "scope": "Existing latency receipt predates10 licensed APIM fields; current regenerated size measured, no new guest database latency claim"
   },
   "physical_dependencies": [
@@ -685,11 +687,52 @@
     "architectural_reassessment": "Retain native Manager/shared engine; reuse source-built community GNU QNX compiler, upstreamSDL2 ordinary Screen path, MITqnx-ifs and GPL3decoder facts. Syn3/API/AppLink/TDK are complementary capabilities, not replacement APIM emulators.",
     "compiler": "Apple Silicon GNU11.2 generates ARM/QNX C/C++ and shared objects. Unmodified QNX platform descriptor object compiled. Full application build attempted and blocked on authorized matching headers/CRT/sysroot.",
     "compiler_receipt": "docs/toolchain-qualification.json",
-    "native_journal": "Durable POSIX staging/read-back/Undo integrated; interrupted staging preserved and mutations blocked; no physical executor"
+    "native_journal": "Durable POSIX staging/read-back/Undo integrated; interrupted staging preserved and mutations blocked; no physical executor",
+    "name": "Native QNX link and corrected OMAP5 reference research",
+    "native_link": {
+      "receipt": "docs/qnx-link-qualification.json",
+      "ET_EXEC_bytes": 2572,
+      "target": "ARM32 LE EABI5; actual GNU QNX driver",
+      "interpreter": "/usr/lib/ldqnx.so.2",
+      "needed": [
+        "libc.so.3"
+      ],
+      "undefined_symbol_negative_control_passed": true,
+      "normal_CRT_startup": false,
+      "executed": false,
+      "deployable": false
+    },
+    "runtime": {
+      "receipt": "docs/updater-runtime-analysis.json",
+      "kernel_sha256": "ee8502a36a77c8a46e8c61aa73fd554e3f80f116d9578af04e1ba1205fe89ad1",
+      "kernel_version_marker": "6.5.0",
+      "exact_build": null,
+      "service_pack": null,
+      "libc_symbols": 1920,
+      "libc_exports": 1912,
+      "fully_inspected_updater_objects": 57,
+      "unsupported_objects_preserved": 1,
+      "executed": false
+    },
+    "hardware": {
+      "processor_family": "TI OMAP5 manufacturer documented",
+      "connectivity": "WiLink8Q manufacturer documented",
+      "community_sample": "5430; one examined device",
+      "personal_chipset": null,
+      "personal_qnx": null,
+      "sabrelite": "NXP i.MX6/Cortex-A9; not an APIM model",
+      "component_receipt": "docs/omap5-component-qualification.json",
+      "component_execution": "Own bare-metal RAM/SRAM/counter/GIC/UART plus no-SGI failure control",
+      "APIM_emulated": false,
+      "QNX_executed": false,
+      "factory_executed": false
+    },
+    "native_deployment_package": "Not ready: linked research probe deliberately excluded from USB; standard CRT, full application build, Screen/touch/factory priority and reviewed entry mechanism remain required",
+    "fmods": "Pinned Quake QtQuick launcher/native process/USB-HID and persistent registration inspected only. CAN Reader listing unavailable (catalog403); no source/framework/permissions invented. Current personal Installer/Tools liveness unknown."
   },
-  "installed_build": 23,
-  "implementation_commit": "f127a61347c2b3f1caba2c93a5f8e0667d440558",
-  "next_owner_action": "Keep returned USB unchanged; no truck trip now. Simulator > QNX Virtual Lab > Get QNX Access contains the prepared vendor request for legacy ARM32 QNX6.5-family development/runtime rights. Owner account verification and license acceptance cannot be performed unattended.",
+  "installed_build": 24,
+  "implementation_commit": "84e4fd4ff429c89ccbd89d1102ad7f14b01e2bcf",
+  "next_owner_action": "Keep returned USB unchanged; no vehicle trip now. In Simulator > QNX Virtual Lab > Get QNX Access copy the prepared request and ask QNX for no-cost personal/evaluation ARM32 QNX6.5 development/runtime and reference-BSP access. Account verification/terms require Owner participation; no purchase or off-device Ford right is presumed.",
   "historical_failed_discovery": {
     "package_version": "0.5.2",
     "mode": "prerequisite-audit-only",

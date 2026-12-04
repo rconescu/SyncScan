@@ -1,3 +1,60 @@
+# Native link and OMAP5 component qualification — 0.8.0 (24)
+
+Verified baseline `bdd5514`. Source commits **445f890** and **84e4fd4** are pushed.
+The release remains 0.8.0; build 24 contains real implementation/catalog/access-panel
+changes, not a version increment for research alone.
+
+- **Linked:** a 2,572-byte ARM/QNX EABI5 ET_EXEC requesting ldqnx.so.2/libc.so.3,
+  using actual retained runtime exports and a failing unknown-symbol control.
+  Its custom entry bypasses normal CRT initialization: it is an inert research
+  probe, not a deployable SyncScan application. [Receipt](qnx-link-qualification.json).
+- **Corrected inspection:** stripped IFS libraries retain PT_DYNAMIC symbols even
+  without .dynsym section descriptions. The bounded parser now observes 1,920 libc
+  symbols / 1,912 exports; a private linker-only section view supplies no fake
+  functions. Original firmware is unchanged. 57 updater objects are inspected and
+  one unsupported float-flag object preserved. Kernel 6.5.0 is a string observation;
+  exact build/service pack remain unknown. [Runtime](updater-runtime-analysis.json).
+- **Corrected hardware:** TI documents OMAP5/WiLink 8Q; one community sample reports
+  5430. Personal chipset remains unknown. SABRE Lite is i.MX6/Cortex-A9, not APIM.
+  Existing QEMU CPU/GICv2/UART components now execute our own bare-metal RAM/SRAM,
+  counter and interrupt test at documented OMAP5 addresses. Omitting the SGI
+  yields exit 4 and no false pass. No QNX/Ford code, register-success stubs or secure-
+  monitor shim is used. [Component receipt](omap5-component-qualification.json).
+- **Production/knowledge:** nineteen source-attributed GPL3 APIM fields (nine added),
+  316 normalized definitions overall, no physical promotion. All fields preserve
+  unrelated bits and are denied at the backend dispatch boundary. SDL remains
+  the demonstrated host/ARM native frontend; matching QNX Screen/touch/loading
+  and factory priority are incomplete. The linked probe is excluded from USB.
+- **Installed and tested:** Manager and Simulator 0.8.0 (24) in `/Applications`,
+ 1,390 components verified. Native acceptance exercised four Manager areas, saved
+  private records, physical USB recognition, Settings/integrity, saved-radio
+  C frontend/storage/driving restrictions, native child cleanup, and the precise
+  QNX access request. GUI-launched current ARM run passed 12 stages / 47 SDL checks and
+ 60.021603 s CLI endurance, 0 errors, stable 139,264 B RSS / 3 FDs / 1 thread. These are
+  reference software measurements, not physical APIM limits or GUI endurance.
+- **Regression/CI:**521 Python, 26 Swift, 14 native, 14 sanitizer and 20 browser checks pass.
+  All 3 remote jobs passed on 84e4fd4: Linux, macOS and actual ARM Linux.
+- **Preservation/resources:** returned USB remains 11 files / 79,578 B with original
+  archive hashes; no preparation, formatting, ejection or APIM change. Only 23188
+  remains the active SYNC package. Cache 3,836,036,935 B under unchanged 8 GiB quota;
+  new source-built OMAP component lab 441,825,121 apparent B. App regular-file
+  sizes 70,418,579 B / 69,771,328 B. No additional proprietary package acquired.
+
+Genuine QNX boot, normal native SyncScan execution, factory screens and FMods
+execution remain **unachieved**. Exact development/runtime/board/graphics and
+execution-rights gaps are in [QNX-ACCESS.md](QNX-ACCESS.md), with separate vendor
+and community requests prepared but not sent. Quake integration/source was
+inspected; its persistent registration is not copied into a first temporary test.
+CAN Reader's current listing/catalog was unavailable; no framework is invented.
+Full FORScan parity and physical vehicle integration remain unfinished.
+
+**Next Owner action:** no truck trip or full Ford scan now. Keep the returned
+USB unchanged. Simulator > QNX Virtual Lab > Get QNX Access contains the exact
+request for matching legacy ARM32 development/runtime/reference-BSP access.
+Registration/verification/terms need the Owner; no paid dependency is authorized.
+
+---
+
 # Native infrastructure reassessment — 0.8.0 (23)
 
 The verified starting point was `88b8c9f` / implementation `f674e46`.

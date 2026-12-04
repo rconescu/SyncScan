@@ -162,3 +162,22 @@ CustomAppsLoader access, C++ runtime ABI and redistribution terms are separate
 requirements. The current implementation retains a small C/SDL renderer and
 reuses upstream software rendering; it does not rebuild Ford's Qt infrastructure
 or imply a callable factory-menu integration from library names alone.
+
+### Current homebrew integration evidence
+
+Pinned Quake wrapper source (`9749c9f`) uses a QtQuick2.6 launcher with touch
+MouseAreas, a launch-control file and a separate native game process. Its shell
+installer registers QML under CustomAppsLoader, edits persistent startup and
+uses FMods utilities. Those persistent installation steps are **not** a suitable
+first ephemeral SyncScan qualification package and were never executed. The
+game's USB-HID input support is separate from factory-touch delivery to an SDL
+window. Wrapper licensing remains distinct from the GPL engine and MIT SDK
+components; no unlicensed wrapper or assets are incorporated.
+
+The current official CAN Reader listing was attempted through public web access
+and a normal browser. Catalog requests returned403 and the rendered listing
+showed0applications. No source/build/license evidence or package was obtained,
+so its rendering, CAN permissions and integration mechanism remain unverified.
+Do not attribute a Qt framework or a qualified CAN path to it without evidence.
+SDL2 remains the demonstrated host/ARM frontend, with the QNX Screen touch and
+factory-priority gaps explicitly open.
