@@ -3,6 +3,17 @@ import ManagerShared
 @testable import SyncScanManager
 
 final class SelectionTests:XCTestCase {
+    @MainActor func testFailedFordImportQueuesReviewRefreshWithoutLosingDeviceOrError() throws {
+        let folder=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at:folder) }
+        let m=ManagerModel();m.runtime=try Runtime(resources:folder,home:folder,repository:folder)
+        m.busy=true;m.selectedDevice="disk90"
+        m.failedFordImport(ManagerError.message("Original scan saved; review required."))
+        XCTAssertTrue(m.needsScan);XCTAssertTrue(m.busy);XCTAssertTrue(m.failed)
+        XCTAssertEqual(m.message,"Original scan saved; review required.")
+        XCTAssertEqual(m.selectedDevice,"disk90");XCTAssertNil(m.formatPlan)
+    }
+
     @MainActor func testVehicleSelectionSurvivesRestartAndStaleProfileFallsBackSafely() throws {
         let folder=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at:folder);UserDefaults.standard.removeObject(forKey:"selectedVehicle:"+folder.path) }

@@ -507,6 +507,12 @@ import ManagerShared
             } catch { show(error.localizedDescription, error: true) }
         }
     }
+    func failedFordImport(_ error: Error) {
+        show(error.localizedDescription,error:true)
+        // The worker preserves a private review before returning an import
+        // error. Reconcile it after this operation releases its busy state.
+        scan()
+    }
     func importInterrogatorLog() {
         guard let runtime, !busy, !selectedProfile.isEmpty else { return }
         let panel = NSOpenPanel()
@@ -527,7 +533,7 @@ import ManagerShared
                 _ = result
                 scan()
                 show("Vehicle information imported and archived on this Mac.")
-            } catch { show(error.localizedDescription, error: true) }
+            } catch { failedFordImport(error) }
         }
     }
 
@@ -543,7 +549,7 @@ import ManagerShared
             do {
                 _ = try await runtime.run(["action":"ford-saved-import","id":id,"profile":selectedProfile])
                 scan();show("Vehicle information imported and saved on this Mac.")
-            } catch { show(error.localizedDescription,error:true) }
+            } catch { failedFordImport(error) }
         }
     }
 
