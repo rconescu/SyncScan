@@ -15,6 +15,8 @@ jobs:
         with:
           node-version: '22'
       - run: ./tools/check.sh
+      - if: matrix.os == 'ubuntu-latest'
+        run: python3 tools/qualify_native_sources.py
       - if: matrix.os == 'macos-latest'
         run: swift test --package-path manager
       - if: matrix.os == 'ubuntu-latest'

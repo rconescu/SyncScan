@@ -33,7 +33,8 @@ static void box(ui *u,int x,int y,int w,int h,uint32_t c){SDL_Rect r={x,y,w,h};c
 static void text(ui *u,int x,int y,const char *s,int scale,uint32_t c){
  size_t n=0;int row,col;color(u,c);
  while(*s&&n++<100){unsigned ch=(unsigned char)*s++;if(ch>=128)ch='?';
-  for(row=0;row<8;row++)for(col=0;col<8;col++)if(font8x8_basic[ch][row]&(1u<<col)){SDL_Rect r={x+col*scale,y+row*scale,scale,scale};SDL_RenderFillRect(u->renderer,&r);}x+=8*scale;
+  for(row=0;row<8;row++)for(col=0;col<8;col++)if(font8x8_basic[ch][row]&(1u<<col)){SDL_Rect r={x+col*scale,y+row*scale,scale,scale};SDL_RenderFillRect(u->renderer,&r);}
+  x+=8*scale;
  }
 }
 static void label(ui *u,int x,int y,const char *s){text(u,x,y,s,2,u->foreground);}
@@ -134,7 +135,8 @@ static int save_preferences(void *context,const uint8_t *p,size_t n){ui *u=conte
  fd=openat(u->journal.directory,".preferences.tmp",O_CREAT|O_EXCL|O_NOFOLLOW|O_WRONLY,0600);if(fd<0)return SS_ERROR;
  ok=write(fd,p,n)==(ssize_t)n&&fsync(fd)==0;close(fd);if(!ok){unlinkat(u->journal.directory,".preferences.tmp",0);return SS_ERROR;}
  if(fstatat(u->journal.directory,"preferences.bin",&s,AT_SYMLINK_NOFOLLOW)==0&&(!S_ISREG(s.st_mode)||s.st_nlink!=1||s.st_uid!=getuid()))return SS_ERROR;
- if(renameat(u->journal.directory,".preferences.tmp",u->journal.directory,"preferences.bin")<0||fsync(u->journal.directory)<0)return SS_ERROR;return SS_COMPLETE;
+ if(renameat(u->journal.directory,".preferences.tmp",u->journal.directory,"preferences.bin")<0||fsync(u->journal.directory)<0)return SS_ERROR;
+ return SS_COMPLETE;
 }
 static void act(ui *u,int action){int result=0;size_t i;
  u->events++;u->dirty=1;(void)ss_app_read_view(u->app,&u->view);
