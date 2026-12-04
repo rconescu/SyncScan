@@ -4,6 +4,93 @@
   "license": "GPL-3.0-only",
   "definitions": [
     {
+      "id": "apim.android_auto_projection_mode_auxiliary_input",
+      "title": "Android Auto Projection Mode Auxiliary Input",
+      "kind": "configuration",
+      "description": "Read-only research interpretation. Exact APIM hardware, firmware and equipment applicability remain unverified; no physical write is enabled.",
+      "applicability": {
+        "manufacturers": [
+          "Ford",
+          "Lincoln"
+        ],
+        "models": [],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [
+        {
+          "module": "APIM",
+          "address": "7D0-01-01",
+          "width_bytes": 6,
+          "mask": "000004000000",
+          "values": [
+            {
+              "id": "Enable",
+              "value": "000000000000"
+            },
+            {
+              "id": "Disable",
+              "value": "000004000000"
+            }
+          ],
+          "type": "enum",
+          "checksum": "ford-apim-additive-8bit",
+          "prerequisites": [
+            "Exact installed hardware and firmware applicability must be established"
+          ],
+          "postconditions": [
+            "No physical execution available"
+          ]
+        }
+      ],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [
+        0
+      ],
+      "security": {
+        "classification": "infotainment",
+        "operation": "unregistered-research-configuration"
+      },
+      "recovery": {
+        "classification": "unknown",
+        "qualified": false,
+        "method": "Current configuration and independent recovery are not qualified"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single GPL community source; not hardware or simulator qualified",
+        "evidence": [
+          "Pinned literal field location and options only"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "consp-apim",
+          "revision": "32ac8742d10e8cc587224b87ebd629d288c2e2ee",
+          "locator": "src/statics.py#Fields.de00:Android Auto Projection Mode Auxiliary Input",
+          "attribution": "consp/apim-asbuilt-decode contributors; upstream acknowledges Livinitup and F150chief",
+          "license": "GPL-3.0-only",
+          "changes": "Selected literal definitions normalized to six-byte first-segment masks; execution and applicability gates added"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "GPL-3.0-only"
+      }
+    },
+    {
       "id": "apim.auxiliary_input",
       "title": "Auxiliary Input",
       "kind": "configuration",
@@ -167,6 +254,180 @@
           "source_id": "consp-apim",
           "revision": "32ac8742d10e8cc587224b87ebd629d288c2e2ee",
           "locator": "src/statics.py#Fields.de00:Bass/Mid/Treble Settings",
+          "attribution": "consp/apim-asbuilt-decode contributors; upstream acknowledges Livinitup and F150chief",
+          "license": "GPL-3.0-only",
+          "changes": "Selected literal definitions normalized to six-byte first-segment masks; execution and applicability gates added"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "GPL-3.0-only"
+      }
+    },
+    {
+      "id": "apim.climate_domain_disable_climate_vr_on_sync_3_4_ignores_legacy_climate_in_3_4",
+      "title": "Climate Domain (disable climate VR on Sync 3.4, ignores legacy climate in 3.4)",
+      "kind": "configuration",
+      "description": "Read-only research interpretation. Exact APIM hardware, firmware and equipment applicability remain unverified; no physical write is enabled.",
+      "applicability": {
+        "manufacturers": [
+          "Ford",
+          "Lincoln"
+        ],
+        "models": [],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [
+        {
+          "module": "APIM",
+          "address": "7D0-04-01",
+          "width_bytes": 6,
+          "mask": "000000800000",
+          "values": [
+            {
+              "id": "ON - Automatic (show domain)",
+              "value": "000000000000"
+            },
+            {
+              "id": "OFF - Manual (hide domain)",
+              "value": "000000800000"
+            }
+          ],
+          "type": "enum",
+          "checksum": "ford-apim-additive-8bit",
+          "prerequisites": [
+            "Exact installed hardware and firmware applicability must be established"
+          ],
+          "postconditions": [
+            "No physical execution available"
+          ]
+        }
+      ],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [
+        0
+      ],
+      "security": {
+        "classification": "infotainment",
+        "operation": "unregistered-research-configuration"
+      },
+      "recovery": {
+        "classification": "unknown",
+        "qualified": false,
+        "method": "Current configuration and independent recovery are not qualified"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single GPL community source; not hardware or simulator qualified",
+        "evidence": [
+          "Pinned literal field location and options only"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "consp-apim",
+          "revision": "32ac8742d10e8cc587224b87ebd629d288c2e2ee",
+          "locator": "src/statics.py#Fields.de03:Climate Domain (disable climate VR on Sync 3.4, ignores legacy climate in 3.4)",
+          "attribution": "consp/apim-asbuilt-decode contributors; upstream acknowledges Livinitup and F150chief",
+          "license": "GPL-3.0-only",
+          "changes": "Selected literal definitions normalized to six-byte first-segment masks; execution and applicability gates added"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "GPL-3.0-only"
+      }
+    },
+    {
+      "id": "apim.climate_front_zones",
+      "title": "Climate Front Zones",
+      "kind": "configuration",
+      "description": "Read-only research interpretation. Exact APIM hardware, firmware and equipment applicability remain unverified; no physical write is enabled.",
+      "applicability": {
+        "manufacturers": [
+          "Ford",
+          "Lincoln"
+        ],
+        "models": [],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [
+        {
+          "module": "APIM",
+          "address": "7D0-01-01",
+          "width_bytes": 6,
+          "mask": "000000040000",
+          "values": [
+            {
+              "id": "Dual Zone",
+              "value": "000000000000"
+            },
+            {
+              "id": "Single Zone",
+              "value": "000000040000"
+            }
+          ],
+          "type": "enum",
+          "checksum": "ford-apim-additive-8bit",
+          "prerequisites": [
+            "Exact installed hardware and firmware applicability must be established"
+          ],
+          "postconditions": [
+            "No physical execution available"
+          ]
+        }
+      ],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [
+        0
+      ],
+      "security": {
+        "classification": "infotainment",
+        "operation": "unregistered-research-configuration"
+      },
+      "recovery": {
+        "classification": "unknown",
+        "qualified": false,
+        "method": "Current configuration and independent recovery are not qualified"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single GPL community source; not hardware or simulator qualified",
+        "evidence": [
+          "Pinned literal field location and options only"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "consp-apim",
+          "revision": "32ac8742d10e8cc587224b87ebd629d288c2e2ee",
+          "locator": "src/statics.py#Fields.de00:Climate Front Zones",
           "attribution": "consp/apim-asbuilt-decode contributors; upstream acknowledges Livinitup and F150chief",
           "license": "GPL-3.0-only",
           "changes": "Selected literal definitions normalized to six-byte first-segment masks; execution and applicability gates added"
@@ -534,6 +795,93 @@
       }
     },
     {
+      "id": "apim.fan_repeater",
+      "title": "Fan Repeater",
+      "kind": "configuration",
+      "description": "Read-only research interpretation. Exact APIM hardware, firmware and equipment applicability remain unverified; no physical write is enabled.",
+      "applicability": {
+        "manufacturers": [
+          "Ford",
+          "Lincoln"
+        ],
+        "models": [],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [
+        {
+          "module": "APIM",
+          "address": "7D0-04-01",
+          "width_bytes": 6,
+          "mask": "000000400000",
+          "values": [
+            {
+              "id": "ON",
+              "value": "000000000000"
+            },
+            {
+              "id": "OFF",
+              "value": "000000400000"
+            }
+          ],
+          "type": "enum",
+          "checksum": "ford-apim-additive-8bit",
+          "prerequisites": [
+            "Exact installed hardware and firmware applicability must be established"
+          ],
+          "postconditions": [
+            "No physical execution available"
+          ]
+        }
+      ],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [
+        0
+      ],
+      "security": {
+        "classification": "infotainment",
+        "operation": "unregistered-research-configuration"
+      },
+      "recovery": {
+        "classification": "unknown",
+        "qualified": false,
+        "method": "Current configuration and independent recovery are not qualified"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single GPL community source; not hardware or simulator qualified",
+        "evidence": [
+          "Pinned literal field location and options only"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "consp-apim",
+          "revision": "32ac8742d10e8cc587224b87ebd629d288c2e2ee",
+          "locator": "src/statics.py#Fields.de03:Fan Repeater",
+          "attribution": "consp/apim-asbuilt-decode contributors; upstream acknowledges Livinitup and F150chief",
+          "license": "GPL-3.0-only",
+          "changes": "Selected literal definitions normalized to six-byte first-segment masks; execution and applicability gates added"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "GPL-3.0-only"
+      }
+    },
+    {
       "id": "apim.hd_radio",
       "title": "HD Radio",
       "kind": "configuration",
@@ -697,6 +1045,441 @@
           "source_id": "consp-apim",
           "revision": "32ac8742d10e8cc587224b87ebd629d288c2e2ee",
           "locator": "src/statics.py#Fields.de00:My Temp",
+          "attribution": "consp/apim-asbuilt-decode contributors; upstream acknowledges Livinitup and F150chief",
+          "license": "GPL-3.0-only",
+          "changes": "Selected literal definitions normalized to six-byte first-segment masks; execution and applicability gates added"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "GPL-3.0-only"
+      }
+    },
+    {
+      "id": "apim.radio_tuner_market",
+      "title": "Radio Tuner Market",
+      "kind": "configuration",
+      "description": "Read-only research interpretation. Exact APIM hardware, firmware and equipment applicability remain unverified; no physical write is enabled.",
+      "applicability": {
+        "manufacturers": [
+          "Ford",
+          "Lincoln"
+        ],
+        "models": [],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [
+        {
+          "module": "APIM",
+          "address": "7D0-01-01",
+          "width_bytes": 6,
+          "mask": "000000001000",
+          "values": [
+            {
+              "id": "Non RDS Market (NA)",
+              "value": "000000000000"
+            },
+            {
+              "id": "RDS Market (Europe, APA, SA)",
+              "value": "000000001000"
+            }
+          ],
+          "type": "enum",
+          "checksum": "ford-apim-additive-8bit",
+          "prerequisites": [
+            "Exact installed hardware and firmware applicability must be established"
+          ],
+          "postconditions": [
+            "No physical execution available"
+          ]
+        }
+      ],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [
+        0
+      ],
+      "security": {
+        "classification": "infotainment",
+        "operation": "unregistered-research-configuration"
+      },
+      "recovery": {
+        "classification": "unknown",
+        "qualified": false,
+        "method": "Current configuration and independent recovery are not qualified"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single GPL community source; not hardware or simulator qualified",
+        "evidence": [
+          "Pinned literal field location and options only"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "consp-apim",
+          "revision": "32ac8742d10e8cc587224b87ebd629d288c2e2ee",
+          "locator": "src/statics.py#Fields.de00:Radio Tuner Market",
+          "attribution": "consp/apim-asbuilt-decode contributors; upstream acknowledges Livinitup and F150chief",
+          "license": "GPL-3.0-only",
+          "changes": "Selected literal definitions normalized to six-byte first-segment masks; execution and applicability gates added"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "GPL-3.0-only"
+      }
+    },
+    {
+      "id": "apim.rear_climate",
+      "title": "Rear Climate",
+      "kind": "configuration",
+      "description": "Read-only research interpretation. Exact APIM hardware, firmware and equipment applicability remain unverified; no physical write is enabled.",
+      "applicability": {
+        "manufacturers": [
+          "Ford",
+          "Lincoln"
+        ],
+        "models": [],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [
+        {
+          "module": "APIM",
+          "address": "7D0-01-01",
+          "width_bytes": 6,
+          "mask": "000000000800",
+          "values": [
+            {
+              "id": "Not Available",
+              "value": "000000000000"
+            },
+            {
+              "id": "Available",
+              "value": "000000000800"
+            }
+          ],
+          "type": "enum",
+          "checksum": "ford-apim-additive-8bit",
+          "prerequisites": [
+            "Exact installed hardware and firmware applicability must be established"
+          ],
+          "postconditions": [
+            "No physical execution available"
+          ]
+        }
+      ],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [
+        0
+      ],
+      "security": {
+        "classification": "infotainment",
+        "operation": "unregistered-research-configuration"
+      },
+      "recovery": {
+        "classification": "unknown",
+        "qualified": false,
+        "method": "Current configuration and independent recovery are not qualified"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single GPL community source; not hardware or simulator qualified",
+        "evidence": [
+          "Pinned literal field location and options only"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "consp-apim",
+          "revision": "32ac8742d10e8cc587224b87ebd629d288c2e2ee",
+          "locator": "src/statics.py#Fields.de00:Rear Climate",
+          "attribution": "consp/apim-asbuilt-decode contributors; upstream acknowledges Livinitup and F150chief",
+          "license": "GPL-3.0-only",
+          "changes": "Selected literal definitions normalized to six-byte first-segment masks; execution and applicability gates added"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "GPL-3.0-only"
+      }
+    },
+    {
+      "id": "apim.smart_auto_climate",
+      "title": "Smart Auto (Climate)",
+      "kind": "configuration",
+      "description": "Read-only research interpretation. Exact APIM hardware, firmware and equipment applicability remain unverified; no physical write is enabled.",
+      "applicability": {
+        "manufacturers": [
+          "Ford",
+          "Lincoln"
+        ],
+        "models": [],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [
+        {
+          "module": "APIM",
+          "address": "7D0-01-01",
+          "width_bytes": 6,
+          "mask": "000000004000",
+          "values": [
+            {
+              "id": "Disabled",
+              "value": "000000000000"
+            },
+            {
+              "id": "Enabled",
+              "value": "000000004000"
+            }
+          ],
+          "type": "enum",
+          "checksum": "ford-apim-additive-8bit",
+          "prerequisites": [
+            "Exact installed hardware and firmware applicability must be established"
+          ],
+          "postconditions": [
+            "No physical execution available"
+          ]
+        }
+      ],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [
+        0
+      ],
+      "security": {
+        "classification": "infotainment",
+        "operation": "unregistered-research-configuration"
+      },
+      "recovery": {
+        "classification": "unknown",
+        "qualified": false,
+        "method": "Current configuration and independent recovery are not qualified"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single GPL community source; not hardware or simulator qualified",
+        "evidence": [
+          "Pinned literal field location and options only"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "consp-apim",
+          "revision": "32ac8742d10e8cc587224b87ebd629d288c2e2ee",
+          "locator": "src/statics.py#Fields.de00:Smart Auto (Climate)",
+          "attribution": "consp/apim-asbuilt-decode contributors; upstream acknowledges Livinitup and F150chief",
+          "license": "GPL-3.0-only",
+          "changes": "Selected literal definitions normalized to six-byte first-segment masks; execution and applicability gates added"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "GPL-3.0-only"
+      }
+    },
+    {
+      "id": "apim.temperature_repeater",
+      "title": "Temperature Repeater",
+      "kind": "configuration",
+      "description": "Read-only research interpretation. Exact APIM hardware, firmware and equipment applicability remain unverified; no physical write is enabled.",
+      "applicability": {
+        "manufacturers": [
+          "Ford",
+          "Lincoln"
+        ],
+        "models": [],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [
+        {
+          "module": "APIM",
+          "address": "7D0-04-01",
+          "width_bytes": 6,
+          "mask": "000000200000",
+          "values": [
+            {
+              "id": "ON",
+              "value": "000000000000"
+            },
+            {
+              "id": "OFF",
+              "value": "000000200000"
+            }
+          ],
+          "type": "enum",
+          "checksum": "ford-apim-additive-8bit",
+          "prerequisites": [
+            "Exact installed hardware and firmware applicability must be established"
+          ],
+          "postconditions": [
+            "No physical execution available"
+          ]
+        }
+      ],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [
+        0
+      ],
+      "security": {
+        "classification": "infotainment",
+        "operation": "unregistered-research-configuration"
+      },
+      "recovery": {
+        "classification": "unknown",
+        "qualified": false,
+        "method": "Current configuration and independent recovery are not qualified"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single GPL community source; not hardware or simulator qualified",
+        "evidence": [
+          "Pinned literal field location and options only"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "consp-apim",
+          "revision": "32ac8742d10e8cc587224b87ebd629d288c2e2ee",
+          "locator": "src/statics.py#Fields.de03:Temperature Repeater",
+          "attribution": "consp/apim-asbuilt-decode contributors; upstream acknowledges Livinitup and F150chief",
+          "license": "GPL-3.0-only",
+          "changes": "Selected literal definitions normalized to six-byte first-segment masks; execution and applicability gates added"
+        }
+      ],
+      "rights": {
+        "redistribution": "allowed-under-license",
+        "license": "GPL-3.0-only"
+      }
+    },
+    {
+      "id": "apim.tmc",
+      "title": "TMC",
+      "kind": "configuration",
+      "description": "Read-only research interpretation. Exact APIM hardware, firmware and equipment applicability remain unverified; no physical write is enabled.",
+      "applicability": {
+        "manufacturers": [
+          "Ford",
+          "Lincoln"
+        ],
+        "models": [],
+        "platforms": [],
+        "model_years": {
+          "from": null,
+          "to": null
+        },
+        "hardware": [],
+        "firmware": [],
+        "equipment": []
+      },
+      "modules": [
+        "APIM"
+      ],
+      "fields": [
+        {
+          "module": "APIM",
+          "address": "7D0-01-01",
+          "width_bytes": 6,
+          "mask": "000000100000",
+          "values": [
+            {
+              "id": "Not Available (Disable TMC menu)",
+              "value": "000000000000"
+            },
+            {
+              "id": "Available (Enable TMC menu)",
+              "value": "000000100000"
+            }
+          ],
+          "type": "enum",
+          "checksum": "ford-apim-additive-8bit",
+          "prerequisites": [
+            "Exact installed hardware and firmware applicability must be established"
+          ],
+          "postconditions": [
+            "No physical execution available"
+          ]
+        }
+      ],
+      "dependencies": [],
+      "conflicts": [],
+      "ordering": [
+        0
+      ],
+      "security": {
+        "classification": "infotainment",
+        "operation": "unregistered-research-configuration"
+      },
+      "recovery": {
+        "classification": "unknown",
+        "qualified": false,
+        "method": "Current configuration and independent recovery are not qualified"
+      },
+      "validation": {
+        "state": "normalized",
+        "confidence": "Single GPL community source; not hardware or simulator qualified",
+        "evidence": [
+          "Pinned literal field location and options only"
+        ],
+        "hardware_qualified": false,
+        "production_qualified": false
+      },
+      "provenance": [
+        {
+          "source_id": "consp-apim",
+          "revision": "32ac8742d10e8cc587224b87ebd629d288c2e2ee",
+          "locator": "src/statics.py#Fields.de00:TMC",
           "attribution": "consp/apim-asbuilt-decode contributors; upstream acknowledges Livinitup and F150chief",
           "license": "GPL-3.0-only",
           "changes": "Selected literal definitions normalized to six-byte first-segment masks; execution and applicability gates added"

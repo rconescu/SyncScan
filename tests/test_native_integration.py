@@ -74,7 +74,7 @@ class NativeIntegrationTests(unittest.TestCase):
         with self.assertRaises(ValueError):normalize_apim_decoder(injected,source,selected_fields=['Extended Play'])
     def test_real_research_masks_preserve_unrelated_bits_but_cannot_dispatch(self):
         kb=KnowledgeBase();policy=SharedKnowledgePolicy();rows=[d for d in kb.rows if d['kind']=='configuration']
-        self.assertEqual(len(rows),10)
+        self.assertEqual(len(rows),19)
         for row in rows:
             field=row['fields'][0];mask=int(field['mask'],16)
             self.assertEqual(mask&255,0) # checksum never becomes a feature field

@@ -30,6 +30,16 @@ class CompatibilityTests(unittest.TestCase):
         self.assertEqual(data["operations"]["original_mx_read"],["mx_spp"])
         self.assertTrue(all(e["status"]!="supported" for e in data["environments"] if e["os"]=="QNX"))
 
+    def test_documented_hardware_does_not_identify_the_owner_or_qualify_a_board(self):
+        hardware=database()['reference_hardware']
+        self.assertEqual(hardware['manufacturer_evidence']['processor_family'],'TI OMAP5')
+        self.assertIsNone(hardware['personal_apim_chipset'])
+        self.assertIsNone(hardware['personal_apim_qnx_version'])
+        self.assertFalse(hardware['complete_apim_model_available'])
+        for machine in hardware['machine_choices']:
+            self.assertFalse(machine['APIM_model'])
+            self.assertFalse(machine['Ford_firmware_boot_qualified'])
+
     @unittest.skipUnless(find_qemu(),"QEMU optional; no runtime is downloaded")
     def test_paused_generic_dual_can_model_has_no_host_connection(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -208,9 +208,9 @@ async function ready(){for(let i=0;i<100;i++){try{const r=await fetch(origin+'/a
     await page.locator('nav').getByRole('button',{name:'Home',exact:true}).click(); await settled();
     await page.getByRole('button',{name:'Ford Knowledge',exact:true}).click(); await settled();
     await page.getByRole('heading',{name:'Ford Knowledge',exact:true}).waitFor();
-    assert.ok((await page.locator('#page').textContent()).includes('307 normalized definitions'));
+    assert.ok((await page.locator('#page').textContent()).includes('316 normalized definitions'));
     const research=await page.evaluate(()=>fetch('/api/knowledge').then(r=>r.json()));
-    assert.equal(research.definitions.length,325);
+    assert.equal(research.definitions.length,334);
     const telemetry=await page.evaluate(()=>fetch('/api/state').then(r=>r.json()));
     assert.deepEqual(telemetry.knowledge.definitions,[]);
     check('Shared source-attributed knowledge catalog stays research-only');

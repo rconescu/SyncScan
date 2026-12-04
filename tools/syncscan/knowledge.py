@@ -527,7 +527,10 @@ def normalize_apim_decoder(raw,source,*,selected_fields):
     accepted. No security, safety, camera, chime or remote-start field is selected.
     The immutable native operation registry still denies physical execution.
     """
-    allowed={'Extended Play','Extended Play Time','Auxiliary Input','Type of Volume Knob','Fader in Sound Menu','Bass/Mid/Treble Settings','Tuner Type','DAB','HD Radio','My Temp'}
+    allowed={'Extended Play','Extended Play Time','Auxiliary Input','Type of Volume Knob','Fader in Sound Menu','Bass/Mid/Treble Settings','Tuner Type','DAB','HD Radio','My Temp',
+             'Android Auto Projection Mode Auxiliary Input','TMC','Climate Front Zones','Smart Auto (Climate)',
+             'Radio Tuner Market','Rear Climate','Climate Domain (disable climate VR on Sync 3.4, ignores legacy climate in 3.4)',
+             'Fan Repeater','Temperature Repeater'}
     if not isinstance(raw,bytes) or len(raw)>1048576 or source.get('license')!='GPL-3.0-only' or not isinstance(selected_fields,list) or not selected_fields or len(set(selected_fields))!=len(selected_fields) or set(selected_fields)-allowed:raise ValueError('Reviewed APIM field and GPL license selection required')
     tree=ast.parse(raw.decode('utf-8'))
     if sum(1 for _ in ast.walk(tree))>100000:raise ValueError('APIM syntax node bound exceeded')

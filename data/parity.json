@@ -3964,7 +3964,7 @@
         "execution": [
           "docs/verification.json"
         ],
-        "remaining": "307 normalized definitions, including ten research configuration fields; zero hardware-qualified operations",
+        "remaining": "316 normalized definitions, including nineteen research configuration fields; zero hardware-qualified operations",
         "dependencies": [
           "Corroborated per-platform hardware/firmware definitions and physical validation"
         ],

@@ -3,22 +3,167 @@
   "revision": "target-compatibility-1",
   "hardware_validated": false,
   "environments": [
-    {"id": "portable-simulation", "os": "host", "release_prefixes": [], "architectures": [], "abi": "host compiler", "status": "supported", "scope": "application-level simulation only"},
-    {"id": "qnx65-armle", "os": "QNX", "release_prefixes": ["6.5"], "architectures": ["armle"], "abi": "GNU-APCS soft float", "status": "untested", "scope": "candidate target adapter; no QNX build or runtime execution"},
-    {"id": "qnx65-armle-v7", "os": "QNX", "release_prefixes": ["6.5"], "architectures": ["armle-v7", "armv7"], "abi": "ARM EABI; exact floating-point ABI must be measured", "status": "untested", "scope": "candidate target adapter; incompatible with armle runtime ABI"},
-    {"id": "qnx66-arm", "os": "QNX", "release_prefixes": ["6.6"], "architectures": ["armle-v7", "armv7", "armle"], "abi": "exact SDK, C library and ABI required", "status": "untested", "scope": "version-specific adapter candidate"},
-    {"id": "qnx8-lab", "os": "QNX", "release_prefixes": ["8.0"], "architectures": ["x86_64", "aarch64"], "abi": "QNX 8 SDK", "status": "unsupported", "scope": "may test portability in a licensed lab; not a matching historical SYNC 3 runtime"}
+    {
+      "id": "portable-simulation",
+      "os": "host",
+      "release_prefixes": [],
+      "architectures": [],
+      "abi": "host compiler",
+      "status": "supported",
+      "scope": "application-level simulation only"
+    },
+    {
+      "id": "qnx65-armle",
+      "os": "QNX",
+      "release_prefixes": [
+        "6.5"
+      ],
+      "architectures": [
+        "armle"
+      ],
+      "abi": "GNU-APCS soft float",
+      "status": "untested",
+      "scope": "candidate target adapter; no QNX build or runtime execution"
+    },
+    {
+      "id": "qnx65-armle-v7",
+      "os": "QNX",
+      "release_prefixes": [
+        "6.5"
+      ],
+      "architectures": [
+        "armle-v7",
+        "armv7"
+      ],
+      "abi": "ARM EABI; exact floating-point ABI must be measured",
+      "status": "untested",
+      "scope": "candidate target adapter; incompatible with armle runtime ABI"
+    },
+    {
+      "id": "qnx66-arm",
+      "os": "QNX",
+      "release_prefixes": [
+        "6.6"
+      ],
+      "architectures": [
+        "armle-v7",
+        "armv7",
+        "armle"
+      ],
+      "abi": "exact SDK, C library and ABI required",
+      "status": "untested",
+      "scope": "version-specific adapter candidate"
+    },
+    {
+      "id": "qnx8-lab",
+      "os": "QNX",
+      "release_prefixes": [
+        "8.0"
+      ],
+      "architectures": [
+        "x86_64",
+        "aarch64"
+      ],
+      "abi": "QNX 8 SDK",
+      "status": "unsupported",
+      "scope": "may test portability in a licensed lab; not a matching historical SYNC 3 runtime"
+    }
   ],
   "operations": {
-    "native_ui": ["graphics", "touch", "storage"],
-    "native_read": ["native_receive", "native_diagnostics"],
-    "original_mx_read": ["mx_spp"],
-    "factory_asbuilt": ["storage", "tls"]
+    "native_ui": [
+      "graphics",
+      "touch",
+      "storage"
+    ],
+    "native_read": [
+      "native_receive",
+      "native_diagnostics"
+    ],
+    "original_mx_read": [
+      "mx_spp"
+    ],
+    "factory_asbuilt": [
+      "storage",
+      "tls"
+    ]
   },
   "deployment": [
-    {"id": "fmods-discovery", "status": "partially-supported", "scope": "Mac preparation and host fixtures qualified; physical daemon/graphics pending"},
-    {"id": "fmods-application", "status": "untested", "scope": "requires actual ABI, reversible installation and runtime qualification"},
-    {"id": "ford-applink", "status": "untested", "scope": "legitimate phone-hosted projection candidate; no arbitrary APIM binary installation established"},
-    {"id": "ford-usb-native-application", "status": "unsupported", "scope": "no documented third-party native signing/distribution entitlement established"}
-  ]
+    {
+      "id": "fmods-discovery",
+      "status": "partially-supported",
+      "scope": "Mac preparation and host fixtures qualified; physical daemon/graphics pending"
+    },
+    {
+      "id": "fmods-application",
+      "status": "untested",
+      "scope": "requires actual ABI, reversible installation and runtime qualification"
+    },
+    {
+      "id": "ford-applink",
+      "status": "untested",
+      "scope": "legitimate phone-hosted projection candidate; no arbitrary APIM binary installation established"
+    },
+    {
+      "id": "ford-usb-native-application",
+      "status": "unsupported",
+      "scope": "no documented third-party native signing/distribution entitlement established"
+    }
+  ],
+  "reference_hardware": {
+    "platform": "Ford SYNC 3",
+    "manufacturer_evidence": {
+      "processor_family": "TI OMAP5",
+      "connectivity": "WiLink8Q",
+      "source": "https://www.ti.com/en-us/about-ti/newsroom/news-releases/2015/2015-01-06-ti-s-innovative-automotive-infotainment-platform-enables-ford-to-redefine-the-user-experience-in-ford-s-sync-3"
+    },
+    "community_sample": {
+      "processor_report": "5430",
+      "source": "https://github.com/bigunclemax/sync3flash/tree/40fdd0fea35ae2dbd2734634690edc49b9d04b9f",
+      "scope": "Static hardware evidence only; flashing code never executed"
+    },
+    "package_reference": {
+      "release": "3.4.23188",
+      "observations": [
+        "OMAP5430ES2_0 graphics directory",
+        "devb-sdmmc-omap5evm",
+        "devc-seromap_hci-pasa",
+        "QNX kernel6.5.0 marker"
+      ],
+      "scope": "Updater/package observations; not the Owner radio chipset identity"
+    },
+    "personal_apim_chipset": null,
+    "personal_apim_qnx_version": null,
+    "components": {
+      "CPU": "Dual Cortex-A15 ARMv7-A family; exact APIM revision unknown",
+      "memory": "OMAP5430 LPDDR2 versus OMAP5432 DDR3/DDR3L; do not substitute based on rounded RAM",
+      "interrupts": "GICv2 with OMAP-specific wakeup routing",
+      "graphics": "PowerVR SGX544 / display subsystem / FPD-Link; no qualified emulation",
+      "storage": "OMAP MMC/eMMC controllers; partition observations are not physical capacity",
+      "usb": "OMAP USB host/DRD controllers and PHY/clock dependencies",
+      "connectivity": "WiLink8Q software, firmware, buses and RF are separate",
+      "vehicle": "CIP/VIP hardware, firmware and IPC contracts unavailable"
+    },
+    "machine_choices": [
+      {
+        "machine": "sabrelite",
+        "role": "Generic i.MX6 Cortex-A9 SDK experiments only",
+        "APIM_model": false,
+        "Ford_firmware_boot_qualified": false
+      },
+      {
+        "machine": "virt",
+        "role": "Generic Cortex-A15 production-core qualification and potential authorized QNX reference BSP",
+        "APIM_model": false,
+        "Ford_firmware_boot_qualified": false
+      },
+      {
+        "machine": "syncscan-omap5-components",
+        "role": "Own bare-metal CPU/GIC/UART/RAM component tests only",
+        "APIM_model": false,
+        "Ford_firmware_boot_qualified": false
+      }
+    ],
+    "complete_apim_model_available": false,
+    "hardware_validated": false
+  }
 }

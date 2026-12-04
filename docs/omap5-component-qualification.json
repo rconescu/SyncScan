@@ -1,0 +1,65 @@
+{
+  "APIM_emulated": false,
+  "FMods_executed": false,
+  "QNX_executed": false,
+  "addresses": {
+    "GICC": "0x48212000",
+    "GICD": "0x48211000",
+    "RAM": "0x80000000",
+    "SRAM": "0x40300000",
+    "UART3": "0x48020000"
+  },
+  "compiler_sha256": "4e20c94981aff1346c6c940fd906d4b2ccad969e860ba5f41e8f60cb3845d607",
+  "cpus": 1,
+  "demonstrated": [
+    "Cortex-A15 instruction execution",
+    "16KiB RAM write/read",
+    "SRAM write/read",
+    "architectural counter advances",
+    "GICv2 SGI interrupt delivery",
+    "UART3 common register subset output",
+    "bounded semihost shutdown"
+  ],
+  "emulator_sha256": "32a059daebf7245b38c3c7b4958d02bdc288a5a9c3d62473a340505ff4aea868",
+  "executed": "own bare-metal ARM code only; NOT QNX",
+  "factory_executed": false,
+  "firmware_loaded": false,
+  "inputs": {
+    "emulation/qemu/omap5-probe.S": "9291684e360c516bb47e6684ab63817fbbbaea854513af7a20c785bc3274942d",
+    "emulation/qemu/omap5-probe.c": "32e1ea05bd66e2ee03d340030ee96ffd1ed261200ed62c4ab17a5753e686792d",
+    "emulation/qemu/omap5-probe.ld": "99b99b50fb7a398a3ea070f15b1370a2f573ac583e02d7bbaf5342def0964a5a",
+    "emulation/qemu/syncscan-omap5.c": "442f9d41359b1622c823d93e7738baf5d43b3c47473986f12dbf51d8d1f2177d",
+    "tools/qualify_omap5_components.py": "7d470065305279077044b46c5b7936a274647a5be09b543f5747d5de00ee9cd7"
+  },
+  "interrupt_failure_control": {
+    "SGI_omitted": true,
+    "false_success": false,
+    "guest_exit_code": 4,
+    "shutdown_confirmed": true
+  },
+  "kind": "actual-OMAP5-addressed-component-execution",
+  "memory_mib": 256,
+  "network_enabled": false,
+  "no_register_success_stubs": true,
+  "no_secure_monitor_shim": true,
+  "not_implemented": [
+    "OMAP ROM/DDR/PRCM/wakeupgen",
+    "second-core ROM startup",
+    "eMMC/SD/DMA",
+    "USB/WiLink8Q",
+    "PowerVR/DSS/FPD-Link/touch",
+    "Ford CIP/VIP/services"
+  ],
+  "physical_qualified": false,
+  "probe_sha256": "990a05a3d47270e6785fc5bc90e3a313ea61efbabd308d9543feee9bbe18dfdf",
+  "source": {
+    "archive": "qemu-10.1.2.tar.xz",
+    "bytes": 142050300,
+    "id": "qemu-10.1.2",
+    "license": "QEMU GPL-2.0-or-later and per-file notices",
+    "prefix": "qemu-10.1.2",
+    "provenance": "https://github.com/macports/macports-ports/blob/aefe9f960ee3130d7d18d2dc3f7f5470ebc6c751/emulators/qemu/Portfile",
+    "sha256": "9d75f331c1a5cb9b6eb8fd9f64f563ec2eab346c822cb97f8b35cd82d3f11479",
+    "url": "https://download.qemu.org/qemu-10.1.2.tar.xz"
+  }
+}

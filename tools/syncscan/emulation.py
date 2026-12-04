@@ -53,6 +53,9 @@ def inspect(output):
         "full_apim_emulation": "unimplemented; requires board, VIP/CIP and peripheral evidence",
         "runtime_blocker": "Authorized matching QNX headers/CRT, usable runtime, compatible board/graphics integration and execution rights remain unverified", "machines": []}
     receipt["fidelity_levels"] = {"application_simulation": "shared production engine with virtual ECU routing", "matching_qnx_runtime": "not executed", "partial_apim_hardware": "unimplemented", "full_apim_hardware": "unimplemented", "physical_hardware": "not qualified"}
+    from .compatibility import database
+    receipt['reference_hardware'] = database()['reference_hardware']
+    receipt['sabrelite_role'] = 'Generic i.MX6 SDK experiments only; not an OMAP5/APIM model'
     if qemu:
         receipt["qemu_version"] = subprocess.run([qemu, "--version"], check=True, text=True, capture_output=True, timeout=10).stdout.splitlines()[0]
         machines = subprocess.run([qemu, "-machine", "help"], check=True, text=True, capture_output=True, timeout=10).stdout

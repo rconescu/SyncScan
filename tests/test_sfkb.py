@@ -23,7 +23,7 @@ class KnowledgeTests(unittest.TestCase):
     def file(self,content,name='input.json'):
         p=self.root/name;p.write_bytes(content.encode() if isinstance(content,str) else content);return p
     def test_registry_and_licensed_research_counts(self):
-        stats=self.kb.statistics();self.assertEqual(stats['unique_normalized_definitions'],307)
+        stats=self.kb.statistics();self.assertEqual(stats['unique_normalized_definitions'],316)
         self.assertEqual(stats['hardware_qualified'],0);self.assertEqual(stats['production_qualified'],0)
         self.assertEqual(stats['simulator_validated'],0);self.assertEqual(stats['conflicted'],0)
         self.assertEqual(stats['source_count'],23)
@@ -147,9 +147,9 @@ class KnowledgeTests(unittest.TestCase):
         with self.assertRaises(ValueError):validate_definition(d)
     def test_database_integrity_budget_and_empty_physical_catalog(self):
         out=self.root/'research.sqlite3';result=self.kb.build_database(out)
-        self.assertEqual(result['definition_count'],325);self.assertLess(result['bytes'],16*1024*1024)
+        self.assertEqual(result['definition_count'],334);self.assertLess(result['bytes'],16*1024*1024)
         db=sqlite3.connect(out)
-        try:self.assertEqual(db.execute('PRAGMA integrity_check').fetchone()[0],'ok');self.assertEqual(db.execute('SELECT COUNT(*) FROM definitions').fetchone()[0],325)
+        try:self.assertEqual(db.execute('PRAGMA integrity_check').fetchone()[0],'ok');self.assertEqual(db.execute('SELECT COUNT(*) FROM definitions').fetchone()[0],334)
         finally:db.close()
         self.assertEqual(result['sha256'],hashlib.sha256(out.read_bytes()).hexdigest())
         deployed=self.kb.build_database(self.root/'deployment.sqlite3',PROFILE,deployment=True)
@@ -175,7 +175,7 @@ class KnowledgeTests(unittest.TestCase):
         result=compare_snapshots({'7D0-01-01':'AABB'},{'7D0-01-01':'AAAB'})
         self.assertEqual(result['changes'][0]['different_bits'],'0010');self.assertFalse(result['restoration_available']);self.assertIn('no causal',result['changes'][0]['interpretation'])
     def test_source_change_diff_and_research_note_counts(self):
-        stats=self.kb.statistics();self.assertEqual(stats['research_notes'],18);self.assertEqual(stats['normalized_pids'],294);self.assertEqual(stats['configuration_field_definitions'],10);self.assertEqual(stats['total_research_records'],325)
+        stats=self.kb.statistics();self.assertEqual(stats['research_notes'],18);self.assertEqual(stats['normalized_pids'],294);self.assertEqual(stats['configuration_field_definitions'],19);self.assertEqual(stats['total_research_records'],334)
         kb=KnowledgeBase(include_fixtures=True);raw=json.dumps({'definitions':[self.fixture]});p=self.file(raw)
         kb.sources['syncscan-authored']['content_sha256']=hashlib.sha256(raw.encode()).hexdigest()
         result=kb.ingest(p,'json','syncscan-authored',authorized=True)
@@ -230,7 +230,7 @@ class KnowledgeTests(unittest.TestCase):
             self.assertFalse(self.kb.deployment_eligible(imported,PROFILE))
             with self.subTest(classification=classification),self.assertRaises(ValueError):self.kb.plan_combination(imported,{'BCM:726-01-01':'AAFE','APIM:7D0-01-01':'55CF'},PROFILE,simulated=True)
         stats=self.kb.statistics()
-        self.assertEqual(stats['unique_normalized_definitions'],307);self.assertEqual(stats['normalized_pids'],294);self.assertEqual(stats['research_notes'],18);self.assertEqual(stats['configuration_field_definitions'],10);self.assertEqual(stats['total_research_records'],325)
+        self.assertEqual(stats['unique_normalized_definitions'],316);self.assertEqual(stats['normalized_pids'],294);self.assertEqual(stats['research_notes'],18);self.assertEqual(stats['configuration_field_definitions'],19);self.assertEqual(stats['total_research_records'],334)
         self.assertEqual(stats['production_qualified'],0);self.assertEqual(stats['hardware_qualified'],0)
     def test_native_registry_and_strict_planning_mode_fail_closed(self):
         policy=SharedKnowledgePolicy()

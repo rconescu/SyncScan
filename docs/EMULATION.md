@@ -1,5 +1,44 @@
 # Current reference and saved-radio evidence
 
+## OMAP5 direction and actual execution boundaries
+
+TI officially identifies SYNC3 as OMAP5 plus WiLink8Q. The pinned sync3flash
+README reports one examined chip as5430; it is hardware evidence only, never an
+execution/repair recommendation. The retained updater has OMAP5430ES2_0 graphics
+paths and OMAP5/PASA driver names. These do not identify the personal APIM.
+OMAP5430 LPDDR2 and OMAP5432 DDR3 boards, RAM/eMMC revisions and peripheral wiring
+must remain separate. Rounded filesystem capacities do not establish eMMC size.
+Source references and machine choices are in `data/compatibility.json`.
+
+SABRE Lite is an NXP i.MX6/Cortex-A9 development board. It cannot be relabeled
+as an OMAP5 APIM model. The existing ARM Linux `virt` lab remains useful for
+production-core testing and a future authorized generic QNX BSP, not Ford
+hardware acceptance. Upstream QEMU's older OMAP boards are not OMAP5 either.
+
+An experimental OMAP5432-like board in IDEmuEx was reviewed at
+`f3af168d0ffd2f52948f84f16e28c91a4cf310a5`. Its source explicitly calls itself
+incomplete: catch-all register storage, hard-coded clock/reset success, RAM disk
+windows, a custom GL bridge and secure-monitor stub assumptions. No firmware or
+that emulator/boot shim was executed or copied into SyncScan. Its peripheral-base
+assumptions also differ from the Linux/TI OMAP5 map; it is not APIM evidence.
+
+`emulation/qemu/syncscan-omap5.c` instead wires **existing QEMU components** at
+Linux/TI-documented OMAP5 RAM/SRAM/GIC/UART addresses. It has no catch-all register
+successes, secure-monitor shim, ROM, eMMC, USB, WiLink, PowerVR/DSS/FPD-Link or
+CIP/VIP implementation. One core only is deliberate: ROM-mediated SMP startup is
+absent. `tools/qualify_omap5_components.py` can execute only the authored bare-metal
+probe through this bounded source-built machine. The probe tests real virtual
+instructions, RAM, SRAM, advancing counter, GIC SGI delivery, UART and shutdown.
+It is not QNX, factory application execution or a complete hardware emulator.
+
+A proper APIM boot still needs the exact OMAP board/reset/DDR/clock/interrupt map,
+storage/USB controllers and drivers, graphics/window/input stack, Ford service
+startup and CIP/VIP behavior. Generic CPU instruction support does not supply
+these. For a native SyncScan reference lab, an authorized generic QNX BSP is a
+shorter independent path than implementing every APIM peripheral; see
+[QNX-ACCESS.md](QNX-ACCESS.md).
+
+
 The returned Ford information is now usable as a private saved-radio profile.
 Only measurements actually returned are replayed: capacities, rounded free space,
 package identities and reported RAM/VMCU information. Missing identification,

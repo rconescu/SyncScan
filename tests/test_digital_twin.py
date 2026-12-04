@@ -78,7 +78,7 @@ class DigitalTwinTests(unittest.TestCase):
         manager=Manager(self.root/'manager');profile=manager.save_profile('Reference','Vehicle')[0]['id']
         m=manager.digital_twin_build(profile);self.assertFalse(m['deployment_ready'])
         report=manager.knowledge_report(query='',platform='',module='',hardware='',firmware='')
-        self.assertEqual(report['statistics']['unique_definitions'],307);self.assertEqual(len(report['definitions']),325)
+        self.assertEqual(report['statistics']['unique_definitions'],316);self.assertEqual(len(report['definitions']),334)
         db=manager.knowledge_build(profile,True);self.assertEqual(db['definition_count'],0)
         path=Path(__file__).resolve().parents[1]/'tools/manager_worker.py'
         run=subprocess.run([sys.executable,str(path),'--home',str(self.root/'manager')],input=json.dumps({'action':'digital-twin-report'}),text=True,capture_output=True,timeout=20)
