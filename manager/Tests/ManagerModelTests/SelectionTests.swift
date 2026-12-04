@@ -1,0 +1,38 @@
+import XCTest
+@testable import SyncScanManager
+
+final class SelectionTests:XCTestCase {
+    @MainActor func testSilentScanDoesNotStealBusyStateOrSelection() {
+        let m=ManagerModel();m.busy=false
+        m.apply(["profiles":[["id":"p","model":"Synthetic"]],"drives":[["device":"disk90","fingerprint":"first","eligible":true]]])
+        XCTAssertEqual(m.selectedDevice,"disk90");XCTAssertFalse(m.busy)
+        m.scan();XCTAssertFalse(m.busy)
+        m.apply(["profiles":m.profiles,"drives":m.drives]);XCTAssertEqual(m.selectedDevice,"disk90")
+    }
+    @MainActor func testMultipleDisksRequireSelectionAndIdentityChangesCancelConfirmation() {
+        let m=ManagerModel();let first:[String:Any]=["device":"disk90","fingerprint":"a","eligible":true]
+        let second:[String:Any]=["device":"disk91","fingerprint":"b","eligible":true]
+        m.apply(["drives":[first,second]]);XCTAssertEqual(m.selectedDevice,"")
+        m.selectDrive(first);m.formatPlan=["fingerprint":"a"]
+        m.apply(["drives":[["device":"disk90","fingerprint":"replacement","eligible":true],second]])
+        XCTAssertNil(m.formatPlan);XCTAssertEqual(m.selectedDevice,"");XCTAssertTrue(m.failed)
+        m.apply(["drives":[second]]);XCTAssertEqual(m.selectedDevice,"")
+        m.selectDrive(second);XCTAssertEqual(m.selectedDevice,"disk91");XCTAssertFalse(m.failed);XCTAssertEqual(m.message,"")
+    }
+    @MainActor func testReturnedDeviceCannotRetainOldReadyAndEjectedState() {
+        let m=ManagerModel();m.ready=["device":"disk90"]
+        m.apply(["drives":[["device":"disk90","fingerprint":"returned","eligible":true]]])
+        XCTAssertNil(m.ready);XCTAssertTrue(m.message.contains("USB detected again"))
+    }
+    @MainActor func testExpiredConfirmationStopsBeforeAuthorization() {
+        let m=ManagerModel();m.formatPlan=["expires":Date().timeIntervalSince1970-1];m.formatPreviewOnly=false
+        m.confirmFormatting();XCTAssertNil(m.formatPlan);XCTAssertTrue(m.failed);XCTAssertFalse(m.busy)
+    }
+    @MainActor func testRemovalAndCancellationNeverRememberAuthorization() {
+        let m=ManagerModel();let d:[String:Any]=["device":"disk90","fingerprint":"a","eligible":true]
+        m.apply(["drives":[d]]);m.reviewFormatting();XCTAssertTrue(m.formatPreviewOnly)
+        m.cancelFormatting();XCTAssertNil(m.formatPlan)
+        m.formatPlan=["fingerprint":"a"];m.apply(["drives":[]]);XCTAssertNil(m.formatPlan)
+        m.apply(["drives":[d]]);XCTAssertEqual(m.selectedDevice,"")
+    }
+}

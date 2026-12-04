@@ -8,6 +8,8 @@ from pathlib import Path
 import shutil
 import sqlite3
 import sys
+import signal
+import subprocess
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from syncscan.integrity import atomic_json, unique_object
@@ -15,6 +17,10 @@ from syncscan.manager import Manager
 
 
 def main():
+    # GUI-launched children can inherit blocked/ignored termination signals.
+    # Restore them before starting an owned server or worker.
+    if hasattr(signal,'pthread_sigmask'):signal.pthread_sigmask(signal.SIG_SETMASK, [])
+    signal.signal(signal.SIGTERM, signal.SIG_DFL)
     parser = argparse.ArgumentParser()
     parser.add_argument("--home", required=True, type=Path)
     parser.add_argument("--repository", type=Path)
@@ -24,6 +30,7 @@ def main():
     parser.add_argument("--apim-only",action="store_true")
     parser.add_argument("--environment",choices=("stock","homebrew"),default="stock")
     parser.add_argument("--authorized-format")
+    parser.add_argument("--qualification-image",action='store_true')
     args = parser.parse_args()
     if args.authorized_format:
         # Invoked only by the native macOS administrator authorization dialog.
@@ -64,14 +71,34 @@ def main():
         else:model=Simulator(args.home / "simulator/state.json", target_context=context)
         server = create_server(0, model)
         print(json.dumps({"url": f"http://127.0.0.1:{server.server_port}"}), flush=True)
-        server.serve_forever()
+        def stop(_signal, _frame):raise SystemExit(0)
+        signal.signal(signal.SIGTERM,stop)
+        signal.signal(signal.SIGINT,stop)
+        # Parent-death pipe: EOF means the owning native session exited, even
+        # after a crash. No polling or orphaned loopback server is required.
+        if os.environ.get('SYNCSCAN_OWNED_SESSION')=='1':
+            import threading
+            def lifetime():
+                while os.read(0,4096):pass
+                os.kill(os.getpid(),signal.SIGTERM)
+            threading.Thread(target=lifetime,daemon=True).start()
+        try:server.serve_forever()
+        finally:
+            server.server_close();model.close();manager.store.close()
         return 0
-    raw = sys.stdin.buffer.read(1_048_577)
+    owned_request=os.environ.get('SYNCSCAN_OWNED_REQUEST')=='1'
+    raw = sys.stdin.buffer.readline(1_048_577) if owned_request else sys.stdin.buffer.read(1_048_577)
     if len(raw) > 1_048_576:
         raise ValueError("Manager request exceeds limit")
     request = json.loads(raw, object_pairs_hook=unique_object)
     if not isinstance(request, dict) or not isinstance(request.get("action"), str):
         raise ValueError("Invalid Manager request")
+    if owned_request:
+        import threading
+        def request_lifetime():
+            while os.read(0,4096):pass
+            os.kill(os.getpid(),signal.SIGTERM)
+        threading.Thread(target=request_lifetime,daemon=True).start()
     def progress(completed, total, activity):
         if args.job:
             atomic_json(args.job, {"completed": completed, "total": total, "activity": activity})
@@ -83,7 +110,24 @@ def main():
         if action != "state":
             fcntl.flock(stream, fcntl.LOCK_EX)
         manager = Manager(args.home, args.repository, progress=progress)
-        if action == "state":
+        if args.qualification_image:
+            from syncscan.qualification_disks import QualificationDisks
+            manager.disks=QualificationDisks(args.home)
+        if action != "state":
+            # Owning the coordinator lock proves no copy worker is still active.
+            with manager.store.db:
+                manager.store.db.execute("UPDATE preparations SET state='interrupted' WHERE state='preparing'")
+        if action == "preparation-target" and set(request)=={"action","plan"}:
+            from syncscan.manager_disks import guard
+            from syncscan.manager import valid_id
+            import time
+            valid_id(request['plan'])
+            row=manager.store.db.execute('SELECT body FROM plans WHERE id=?',(request['plan'],)).fetchone()
+            if row is None:raise ValueError('Preparation authorization is missing')
+            plan=json.loads(row['body'])
+            if time.time()>plan['expires']:raise ValueError('Preparation confirmation expired')
+            result=manager.disks.snapshot(plan['device']);guard(result,plan['fingerprint']);manager.protect_results(result)
+        elif action == "state":
             result = manager.state()
         elif action == "refresh":
             imported = manager.auto_import()
@@ -184,6 +228,6 @@ def main():
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except (OSError, ValueError, KeyError, TypeError, RuntimeError, sqlite3.Error) as error:
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError, sqlite3.Error, subprocess.SubprocessError) as error:
         print(json.dumps({"ok": False, "error": str(error)}))
         raise SystemExit(1)

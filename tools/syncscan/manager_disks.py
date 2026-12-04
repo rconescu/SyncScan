@@ -50,12 +50,19 @@ def compatible_volumes(disk):
 
 class MacDisks:
     def run(self, args, timeout=30):
-        result = subprocess.run(args, capture_output=True, timeout=timeout)
+        try: result = subprocess.run(args, capture_output=True, timeout=timeout)
+        except subprocess.TimeoutExpired as error:
+            raise DiskError("macOS did not finish the disk operation. No readiness is claimed; reconnect the drive and retry. " + Path(args[0]).name) from error
         if result.returncode:
             raise DiskError(result.stderr.decode(errors="replace").strip()[:1200] or result.stdout.decode(errors="replace")[:1200] or "macOS disk operation failed")
         return result.stdout
 
     def plist(self, args):
+        native = Path(__file__).resolve().parents[3] / "SyncScanDiskInventory"
+        if len(args)==3 and args[:2]==["info","-plist"] and re.fullmatch(r"disk[0-9]+",args[2]) and native.is_file():
+            # Native read-only Disk Arbitration metadata avoids opening raw
+            # storage merely to enumerate a physical USB from a GUI child.
+            return json.loads(self.run([str(native),args[2]]))
         raw = self.run(["/usr/sbin/diskutil", *args])
         if len(raw) > 8_000_000:
             raise DiskError("Unexpected disk inventory size")
@@ -120,6 +127,7 @@ class MacDisks:
                     protected = True
         return {"device": device, "registry_id": registry.get(device), "tree_path": info.get("DeviceTreePath"),
                 "capacity": info.get("TotalSize", info.get("Size", 0)), "media_name": info.get("MediaName", "USB storage"),
+                "model": info.get("Model",info.get("MediaName")), "manufacturer": info.get("Manufacturer"),
                 "protocol": info.get("BusProtocol"), "internal": info.get("Internal"),
                 "physical": device in self.plist(["list", "-plist", "external", "physical"]).get("WholeDisks", []),
                 "writable": info.get("WritableMedia", info.get("Writable")),
@@ -132,7 +140,7 @@ class MacDisks:
         label = info.get("FilesystemName", info.get("FilesystemUserVisibleName", ""))
         return {"device": device, "name": info.get("VolumeName", info.get("MediaName", device)),
                 "mount": info.get("MountPoint"), "filesystem": filesystem, "filesystem_label": label,
-                "fat32": filesystem == "msdos" and ("FAT32" in label.upper().replace(" ", "") or info.get("Content") in ("DOS_FAT_32", "Windows_FAT_32")),
+                "fat32": (filesystem in ("msdos","msdosfs") or info.get("Content") in ("DOS_FAT_32","Windows_FAT_32")) and ("FAT32" in label.upper().replace(" ", "") or info.get("Content") in ("DOS_FAT_32", "Windows_FAT_32")),
                 "free": info.get("VolumeFreeSpace", info.get("FreeSpace", 0)), "uuid": info.get("VolumeUUID"),
                 "writable": info.get("WritableVolume", False), "bootable": info.get("Bootable", False)}
 

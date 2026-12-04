@@ -31,3 +31,90 @@ remain discovery-gated, with physical operations denied independently of data.
 The completed architecture, build/qualification evidence and remaining scope
 are recorded in ARCHITECTURE.md, STATUS.md and checkpoint.json. This audit records
 the actual starting point; it does not claim the baseline already had those targets.
+
+## 0.7.1 corrective maintenance (2026-12-03)
+
+Baseline `7cb5f3c` was reproduced in the installed native application. These
+findings supersede the old baseline table where product architecture has evolved.
+
+| Reported defect | Root cause / actual observation | Correction / evidence boundary |
+|---|---|---|
+| Repeated USB banner and disabled preparation | Background reconciliation owned the same busy flag as foreground preparation. `private_root(provider-inbox)` unconditionally chmodded the watched directory, feeding `.attrib` events back into reconciliation. Two Manager processes also shared the coordinator. | Silent coalesced event reconciliation, conditional chmod, one UI owner per support directory. Main action progress is independent. |
+| macOS sees USB, Manager stays empty/loading | Installed app child `diskutil info disk12` timed out. A process sample stopped in DiskManagement's raw-device low-level-format probe (`__open`). The terminal query succeeded. No specific permission denial was established. | A small bundled Swift Disk Arbitration/IOKit metadata helper avoids opening raw media merely to enumerate whole disks. Partition `diskutil` metadata retains bootability and APFS protection. Timeout/error propagation is explicit. |
+| Physical copy stalls | After enumeration was repaired, the actual GUI-launched worker blocked in `os_mkdir` at staging creation. No package was created. An exact-volume native file-access grant allowed the same preparation to complete. The specific kernel/TCC cause was not independently established. | Native exact-root access panel, Cancel/retry and volume identity checks; no global privacy-setting change. Actual FAT32 USB copy/hash/flush/eject passed. Owned-worker deadlines and parent lifetime prevent indefinite preparation/orphans. |
+| Erase confirmation | Previous NSAlert lacked a separate affirmative acknowledgement and full inventory. | Native sheet shows device/model/vendor/capacity/disk/bus/partitions/current and intended filesystems. Acknowledgement starts unchecked; Cancel is explicit; changed identity invalidates the plan. Compatible-media review cannot erase. |
+| Sidebar / duplicate emulator | Fourteen top-level areas included an embedded view using the same SimulatorSession as the standalone app. | Five areas. Embedded view removed; launch standalone simulator. Research and deployment remain available under Vehicles, USB Manager and Development. |
+| Simulator usability | Application mode actually launched and rendered shared-engine menus during reproduction. Three orphan worker processes existed; old stop path did not reap children. ARM Linux evidence was presented under a QNX heading. | Owned lifetime pipe, restored signal handling, bounded shutdown/reaping and startup timeout. Separate Application Simulator, ARM Linux Lab, unavailable QNX Lab and Digital Twin. No invented startup-crash diagnosis. |
+| APIM prerequisites | Previous entry established storage and utility availability but did not qualify Installer version/operational status. Jailbreak/Tools markers do not establish a live Installer. | Default package 0.5.2 performs only bounded prerequisite reporting and refuses comprehensive collection. A versioned liveness contract remains missing. Retained collector 0.5.1 and legacy import are preserved but not authorized by the new entry. |
+
+Native acceptance also found scroll position carrying into another functional
+area and stale readiness after media returned. Navigation now resets scroll only
+for deliberate section/tab changes; returning media clears the previous Ready
+card. An intermediate worker-lifetime implementation caused CPython's buffered
+stdin shutdown failure. Replacing the background buffered read with raw owned-pipe
+reads fixed it; both normal exit with an open parent pipe and parent disappearance
+have executable regression coverage. These intermediate builds were replaced
+before the successful final physical preparation.
+
+### Reachable functionality inventory
+
+All UI groups below were inspected in source. Native acceptance outcomes are
+recorded separately in the corrective qualification receipt; source presence is
+not execution evidence. No physical vehicle operation is qualified.
+
+| Product / location | User actions | Implementation, dependencies and current disposition |
+|---|---|---|
+| Manager / Home | Open USB Manager; open standalone Simulator | Native navigation and installed-app launcher; useful. No embedded emulator or routine scanning status. |
+| USB / Discovery | Choose vehicle/device; prepare; review/cancel erase | Native state and confirmation, JSON worker, DA/IOKit, guarded diskutil, staged hashes/flush/eject. Non-destructive FAT32 reuse; physical erasure requires Owner action. |
+| USB / Returned Results | Automatic import; view report/review; Continue Development | Bounded untrusted-data validation/archive/duplicate handling. Refused prerequisite data stays unverified and cannot populate a current APIM. Explicit CLI continuation only for a validated handoff; no active-session injection. |
+| USB / Deployment | Review offline deployment categories, compatibility/storage/recovery plan; verify/repair local build | Working planning/source functions retained. Physical application installation/updates unavailable; no executable vehicle install button. Remote release delivery not established. |
+| USB / Recovery Media | Prepare rescue audit or recovery plan | Audit/refusal media only, not a qualified APIM restorer. Exact-device safeguards still apply. |
+| Vehicles / Profiles | Add/select profile | Local SQLite model, native forms; no VIN hardcoding. |
+| Vehicles / Factory Records | Inspect records/cache; authorize official lookup; import XML/ABT; compare snapshots | Manager-only network providers; account-gated Ford retrieval remains blocked. File import/normalization/comparison is offline. Credentials never entered into conversation. |
+| Vehicles / Reports & Storage | Read inventory/reports, inspect storage/recovery and optimization recommendations | Imported metadata and bounded local archives. Unknown storage is displayed as unavailable. Factory removal and audio control remain unavailable. |
+| Vehicles / Software & Compatibility | Inspect Twin; build stock/homebrew plan; acquire authorized packages; import package/interrogator; open Syn3 Updater; inspect provenance/fidelity | Host-only providers/cache/static analysis and logical overlays. No downloaded installer execution. Genuine QNX/FMods/factory runtime not established. |
+| Knowledge Base | Search/filter; inspect sources/definitions; build research/qualified database; import authorized dataset; compare As-Built | Repository definitions and bounded importers. Candidates cannot authorize physical mutation; zero hardware qualification remains explicit. |
+| Recovery / History & Storage | Search/filter history; review recovery eligibility and recommendations | Shared transaction/storage records; no unqualified live Undo or cleanup executor. |
+| Recovery / Backups | Compare configurations; open Simulator | Offline comparison and simulated backup history. Live backup transport unavailable. |
+| Recovery / Rescue Planning / Activity | Review plan; prepare audit media; inspect events | Consolidated with USB lifecycle; intentionally no unconditional rescue promise. |
+| Settings | Optional login import; verify; repair local build; view handoff/continuation log | Native Settings window, SMAppService opt-in, component SHA-256 and signatures. Repair uses a validated local build; updater channel unavailable. Login helper stays opt-in. |
+| Development menu | Qualification Center; build portable products; standalone Simulator; handoff | Developer tools moved out of primary sidebar. Host, guest and physical evidence remain distinct. |
+| Simulator / Application | Six menus, backup/preview/apply/reconcile, scoped Undo, gauges/layouts, fixture/scenario selection, warning/factory priority, storage faults/recovery, audio fixtures, knowledge, replay/export | WKWebView is the rendering layer; bundled Python and actual shared C production state/policy engine execute. All vehicle values are synthetic. No live interface. |
+| Simulator / APIM-only | Stock/homebrew contract model, isolated radio storage/install/recovery tests | No external ECUs; no actual FMods or factory software execution. Unavailable vehicle services fail explicitly. |
+| Simulator / ARM Linux Lab | Inspect evidence; run bounded ARM guest qualification; resource selection | Genuine ARM Linux/QEMU and production executable, on demand. Not QNX. |
+| Simulator / QNX / Twin | Explain missing QNX entitlement; view replication manifests and evidence | QNX unavailable; Twin is a manifest/overlay plan, not bootable APIM emulation. |
+| Production SyncScan | Six-menu lifecycle/input interface; storage/history/recovery/diagnostic/audio boundaries; headless simulation options | Portable native C99 plus platform adapters. macOS/ARM Linux reference execution; QNX rendering, physical registration, live diagnostics and writes remain gated. Offline-first. |
+
+### FMods source qualification
+
+The [official FMods FAQ](https://www.fmods.net/community/faqpage) identifies the
+Installer daemon and Tools as separate mandatory components and says an update
+can remove the daemon. The [official Tools installation source, revision
+59cc8dbe](https://github.com/AuRoN89/FMods-Tools/blob/59cc8dbe328b563782a812e5bb5348a7dbdbd3fd/SyncMyMod/autoinstall.sh)
+uses `/fs/rwdata/dev/mods_tools.txt`, native `instutility` and the volatile status
+surface. Its [version history](https://github.com/AuRoN89/FMods-Tools/blob/59cc8dbe328b563782a812e5bb5348a7dbdbd3fd/README.md)
+adds version-dependent integration, including reinstall requirements for newer
+Tools. Those facts are insufficient to prove a live compatible Installer from
+inside an arbitrary parent shell. No private API, proprietary binary or installer
+code was copied or executed. We retain the documented interface references but
+make no physical notification claim. Resolving the versioned, corroborated
+Installer execution contract is a genuine blocker to comprehensive discovery.
+
+The official SyncDB browser workflow subsequently allowed an **inspection-only**
+download of Installer v1.0 (52,079 bytes). Its MD5 matches the published
+`c15569cba02e9155c407a339471e77fa`; local SHA-256 is
+`9c1e8a54fe51bb0362d6fe717c3627f9d403c2ed0d3f170b9b80ec25b008b03e`.
+No installer was run or placed on the Owner USB. The ZIP remains outside Git.
+Bounded inert archive inspection identified its 374-byte daemon script,
+SHA-256 `5546df34d97214a3d78bf12c1ad66d7928cf639ab56ed6640b1be1bc41f5052a`,
+POSIX checksum `974117259`. It monitors USB0 and waits synchronously for the USB
+entry, then issues three sync calls. Therefore launcher disappearance alone is
+insufficient proof of host completion. No acknowledgement is provided by this
+contract. The current gate can record its fixed-path checksum and a filtered
+parent descriptor clue, using the documented [QNX 6.6 pidin %o
+metadata](https://www.qnx.com/developers/docs/6.6.0_anm11_wf10/com.qnx.doc.neutrino.utilities/topic/p/pidin.html),
+without arguments/environment or unrelated descriptor names. These are clues,
+not proof that a supported daemon finished its work. Comprehensive collection
+and positive safe-removal feedback remain disabled. The source still lacks a
+qualified runtime/host-completion contract; this is now a source-specific blocker,
+not merely an unavailable download.

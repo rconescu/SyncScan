@@ -1,11 +1,10 @@
 #!/bin/sh
-# SyncScan Manager discovery 0.5.1. No persistent installation or vehicle TX.
+# SyncScan Manager discovery 0.5.2. No persistent installation or vehicle TX.
 set -eu
 PATH=/proc/boot:/bin:/usr/bin:/sbin:/usr/sbin:/fs/rwdata/dev
 export PATH
 BASE=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
 case "$BASE" in /fs/usb[0-9]/SyncMyMod) ;; *) exit 64 ;; esac
-[ "$(uname -s)" = QNX ] || exit 65
 read collection < "$BASE/collection.id"
 read package < "$BASE/package.id"
 read profile < "$BASE/profile.id"
@@ -44,11 +43,15 @@ bootstrap_failure() {
     if [ ! -L "$BASE/SyncScan-results" ] && [ ! -e "$boot_out" ]; then
         mkdir -p "$boot_out" 2>/dev/null || exit 70
         printf '%s\n' 'SyncScan storage preflight refused to start collection.' 'Private RAM capacity, bounded inventory or retained notification limit could not be verified.' 'No internal cleanup or vehicle request occurred. Shut the parked vehicle down normally, then return USB to Manager.' > "$boot_out/FAILED.txt" 2>/dev/null || :
-        sync 2>/dev/null || :
-        if command -v utserviceutility >/dev/null 2>&1; then utserviceutility popup "$boot_out/FAILED.txt" >/dev/null 2>&1 || :; fi
+        bootstrap_metadata sync >/dev/null 2>&1 || :
     fi
     exit 70
 }
+# Mandatory fail-closed prerequisite qualification. The retained legacy
+# collector below is inactive until a documented operational contract is qualified.
+. "$BASE/prerequisites.sh"
+exit 78
+
 for needed in cp df awk head ls mkdir sync sleep kill; do command -v "$needed" >/dev/null 2>&1 || bootstrap_failure; done
 bootstrap_metadata df -k "$BASE" | awk -v origin="${BASE%/SyncMyMod}" '$NF == origin && $4 ~ /^[0-9]+$/ && $4 >= 2048 {usb=1} $1 == "SYNCSCAN_BOOT_EXIT" && $2 == 0 {finished=1} END {exit !(usb && finished)}' || bootstrap_failure
 bootstrap_metadata df -k /fs/tmpfs | awk '$NF == "/fs/tmpfs" && $4 ~ /^[0-9]+$/ && $4 >= 256 {capacity=1} $1 == "SYNCSCAN_BOOT_EXIT" && $2 == 0 {finished=1} END {exit !(capacity && finished)}' || bootstrap_failure

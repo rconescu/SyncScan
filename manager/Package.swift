@@ -9,8 +9,10 @@ let package = Package(
     targets: [
         .target(name: "ManagerShared", linkerSettings: [.linkedFramework("DiskArbitration"), .linkedFramework("AppKit"), .linkedFramework("SwiftUI"), .linkedFramework("WebKit")]),
         .executableTarget(name: "SyncScanManager", dependencies: ["ManagerShared"], linkerSettings: [.linkedFramework("SwiftUI"), .linkedFramework("WebKit"), .linkedFramework("ServiceManagement")]),
+        .executableTarget(name: "SyncScanDiskInventory", linkerSettings: [.linkedFramework("DiskArbitration"), .linkedFramework("IOKit")]),
         .executableTarget(name: "SyncScanAgent", dependencies: ["ManagerShared"]),
         .executableTarget(name: "SyncScanSimulator", dependencies: ["ManagerShared"]),
-        .testTarget(name: "ManagerSharedTests", dependencies: ["ManagerShared"])
+        .testTarget(name: "ManagerSharedTests", dependencies: ["ManagerShared"]),
+        .testTarget(name: "ManagerModelTests", dependencies: ["SyncScanManager"])
     ]
 )

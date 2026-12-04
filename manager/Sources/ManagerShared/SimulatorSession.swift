@@ -1,8 +1,9 @@
 import Foundation
+import Darwin
 import Combine
 import SwiftUI
 
-/// Shared process lifecycle for Manager's embedded view and the standalone product.
+/// Owned process lifecycle for the standalone simulator product.
 @MainActor public final class SimulatorSession: ObservableObject {
     @Published public private(set) var url: URL?
     @Published public private(set) var status = "Stopped"
@@ -10,6 +11,7 @@ import SwiftUI
     private var process: Process?
     private var errors: Pipe?
     private var output: Pipe?
+    private var lifetime: Pipe?
     private var generation = UUID()
     public init() {}
 
@@ -28,8 +30,9 @@ import SwiftUI
         if let profile { task.arguments! += ["--profile", profile] }
         if apimOnly { task.arguments! += ["--apim-only", "--environment", environment == "homebrew" ? "homebrew" : "stock"] }
         task.currentDirectoryURL = runtime.home
-        task.environment = ["PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": FileManager.default.homeDirectoryForCurrentUser.path]
-        task.standardInput = FileHandle.nullDevice; task.standardOutput = pipe
+        task.environment = ["PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": FileManager.default.homeDirectoryForCurrentUser.path, "SYNCSCAN_OWNED_SESSION": "1"]
+        let owner = Pipe()
+        task.standardInput = owner; task.standardOutput = pipe
         task.standardError = errorPipe
         let buffer = SimulatorLineBuffer()
         pipe.fileHandleForReading.readabilityHandler = { [weak self] handle in
@@ -50,14 +53,29 @@ import SwiftUI
                 self.changed?()
             }
         }
-        try task.run(); process = task; output = pipe; errors = errorPipe; status = "Starting bundled simulator"; changed?()
+        try task.run(); process = task; output = pipe; errors = errorPipe; self.lifetime = owner; status = "Starting bundled simulator"; changed?()
+        Task { [weak self] in
+            try? await Task.sleep(nanoseconds:15_000_000_000)
+            guard let self,self.generation==lifetime,self.url==nil,self.process?.isRunning==true else { return }
+            self.stop();self.status="Simulator startup timed out. Restart or inspect its diagnostic log.";self.changed?()
+        }
     }
     public func stop() {
         generation = UUID()
         output?.fileHandleForReading.readabilityHandler = nil
         errors?.fileHandleForReading.readabilityHandler = nil
-        if process?.isRunning == true { process?.terminate() }
-        process = nil; output = nil; errors = nil; url = nil; status = "Stopped"; changed?()
+        try? lifetime?.fileHandleForWriting.close()
+        if let owned = process, owned.isRunning {
+            owned.terminate()
+            // Reap off the UI thread, with a bounded last resort for this exact
+            // Process handle only. Never kill a process by name or port.
+            DispatchQueue.global().async {
+                for _ in 0..<40 { if !owned.isRunning { break }; Thread.sleep(forTimeInterval: 0.05) }
+                if owned.isRunning { Darwin.kill(owned.processIdentifier, SIGKILL) }
+                owned.waitUntilExit()
+            }
+        }
+        process = nil; output = nil; errors = nil; lifetime = nil; url = nil; status = "Stopped"; changed?()
     }
 }
 
@@ -65,12 +83,14 @@ import SwiftUI
 public enum EmulatorMode: String, CaseIterable, Identifiable {
     case application = "application"
     case qnxLab = "qnx-lab"
+    case qnxUnavailable = "qnx-unavailable"
     case digitalTwin = "digital-twin"
     public var id: String { rawValue }
     public var title: String {
         switch self {
         case .application: return "Application Simulator"
-        case .qnxLab: return "QNX Virtual Lab"
+        case .qnxLab: return "ARM Linux Lab"
+        case .qnxUnavailable: return "QNX Virtual Lab · Unavailable"
         case .digitalTwin: return "APIM Digital Twin"
         }
     }
@@ -135,7 +155,7 @@ public struct VirtualLabView: View {
     }
     public var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Label("QNX Virtual Lab", systemImage: "cpu").font(.title2.bold())
+            Label("ARM Linux Reference Lab", systemImage: "cpu").font(.title2.bold())
             Text("Execute and inspect a genuine ARM Linux reference guest. Matching licensed QNX, Ford APIM peripherals and factory SYNC execution have separate qualification gates.").foregroundStyle(.secondary)
             Text("QNX and factory SYNC remain blocked until a lawfully available matching runtime, toolchain and required platform interfaces are qualified. A Linux guest does not remove these dependencies.").font(.callout).foregroundStyle(.secondary)
             QNXAccessView()

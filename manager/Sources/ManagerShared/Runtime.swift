@@ -11,6 +11,7 @@ public struct Runtime: Sendable {
     public let resources: URL
     public let home: URL
     public let repository: URL
+    public let qualificationOnly: Bool
     public var python: URL { resources.appendingPathComponent("runtime/python/bin/python3") }
     public var worker: URL { resources.appendingPathComponent("engine/tools/manager_worker.py") }
 
@@ -25,8 +26,16 @@ public struct Runtime: Sendable {
             }
         }
         self.resources = resource
-        self.home = home ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("SyncScan Manager", isDirectory: true)
-        self.repository = repository ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("git/SyncScan")
+        let arguments=CommandLine.arguments
+        var qualification: URL?
+        if let index=arguments.firstIndex(of:"--qualification-home"),index+1<arguments.count {
+            let candidate=URL(fileURLWithPath:arguments[index+1]).resolvingSymlinksInPath()
+            guard candidate.lastPathComponent.hasPrefix("SyncScan-UIQA-"),candidate.deletingLastPathComponent().path==FileManager.default.temporaryDirectory.resolvingSymlinksInPath().path else { throw ManagerError.message("Invalid isolated qualification home") }
+            qualification=candidate
+        }
+        self.qualificationOnly=qualification != nil
+        self.home = qualification ?? home ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("SyncScan Manager", isDirectory: true)
+        self.repository = qualification?.appendingPathComponent("repository") ?? repository ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("git/SyncScan")
         try FileManager.default.createDirectory(at: self.home, withIntermediateDirectories: true)
     }
 
@@ -46,24 +55,30 @@ public struct Runtime: Sendable {
     public func run(_ request: [String: Any], job: URL? = nil) async throws -> Data {
         let input = try JSONSerialization.data(withJSONObject: request)
         let runtime = self
+        let action=request["action"] as? String ?? ""
         return try await Task.detached(priority: .userInitiated) {
             _ = try runtime.verify()
             let process = Process()
             process.executableURL = runtime.python
             process.arguments = ["-I", "-B", runtime.worker.path, "--home", runtime.home.path, "--repository", runtime.repository.path] + (job.map { ["--job", $0.path] } ?? [])
+            if runtime.qualificationOnly { process.arguments!.append("--qualification-image") }
             process.currentDirectoryURL = runtime.home
-            process.environment = ["PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": FileManager.default.homeDirectoryForCurrentUser.path, "PYTHONDONTWRITEBYTECODE": "1"]
+            process.environment = ["PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": FileManager.default.homeDirectoryForCurrentUser.path, "PYTHONDONTWRITEBYTECODE": "1", "SYNCSCAN_OWNED_REQUEST":"1"]
             let stdin = Pipe(), stdout = Pipe(), stderr = Pipe()
             process.standardInput = stdin; process.standardOutput = stdout; process.standardError = stderr
             try process.run()
-            try stdin.fileHandleForWriting.write(contentsOf: input)
-            try stdin.fileHandleForWriting.close()
+            let seconds:TimeInterval = ["lab-qualify","qualification-run","packages-acquire"].contains(action) ? 1800 : (action=="prepare" ? 180 : 120)
+            let deadline=WorkerDeadline(process:process,seconds:seconds)
+            defer { deadline.cancel() }
+            try stdin.fileHandleForWriting.write(contentsOf: input + Data([10]))
+            defer { try? stdin.fileHandleForWriting.close() }
             let output = stdout.fileHandleForReading.readDataToEndOfFile()
             let errors = stderr.fileHandleForReading.readDataToEndOfFile()
             process.waitUntilExit()
+            if deadline.didExpire { throw ManagerError.message("The operation exceeded its time limit and its worker was stopped. USB readiness is not confirmed; partial SyncScan files may remain. Review removable-volume authorization before retrying.") }
             guard output.count <= 8_000_000 else { throw ManagerError.message("Manager response exceeded its limit") }
-            guard let response = try JSONSerialization.jsonObject(with: output) as? [String: Any] else {
-                throw ManagerError.message("Manager could not read the engine response")
+            guard let response = (try? JSONSerialization.jsonObject(with: output)) as? [String: Any] else {
+                throw ManagerError.message("Manager engine stopped without a valid response. " + (String(data:errors.suffix(1800),encoding:.utf8) ?? "Diagnostic output was not UTF-8."))
             }
             guard response["ok"] as? Bool == true, process.terminationStatus == 0 else {
                 throw ManagerError.message(response["error"] as? String ?? String(data: errors, encoding: .utf8) ?? "The operation stopped safely")

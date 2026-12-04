@@ -1,4 +1,4 @@
-# SyncScan Manager — turnkey companion, 0.4.0
+# SyncScan Manager — native companion, 0.7.1
 
 ## Product and scope
 
@@ -6,7 +6,7 @@ The turnkey directive supersedes manual USB preparation, archive extraction,
 fixed-time completion and manual import. SwiftUI provides the permanent native
 Mac interface, not a collection of user-launched shell scripts. A bundled private
 JSON worker coordinates storage, transactional state, discovery, ingestion,
-As-Built comparison and the existing simulator. The Simulator HTTP server exists only while an explicit simulation session runs.
+As-Built comparison. The standalone Simulator owns simulation. The Simulator HTTP server exists only while an explicit simulation session runs.
 Ordinary Manager operation uses process/JSON IPC without a local HTTP server.
 See ARCHITECTURE.md for the Swift/Python/C ownership matrix and distinct products.
 The original comprehensive Ford,
@@ -16,16 +16,16 @@ inventory. Companion implementation is not full SyncScan vehicle completion.
 
 | Requested area | Implemented behavior | Remaining qualification or implementation |
 |---|---|---|
-| Native Mac application | SwiftUI sidebar, Home, USB, Vehicles, Emulator, Installation, Updates, Backups, Reports, Activity, Settings; installed in Applications | Broader macOS versions, notarized distribution |
+| Native Mac application | SwiftUI sidebar, Home, USB Manager, Vehicles, Knowledge Base, Recovery; native Settings and Development menu; installed in Applications | Broader macOS versions, notarized distribution |
 | Prerequisites | Pinned SHA-256 Apple Silicon CPython; licenses; built C core; signed resources; verification and local-build repair | Automatic remote update distribution requires a trusted release channel |
-| USB monitoring | Native Disk Arbitration, debounced mount/unmount/property events; optional SMAppService login helper; no permanent polling | Real removable USB permission and device diversity |
-| USB preparation | Identity-bound one-use plan, FAT32 reuse, single exact-drive erase confirmation, native administrator dialog, MBR/FAT32 format, staged copy, hashes, flush, safe eject | Real Owner drive formatting is intentionally not performed in development |
+| USB monitoring | Native Disk Arbitration, debounced mount/unmount/property events; optional SMAppService login helper; no permanent polling; actual connected USB recognition demonstrated | Broader device/macOS diversity |
+| USB preparation | Identity-bound one-use plan, FAT32 reuse, exact-drive erase sheet, native file-access grant, staged copy, hashes, flush and safe eject demonstrated on actual USB; destructive path demonstrated on owned images | Physical erasure requires Owner confirmation and was not performed |
 | Result protection | Refuses overwrite of unknown mod; refuses erasure of unarchived or invalid results; retains earlier own packages under USB history | Corrupt/incomplete archives require review before drive reuse |
-| Discovery | New schema-2 envelope, IDs, 24 bounded probes, 18 measured activity stages; legacy schema-1 importer preserved | Actual APIM/QNX execution and storage behavior |
-| Screen feedback | Existing instutility RAM status surface, popup final dialog, RAM-only completion notifier after both shells exit | Physical graphics/daemon behavior, persistence and factory UI coexistence |
+| Discovery | Package 0.5.2 prerequisite-audit/refusal; retained inactive 0.5.1 collector and legacy import | Qualified Installer operational/version contract, actual APIM/QNX execution and notification behavior |
+| Screen feedback | Retained inactive instutility/popup interface; no GUI promise for prerequisite refusal | Physical graphics/daemon behavior, persistence and factory UI coexistence |
 | Automatic import | Checksums/schema limits, no-follow snapshots, content-addressed archives, trusted profile association, duplicate detection, incomplete-data quarantine, restart handoff recovery | No authentic hardware attestation is claimed |
 | Development continuation | Application Support and repository var/manager JSON checkpoints; one explicit supported codex exec action with confirmation | No undocumented active-session injection or unattended new agent |
-| Simulator | Shared C99 production application in both integrated WKWebView and independently packaged SYNC 3 Simulator; profiles, scenarios, replay, backup journal and headless C target | Matching licensed QNX runtime and actual APIM board model absent |
+| Simulator | Shared C99 production application in the independently packaged SYNC 3 Simulator; Manager only launches it; profiles, scenarios, replay, backup journal and headless C target | Matching licensed QNX runtime and actual APIM board model absent |
 | Deployment lifecycle | Typed catalog and preparation history cover discovery/probes/install/update/definitions/backups/recovery/uninstall/rollback | Vehicle operations unavailable until target ABI, executors, recovery and compatibility are qualified |
 | Original MX | Explicit Bluetooth Classic/SPP investigation; next-pass recommendation uses associated prior evidence | Pairing, communication and read-only diagnostic pass need actual measured interfaces and bounded implementation |
 
@@ -40,13 +40,30 @@ It listens for native storage events and requests notification permission only
 when the Owner enables background importing. It does not create a daemon that
 polls indefinitely. In-app notices work without notification permission.
 
-Disk selection uses diskutil property lists and native I/O Registry identity.
+Disk selection uses native Disk Arbitration/IOKit whole-disk metadata, diskutil partition property lists and native I/O Registry identity.
 Eligibility requires a whole external physical USB disk, writable/ejectable
 media, a complete mounted inventory, bounded capacity, stable I/O Registry entry
 and device-tree path. Internal/root physical stores, APFS roles, boot/recovery
 partitions and Time Machine indicators are protected. Disk images are excluded
 from production preparation. Tests may create and format their own disposable
 image, never substitute it into the production physical-disk check.
+
+Routine native storage reconciliation is silent and never owns foreground busy/progress. The watched provider inbox is chmodded only when permissions actually need repair. A per-home UI lock prevents competing Manager instances.
+
+Before copying, a native file-access panel opens the already selected USB root.
+**Allow USB Access** grants access to that exact volume; it is separate from
+erase authorization. Cancellation cannot produce Ready. The volume identity is
+checked again and the worker still revalidates the physical disk before copying.
+The actual installed worker previously blocked at mkdir without this grant;
+the same physical preparation completed after native authorization. No global
+Full Disk Access change is required.
+
+Owned JSON workers stop when their native parent closes its lifetime pipe.
+One-shot deadlines bound ordinary operations to 120 seconds, preparation to
+180 seconds, and explicit package/lab qualification to 1,800 seconds. Timeout is
+failure, never proof of readiness. Serialized restart marks abandoned preparation
+records interrupted only after obtaining the coordinator lock. Simulator server
+shutdown is owned and bounded, with no name-based process termination.
 
 A five-minute plan binds a selected profile to device identity. Formatting needs
 both the exact-drive confirmation and macOS's administrator authorization when
@@ -56,7 +73,11 @@ immediately before erase. The normal worker then revalidates and copies without
 formatting a second time. No persistent privileged service or password storage
 is installed. File-copy interruptions and ejection failure cannot produce Ready.
 
-## Collection and completion
+## Current prerequisite gate
+
+Package 0.5.2 refuses comprehensive collection until a qualified Installer version/liveness contract exists. It records minimal bounded evidence on USB without executing unknown notification tools or staging into internal storage. No physical graphical or safe-removal promise is made for that refusal. See USB-GUIDE.md for the normal-shutdown contingency. The following collector description applies to retained, inactive collector 0.5.1, not the current authorized entry.
+
+## Retained collection and completion
 
 Only SyncScan's scripts enter `/fs/tmpfs/syncscan-<UUID>`; results remain in the
 USB package. Native utility availability is recorded, not interpreted as proof
@@ -127,6 +148,9 @@ is included in companion maintenance.
 
 ## Qualification evidence
 
+The current corrective campaign and action inventory are in AUDIT.md. Its native acceptance and disposable/physical media results must be assessed separately from historical tests below. The embedded emulator interface is removed.
+
+
 Run the preserved host suite plus Manager tests, native Swift tests and installed
 bundle smoke checks. The source-bound receipts live in docs/verification.json and
 docs/manager-verification.json. Native UI was opened through the installed app:
@@ -152,7 +176,7 @@ Branding does not restrict the vehicle-agnostic engine to an F-150.
 
 ## Storage and recovery lifecycle
 
-Native **Storage & Recovery** shows imported per-partition before/after facts,
+Native **Recovery → History & Storage** shows imported per-partition before/after facts,
 release budgets, optimization recommendations, searchable transaction archives
 and audio interface limitations. Missing facts remain unavailable. Discovery asks
 for explicit own-scratch housekeeping authorization; no internal deletion is

@@ -44,7 +44,7 @@ class InventoryDiscoveryTests(unittest.TestCase):
         _,manifest,_,rows=validate_run(self.fixture)
         self.assertEqual(manifest['package_version'],'0.5.1');self.assertEqual(len(rows),24)
         files,package=payload(str(uuid.uuid4()))
-        self.assertEqual(package['version'],'0.5.1');self.assertFalse(package['replication_inventory']['binary_copying'])
+        self.assertEqual(package['version'],'0.5.2');self.assertFalse(package['replication_inventory']['binary_copying'])
         self.assertLessEqual(package['storage_policy']['ram_staging_budget_bytes'],65536)
         self.assertEqual(package['storage_policy']['max_seconds'],180)
         self.assertEqual(package['storage_policy']['max_output_bytes'],1048576)

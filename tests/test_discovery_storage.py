@@ -158,7 +158,8 @@ class StorageDiscoveryTests(unittest.TestCase):
             # A fixture collector exits without running a radio utility.
             (usb/'collector.sh').write_text('#!/bin/sh\nexit 0\n')
             script=usb/'autoinstall.sh'
-            script.write_text(script.read_text().replace('/fs/usb[0-9]/SyncMyMod)',f'"{usb}")').replace('/fs/tmpfs',str(ram)))
+            # Exercise retained legacy storage bootstrap in isolation; production entry now refuses earlier.
+            script.write_text(script.read_text().replace('. \"$BASE/prerequisites.sh\"\nexit 78\n', '').replace('/fs/usb[0-9]/SyncMyMod)',f'"{usb}")').replace('/fs/tmpfs',str(ram)))
             commands={'uname':'echo QNX', 'df':f'if [ \"$2\" = \"{usb}\" ]; then echo fixture-usb 65536 0 65536 {usb.parent}; else echo fixture 2048 0 {capacity} {ram}; fi', 'ls':'printf \'%s\\n\' '+ ' '.join(f'syncscan-{n:036x}' for n in range(retained)), 'sync':'exit 0'}
             for name,body in commands.items():
                 f=bins/name;f.write_text('#!/bin/sh\n'+body+'\n');f.chmod(0o755)

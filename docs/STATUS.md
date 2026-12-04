@@ -1,3 +1,13 @@
+# Current corrective maintenance — 0.7.1
+
+Baseline `7cb5f3c` independently verified. Feature expansion is suspended. The installed native Manager reproduced the reported scanning/preparation defects. Corrections cover the self-triggering refresh loop, whole-disk metadata stall, missing native USB file-access grant, formatting confirmation, duplicate processes, navigation and simulator process ownership. See AUDIT.md and manager-verification.json for action-level evidence.
+
+**Discovery 0.5.2 is prerequisite-audit only. Comprehensive discovery is disabled until Installer operational/version and host-completion contracts are qualified.** No physical APIM compatibility or notification evidence exists. See USB-GUIDE.md. The actual 15.53 GB external USB DISK 3.0 (disk12 during testing) was prepared through installed Manager using its existing MBR/FAT32 filesystem: file-access cancellation/retry, staged copy, all nine package files, verification, flush and safe ejection passed. Physical erasure was neither authorized nor performed. Disposable-image native formatting is separate evidence.
+
+Both applications are installed as **0.7.1 (9)** in `/Applications`, with valid local ad-hoc signatures and **1,346 verified bundled components** each. Qualification passed **465 Python tests, 19 Swift tests, 13 native suites, 13 sanitizer suites and 20 browser checks**. Native acceptance covered all five Manager sections, Settings, image cancellation/removal/import/duplicate handling, actual physical preparation, and supported Simulator workflows. The Simulator's ARM Linux result and final cleanup are recorded in manager-verification.json; QNX, factory SYNC and actual FMods execution remain unavailable.
+
+The sections below describe the preserved 0.7.0 baseline and are historical where they refer to collector 0.5.1, fourteen-section navigation or an unprepared Owner USB. Current procedures are in USB-GUIDE.md; current structured state is checkpoint.json.
+
 # Current development status — 2026-12-03
 
 Release **0.7.0** implements an offline production architecture. The clean starting

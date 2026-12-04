@@ -61,7 +61,10 @@ def private_root(root):
     root=Path(root).absolute()
     if any(p.is_symlink() and str(p) not in ('/var','/tmp') for p in (root,*root.parents)):raise ValueError('Symlinked assurance storage')
     root=root.resolve()
-    root.mkdir(parents=True,exist_ok=True,mode=0o700);root.chmod(0o700)
+    root.mkdir(parents=True,exist_ok=True,mode=0o700)
+    # Repeated chmod emits native attribute events even when the mode is already
+    # correct. Provider monitoring must not trigger its own refresh forever.
+    if stat.S_IMODE(root.stat().st_mode)!=0o700:root.chmod(0o700)
     return root
 
 def bounded_read(path,limit=1048576):

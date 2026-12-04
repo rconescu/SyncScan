@@ -34,19 +34,19 @@ import ManagerShared
     @Published var providerNotice = ""
     @Published var failed = false
     @Published var ready: [String: Any]?
-    @Published var simulatorURL: URL?
-    @Published var simulatorStatus = "Stopped"
-    @Published var emulatorMode = EmulatorMode.application
-    @Published var simulatorAPIMOnly = false
-    @Published var simulatorEnvironment = "stock"
+    @Published var formatPlan: [String: Any]?
+    @Published var formatPreviewOnly = false
+    private var selectedFingerprint: String?
+    private var selectionNeedsUser = false
     @Published var components = "Checking bundled components"
     @Published var background = false
     var runtime: Runtime?
     var monitor: VolumeMonitor?
     var providerMonitor: ProviderMonitor?
-    let simulatorSession = SimulatorSession()
     let virtualLab = VirtualLabModel()
+    let removableAccess = RemovableAccess()
     var continuationProcess: Process?
+    var scanInFlight = false
     var needsScan = false
     var started = false
 
@@ -58,6 +58,15 @@ import ManagerShared
     var reviews: [[String: Any]] { state["reviews"] as? [[String: Any]] ?? [] }
     var drive: [String: Any]? { drives.first { $0["device"] as? String == selectedDevice } }
     var profileName: String { profiles.first { $0["id"] as? String == selectedProfile }?["model"] as? String ?? "Select a vehicle" }
+    var prepareDisabledReason: String? {
+        if busy { return "Wait for the current operation to finish." }
+        if runtime == nil { return "Manager runtime is unavailable. Open Settings for the error and repair options." }
+        if selectedProfile.isEmpty { return "Select a vehicle profile." }
+        guard let drive else { return "Select an external USB drive to prepare." }
+        if drive["eligible"] as? Bool != true { return drive["reason"] as? String ?? "This disk is not eligible for preparation." }
+        return nil
+    }
+    func selectDrive(_ disk: [String:Any]) { selectionNeedsUser=false; selectedDevice=disk["device"] as? String ?? ""; selectedFingerprint=disk["fingerprint"] as? String; if message.hasPrefix("The selected USB") || message.hasPrefix("Formatting cancelled") { show("") } }
 
     func start() {
         guard !started else { return }; started = true
@@ -70,7 +79,7 @@ import ManagerShared
                 let count = try await Task.detached { try runtime.verify() }.value
                 components = "\(count) bundled components verified · Apple Silicon"
                 let owner = self
-                monitor = VolumeMonitor { [weak owner] in owner?.scan() }
+                monitor = VolumeMonitor(includeAllMedia: runtime.qualificationOnly) { [weak owner] in owner?.scan() }
                 do {
                     providerMonitor = try ProviderMonitor(directory: runtime.home.appendingPathComponent("provider-inbox")) { [weak owner] in owner?.scan() }
                 } catch { show("Automatic provider download detection is unavailable: \(error.localizedDescription)", error: true) }
@@ -86,17 +95,29 @@ import ManagerShared
     }
     func apply(_ value: [String: Any]) {
         state = value
+        if !busy, let device=ready?["device"] as? String, drives.contains(where: { $0["device"] as? String == device }) {
+            ready=nil;show("USB detected again. Returned results are checked automatically; an earlier ejection is not the current device state.")
+        }
         if let issue = value["recovery_issue"] as? String { show(issue, error: true) }
         if !profiles.contains(where: { $0["id"] as? String == selectedProfile }) { selectedProfile = profiles.first?["id"] as? String ?? "" }
-        if !drives.contains(where: { $0["device"] as? String == selectedDevice }) { selectedDevice = drives.count == 1 ? drives[0]["device"] as? String ?? "" : "" }
+        if !selectedDevice.isEmpty, let previous=selectedFingerprint,
+           drive?["fingerprint"] as? String != previous {
+            let expectedEjection = ready?["device"] as? String == selectedDevice
+            selectedDevice="";selectedFingerprint=nil;formatPlan=nil;selectionNeedsUser=true
+            if !expectedEjection { show("The selected USB was removed or its identity changed. Select it again before preparation.",error:true) }
+        } else if selectedDevice.isEmpty && selectedFingerprint == nil && !selectionNeedsUser && drives.count == 1 && drives[0]["eligible"] as? Bool == true { selectDrive(drives[0]) }
+        if let plan=formatPlan, let expected=plan["fingerprint"] as? String,
+           !drives.contains(where: { $0["fingerprint"] as? String == expected }) {
+            formatPlan=nil;show("Formatting cancelled because the selected device changed or was removed.",error:true)
+        }
     }
 
     func scan() {
         guard let runtime else { return }
-        if busy { needsScan = true; return }
-        busy = true; progressIsDeterminate = false; activity = "Checking connected USB drives and returned collections"; completed = 0; total = 1
+        if busy || scanInFlight { needsScan = true; return }
+        scanInFlight = true
         Task {
-            defer { busy = false; if needsScan { needsScan = false; scan() } }
+            defer { scanInFlight = false; if needsScan && !busy { needsScan = false; scan() } }
             do {
                 let value = dictionary(try await runtime.run(["action": "refresh"]))
                 apply(value["state"] as? [String: Any] ?? [:])
@@ -106,21 +127,23 @@ import ManagerShared
                     providerNotice = "\(packages.count) provider package(s) indexed locally. Package indexing does not qualify compatibility or execution."
                 }
                 if !fresh.isEmpty {
+                    ready=nil
                     let attention = fresh.contains { ["needs-review", "failed"].contains($0["state"] as? String ?? "") }
-                    show(attention ? "Returned discovery data is preserved and needs review. Open Reports for details." : "Discovery imported, archived and verified. The development handoff is ready.", error: attention)
+                    show(attention ? "Returned discovery data is preserved and needs review. Open USB Manager → Returned Results for details." : "Discovery imported, archived and verified. The development handoff is ready.", error: attention)
                     NSApp.requestUserAttention(.informationalRequest)
                     NSApp.dockTile.badgeLabel = "\(fresh.count)"
                 }
-                activity = "Ready"; completed = 1
+                // Routine reconciliation is silent and never changes action progress.
             } catch { show(error.localizedDescription, error: true); activity = "Needs attention" }
         }
     }
 
     func prepareUSB(kind: String = "discovery") {
-        guard let runtime, !selectedDevice.isEmpty, !selectedProfile.isEmpty, !busy else { return }
-        busy = true; progressIsDeterminate = true; ready = nil; activity = "Checking device identity and protecting existing results"; completed = 0; total = 7
+        guard let runtime, prepareDisabledReason == nil else { if let reason=prepareDisabledReason { show(reason,error:true) }; return }
+        let device=selectedDevice, profile=selectedProfile
+        show(""); busy = true; progressIsDeterminate = true; ready = nil; activity = "Checking device identity and protecting existing results"; completed = 0; total = 7
         Task {
-            defer { busy = false; scan() }
+            defer { finishManagedAction() }
             do {
                 let housekeeping = NSAlert()
                 housekeeping.messageText = kind == "discovery" ? "Prepare discovery with bounded housekeeping?" : "Prepare non-mutating Rescue audit USB?"
@@ -128,19 +151,36 @@ import ManagerShared
                 housekeeping.addButton(withTitle: kind == "discovery" ? "Authorize and Prepare Discovery" : "Prepare Rescue Audit USB")
                 housekeeping.addButton(withTitle: "Cancel")
                 guard housekeeping.runModal() == .alertFirstButtonReturn else { show("Preparation cancelled. No housekeeping or formatting was authorized."); return }
-                let plan = dictionary(try await runtime.run(["action": "plan", "device": selectedDevice, "profile": selectedProfile, "housekeeping_authorized": true, "kind": kind]))
+                let plan = dictionary(try await runtime.run(["action": "plan", "device": device, "profile": profile, "housekeeping_authorized": true, "kind": kind]))
                 let erase = plan["needs_format"] as? Bool == true
                 if erase {
-                    let disk = plan["disk"] as? [String: Any] ?? [:]
-                    let alert = NSAlert()
-                    alert.alertStyle = .critical
-                    alert.messageText = "Erase and prepare this USB drive?"
-                    let volumes = (disk["volumes"] as? [[String: Any]] ?? []).compactMap { $0["name"] as? String }.joined(separator: ", ")
-                    alert.informativeText = "Device: \(plan["device"] as? String ?? "")\nName: \(volumes.isEmpty ? disk["media_name"] as? String ?? "USB" : volumes)\nCapacity: \(bytes(disk["capacity"]))\n\nAll contents of this exact external disk will be erased. Manager has checked for unarchived discovery results. macOS will request administrator authorization if needed."
-                    alert.addButton(withTitle: "Erase and Prepare USB"); alert.addButton(withTitle: "Cancel")
-                    guard alert.runModal() == .alertFirstButtonReturn else { show("Preparation cancelled. No formatting was requested."); return }
-                    activity = "Waiting for macOS authorization and formatting the confirmed USB"
-                    try await runtime.authorizeFormat(plan: plan["id"] as? String ?? "")
+                    formatPreviewOnly=false;formatPlan=plan;return
+                }
+                await executePreparation(plan, erase: false)
+            } catch { show(error.localizedDescription, error: true); activity = "USB is not ready" }
+        }
+    }
+    func cancelFormatting() { formatPlan=nil;show("Formatting cancelled. No disk was erased.") }
+    func reviewFormatting() {
+        guard let drive else { return }
+        formatPreviewOnly=true
+        formatPlan=["id":UUID().uuidString,"disk":drive,"fingerprint":drive["fingerprint"] ?? ""]
+    }
+    func confirmFormatting() {
+        guard let plan=formatPlan, !formatPreviewOnly else { return }
+        guard (plan["expires"] as? Double ?? 0) > Date().timeIntervalSince1970 else { formatPlan=nil;show("Formatting confirmation expired. Prepare again to review this device.",error:true);return }
+        formatPlan=nil;show("");busy=true;activity="Authorizing the confirmed USB format"
+        Task { defer { finishManagedAction() }; await executePreparation(plan,erase:true) }
+    }
+    private func executePreparation(_ plan: [String:Any], erase: Bool) async {
+        guard let runtime else { return }
+        let kind=plan["kind"] as? String ?? "discovery"
+        do {
+                if erase && !runtime.qualificationOnly { try await runtime.authorizeFormat(plan: plan["id"] as? String ?? "") }
+                if !runtime.qualificationOnly {
+                    activity="Authorizing file access to the selected USB"
+                    let target=dictionary(try await runtime.run(["action":"preparation-target","plan":plan["id"] ?? ""]))
+                    try removableAccess.authorize(disk:target,fingerprint:plan["fingerprint"] as? String ?? "")
                 }
                 let job = runtime.home.appendingPathComponent("jobs/\(UUID().uuidString).json")
                 let progress = Task {
@@ -155,11 +195,11 @@ import ManagerShared
                     }
                 }
                 defer { progress.cancel(); try? FileManager.default.removeItem(at: job) }
-                ready = dictionary(try await runtime.run(["action": "prepare", "plan": plan["id"] ?? "", "erase_authorized": erase, "already_formatted": erase, "housekeeping_authorized": true], job: job))
-                show(kind == "discovery" ? "Discovery USB ready and safely ejected. Follow the vehicle instructions below." : "Rescue audit USB verified and safely ejected. Physical restoration is unavailable; this package can only record the qualification limitation.")
-                completed = 7; total = 7; activity = "Ready for the vehicle"
+                ready = dictionary(try await runtime.run(["action": "prepare", "plan": plan["id"] ?? "", "erase_authorized": erase, "already_formatted": erase && !runtime.qualificationOnly, "housekeeping_authorized": true], job: job))
+                if runtime.qualificationOnly { show("Disposable test image verified and detached. This is not physical USB qualification."); completed=7;total=7;return }
+                show(kind == "discovery" ? "Prerequisite-audit USB verified and safely ejected. Comprehensive discovery remains disabled; read the instructions below." : "Rescue audit USB verified and safely ejected. Physical restoration is unavailable; this package can only record the qualification limitation.")
+                completed = 7; total = 7; activity = "USB verification and ejection completed"
             } catch { show(error.localizedDescription, error: true); activity = "USB is not ready" }
-        }
     }
 
     func saveProfile(name: String, model: String) {
@@ -263,27 +303,7 @@ import ManagerShared
         }
     }
 
-    func launchSimulator() {
-        guard let runtime else { return }
-        emulatorMode = .application
-        simulatorSession.changed = { [weak self] in
-            self?.simulatorURL = self?.simulatorSession.url
-            self?.simulatorStatus = self?.simulatorSession.status ?? "Stopped"
-        }
-        do { try simulatorSession.launch(runtime: runtime, profile: selectedProfile.isEmpty ? nil : selectedProfile, apimOnly: simulatorAPIMOnly, environment: simulatorEnvironment); section = "Emulator" }
-        catch { show(error.localizedDescription, error: true) }
-    }
-    func stopSimulator() { simulatorSession.stop() }
-    func changeEmulatorMode() {
-        if emulatorMode != .application { stopSimulator() }
-        if emulatorMode == .qnxLab && virtualLab.report.isEmpty { inspectVirtualLab() }
-        if emulatorMode == .digitalTwin && twinReport.isEmpty { inspectDigitalTwin() }
-    }
-    func changeSimulatorScope() {
-        let wasRunning = simulatorSession.status != "Stopped"
-        stopSimulator()
-        if wasRunning { launchSimulator() }
-    }
+    func launchSimulator() { openStandaloneSimulator() }
     func inspectVirtualLab(qualify: Bool = false) {
         guard let runtime, !busy else { return }
         virtualLab.run(runtime: runtime, qualify: qualify) { [weak self] active in
@@ -597,7 +617,7 @@ import ManagerShared
     }
 
     func continueDevelopment() {
-        guard let runtime, state["handoff"] as? String != nil else { show("A validated discovery import is required before generating the continuation."); return }
+        guard let runtime, !runtime.qualificationOnly, state["handoff"] as? String != nil else { show("A validated discovery import is required before generating the continuation."); return }
         let candidates = [FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".local/bin/codex"), URL(fileURLWithPath: "/opt/homebrew/bin/codex"), URL(fileURLWithPath: "/usr/local/bin/codex")]
         guard let executable = candidates.first(where: { FileManager.default.isExecutableFile(atPath: $0.path) }) else { show("The durable continuation is ready. A supported installed Codex CLI was not found.", error: true); return }
         let alert = NSAlert(); alert.messageText = "Continue SyncScan development?"; alert.informativeText = "This starts a Codex CLI development run in the existing repository using the durable discovery handoff. Finish other editing work in this checkout first. No vehicle writes are authorized."

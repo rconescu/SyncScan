@@ -33,6 +33,7 @@ import ManagerShared
         switch mode {
         case .application: start()
         case .qnxLab: if virtualLab.report.isEmpty { inspectLab() }
+        case .qnxUnavailable: break
         case .digitalTwin: inspectTwin()
         }
     }
@@ -59,6 +60,11 @@ import ManagerShared
 }
 final class SimulatorDelegate: NSObject, NSApplicationDelegate {
     weak var model: SimulatorModel?
+    var instance: ApplicationInstance?
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        do { instance=try ApplicationInstance(home: FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask)[0].appendingPathComponent("SYNC 3 Simulator"),name:"simulator") }
+        catch { NSApp.terminate(nil) }
+    }
     func applicationWillTerminate(_ notification: Notification) { MainActor.assumeIsolated { model?.session.stop() } }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 }
@@ -95,6 +101,13 @@ private struct SimulatorRootView: View {
                         VirtualLabView(model: model.virtualLab, inspect: { model.inspectLab() }, qualify: { model.inspectLab(qualify: true) })
                     }.padding(24)
                 }
+            } else if model.mode == .qnxUnavailable {
+                ScrollView { VStack(alignment:.leading,spacing:20) {
+                    Text("Genuine QNX execution is unavailable").font(.title2.bold())
+                    Text("A matching licensed ARM32 QNX SDK, runtime and compatible board support are required. Neither the application simulator nor ARM Linux execution is QNX or full APIM emulation.")
+                    QNXAccessView()
+                    Button("Return to Application Simulator") { model.mode = .application }
+                }.padding(28).frame(maxWidth:.infinity,alignment:.leading) }
             } else { twinView }
         }
     }

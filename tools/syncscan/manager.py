@@ -324,7 +324,7 @@ class Manager:
             known = len(fat) == 1 and self.known_package(fat[0]["mount"]) is not None
             occupied = len(fat) == 1 and (Path(fat[0]["mount"]) / "SyncMyMod").exists()
             disk["needs_format"] = not fat or (occupied and not known)
-            disk["recommendation"] = "Import returned results automatically" if disk["results"] else "Prepare system discovery" if not disk["needs_format"] else "Confirm erase and prepare FAT32"
+            disk["recommendation"] = "Import returned results automatically" if disk["results"] else "Prepare prerequisite audit — comprehensive discovery disabled" if not disk["needs_format"] else "Confirm erase and prepare FAT32"
             if known and not disk["results"]:
                 disk["recommendation"] = "Prepared discovery package found; no collection results yet. If this drive has returned from the vehicle, the FMods startup path needs review."
             disk["compatibility"] = "FAT32 storage compatible; target FMods prerequisite still requires qualification" if not disk["needs_format"] else "Storage preparation required"
@@ -389,14 +389,14 @@ class Manager:
             self.store.db.execute("INSERT INTO preparations VALUES(?,?,?,?,?,?,?,?)", (collection, plan["profile"], package["package_id"], plan["device"], plan["fingerprint"], "preparing", now(), json.dumps(package)))
         try:
             result = prepare(self.disks, plan["device"], plan["fingerprint"], files, self.protect_results,
-                             erase_authorized=erase_authorized, force_format=plan["needs_format"] and not already_formatted,
+                             erase_authorized=erase_authorized and not already_formatted, force_format=plan["needs_format"] and not already_formatted,
                              progress=self.progress, retire_existing=self.retire)
             with self.store.db:
                 self.store.db.execute("UPDATE preparations SET state='ready' WHERE id=?", (collection,))
             self.store.event("Discovery USB ready", f"{self.profile(plan['profile'])['model']} · {result['volume']} · safely ejected")
             return {**result, "collection_id": collection, "profile": self.profile(plan["profile"]),
                     "package_kind": plan.get("kind","discovery"),
-                    "instructions": "Rescue audit media only: no physical restoration executor is qualified. It exports a refusal receipt if supported FMods can run. It cannot recover an unbootable APIM." if plan.get("kind")=="rescue-audit" else "Park, set the parking brake, keep the engine running outdoors and let SYNC start. Insert this USB. Leave the original MX unplugged for this pass. Follow the SYNC screen; remove the USB only after its final completion message. Screen feedback is documented but not yet hardware qualified on your APIM. If no SyncScan feedback appears within one minute, or no final message appears within five minutes, abort: leave USB connected, turn the parked vehicle off normally, open the driver door and let SYNC fully shut down before retrieving it. These are abort limits, never completion or safe-removal proof. Return the drive with Manager open; do not repeat the vehicle attempt before reviewing the imported report."}
+                    "instructions": "Rescue audit media only: no physical restoration executor is qualified. It exports a refusal receipt if supported FMods can run. It cannot recover an unbootable APIM." if plan.get("kind")=="rescue-audit" else "This package performs a minimal prerequisite audit only; comprehensive discovery is disabled pending a qualified Installer operational/version contract. It does not promise a touchscreen notification. Park, set the parking brake, keep the engine running outdoors and let SYNC start. Insert this USB. Leave the original MX unplugged for this pass. Follow the SYNC screen; remove the USB only after its final completion message. Screen feedback is documented but not yet hardware qualified on your APIM. If no SyncScan feedback appears within one minute, or no final message appears within five minutes, abort: leave USB connected, turn the parked vehicle off normally, open the driver door and let SYNC fully shut down before retrieving it. These are abort limits, never completion or safe-removal proof. Return the drive with Manager open; do not repeat the vehicle attempt before reviewing the imported report."}
         except BaseException as error:
             with self.store.db:
                 self.store.db.execute("UPDATE preparations SET state='interrupted' WHERE id=?", (collection,))
@@ -534,6 +534,16 @@ class Manager:
             if len(raw) > 262144:
                 raise ValueError("Incomplete collection file exceeds limit")
             blobs[name] = raw
+        refusal=None
+        if "prerequisite.json" in blobs:
+            try:
+                candidate=json.loads(blobs["prerequisite.json"])
+                if (isinstance(candidate,dict) and candidate.get('kind')=='syncscan-prerequisite-refusal' and candidate.get('result')=='refused'
+                    and candidate.get('persistent_changes') is False and candidate.get('vehicle_requests')==0
+                    and candidate.get('comprehensive_collection_started') is False):
+                    refusal=candidate
+                    reason="Discovery prerequisites unverified; comprehensive collection was refused. Archived observations require review, not another automatic vehicle attempt."
+            except (ValueError,TypeError):pass
         identity = hashlib.sha256(json.dumps({n: hashlib.sha256(v).hexdigest() for n, v in blobs.items()}, sort_keys=True).encode()).hexdigest()
         destination = self.home / "quarantine" / identity
         duplicate = destination.exists()
@@ -567,6 +577,12 @@ class Manager:
         if not self.store.setting("review-notified-" + identity, False):
             self.store.event("Collection needs attention", reason)
             self.store.set_setting("review-notified-" + identity, True)
+        if refusal is not None:
+            # A separate review handoff cannot replace a successful discovery or
+            # assert a vehicle association based on untrusted receipt fields.
+            review={"schema_version":1,"kind":"syncscan-prerequisite-review","archive":str(destination),"reason":reason,"hardware_validated":False,"live_transmit_enabled":False,"next_action":"Review Installer operational/version evidence and qualify its execution contract before another comprehensive collection. No homebrew installation or repair authorized."}
+            atomic_json(self.home/"prerequisite-review.json",review)
+            if self.repository and (self.repository/".git").exists():atomic_json(self.repository/"var/manager/prerequisite-review.json",review)
         return {"state": "needs-review", "reason": reason, "archive": str(destination), "original_protected": True, "duplicate": duplicate}
 
     def recover_twin_plans(self):
@@ -602,14 +618,14 @@ class Manager:
                         result.append(self.import_run(run))
                     except (OSError, ValueError, KeyError, TypeError) as error:
                         try:
-                            result.append(self.quarantine(run, str(error)))
+                            result.append(self.quarantine(run, "Collection did not finalize or required files are missing. The original USB data is preserved; review the startup and shutdown circumstances before another attempt." if isinstance(error,FileNotFoundError) else str(error)))
                         except (OSError, ValueError) as nested:
                             result.append({"state": "needs-review", "reason": str(nested), "original_protected": True})
         return result
 
     def state(self):
         imports = [json.loads(r["report"]) for r in self.store.rows("imports")]
-        return {"version": "0.7.0", "profiles": self.profiles(), "drives": self.inspect_drives(),
+        return {"version": "0.7.1", "profiles": self.profiles(), "drives": self.inspect_drives(),
                 "imports": imports, "reviews": self.store.rows("reviews"), "recovery_issue": self.recovery_issue, "next_passes": self.next_passes(),
                 "preparations": self.store.rows("preparations"), "activity": self.store.rows("activity"),
                 "handoff": str(self.home / "development-handoff.json") if (self.home / "development-handoff.json").exists() else None,
@@ -678,7 +694,7 @@ class Manager:
         if (ledger/'transactions.json').exists():
             from .assurance import Ledger
             history=Ledger(ledger).records
-        return {'release':'0.7.0','storage':{'partitions':partitions,'status':'measured imported metadata only; filesystem policies unqualified'},'policy':catalog['policy'],'budgets':catalog['budgets'],'optimization':catalog['optimization'],'history':history,'recovery':{'status':'Host isolated version-pointer recovery tested; physical executor unavailable','media':'SyncScan Rescue audit media only; no APIM restoration','authentication':'Host-authenticated manifests do not establish target authorization','independent_path':'QNX and FMods USB execution must remain available'},'audio':{'status':'No qualified hardware control interface','sources':'AM/FM, Bluetooth, USB, CarPlay and Android Auto separately unqualified','factory_controls':'Tone/occupancy profiles do not establish programmable equalization'}}
+        return {'release':'0.7.1','storage':{'partitions':partitions,'status':'measured imported metadata only; filesystem policies unqualified'},'policy':catalog['policy'],'budgets':catalog['budgets'],'optimization':catalog['optimization'],'history':history,'recovery':{'status':'Host isolated version-pointer recovery tested; physical executor unavailable','media':'SyncScan Rescue audit media only; no APIM restoration','authentication':'Host-authenticated manifests do not establish target authorization','independent_path':'QNX and FMods USB execution must remain available'},'audio':{'status':'No qualified hardware control interface','sources':'AM/FM, Bluetooth, USB, CarPlay and Android Auto separately unqualified','factory_controls':'Tone/occupancy profiles do not establish programmable equalization'}}
 
     def rescue_plan(self,profile):
         self.profile(profile)

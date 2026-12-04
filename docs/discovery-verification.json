@@ -1,19 +1,25 @@
 {
-  "release": "0.7.0",
-  "discovery_package_version": "0.5.1",
-  "schema_version": 2,
-  "qualified_source_commit": "591a1c22ee1205407233422f0e08d0a7e6c56a9e",
+  "schema_version": 1,
+  "release": "0.7.1",
+  "discovery_package_version": "0.5.2",
   "synthetic_identity_fixture": true,
-  "actual_owner_usb_prepared": false,
+  "actual_owner_usb_prepared": true,
+  "actual_owner_usb_erased": false,
   "actual_apim_qualification": false,
+  "mode": "prerequisite-audit-only",
+  "comprehensive_collection_enabled": false,
   "files": {
     "DONTINDX.MSA": {
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "SyncMyMod/autoinstall.sh": {
-      "bytes": 4053,
-      "sha256": "d278e6b13eba7ab972be30fbaf79cb087bfcbab86df922728d3ff6a04386b830"
+      "bytes": 4195,
+      "sha256": "6b20995d8e166ded202541bb926eaf283354048638c2f0078bd94d6d1abc9247"
+    },
+    "SyncMyMod/prerequisites.sh": {
+      "bytes": 5175,
+      "sha256": "cd9ba1acce0f7038e057ab8fbedd9eaad3726f8291cfc247517819b79346da49"
     },
     "SyncMyMod/collector.sh": {
       "bytes": 18868,
@@ -36,11 +42,11 @@
       "sha256": "e0644208a966431e2f8c3611af32127c94f342092c03b0dcb820ec8571d4ac09"
     },
     "SyncMyMod/SyncScan-package.json": {
-      "bytes": 1873,
-      "sha256": "4f53f9f104e1de0eca04cef2bc10160f4d7a5e419e2e211b8587230a9d1e7b1d"
+      "bytes": 2671,
+      "sha256": "dd106945ef09ae35e1ac5022476228189f5bbe92198ac80d1b2ac09ffc394974"
     }
   },
-  "package_bytes": 27275,
+  "package_bytes": 33390,
   "storage_policy": {
     "safe_housekeeping_authorized": true,
     "internal_deletion_rules": [],
@@ -52,82 +58,32 @@
     "private_ram_limit_bytes": 65536,
     "ram_staging_budget_bytes": 29430
   },
-  "probe_count": 24,
-  "progress_stages": 18,
-  "image_rehearsal": {
-    "actual_fmods_executed": false,
-    "checks": [
-      "Blank/incompatible media and formatting cancellation: no writes",
-      "Explicit authorization: actual owned-image MBR/FAT32 format, production copy/verify/flush and detach",
-      "Actual production collector under host Korn shell with isolated synthetic QNX/graphics adapters; verified partial completion",
-      "Automatic return import, association, unchanged source, duplicate protection, private profile, Twin and durable prioritized repository handoff"
-    ],
-    "collection_bytes": 6023,
-    "collection_files_archived": 34,
-    "host_appledouble_metadata_excluded_from_archive": true,
-    "kind": "owned-disk-image-discovery-rehearsal",
-    "owner_usb_erased": false,
-    "package_version": "0.5.1",
-    "physical_hardware": false,
-    "qnx_executed": false,
-    "release": "0.7.0",
-    "source_sha256": {
-      "discovery/manager/SyncMyMod/autoinstall.sh": "d278e6b13eba7ab972be30fbaf79cb087bfcbab86df922728d3ff6a04386b830",
-      "discovery/manager/SyncMyMod/finish.sh": "b469829281d69caf89e6e8d64f81306abc7749b79bc4305ef50e9a2cf81e9a73",
-      "discovery/manager/collector.template.sh": "338604c6dae63249b16b1f23fd30dde0cae098bc4c2b503b4469ca02e06398bc",
-      "discovery/manager/storage-preflight.sh": "2a6fcf71c45e42b0be1be116f9bd60de63f6c3cf856ff69d825157e576e856a0",
-      "tests/test_manager.py": "be147fa8757e1e1428137675c6e5ffb65702f44b8ae637117933c2ad5fc4034e",
-      "tools/qualify_discovery.py": "b5ccc1d50f600c7eb431f6e393ed5366206fac5b78d8dfaaeded8899a6fc1b35",
-      "tools/syncscan/digital_twin.py": "cb411aec6913c3a78653fc8683aef1d0016a1b5e7f13bdc4f17c0df47aaf6a53",
-      "tools/syncscan/discovery.py": "568dc58cb7f7ca1fc026ce7baa03d930bd6e54ee8b05b6b9638aeb34399d3588",
-      "tools/syncscan/discovery_v2.py": "d0319038db99e8ccd0e6149bc3d035d0259fe3102b7d8207f9e89ffcf8e823c1",
-      "tools/syncscan/integrity.py": "ca972dd30b2fa85f4db3a36c4b68585ee307f3a76484b296f0f511f03dc52ad1",
-      "tools/syncscan/manager.py": "ff2a23c484cef16a434d0d5345bf33bfca949c27e28eaf9af3250fe142b8d8d3",
-      "tools/syncscan/manager_disks.py": "167f052224c8e97a336ef1bca04da3d45571082b366fa328f974e55786eafbdd",
-      "tools/syncscan/manager_package.py": "a11c5414c1b61a552de8517ff8278f6af0bc3757ac64061943fa9a346e11e205",
-      "tools/syncscan/post_discovery.py": "2a049790ede4397eae3ea9d6ea10b51b77ac15aa809e182b94e14fccf6ac44c2"
-    },
-    "sources_unchanged_during_checks": true,
-    "status": "passed",
-    "test_adapter_boundary": "Disk-image operations use an explicit test-only adapter; production physical disk guards are not weakened. Host shell stubs are not QNX/FMods qualification.",
-    "wall_seconds": 29.012
+  "installer_reference": {
+    "version": "1.0",
+    "source": "https://syncdb.fmods.net/mods/com.auron89.daemon",
+    "archive_sha256": "9c1e8a54fe51bb0362d6fe717c3627f9d403c2ed0d3f170b9b80ec25b008b03e",
+    "script_sha256": "5546df34d97214a3d78bf12c1ad66d7928cf639ab56ed6640b1be1bc41f5052a",
+    "script_posix_cksum": 974117259,
+    "script_bytes": 374,
+    "runtime_qualified": false,
+    "host_completion": "three post-child sync calls; no qualified completion acknowledgement"
   },
-  "graphical_evidence": "Documented FMods contract + actual reference static metadata + isolated host stubs; not physical validation",
-  "normal_first_pass_outcome": "partial",
-  "original_mx": "must remain disconnected",
-  "source_freeze": "Exact source commit and hashes pin this known-good collector; future experimental development must not replace the installed package without renewed qualification.",
-  "qualification": {
-    "host": "passed",
-    "python_tests": 452,
-    "native_suites": 13,
-    "sanitizer_suites": 13,
-    "browser_checks": 20,
-    "swift_tests": 11,
-    "manager_signature_components_worker": "passed",
-    "native_disk_arbitration": "disposable-image insertion/removal passed in Swift suite",
-    "physical_owner_drive": "not formatted or prepared",
-    "remote_ci": "passed: macOS host/Swift, Linux host/browser, actual ARM Linux guest",
-    "remote_run": "https://github.com/rconescu/SyncScan/actions/runs/47206777988"
-  },
-  "legacy_probe_template_sha256": "d2a3fd3d844215127ce69e8f20c49426bdd3258e39a1494333a9e5a46591a0e0",
-  "analysis_source_commit": "8967e82ead779c26fc18c92c1cc851da5d84736a",
-  "installed_products": {
-    "SyncScan Manager": {
-      "path": "/Applications/SyncScan Manager.app",
-      "version": "0.7.0",
-      "build": "8",
-      "installed_bytes": 69474460,
-      "fresh_visual_review": false,
-      "launched": true
-    },
-    "SYNC 3 Simulator": {
-      "path": "/Applications/SYNC 3 Simulator.app",
-      "version": "0.7.0",
-      "build": "8",
-      "installed_bytes": 65153444,
-      "fresh_visual_review": false,
-      "launched": true
-    }
-  },
-  "frozen_collector_bytes_unchanged_after_analysis_correction": true
+  "first_pass_restrictions": [
+    "No persistent APIM changes",
+    "No internal cleanup",
+    "No configuration writes, resets or service routines",
+    "No vehicle requests or CAN transmission",
+    "Original OBDLink MX disconnected",
+    "No personal databases, pairing records, logs, credentials, process arguments or environment"
+  ],
+  "touchscreen": "No verified interface is invoked for prerequisite refusal; no safe-removal success notification promised",
+  "contingency": "Leave USB connected; shut parked vehicle down normally, open driver door, confirm full SYNC shutdown before retrieving USB. A timer or USB inactivity is not completion proof.",
+  "physical_media": "Actual external15.53GB USB DISK3.0, existing MBR/FAT32 reused, all files verified, writes flushed, safely ejected through installed Manager",
+  "image_rehearsal": "Owned128MB image actual native-format cancellation/confirmation, removal during sheet, preparation/hash/flush/detach, automatic return import and duplicate prevention; distinct from physical formatting",
+  "qualification_receipts": [
+    "docs/verification.json",
+    "docs/manager-verification.json"
+  ],
+  "prior_collector": "0.5.1 retained inactive; earlier receipts preserved in Git history",
+  "import": "Refused/incomplete results archived as unverified, original protected, private prerequisite-review checkpoint; no verified APIM inventory promotion"
 }

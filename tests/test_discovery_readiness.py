@@ -47,7 +47,7 @@ class DiscoveryReadinessTests(unittest.TestCase):
         self.assertTrue({'boot_executables','homebrew_tools','graphics','integration'} <= set(self.report['interface_inventory']))
     def test_discovery_patch_preserves_all_storage_and_execution_bounds(self):
         files,m=payload(self.package['profile_id'])
-        self.assertEqual(m['version'], '0.5.1')
+        self.assertEqual(m['version'], '0.5.2')
         self.assertEqual(m['storage_policy']['max_seconds'],180)
         self.assertEqual(m['storage_policy']['max_output_bytes'],1048576)
         self.assertEqual(m['storage_policy']['internal_deletion_rules'],[])
