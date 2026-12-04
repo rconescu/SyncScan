@@ -1,3 +1,91 @@
+# Native infrastructure reassessment — 0.8.0 (23)
+
+The verified starting point was `88b8c9f` / implementation `f674e46`.
+Implementation is committed in `4ec93d0`, with strict-GCC corrections in
+`9c7c8b1` and `fa31f68`, and interrupted-staging correction in `f127a61`.
+The three products and existing private Ford evidence
+are preserved. This is an integration/qualification milestone, not completion
+of native QNX, factory SYNC execution or FORScan parity.
+
+The reassessment decisions and source/license references are in
+[ARCHITECTURE.md](ARCHITECTURE.md). Retain the SwiftUI Manager, protected USB/Ford
+import path, shared C engine and useful web regression interface. Reuse upstream
+SDL2 for the native frontend, the community GNU QNX compiler port, MIT qnx-ifs
+for embedded images and ten explicitly licensed APIM field definitions. Do not
+replace these with another GUI framework, cloud Manticore service or an AppLink
+emulator represented as factory firmware. The single completion matrix remains
+in `data/parity.json`; the detailed original requirement inventory is preserved.
+
+The source-built **arm64 macOS** GNU 11.2 compiler generates genuine ARM/QNX C/C++
+objects and a freestanding shared object. SyncScan's unmodified QNX platform
+**descriptor** also compiles using GCC's own ISO integer header. No QNX SDK was
+invented or Linux system headers substituted. An actual CMake application build
+stops on missing authorized target headers/CRT/sysroot. The two inspected Ford
+samples share examined ARM32/little-endian/EABI5 fields; flags, floating-point
+attributes, symbol/runtime compatibility and physical applicability are not
+called universally compatible. See [toolchain proof](toolchain-qualification.json).
+
+Nine IFS images (eight nested plus the separate updater) have valid checksums.
+They add 230 nested ELF objects to the old 578-object inventory; one navigation
+object remains quarantined by strict ELF inspection. The normal inspected
+namespaces contain 807 accepted objects, with 26 dependency names absent and 22
+ambiguous names. The updater separately contains 58 ELF objects, including QNX
+kernel/libc. It is not substituted for the normal radio boot environment.
+Qt5 and Screen-related plugins are present; factory execution has not occurred.
+See [binary findings](BINARY-COMPATIBILITY.md). The upstream SDL2 QNX backend and
+inspected SYNC fork only dispatch keyboard events: a bounded own-window Screen
+touch adapter, authorized headers and actual display-priority qualification are
+still required. The linked third-party sysroot was not acquired without rights.
+
+The native C/SDL interface now runs the same production application, motion,
+storage and transaction logic on macOS and ARM Linux. The POSIX recovery adapter
+commits bounded, integrity-checked intent before simulated changes, preserves
+previous values and scoped Undo, reconciles interrupted outcomes and fails closed
+on exhausted/corrupt/linked recovery storage. It has no physical executor. The
+Simulator owns and terminates native child windows, invalidates delayed launches
+on selection/mode changes and closes them on Restart. Manager's ordinary four
+areas remain Home, USB Manager, My Vehicles and Backups, with native Settings.
+
+Both apps are installed in `/Applications` as **0.8.0 (23)**. Qualification receipts
+are [verification.json](verification.json), [manager-verification.json](manager-verification.json)
+and [checkpoint.json](checkpoint.json). The original returned USB remains
+unchanged: **11 files / 79,578 bytes** match the private archive. No erasure,
+preparation, ejection, APIM change, firmware execution or vehicle transmission was
+performed. Only 23188 remains the active local SYNC application release; no maps
+or additional proprietary packages were downloaded.
+
+Final source-bound local checks passed **513 Python, 26 Swift, 14 native,
+14 sanitizer and 20 browser checks**. Installed graphical testing exercised the
+native C window, configuration backup/read-back/scoped Undo, Drive/Reverse
+restrictions and child-window cancellation/cleanup. The current installed
+Simulator launched all 12 ARM Linux stages: 60.011277 seconds of CLI workload,
+0 errors, stable 139,264 B sampled RSS / 3 FDs / 1 thread, plus 47 native SDL checks
+(12 dummy-rendered frames / 8 injected finger events). These are reference software
+results, not embedded physical limits. The POSIX staging regression first failed
+against old code; it now preserves one unresolved staging slot and blocks further
+edits across restarts instead of accumulating crash remnants.
+
+Source CI at `f127a61` passed Linux host/browser and ARM guest jobs. GitHub's macOS
+job was cancelled before any steps: its annotations report that no hosted runner
+was acquired and warn of arm64 capacity constraints. Local macOS checks and
+installed GUI acceptance passed; remote macOS execution is not claimed.
+
+Measured regular-file app sizes are 70,249,763 B for Manager and 69,637,072 B for
+Simulator. The private package cache is 3,835,381,575 B under its unchanged 8 GiB
+quota; only 23188 is active. Managed compiler and IFS tooling require about 2.24 GiB
+and 0.965 GiB allocated respectively, separately bounded from the package cache.
+523,758,954 apparent bytes of duplicate IFS tool extraction were reclaimed;
+original package/scan evidence was preserved. APFS allocation figures are estimates.
+
+**Remaining dependency:** authorized legacy ARM32 QNX headers/CRT, compatible
+runtime/graphics and off-device execution rights, plus a suitable board/service
+environment. The personal APIM's CPU/QNX/part number and current FMods liveness
+remain unknown. Do not repeat the successful full Ford scan. Keep the returned
+USB unchanged. The standalone Simulator's QNX access panel contains the vendor
+request; account verification and license acceptance require the Owner.
+
+---
+
 # Physical Ford data recovered — 0.7.3 (22)
 
 Baseline `c3ed924` independently matched origin. The actual returned USB was
