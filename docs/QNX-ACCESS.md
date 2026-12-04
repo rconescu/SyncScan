@@ -1,3 +1,37 @@
+# Independent startup and native executable link update
+
+The SDK is not the only implementation route. SyncScan now has independently
+written ARM entry/C99 startup in platforms/qnx/startup.S and startup.c. It decodes
+the initial argument/environment/auxiliary vectors, calls the actual exported
+_init_libc interface, invokes preinit/init arrays, registers reverse-order fini
+handling and calls real exit. Invalid input vectors trap rather than loop forever.
+No vendor CRT or Free Pascal implementation was copied. Public interface research
+was corroborated against retained runtime exports. This remains an interoperability
+hypothesis until runtime execution, not a claim of a qualified CRT.
+
+The ordinary _start entry now links a 3,952-byte constructor-dependent console
+and a 56,908-byte production-engine entry executable. Both resolve actual libc
+imports and request /usr/lib/ldqnx.so.2; the production program uses the unmodified
+shared C99 core with no live provider, fabricated vehicle identity or physical
+writes. The ELF contains a QNX stack note:128KiB reservation/4KiB preallocation,
+which is a research budget, not a physical APIM limit. Native graphics and
+filesystem/lifecycle ABI remain unqualified. Outputs stay private, non-executable
+on the host and absent from deployment media.
+[Source-bound link receipt](qnx-executable-qualification.json).
+
+The source entry is also compiled under host and ARM Linux for production-logic
+checks; Linux CRT execution is not evidence that the independent QNX startup ran.
+No genuine QNX kernel, factory application, Screen service or FMods component was
+executed. Current gap: a lawful usable runtime/board environment, runtime ABI
+acceptance and native graphics/input integration, rather than another compiler
+or source-only CRT declaration. No vendor acquisition route is proposed.
+
+---
+
+Earlier component-level findings remain below. References to startup being
+unavailable describe the earlier baseline; the new implementation is linked but
+not runtime-qualified.
+
 # Zero-cost native development and runtime status
 
 **Current policy:** additional tooling budget $0. No vendor registration,

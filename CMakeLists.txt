@@ -90,3 +90,11 @@ if(UNIX AND NOT CMAKE_SYSTEM_NAME STREQUAL "QNX")
   target_compile_options(native_journal_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
   add_test(NAME native_journal COMMAND native_journal_tests)
 endif()
+
+# Host acceptance of the actual native entry; not QNX execution qualification.
+if(NOT CMAKE_SYSTEM_NAME STREQUAL "QNX")
+  add_executable(syncscan_radio_entry_check apps/syncscan/qnx/main.c)
+  target_link_libraries(syncscan_radio_entry_check PRIVATE syncscan)
+  target_compile_options(syncscan_radio_entry_check PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  add_test(NAME native_radio_entry_host_only COMMAND syncscan_radio_entry_check)
+endif()
