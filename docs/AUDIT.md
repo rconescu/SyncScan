@@ -28,7 +28,7 @@ Saved radio profiles drive the shared production storage engine in simulation.
 Authored reserve/writability assumptions remain labeled and cannot qualify physical
 installation. A missing scan is an explicit prerequisite rather than fabricated
 vehicle information. No physical write, cleanup, homebrew repair, module request or
-new vehicle procedure was performed. Final build20 receipts follow in
+new vehicle procedure was performed. Final build21 receipts follow in
 manager-verification.json; the historical audit below is retained.
 
 ---

@@ -1,7 +1,23 @@
 import XCTest
+import ManagerShared
 @testable import SyncScanManager
 
 final class SelectionTests:XCTestCase {
+    @MainActor func testVehicleSelectionSurvivesRestartAndStaleProfileFallsBackSafely() throws {
+        let folder=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at:folder);UserDefaults.standard.removeObject(forKey:"selectedVehicle:"+folder.path) }
+        let runtime=try Runtime(resources:folder,home:folder,repository:folder)
+        let first=ManagerModel();first.runtime=runtime
+        first.apply(["profiles":[["id":"one"],["id":"two"]]])
+        first.selectedProfile="two"
+        let restarted=ManagerModel();restarted.runtime=runtime
+        restarted.apply(["profiles":[["id":"one"],["id":"two"]]])
+        XCTAssertEqual(restarted.selectedProfile,"two")
+        restarted.apply(["profiles":[["id":"one"]]])
+        XCTAssertEqual(restarted.selectedProfile,"one")
+        XCTAssertNil(restarted.formatPlan);XCTAssertEqual(restarted.selectedDevice,"")
+    }
+
     @MainActor func testMountRetriesAreBoundedAndResetAfterAHealthyRefresh() {
         let m=ManagerModel()
         XCTAssertEqual(m.nextImportRetryDelay(true),0.5)

@@ -227,10 +227,11 @@ async function ready(){for(let i=0;i<100;i++){try{const r=await fetch(origin+'/a
     }
     await page.getByRole('button',{name:'Storage Manager',exact:true}).click(); await settled();
     await page.getByRole('heading',{name:'Storage Manager',exact:true}).waitFor();
-    page.once('dialog',dialog=>dialog.accept());
-    await page.getByRole('button',{name:'Test Isolated Installation'}).click(); await settled();
-    await page.waitForFunction(()=>/reject|unavailable/i.test(document.querySelector('#notice').textContent));
-    assert.ok((await page.locator('#notice').textContent()).toLowerCase().includes('reject') || (await page.locator('#notice').textContent()).toLowerCase().includes('unavailable'));
+    assert.equal(await page.getByRole('button',{name:'Test Isolated Installation'}).isDisabled(),true);
+    assert.match(await page.locator('#page').textContent(),/Installation testing requires the Homebrew model/);
+    assert.match(await page.locator('#page').textContent(),/Synthetic test capacity and reserve policy/);
+    const stockDirect=await page.evaluate(()=>fetch('/api/assurance/execute',{method:'POST',headers:{'Content-Type':'application/json','X-SyncScan':'simulator'},body:JSON.stringify({operation:'install'})}).then(r=>r.status));
+    assert.equal(stockDirect,400);
     assert.deepEqual(errors,[]);
     check('APIM-only UI excludes external ECUs and denies stock homebrew installation');
 

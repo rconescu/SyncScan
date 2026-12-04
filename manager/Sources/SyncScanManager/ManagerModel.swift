@@ -24,7 +24,9 @@ import ManagerShared
     @Published var knowledgeSource = ""
     @Published var section = "Home"
     @Published var selectedDevice = ""
-    @Published var selectedProfile = ""
+    @Published var selectedProfile = "" {
+        didSet { if let runtime { UserDefaults.standard.set(selectedProfile,forKey:"selectedVehicle:"+runtime.home.path) } }
+    }
     @Published var identificationProfile = ""
     @Published var busy = false
     @Published var activity = "Starting SyncScan Manager"
@@ -42,7 +44,11 @@ import ManagerShared
     private var selectionWasExplicit = false
     @Published var components = "Checking bundled components"
     @Published var background = false
-    var runtime: Runtime?
+    var runtime: Runtime? {
+        didSet {
+            if let runtime,let saved=UserDefaults.standard.string(forKey:"selectedVehicle:"+runtime.home.path) { selectedProfile=saved }
+        }
+    }
     var monitor: VolumeMonitor?
     var providerMonitor: ProviderMonitor?
     let virtualLab = VirtualLabModel()
