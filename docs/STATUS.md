@@ -1,22 +1,57 @@
-# Physical Ford result recovery — 0.7.3 in qualification
+# Physical Ford data recovered — 0.7.3 (22)
 
-Baseline `c3ed924` independently matched origin. The returned physical Ford scan
-contains one11,105-byte result and11 files total (79,578 bytes). All files and
-the directory inventory were privately preserved and SHA-256 verified before
-source changes; the USB remains unchanged. The Owner reports Ford completion
-and APIM restart. This establishes that particular utility execution, not FMods
-or SyncScan installation.
+Baseline `c3ed924` independently matched origin. The actual returned USB was
+privately archived before changes. All **11 files / 14 entries** still match the
+archive; no physical USB erasure, preparation, ejection or APIM operation occurred.
+The Owner reported Ford completion and radio restart; returned data supports
+usable Ford utility output, not SyncScan/FMods/native transport qualification.
 
-The root cause is six XML-forbidden vertical tabs in optional identification
-responses. The parser now quarantines each entire affected response, retains
-the original bytes, and imports unaffected software/storage observations without
-guessing hardware identifiers. UTF-8/UTF-16 BOM, namespaces, bounded nested result
-discovery, per-file preservation, wrong-vehicle review and restart recovery are
-covered. DTD/entity expansion, links and invalid markup remain rejected.
-The actual result imported automatically through installed0.7.3(19). Final
-build21 adds saved-profile replay, shared native storage models and the verified
-alternate Ford scan plan. Final regression/native acceptance is in progress. Current data reports15 software
-identifiers but no usable hardware part number, strategy or calibration.
+Six XML-forbidden vertical tabs in optional responses caused the import failure.
+The importer quarantines entire bad responses and treats literal `Blank` settings
+as unavailable. It preserves original bytes, rejects unsafe XML, imports intact
+observations and supports bounded nested discovery, per-file review, VIN matching,
+duplicate handling, mount retries and interrupted-import recovery. Native testing
+also corrected launchable installation backups, unstable enumeration, saved vehicle
+selection and delayed failed-import reviews. See AUDIT.md.
+
+The actual F-150 result imported through installed Manager. It provides 15 software
+identifiers, 3 unambiguous storage mounts and 20 mount observations; hardware part
+number, current configuration and QNX/ABI remain unknown. Private assessment,
+software comparison, Twin and continuation inputs are updated. The Simulator uses
+saved rwdata/images capacities through the shared C production storage policy;
+other capacities, writability/reserves and test operations remain explicitly
+simulated. The Explorer stays independent. No factory settings were fabricated.
+
+Both native apps are installed as **0.7.3 (22)** in `/Applications`, built from
+`f674e46`, with valid local ad-hoc signatures and 1,350 verified components.
+Final source-bound checks passed **506 Python, 23 Swift, 13 native, 13 sanitizer and
+20 browser checks**. Native acceptance covered real records, 4 Manager areas,
+Settings, physical USB detection, restart/persistence and automatic failure review.
+Owned-image tests separately demonstrated erase cancellation/acknowledgment,
+MBR/exFAT format, AD and AC preparation/verification/ejection and event-only import.
+The returned Owner USB was only read. Final22 repeated non-destructive preparation.
+
+The installed Simulator launched/restarted with saved radio data and explicit
+unknown QNX/CPU, labeled capacities and stock-install denial. Unchanged21 code
+also exercised 6 menus and isolated installation/recovery. Its native ARM lab
+completed 12 stages, including 60.008716 seconds production workload with 0 errors,
+stable sampled memory/FDs, virtual USB, offline guards, recovery and clean shutdown.
+The final22 production input hashes match this receipt. This is ARM Linux, not
+QNX, factory SYNC, actual FMods or physical APIM execution.
+
+Linux/browser and actual ARM CI passed on `f674e46`; its macOS job was cancelled without running
+steps because GitHub could not acquire a hosted arm64 runner. Local macOS and 23 Swift passed; all3 jobs passed on preceding `72e002b`.
+Current receipts are verification.json, manager-verification.json and checkpoint.json.
+No new large payloads were acquired; the shared cache remains about 3.82 GB of 8 GiB.
+
+**Next Owner action:** review Manager > My Vehicles > Scan reports. Keep the
+returned USB unchanged. Further collection is for genuinely missing hardware,
+QNX/interfaces or homebrew evidence, not recovery of existing results. A separate
+verified AC Ford fallback is available for missing identifiers on a spare USB;
+its physical behavior is not yet qualified. No reset, repair or cleanup is included.
+
+The sections below preserve historical release evidence; their old preparation
+instructions are superseded by the current preservation boundary above.
 
 # Production correction — 0.7.2 (18)
 

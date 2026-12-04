@@ -28,8 +28,16 @@ Saved radio profiles drive the shared production storage engine in simulation.
 Authored reserve/writability assumptions remain labeled and cannot qualify physical
 installation. A missing scan is an explicit prerequisite rather than fabricated
 vehicle information. No physical write, cleanup, homebrew repair, module request or
-new vehicle procedure was performed. Final build21 receipts follow in
-manager-verification.json; the historical audit below is retained.
+new vehicle procedure was performed. Final build22 receipts are in
+manager-verification.json. Native unsafe-file testing
+found that a saved failure review appeared only after Refresh; both manual import
+error paths now schedule state reconciliation after releasing their operation.
+A ninth model regression and final installed test prove the new review appears without
+Refresh while preserving the error, selected device and original file. Native
+restart also verifies selected-vehicle persistence without carrying authorization.
+Stock-model installation controls now explain and disable the prohibited test;
+backend denial remains independent. Each capacity identifies saved versus authored
+provenance. The historical audit below is retained.
 
 ---
 

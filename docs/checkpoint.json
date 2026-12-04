@@ -3,40 +3,40 @@
   "date": "2026-12-04",
   "timezone": "America/New_York",
   "release": "0.7.3",
-  "phase": "Actual Ford results imported; final0.7.3(21) installed qualification pending",
+  "phase": "Physical Ford result recovered/imported; installed0.7.3(22) local/native acceptance complete; remote macOS job blocked by hosted runner capacity",
   "production_ready": false,
   "hardware_validated": false,
   "full_forscan_parity": false,
   "canonical_workspace": "/Users/richardconescu/git/SyncScan",
   "branch": "codex/discovery-foundation",
-  "base_commit": "96ed8b438f0a46f5acf9f4107218fa81f76fd43c",
+  "base_commit": "c3ed92431c74222ed323a8c868eeb8651bc2f3fc",
   "source_evidence": [
     "docs/manager-verification.json",
     "docs/AUDIT.md",
     "docs/USB-GUIDE.md"
   ],
-  "source_revision_method": "SHA256 input manifest in verification.json and installed component manifests; implementation commit recorded after commit/push",
+  "source_revision_method": "Committed f674e46 inputs match final host/native SHA256 manifests; ARM production inputs unchanged from installed21 execution",
   "artifacts": {
     "manager": "/Applications/SyncScan Manager.app",
     "simulator": "/Applications/SYNC 3 Simulator.app",
     "portable_target": "build/syncscan_app",
     "portable_simulator": "build/syncscan_simulator",
-    "discovery": "Ford GB5T-14G386-AD primary scan; separate minimal homebrew entry0.5.3; physical Ford media not prepared without Owner erase confirmation"
+    "discovery": "Ford AD primary utility, separate targeted AC information fallback and separate0.5.3 minimal homebrew entry test. Returned physical USB must remain unchanged."
   },
   "qualification": {
-    "host": "passed491Python/13native; full tools/check.sh retry, installed-source manifest stable",
-    "python_tests": 491,
-    "swift_tests": 20,
+    "host": "passed506 Python,13native,13sanitizer,20browser; final source input manifests stable",
+    "python_tests": 506,
+    "swift_tests": 23,
     "native_suites": 13,
     "sanitizer_suites": 13,
     "browser_checks": 20,
-    "native_gui": "Installed0.7.2(18) four Manager areas/Settings/physical disk review cancellation/image Ford and custom prep/return recognition; Simulator6menus/APIM-only/recovery/restart; build17 unchanged engine driving/configuration; desktop relocked after checks",
-    "physical_usb_preparation": "Current campaign:17 original failed-package files preserved byte-for-byte; physical detection/selection/exFAT erase review/cancellation passed; no physical Ford or custom preparation",
-    "physical_usb_erasure": "not authorized; not performed",
-    "physical_apim": "unqualified",
-    "remote_ci": "Passed on b49b54b: Linux host/browser,macOS host/20Swift,actual ARM Linux reference, run47262445321",
-    "arm_linux_gui": "Final installed0.7.2(18):12 demonstrated stages; actual production target/60second workload/virtualUSB/recovery/guestshutdown; no QNX/FMods/factory",
-    "swift_source_scope": "14 shared and6 model tests; six selection/lifecycle regressions"
+    "native_gui": "Installed22: actual scan report/USB detection/selection/quiet Refresh/4sections/Settings/profile persistence/rejected-file recovery/owned-image AD preparation; Simulator saved capacities/start/restart/quit. Unchanged21 simulation code also exercised6menus/homebrew install/recovery and12ARM stages. Final22 full-vehicle synthetic backup/preview-cancel/Drive lockout/Reverse priority/Park return also passed.",
+    "physical_usb_preparation": "Not performed this campaign; original14entries/11files reverified against private archive. No erase/preparation/ejection.",
+    "physical_usb_erasure": "Not authorized; not performed",
+    "physical_apim": "Owner reports Ford utility completion/restart; returned result parsed. No SyncScan target/FMods/vehicle transport qualification.",
+    "remote_ci": "Linux host/browser and actual ARM Linux passed f674e46; macOS job cancelled without running steps because hosted arm64 runner capacity. Local macOS/23Swift passed; previous72e002b all3 jobs passed.",
+    "arm_linux_gui": "12 stages,60.008716seconds production workload,0errors,4232ticks,stable139264B sampled RSS and3FDs,256MiB/1CPU reference; no QNX/Ford/FMods.",
+    "swift_source_scope": "14 shared lifecycle/monitor tests and9 model tests, including selection persistence and immediate failed-import review refresh"
   },
   "feature_inventory": {
     "path": "data/parity.json",
@@ -54,7 +54,7 @@
   "milestones": [
     {
       "id": "discovery-usb",
-      "state": "Ford scan disposable-media host acceptance; physical exFAT erase awaits Owner; vehicle execution unqualified",
+      "state": "Host disk-image preparation/import qualified; Owner reports physical Ford execution and returned usable XML. No new physical preparation authorized.",
       "evidence": [
         "discovery/SyncMyMod/autoinstall.sh",
         "tests/test_discovery.py",
@@ -128,7 +128,7 @@
     },
     {
       "id": "native-macos-manager",
-      "state": "0.7.2 native SwiftUI Manager; actual GUI and package workers tested; four ordinary sections",
+      "state": "Installed0.7.3(22) native SwiftUI Manager; actual returned-data import and final GUI acceptance;4ordinary sections",
       "evidence": [
         "manager/",
         "tools/syncscan/manager.py",
@@ -138,7 +138,7 @@
     },
     {
       "id": "sync-screen-feedback",
-      "state": "Ford utility original feedback requires physical test; custom0.5.3 only attempts documented existing status surface, physically unverified",
+      "state": "Owner observed original Ford removal instruction/restart; custom homebrew entry and SyncScan notifications remain physically unqualified",
       "evidence": [
         "discovery/manager/",
         "docs/MANAGER.md"
@@ -249,24 +249,8 @@
     }
   ],
   "owner_actions": [
-    {
-      "id": "ford-account",
-      "required_for": "factory As-Built retrieval",
-      "instructions": "Manager Vehicles > Open Official Motorcraft > Register Today; choose email, verify email, create password and review Ford terms directly",
-      "credentials_in_chat": false
-    },
-    {
-      "id": "qnx-access",
-      "required_for": "genuine QNX compilation/execution",
-      "instructions": "Standalone Simulator > QNX Virtual Lab explains missing licensed ARM32 SDP6.5SP1/6.6 runtime/SDK and matching BSP; Owner vendor entitlement needed",
-      "vendor_message_sent": false
-    },
-    {
-      "id": "first-vehicle-discovery",
-      "required_now": false,
-      "instructions": "docs/USB-GUIDE.md; prerequisite-audit only, comprehensive collection disabled",
-      "mx_pairing_required": false
-    }
+    "Keep the returned physical USB unchanged. No formatting, preparation or new vehicle collection is needed to recover this scan.",
+    "Review the recovered F-150 information in Manager > My Vehicles > Scan reports. Any later additional-information scan uses a spare USB and a separately reviewed procedure."
   ],
   "live_qualification": {
     "native_apim": "unqualified",
@@ -274,27 +258,20 @@
     "physical_configuration_write": "unavailable",
     "service_execution": "unavailable",
     "firmware_programming": "unavailable",
-    "sync_notifications": "Unqualified;0.5.2 refusal makes no graphical or safe-removal promise",
+    "sync_notifications": "Owner-reported Ford utility message only; custom0.5.3 and native SyncScan feedback unqualified",
     "internal_cleanup": "unqualified; empty deletion allowlist",
     "rescue_restoration": "unavailable; audit-only media",
     "advanced_audio": "unavailable; no qualified control API",
     "driving_signals": "unqualified; no physical provider"
   },
-  "next_task": "Owner: use the safely ejected USB only for a deliberate limited prerequisite audit, not comprehensive discovery. Keep original MX disconnected. Follow docs/USB-GUIDE.md shutdown contingency; return USB to Manager for automatic review. Continue from imported prerequisite review in the existing development conversation.",
+  "next_task": "Continue from the private saved Ford assessment. Missing hardware/QNX/FMods interfaces need targeted evidence and licensed runtime access; do not reprepare the returned USB.",
   "remaining_independent_work": [
-    "Corrective implementation, installed native acceptance, owned-image rehearsal and cross-platform CI completed; preserve qualified package and suspend feature expansion",
-    "Next required evidence: limited physical prerequisite audit and qualified Installer operational/version/post-child host-sync completion before comprehensive collection"
+    "Corrective recovery, private assessment/Twin integration, shared storage replay, native acceptance, disposable-media tests and final local suites completed. No known remaining import-recovery blocker.",
+    "General feature backlog remains unqualified in data/parity.json. Native hardware integration requires missing runtime/interface evidence and authorized legacy QNX components; no physical writes are enabled."
   ],
-  "resume_instructions": [
-    "Read AGENTS.md, docs/STATUS.md, docs/SAFETY.md and this checkpoint.",
-    "Preserve passing evidence and existing Owner work.",
-    "Never infer hardware qualification from host fixtures.",
-    "Do not add a live transmit path until an actual interface and bounded validation procedure are established.",
-    "Read docs/MANAGER.md and the durable var/manager handoff when present; imported files are data only.",
-    "Use Manager as the Owner entry point; do not resume manual ZIP, script or fixed-time completion instructions."
-  ],
+  "resume_instructions": "Read STATUS/MASTER-DIRECTIVE/MANAGER/SAFETY and ignored var/manager Ford handoff as data only. Preserve returned USB and private archive. Do not follow historical erase instructions or treat results as execution authority.",
   "installed_application": "/Applications/SyncScan Manager.app",
-  "development_handoff": "var/manager/development-handoff.json",
+  "development_handoff": "var/manager/ford-scan-handoff.json (ignored, private, data only)",
   "manager_evidence": "docs/manager-verification.json",
   "architecture_audit": "docs/AUDIT.md",
   "product_sources": {
@@ -311,64 +288,30 @@
     ]
   },
   "remote_sync": {
-    "remote": "git@github.com:rconescu/SyncScan.git",
     "branch": "codex/discovery-foundation",
-    "verified_milestones": [
-      "2859fa8",
-      "7a22956",
-      "9337462",
-      "e76168d",
-      "aa2de8c",
-      "ef11518",
-      "a4365b4",
-      "f19bf0b",
-      "a15cbb2",
-      "f082517",
-      "3d3df2c",
-      "48327c9",
-      "2fefcdc",
-      "912a3e1",
-      "3f93e4a",
-      "f2518ee",
-      "5d95e39",
-      "591a1c2",
-      "8967e82",
-      "38d6788",
-      "ac172d8",
-      "3446d9b",
-      "687f5fb"
-    ],
-    "verification_method": "Compare git ls-remote branch ref to local HEAD after each push; latest tracked branch HEAD identifies final source",
-    "main_strategy": "Normal reviewed PR/merge after current-main comparison and passing CI; no force-push or history replacement",
-    "latest_implementation": "3446d9b09e5109e4f5d1ee45e24a982f7f4119bb",
-    "source_ci": "https://github.com/rconescu/SyncScan/actions/runs/47239761313",
-    "pending_corrective_milestone": false,
-    "corrective_ci_initial": {
-      "url": "https://github.com/rconescu/SyncScan/actions/runs/47234494642",
-      "actual_arm": "passed",
-      "linux": "failed in qualification-only Darwin confstr EINVAL fallback; fix under test",
-      "macos": "cancelled by matrix fail-fast"
-    },
-    "corrective_ci_portability_fixed": {
-      "commit": "ac172d80bb282b621709637611c7c23e1224ffe6",
-      "url": "https://github.com/rconescu/SyncScan/actions/runs/47236006080",
-      "linux": "passed",
-      "macos": "passed",
-      "actual_arm": "passed"
-    },
-    "installed_application_source": "3446d9b09e5109e4f5d1ee45e24a982f7f4119bb",
-    "latest_source_ci": {
-      "commit": "687f5fbff83e00905827bc626806ef6223f636d6",
-      "status": "passed",
-      "url": "https://github.com/rconescu/SyncScan/actions/runs/47239761313",
+    "implementation_commit": "f674e467d8da9c29d50d5573cf7bcd04764f4f75",
+    "implementation_pushed": true,
+    "remote_ci": {
+      "implementation_commit": "f674e467d8da9c29d50d5573cf7bcd04764f4f75",
+      "run_id": 47352454622,
+      "url": "https://github.com/rconescu/SyncScan/actions/runs/47352454622",
       "jobs": {
         "linux_host_browser": "passed",
-        "macos_host_swift": "passed",
-        "actual_arm_linux_reference": "passed"
+        "actual_arm_linux": "passed",
+        "macos_host_swift": "cancelled: hosted runner capacity"
       },
-      "reported_by": "Authenticated GitHub UI and public REST; prior unregistered recovery push resolved by normal final documentation checkpoint push",
-      "cause_of_unregistered_push": "not established"
-    }
+      "previous_full_ci_commit": "72e002bb422def8f238f7b8f1257ec0a38ba1f2a",
+      "previous_full_ci_run_id": 47348730143,
+      "local_macos_host_and_23_swift_tests": "passed",
+      "macos_runner_blocker": "GitHub hosted macOS arm64 runner capacity: job was not acquired after multiple attempts; no runner name or test steps. Two annotation receipts observed; not a source/test failure.",
+      "macos_runner_acquired": false,
+      "macos_steps_executed": 0,
+      "macos_annotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    },
+    "final_documentation_commit": "recorded by final Git synchronization receipt after commit"
   },
   "source_architecture": "docs/ARCHITECTURE.md",
   "installed_simulator": "/Applications/SYNC 3 Simulator.app",
@@ -451,18 +394,18 @@
     "nonexecuting_service_availability_records": 3
   },
   "native_lab": {
-    "receipt": "docs/native-verification.json",
+    "receipt": "docs/manager-verification.json native_arm_reference",
     "stages_demonstrated": 12,
     "guest": "Alpine3.23.8 ARMv7",
     "cpu": "Cortex-A15 TCG",
     "default_memory_mib": 256,
     "default_cpus": 1,
     "storage": "Shared immutable generated bases and COW qcow2 overlays",
-    "guest_seconds": 625.411,
-    "wall_seconds": 659.175,
-    "pipeline_child_cpu_seconds": 59.007,
-    "sampled_qemu_peak_rss_bytes": 338640896,
-    "stored_run_bytes": 84917430,
+    "guest_seconds": 84.598,
+    "wall_seconds": 116.938,
+    "pipeline_child_cpu_seconds": 25.534,
+    "sampled_qemu_peak_rss_bytes": 444137472,
+    "stored_run_bytes": 84328010,
     "serial_bytes": 1402,
     "baseline_restored": true,
     "shutdown_confirmed": true,
@@ -474,34 +417,34 @@
       "child_processes_after": 0,
       "child_processes_before": 0,
       "child_processes_sampled_peak": 0,
-      "cpu_reference_limit_seconds": 301.000944,
+      "cpu_reference_limit_seconds": 31.004358,
       "cpu_reference_max_fraction": 0.5,
       "cpu_reference_slack_seconds": 1,
-      "cpu_seconds": 36.215177,
+      "cpu_seconds": 5.447382,
       "database_lookup_measured": false,
-      "diagnostic_provider_exchanges": 168856,
+      "diagnostic_provider_exchanges": 17112,
       "diagnostic_provider_exchanges_before": 16,
-      "diagnostic_provider_exchanges_during_workload": 168840,
+      "diagnostic_provider_exchanges_during_workload": 17096,
       "errors": 0,
       "fd_after": 3,
       "fd_before": 3,
-      "final_snapshot_bytes": 1915,
+      "final_snapshot_bytes": 1910,
       "kind": "production-offline-endurance",
       "physical_hardware": false,
       "radio_internet": false,
-      "rss_final_bytes": 143360,
+      "rss_final_bytes": 139264,
       "rss_initial_bytes": 139264,
-      "rss_sampled_peak_bytes": 143360,
-      "seconds": 600.001887,
-      "six_menu_cycles": 417,
+      "rss_sampled_peak_bytes": 139264,
+      "seconds": 60.008716,
+      "six_menu_cycles": 42,
       "standard_pid_decoder_lookups": 100000,
-      "standard_pid_decoder_mean_nanoseconds": 180.03008,
+      "standard_pid_decoder_mean_nanoseconds": 173.40992,
       "threads_after": 1,
       "threads_before": 1,
       "threads_sampled_peak": 1,
-      "ticks": 41793,
+      "ticks": 4232,
       "unbounded_logging": false,
-      "virtual_diagnostic_exchanges_per_second": 281.399115
+      "virtual_diagnostic_exchanges_per_second": 284.891948
     },
     "offline": {
       "DNS_removed": true,
@@ -514,7 +457,14 @@
       "timed_out_child_killed_and_reaped": true
     },
     "native_target_bytes": 86336,
-    "source_commit": "f2518ee600c756283cc1aaac5133ec5a2eabd991"
+    "source_commit": "f2518ee600c756283cc1aaac5133ec5a2eabd991",
+    "current_release": "0.7.3",
+    "current_source_receipt_matches": true,
+    "final_installed_reference_execution": "12 ARM Linux stages via21; same final22 production input hashes",
+    "qnx_executed": false,
+    "factory_sync_executed": false,
+    "fmods_executed": false,
+    "historical_receipt": "docs/native-verification.json (earlier600-second reference workload; historical source scope)"
   },
   "private_vehicle_onboarding": {
     "adapter": "tools/syncscan/vehicle_onboarding.py",
@@ -605,28 +555,21 @@
     "physical_hardware": false
   },
   "physical_dependencies": [
-    "Current QNX/ABI and APIM chipset/runtime inventory",
-    "Graphics/notification/FMods/partition evidence",
-    "Trusted gear/speed and native or original-MX transport qualification",
-    "Audio capabilities, safe physical application startup/recovery and trust provisioning"
+    "Usable APIM hardware identifiers; QNX/ABI/chipset/runtime and graphics inventory not supplied by Ford result",
+    "Actual mount/filesystem/writability and rounded-space safety-reserve qualification; capacities alone do not authorize installation",
+    "Existing FMods daemon liveness/Tools and native notification integration",
+    "Trusted Park/speed and native/original-MX transport qualification",
+    "Audio controls and independently qualified physical startup/installation/recovery/trust provisioning"
   ],
   "discovery_readiness": {
-    "package_version": "GB5T-14G386-AD",
-    "mode": "original Ford Interrogator",
-    "homebrew_entry_test_version": "0.5.3",
-    "owner_usb_prepared": false,
-    "physical_usb_erased": false,
-    "physical_qualified": false,
-    "comprehensive_custom_collection_enabled": false,
-    "cleanup_enabled": false,
-    "receipt": "docs/manager-verification.json",
-    "procedure": "docs/USB-GUIDE.md",
-    "blocker": "Owner must personally confirm physical FAT32 USB erasure as exFAT; documented Ford compatibility still requires vehicle acceptance",
-    "post_import": "Automatic verified original XML archive, vehicle association, normalized report, logical Twin update and durable handoff; custom entry evidence remains separate"
+    "recovered_data": "Original returned media must stay unchanged. No repeated collection is necessary for import recovery.",
+    "followup": "Separate documented AC Ford information utility is acquired/verified and host-prepared on disposable media; physical compatibility unverified. Use a spare only if missing radio identifiers are required.",
+    "homebrew": "Separate0.5.3 minimal entry test retained. Ford result does not prove Installer daemon or Tools operational. No automatic repair or comprehensive homebrew collection.",
+    "physical_mutation_authorized": false
   },
   "current_campaign": {
-    "physical_failure": "Owner reported three failed 0.5.2 vehicle attempts; original USB archived privately",
-    "primary_scan": "Ford GB5T-14G386-AD; no jailbreak required; physical execution unverified",
+    "physical_failure": "Historical0.5.2 attempts failed. Current Ford utility executed according to Owner and returned a usable result; Manager rejected invalid optional XML response characters. Original privately preserved and import corrected.",
+    "primary_scan": "Ford GB5T-14G386-AD returned usable software/storage information; physical execution reported by Owner, raw result archived and imported. This does not qualify FMods or SyncScan target integration.",
     "homebrew_entry_test": "0.5.3; early evidence, no comprehensive collection or repair",
     "active_reference": {
       "release": "3.4.23188",
@@ -648,9 +591,9 @@
     "new_physical_collection_required_for_recovery": false,
     "followup_limits": "Hardware/current settings unavailable in original; documented Ford AC fallback and separate homebrew entry test remain physically unqualified. No returned media changes authorized."
   },
-  "installed_build": "19",
-  "implementation_commit": "b49b54b87eaa800887ad2c955f74e9267b83ad97",
-  "next_owner_action": "Open installed Manager > USB Manager, select F-150 and USB DISK3.0, review Erase and Prepare Scan USB and personally confirm that device if its contents may be erased. Wait for USB ready before following Ford scan instructions. Do not repeat old0.5.2 test.",
+  "installed_build": 22,
+  "implementation_commit": "f674e467d8da9c29d50d5573cf7bcd04764f4f75",
+  "next_owner_action": "Keep the returned physical USB unchanged. No formatting, preparation or new vehicle collection is needed to recover this scan. Review the recovered F-150 information in Manager > My Vehicles > Scan reports. Any later additional-information scan uses a spare USB and a separately reviewed procedure.",
   "historical_failed_discovery": {
     "package_version": "0.5.2",
     "mode": "prerequisite-audit-only",
@@ -668,9 +611,18 @@
     "xml_bytes": 11105,
     "source_usb_modified": false,
     "reported_completion": "Owner observed Ford removal message and APIM restart",
-    "root_cause": "Six XML-forbidden vertical tabs in unavailable DID responses",
+    "root_cause": "Six XML-forbidden vertical tabs in optional response bodies; eleven literal Blank optional responses (including seven current-settings responses) are unavailable, not valid values.",
     "usable_packages": 15,
     "hardware_identifiers_available": false,
-    "installed_import_demonstrated": true
+    "installed_import_demonstrated": true,
+    "final_hash_reverification": true,
+    "source_directory_entries_preserved": 14,
+    "current_configuration_retrieved": false,
+    "physical_flash_capacity_known": false,
+    "actual_observation_counts": {
+      "software_identifiers": 15,
+      "unique_storage_mounts": 3,
+      "all_mount_observations": 20
+    }
   }
 }
