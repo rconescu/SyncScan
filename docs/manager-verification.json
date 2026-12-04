@@ -205,9 +205,22 @@
       "cpu_elapsed": "0:06.86",
       "scope": "Single macOS host sample after final installed native acceptance; not APIM performance",
       "network_endpoints": "none reported by lsof"
-    }
+    },
+    "optional_linux_experiment": "First container lacked init reaping for intentionally killed shell fixtures; not qualified. Init-equipped repeat cancelled when canonical Linux/macOS/ARM CI passed. Owned containers and temporary toolchain image removed. Existing Docker services and shared public build cache preserved; no Docker pass claimed."
   },
   "installed_source_revision": "3446d9b; only README/checkpoint/receipt documentation follows",
   "installed_source_commit": "3446d9b09e5109e4f5d1ee45e24a982f7f4119bb",
-  "source_evidence_scope": "Final host receipt hashes bind implementation3446d9b; subsequent README/checkpoint/receipt-only clarification does not change executable or test inputs. README is an enumerated documentation hash in that manifest."
+  "source_evidence_scope": "Final host receipt hashes bind implementation3446d9b; subsequent README/checkpoint/receipt-only clarification does not change executable or test inputs. README is an enumerated documentation hash in that manifest.",
+  "cross_platform_ci": {
+    "commit": "687f5fbff83e00905827bc626806ef6223f636d6",
+    "url": "https://github.com/rconescu/SyncScan/actions/runs/47239761313",
+    "status": "passed",
+    "jobs": [
+      "Linux host/browser",
+      "macOS host/Swift",
+      "Actual ARM Linux reference execution"
+    ],
+    "physical_hardware": false,
+    "qnx_execution": false
+  }
 }

@@ -8,6 +8,8 @@ Both applications are installed as **0.7.1 (10)** in `/Applications`, with valid
 
 Final Simulator acceptance exposed a durable interrupted-installation recovery dead end after restart. Build10 resolves the authenticated journal reference, preserves history and requires explicit operation-specific restoration. Native recovery, subsequent synthetic service completion, driving/reverse lockout and restart passed. Ready instructions now distinguish prerequisite audit from generic FMods completion. Comprehensive collection remains disabled.
 
+Final cross-platform CI passed on `687f5fb`: Linux host/browser, macOS host/Swift and actual ARM Linux reference execution ([run47239761313](https://github.com/rconescu/SyncScan/actions/runs/47239761313)). Implementation and installed-source commit is `3446d9b`; subsequent changes record documentation and receipts only.
+
 The sections below describe the preserved 0.7.0 baseline and are historical where they refer to collector 0.5.1, fourteen-section navigation or an unprepared Owner USB. Current procedures are in USB-GUIDE.md; current structured state is checkpoint.json.
 
 # Current development status — 2026-12-03

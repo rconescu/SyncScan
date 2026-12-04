@@ -3,7 +3,7 @@
   "date": "2026-12-03",
   "timezone": "America/New_York",
   "release": "0.7.1",
-  "phase": "Corrective maintenance: native physical USB preparation demonstrated; comprehensive APIM discovery fails closed",
+  "phase": "0.7.1 corrective maintenance qualified locally/native and Linux/macOS/ARM CI; physical USB prepared non-destructively; comprehensive discovery remains disabled",
   "production_ready": false,
   "hardware_validated": false,
   "full_forscan_parity": false,
@@ -35,7 +35,7 @@
     "physical_usb_preparation": "passed non-destructively through installed Manager",
     "physical_usb_erasure": "not authorized; not performed",
     "physical_apim": "unqualified",
-    "remote_ci": "ac172d8: Linux/browser,macOS/Swift,actualARM passed.3446d9b final recovery:468Python/13native/13sanitizer/20browser local passed; GitHub new run not yet registered.",
+    "remote_ci": "Passed on687f5fb: Linux host/browser,macOS host/19Swift,actualARM Linux reference. Final implementation3446d9b is included unchanged.",
     "arm_linux_gui": "12 stages passed through installed Simulator; actual shared production target,60second workload,virtualUSB/recovery,guestshutdown; noQNX/FMods",
     "swift_source_scope": "19passingSwift tests; no Swift source changed in final Python/JS recovery fix"
   },
@@ -283,9 +283,8 @@
   },
   "next_task": "Owner: use the safely ejected USB only for a deliberate limited prerequisite audit, not comprehensive discovery. Keep original MX disconnected. Follow docs/USB-GUIDE.md shutdown contingency; return USB to Manager for automatic review. Continue from imported prerequisite review in the existing development conversation.",
   "remaining_independent_work": [
-    "Verify final push registers and completes Linux/macOS/ARM CI; source regression and installed native/image acceptance passed",
-    "Qualify Installer operational/version and post-child host-sync completion contracts before enabling comprehensive collection",
-    "Keep feature expansion suspended; await prerequisite audit evidence, not assumed hardware qualification"
+    "Corrective implementation, installed native acceptance, owned-image rehearsal and cross-platform CI completed; preserve qualified package and suspend feature expansion",
+    "Next required evidence: limited physical prerequisite audit and qualified Installer operational/version/post-child host-sync completion before comprehensive collection"
   ],
   "resume_instructions": [
     "Read AGENTS.md, docs/STATUS.md, docs/SAFETY.md and this checkpoint.",
@@ -337,12 +336,13 @@
       "8967e82",
       "38d6788",
       "ac172d8",
-      "3446d9b"
+      "3446d9b",
+      "687f5fb"
     ],
     "verification_method": "Compare git ls-remote branch ref to local HEAD after each push; latest tracked branch HEAD identifies final source",
     "main_strategy": "Normal reviewed PR/merge after current-main comparison and passing CI; no force-push or history replacement",
     "latest_implementation": "3446d9b09e5109e4f5d1ee45e24a982f7f4119bb",
-    "source_ci": "https://github.com/rconescu/SyncScan/actions/runs/47236006080",
+    "source_ci": "https://github.com/rconescu/SyncScan/actions/runs/47239761313",
     "pending_corrective_milestone": false,
     "corrective_ci_initial": {
       "url": "https://github.com/rconescu/SyncScan/actions/runs/47234494642",
@@ -359,8 +359,16 @@
     },
     "installed_application_source": "3446d9b09e5109e4f5d1ee45e24a982f7f4119bb",
     "latest_source_ci": {
-      "commit": "3446d9b09e5109e4f5d1ee45e24a982f7f4119bb",
-      "status": "No check suite or Actions run registered as of2026-12-04T00:46UTC despite verified remote commit and active push workflow. Last full cross-platform pass ac172d8. Final documentation checkpoint push will provide a fresh normal push event; do not claim unregistered CI passed."
+      "commit": "687f5fbff83e00905827bc626806ef6223f636d6",
+      "status": "passed",
+      "url": "https://github.com/rconescu/SyncScan/actions/runs/47239761313",
+      "jobs": {
+        "linux_host_browser": "passed",
+        "macos_host_swift": "passed",
+        "actual_arm_linux_reference": "passed"
+      },
+      "reported_by": "Authenticated GitHub UI and public REST; prior unregistered recovery push resolved by normal final documentation checkpoint push",
+      "cause_of_unregistered_push": "not established"
     }
   },
   "source_architecture": "docs/ARCHITECTURE.md",
