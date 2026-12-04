@@ -38,6 +38,7 @@ import ManagerShared
     @Published var formatPreviewOnly = false
     private var selectedFingerprint: String?
     private var selectionNeedsUser = false
+    private var selectionWasExplicit = false
     @Published var components = "Checking bundled components"
     @Published var background = false
     var runtime: Runtime?
@@ -66,7 +67,7 @@ import ManagerShared
         if drive["eligible"] as? Bool != true { return drive["reason"] as? String ?? "This disk is not eligible for preparation." }
         return nil
     }
-    func selectDrive(_ disk: [String:Any]) { selectionNeedsUser=false; selectedDevice=disk["device"] as? String ?? ""; selectedFingerprint=disk["fingerprint"] as? String; if message.hasPrefix("The selected USB") || message.hasPrefix("Formatting cancelled") { show("") } }
+    func selectDrive(_ disk: [String:Any], userInitiated: Bool = true) { selectionWasExplicit=userInitiated;selectionNeedsUser=false; selectedDevice=disk["device"] as? String ?? ""; selectedFingerprint=disk["fingerprint"] as? String; if message.hasPrefix("The selected USB") || message.hasPrefix("Formatting cancelled") { show("") } }
 
     func start() {
         guard !started else { return }; started = true
@@ -95,6 +96,9 @@ import ManagerShared
     }
     func apply(_ value: [String: Any]) {
         state = value
+        if !selectedDevice.isEmpty, !selectionWasExplicit, drives.filter({ $0["eligible"] as? Bool == true }).count > 1 {
+            selectedDevice="";selectedFingerprint=nil;formatPlan=nil;selectionNeedsUser=true
+        }
         if !busy, let device=ready?["device"] as? String, drives.contains(where: { $0["device"] as? String == device }) {
             ready=nil;show("USB detected again. Returned results are checked automatically; an earlier ejection is not the current device state.")
         }
@@ -103,9 +107,9 @@ import ManagerShared
         if !selectedDevice.isEmpty, let previous=selectedFingerprint,
            drive?["fingerprint"] as? String != previous {
             let expectedEjection = ready?["device"] as? String == selectedDevice
-            selectedDevice="";selectedFingerprint=nil;formatPlan=nil;selectionNeedsUser=true
+            selectedDevice="";selectedFingerprint=nil;formatPlan=nil;selectionNeedsUser=true;selectionWasExplicit=false
             if !expectedEjection { show("The selected USB was removed or its identity changed. Select it again before preparation.",error:true) }
-        } else if selectedDevice.isEmpty && selectedFingerprint == nil && !selectionNeedsUser && drives.count == 1 && drives[0]["eligible"] as? Bool == true { selectDrive(drives[0]) }
+        } else if selectedDevice.isEmpty && selectedFingerprint == nil && !selectionNeedsUser && drives.count == 1 && drives[0]["eligible"] as? Bool == true { selectDrive(drives[0],userInitiated:false) }
         if let plan=formatPlan, let expected=plan["fingerprint"] as? String,
            !drives.contains(where: { $0["fingerprint"] as? String == expected }) {
             formatPlan=nil;show("Formatting cancelled because the selected device changed or was removed.",error:true)

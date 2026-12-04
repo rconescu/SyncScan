@@ -2,6 +2,15 @@ import XCTest
 @testable import SyncScanManager
 
 final class SelectionTests:XCTestCase {
+    @MainActor func testSecondDriveCancelsAnAutomaticChoiceButKeepsAnExplicitChoice() {
+        let m=ManagerModel();let first:[String:Any]=["device":"disk90","fingerprint":"a","eligible":true]
+        let second:[String:Any]=["device":"disk91","fingerprint":"b","eligible":true]
+        m.apply(["drives":[first]]);XCTAssertEqual(m.selectedDevice,"disk90")
+        m.formatPlan=["fingerprint":"a"]
+        m.apply(["drives":[first,second]]);XCTAssertEqual(m.selectedDevice,"");XCTAssertNil(m.formatPlan)
+        m.selectDrive(first);m.apply(["drives":[first,second]])
+        XCTAssertEqual(m.selectedDevice,"disk90")
+    }
     @MainActor func testSilentScanDoesNotStealBusyStateOrSelection() {
         let m=ManagerModel();m.busy=false
         m.apply(["profiles":[["id":"p","model":"Synthetic"]],"drives":[["device":"disk90","fingerprint":"first","eligible":true]]])
