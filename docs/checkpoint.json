@@ -21,7 +21,7 @@
     "docs/qnx-executable-qualification.json",
     "docs/radio-bridge-qualification.json"
   ],
-  "source_revision_method": "Source manifests identify tested executable inputs; final Git receipt and GUI/ARM results are recorded after qualification.",
+  "source_revision_method": "Executable input SHA256 manifests match passing host and installed receipts and committed d51d25e. Final docs-only evidence checkpoint changes no executable input.",
   "artifacts": {
     "manager": "/Applications/SyncScan Manager.app",
     "simulator": "/Applications/SYNC 3 Simulator.app",
@@ -36,12 +36,12 @@
     "native_suites": 15,
     "sanitizer_suites": 15,
     "browser_checks": 20,
-    "native_gui": "Final installed26 minimal Simulator launch/retry/black failure/quit and Manager4areas/actualprofiles/report/USBrecognition/correct comparison prompt/cancel/quit exercised; earlier same Swift build also zoom/restart/Settings.",
+    "native_gui": "Both final installed builds graphically exercised after exporter fix: four Manager areas, saved profiles/report, USB recognition, comparison/cancel, Settings1411components verified, Simulator retry/blank error, both quit.",
     "physical_usb_preparation": "Not performed. Returned11files/79578bytes hash-identical to original private archive; no media writes or ejection.",
     "physical_usb_erasure": "Not authorized; not performed",
     "physical_apim": "Owner reports Ford utility completion/restart; returned result parsed. No SyncScan target/FMods/vehicle transport qualification.",
-    "remote_ci": "2998568 Ubuntu passed; ARM failed with Remote end closed connection without response during public reference acquisition; macOS pending. One unchanged-source retry follows this actual evidence checkpoint.",
-    "arm_linux_gui": "Final updated production-entry pass pending; stopped earlier run after discovering signed-bundle build destination defect.",
+    "remote_ci": "All3jobs passed on d51d25e: Ubuntu host/browser, macOS host/Swift, actualARM Linux reference. Earlier failures preserved and diagnosed as missing exact guest export route.",
+    "arm_linux_gui": "Final installed-code12stage ARM Linux run passed;300.011691s,0errors,136->140KiB RSS,3FDs/1thread/0children;47SDL dummy checks. Same radio C entry offline, unidentified, no modules, no simulation/live/physical qualification. Not QNX/real graphical APIM.",
     "swift_source_scope": "26 preserved tests plus5 native session/display/RFB boundary tests"
   },
   "feature_inventory": {
@@ -257,7 +257,7 @@
     }
   ],
   "owner_actions": [
-    "Keep the returned USB unchanged; no repeat full Ford scan, radio modification, account registration or vendor contact requested."
+    "Keep returned USB unchanged. No repeat full Ford scan, physical installation, vehicle modification, QNX account, purchase or vendor contact requested."
   ],
   "live_qualification": {
     "native_apim": "unqualified",
@@ -305,11 +305,22 @@
     "branch": "codex/discovery-foundation",
     "source_milestones": [
       "dbdcfe4",
-      "2998568566639a30e7db594cd9753500edf87e77"
+      "2998568",
+      "d51d25e"
     ],
     "implementation_pushed": true,
-    "remote_ci": "pending current source push",
-    "implementation_commit": "2998568566639a30e7db594cd9753500edf87e77"
+    "remote_ci": {
+      "source_commit": "d51d25e2bf7ed2fe1a590f829598938cf5ba59c5",
+      "run_id": 47448016750,
+      "url": "https://github.com/rconescu/SyncScan/actions/runs/47448016750",
+      "jobs": {
+        "Actual ARM Linux reference execution": "success",
+        "host (macos-latest)": "success",
+        "host (ubuntu-latest)": "success"
+      }
+    },
+    "implementation_commit": "d51d25e2bf7ed2fe1a590f829598938cf5ba59c5",
+    "final_documentation_commit": "See Git history; final docs-only checkpoint preserves tested d51d25e source inputs."
   },
   "source_architecture": "docs/ARCHITECTURE.md",
   "installed_simulator": "/Applications/SYNC 3 Simulator.app",
@@ -331,8 +342,8 @@
         "product": "SyncScan Manager.app",
         "release": "0.8.0",
         "build": "26",
-        "executable_sha256": "01dae9a14dcd5c46ee4919f0ac06909d2fa87323e3f26b498e2842bde5a088e2",
-        "regular_file_bytes": 70466005,
+        "executable_sha256": "487fb8f74f412295d005cb94fa157e29eaba4ecab243716f3fe677e39748fc4c",
+        "regular_file_bytes": 70462439,
         "hardware_validated": false
       },
       {
@@ -345,7 +356,7 @@
       }
     ],
     "physical_qnx_footprint": "unknown; target installation unavailable",
-    "manager_installed_bytes": 70466005,
+    "manager_installed_bytes": 70462439,
     "simulator_installed_bytes": 1541289,
     "native_ui_arm_linux_binary_bytes": 1161504,
     "native_journal_limit_bytes": 65536,
@@ -361,13 +372,35 @@
       "allocated_blocks_estimate_bytes": 478027776
     },
     "native_qnx_console_bytes": 3952,
-    "native_qnx_production_executable_bytes": 56908
+    "native_qnx_production_executable_bytes": 56908,
+    "generated_build_cleanup": {
+      "generated_build_apparent_bytes_removed": 28075469,
+      "replacement_private_build_verified": true,
+      "failed_run_receipts_retained": true
+    },
+    "package_cache": {
+      "used_bytes": 3837974343,
+      "quota_bytes": 8589934592,
+      "objects": 28
+    },
+    "native_app_post_interaction_samples": [
+      {
+        "process": "SyncScanSimulator",
+        "cpu_percent_sample": 0.7,
+        "RSS_bytes_sample": 74383360
+      },
+      {
+        "process": "SyncScanManager",
+        "cpu_percent_sample": 3.3,
+        "RSS_bytes_sample": 92798976
+      }
+    ]
   },
   "digital_twin": {
     "architecture": "docs/DIGITAL-TWIN.md",
     "research": "docs/DIGITAL-TWIN-RESEARCH.md",
     "fidelity": "Private saved-radio inventory plus internal host/ARM production-code execution. Installed Simulator has no application mock or Linux mode; no bootable QNX/APIM/Ford environment.",
-    "package_cache_payload_bytes": 3836036935,
+    "package_cache_payload_bytes": 3837974343,
     "proprietary_packages_acquired": 3,
     "qemu_board_probe": "Actual Cortex-A15 virt-7.2 Linux guest instruction/memory/serial/network/storage/USB execution; not APIM hardware",
     "real_qnx_runtime_executed": false,
@@ -381,7 +414,7 @@
     ],
     "inspection_cache_bytes": 3835381575,
     "historical_current_separation": true,
-    "native_lab_retained_run_bytes": 1025368386
+    "native_lab_retained_run_bytes": 1305463548
   },
   "sfkb": {
     "sources": 23,
@@ -411,13 +444,111 @@
     "total_research_records": 334
   },
   "native_lab": {
-    "status": "installed-code300second workload running",
-    "guest": "ARMv7 Alpine Linux3.23.8; not QNX",
-    "memory_mib": 256,
-    "cpus": 1,
-    "receipt": "var/radio-release-installed-arm.json (private reference-only report)",
-    "new_stage": "Same native radio C entry under Linux CRT/offline guard, no fabricated vehicle or modules",
-    "signed_bundle_immutable": "Default generated graphics files moved to private native-development/build; final signature verification pending run completion."
+    "status": "passed",
+    "source_commit": "d51d25e2bf7ed2fe1a590f829598938cf5ba59c5",
+    "stages_demonstrated": 12,
+    "guest": "Alpine3.23.8 ARMv7 Linux; not QNX",
+    "source_manifest_stable": true,
+    "installed_bundled_code": true,
+    "resources": {
+      "copy_on_write_disks": true,
+      "cpus": 1,
+      "endurance_requested_seconds": 300,
+      "guest_wall_seconds": 318.867,
+      "memory_mib": 256,
+      "pipeline_child_cpu_seconds": 47.381,
+      "sampled_qemu_peak_rss_bytes": 541736960,
+      "serial_bytes": 1500,
+      "shared_immutable_bases": {
+        "internal": {
+          "bytes": 196616,
+          "reused": true,
+          "sha256": "1b7af784841125887e688254229e282829e17245d0e47fe7280da9b68a30d9e1"
+        },
+        "usb": {
+          "bytes": 655360,
+          "reused": false,
+          "sha256": "2b6b3d70a0a08a0a4bbb23d15963bfc7cffc5c830c37a94f24c39c818f7a103d"
+        }
+      },
+      "stored_files_bytes": 87353435,
+      "wall_seconds": 343.499
+    },
+    "endurance": {
+      "application_state_bytes": 5280,
+      "child_processes_after": 0,
+      "child_processes_before": 0,
+      "child_processes_sampled_peak": 0,
+      "cpu_reference_limit_seconds": 151.005845,
+      "cpu_reference_max_fraction": 0.5,
+      "cpu_reference_slack_seconds": 1,
+      "cpu_seconds": 22.635678,
+      "database_lookup_measured": false,
+      "diagnostic_provider_exchanges": 88180,
+      "diagnostic_provider_exchanges_before": 16,
+      "diagnostic_provider_exchanges_during_workload": 88164,
+      "errors": 0,
+      "fd_after": 3,
+      "fd_before": 3,
+      "final_snapshot_bytes": 1913,
+      "kind": "production-offline-endurance",
+      "physical_hardware": false,
+      "radio_internet": false,
+      "rss_final_bytes": 143360,
+      "rss_initial_bytes": 139264,
+      "rss_sampled_peak_bytes": 143360,
+      "seconds": 300.011691,
+      "six_menu_cycles": 218,
+      "standard_pid_decoder_lookups": 100000,
+      "standard_pid_decoder_mean_nanoseconds": 128.62,
+      "threads_after": 1,
+      "threads_before": 1,
+      "threads_sampled_peak": 1,
+      "ticks": 21823,
+      "unbounded_logging": false,
+      "virtual_diagnostic_exchanges_per_second": 293.868548
+    },
+    "native_radio_entry": {
+      "Linux_CRT": true,
+      "QNX_CRT_executed": false,
+      "menus": [
+        "Home",
+        "Configuration",
+        "Services",
+        "Diagnostics",
+        "Gauges",
+        "Radio Enhancements"
+      ],
+      "modules": 0,
+      "offline": true,
+      "profile_id": "unidentified",
+      "same_production_C_entry": true,
+      "simulated": false,
+      "source_sha256": "a878af1cbfc627b0d8972ece1d58dbf1e955f47e62ad98be4524e499a77cf555"
+    },
+    "native_touchscreen": {
+      "checks": 47,
+      "passed": true,
+      "rendered_frames": 12,
+      "input_events": 8,
+      "durable_records": 4,
+      "binary_bytes": 1161504,
+      "QNX": false,
+      "factory_SYNC": false
+    },
+    "offline": {
+      "DNS_removed": true,
+      "corrupt_and_wrong_vehicle_packages_rejected": true,
+      "guard_scope": "Linux ARM socket/connect/send syscalls; not a physical QNX instrument",
+      "network_route_removed": true,
+      "network_syscall_attempts_during_target": 0,
+      "repeated_startups": 10,
+      "seccomp_control_SIGSYS_verified": true,
+      "timed_out_child_killed_and_reaped": true
+    },
+    "baseline_restored_after_tests": true,
+    "signed_bundle_immutable": "Both signatures and all1411Manager/3Simulator component hashes verified after final execution; no bundle writes",
+    "raw_receipt": "var/radio-release-installed-arm.json (ignored reference-only evidence)"
   },
   "private_vehicle_onboarding": {
     "adapter": "tools/syncscan/vehicle_onboarding.py",
@@ -797,7 +928,7 @@
     },
     "D": {
       "status": "partially demonstrated",
-      "scope": "Complete research ELF links with independent startup; actual production C entry host execution. QNX execution/graphics/homebrew/recovery unqualified."
+      "scope": "Normal research ELF console3952B and production56908B link with independent startup; same production C entry executed on host/ARM Linux. Actual QNX initialization/graphics/homebrew/recovery unqualified."
     },
     "E": {
       "status": "partially demonstrated",
@@ -810,8 +941,8 @@
       "SyncScan Manager": {
         "release": "0.8.0",
         "build": "26",
-        "executable_sha256": "01dae9a14dcd5c46ee4919f0ac06909d2fa87323e3f26b498e2842bde5a088e2",
-        "regular_file_bytes": 70466005
+        "executable_sha256": "487fb8f74f412295d005cb94fa157e29eaba4ecab243716f3fe677e39748fc4c",
+        "regular_file_bytes": 70462439
       },
       "SYNC 3 Simulator": {
         "release": "0.8.0",
@@ -838,9 +969,52 @@
       "Home saved version/storage information",
       "quit"
     ],
+    "earlier_same_Swift_build_observations": [
+      "Simulator zoom/restore and close/relaunch",
+      "Manager restart retained profiles",
+      "Settings1411components and file-verification success"
+    ],
     "QNX_booted": false,
     "factory_SYNC_executed": false,
     "physical_USB_written": false,
-    "physical_radio_modified": false
+    "physical_radio_modified": false,
+    "final_bundle_launch_recheck": "Both final installed builds graphically exercised after exporter fix: four Manager areas, saved profiles/report, USB recognition, comparison/cancel, Settings1411components verified, Simulator retry/blank error, both quit.",
+    "post_interaction_resource_samples": [
+      {
+        "process": "SyncScanSimulator",
+        "cpu_percent_sample": 0.7,
+        "RSS_bytes_sample": 74383360
+      },
+      {
+        "process": "SyncScanManager",
+        "cpu_percent_sample": 3.3,
+        "RSS_bytes_sample": 92798976
+      }
+    ]
+  },
+  "qualification_failures_resolved": [
+    {
+      "defect": "Generated native graphics files defaulted inside signed bundle",
+      "correction": "Private native-development/build cache; read-only source regression; post-run signature checks",
+      "status": "Corrected and final installed12stage ARM pipeline passed; signatures/components unchanged"
+    },
+    {
+      "defect": "New radio-entry result omitted from fixed guest HTTP allowlist",
+      "correction": "Added exact filename; actual ARM stage must fetch/validate result; arbitrary requests still rejected",
+      "status": "Corrected and final installed12stage ARM pipeline passed; signatures/components unchanged"
+    }
+  ],
+  "privacy_verification": {
+    "candidate_files": 315,
+    "private_tokens_checked": 6,
+    "matching_source_files": 0,
+    "private_identifiers_printed": false
+  },
+  "returned_USB_preservation": {
+    "original_files": 11,
+    "original_bytes": 79578,
+    "all_hashes_unchanged": true,
+    "added_or_missing_files": 0,
+    "formatted_prepared_or_ejected": false
   }
 }

@@ -28,8 +28,8 @@ product correction, **not completion of the hardware emulator**.
   input files. Build installation is serialized; executable rollback bundles
   are preserved as verified ZIPs instead of competing launchable apps.
 - Host qualification passed527Python,15native,15sanitizer and20browser checks;
-  source hashes were unchanged. Final installed/ARM/remote receipts are recorded in
-  the structured checkpoint as they complete. Native Swift suite contains31tests.
+  source hashes were unchanged. Current installed/ARM/remote receipts are recorded in
+  the structured checkpoint. Native Swift suite contains31tests.
 - Installed GUI observations: minimal Simulator blank/error/retry/scaling and
   close/relaunch/quit; Manager four areas, actual independent vehicle profiles,
   stored15package Ford report, protected returned USB detection, Settings and
@@ -37,6 +37,22 @@ product correction, **not completion of the hardware emulator**.
 - Returned USB remains11files/79,578bytes, hash-identical to private originals.
   Only23188 remains active locally; no new SDK, firmware, container or paid
   dependency. No account, vendor contact or repeat full Ford scan is requested.
+
+Final qualification: source **d51d25e**, installed0.8.0(26), both signatures
+and all1411Manager/3Simulator component hashes verified after execution. All3
+remote jobs passed (Linux,macOS,actualARM), run47448016750. Final installed-code
+ARM pipeline passed12stages:300.011691s,0errors,136->140KiB RSS,3FDs/1thread,
+0children,22.635678CPU seconds;47SDL dummy-driver checks. Actual radio C entry
+also ran offline under Linux CRT with no fabricated vehicle/modules. This is
+not QNX or factory/HMI/homebrew execution. Guest256MiB/1CPU; sampled QEMU peak
+541,736,960bytes; process closed. Bundle sizes: Manager70.5MB, Simulator1.54MB.
+
+Two real pipeline defects were corrected during final testing: generated graphics
+builds wrote inside the signed app, and the strict guest exporter omitted the new
+radio-entry result filename. Failure receipts were retained. Private cache builds,
+post-run signature/component checks and actual result-fetch validation now pass.
+No Owner USB data changed. Source privacy check and remote synchronization are
+recorded in the final structured checkpoint.
 
 Separate gates and precise remaining dependencies: [EMULATION.md](EMULATION.md).
 Current evidence and continuation: [checkpoint.json](checkpoint.json).
