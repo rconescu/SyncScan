@@ -1,3 +1,50 @@
+# Native radio Simulator correction — 0.8.0 (26)
+
+Continued from3522c68. The installed Simulator is now a minimal native
+SwiftUI/AppKit radio window with an800x480-aspect guest display, power/retry,
+restart and virtual USB controls. Browser/mock/vehicle modes, development
+panels and ARM Linux demonstrations are removed from the installed product.
+Useful harnesses and regression tests remain internal. No normal-radio runtime
+is qualified: the display stays black with a concise boot error. This is a
+product correction, **not completion of the hardware emulator**.
+
+- Native RFB/QMP integration passed against authored ARM guest code: real800x480
+  pixels decoded into CGImage, pointer sent to an absolute QEMU input device,
+  private virtual USB attachment/confirmed removal, reset and owned-process exit.
+  This is neither QNX nor Ford, and does not qualify a guest touch driver or safe
+  filesystem removal. [Bridge receipt](radio-bridge-qualification.json).
+- Independent startup now links a3,952-byte console and56,908-byte production
+  entry with real libc initialization, constructor/finalizer arrays and normal
+  ARM32 executable entry. All imports resolve against observed retained exports.
+  No vendor CRT was copied. Outputs are inert research files, not deployment
+  packages. **QNX execution, graphics, homebrew and recovery remain unqualified.**
+  [Executable receipt](qnx-executable-qualification.json).
+- The actual radio entry creates an unidentified, non-simulated APIM-only core;
+  it fabricates neither modules nor vehicle identity. Six production menus and
+  the existing safety/security/storage restrictions remain. No physical provider
+  or qualified consequential operation is enabled.
+- Manager retains Home, USB Manager, My Vehicles and Backups. The factory/saved
+  settings comparison now names its actual purpose and requests the correct
+  input files. Build installation is serialized; executable rollback bundles
+  are preserved as verified ZIPs instead of competing launchable apps.
+- Host qualification passed527Python,15native,15sanitizer and20browser checks;
+  source hashes were unchanged. Final installed/ARM/remote receipts are recorded in
+  the structured checkpoint as they complete. Native Swift suite contains31tests.
+- Installed GUI observations: minimal Simulator blank/error/retry/scaling and
+  close/relaunch/quit; Manager four areas, actual independent vehicle profiles,
+  stored15package Ford report, protected returned USB detection, Settings and
+  bundled-file verification. No physical preparation or vehicle writes.
+- Returned USB remains11files/79,578bytes, hash-identical to private originals.
+  Only23188 remains active locally; no new SDK, firmware, container or paid
+  dependency. No account, vendor contact or repeat full Ford scan is requested.
+
+Separate gates and precise remaining dependencies: [EMULATION.md](EMULATION.md).
+Current evidence and continuation: [checkpoint.json](checkpoint.json).
+
+---
+
+# Historical build25 checkpoint
+
 # Current checkpoint — zero-cost community development
 
 Continued from 4ad516e. QNX vendor registration, correspondence, purchases and the
