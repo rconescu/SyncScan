@@ -32,6 +32,13 @@ behavior and synthetic positive/negative regression cases provide separate evide
 The utility is downloaded and verified **before** an erase plan can be offered;
 network failure cannot cause the application to erase a drive first.
 
+Native simultaneous-app acceptance also reproduced blank Manager vehicle/USB
+state while the ARM lab held `operation.lock`. The lab now uses its existing
+independent execution and cache locks; it neither waits for the USB coordinator
+nor marks an active preparation interrupted. A real subprocess regression holds
+the USB lock and verifies that lab inspection completes without altering a
+preparing record, while ordinary refresh still waits for that lock.
+
 ## Current reachable functionality
 
 | Surface | Real operation / disposition |

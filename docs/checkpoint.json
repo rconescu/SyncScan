@@ -3,7 +3,7 @@
   "date": "2026-12-03",
   "timezone": "America/New_York",
   "release": "0.7.2",
-  "phase": "Production corrections; final installed and physical USB acceptance pending",
+  "phase": "Host corrections and installed native acceptance complete; physical Ford media erase requires Owner approval",
   "production_ready": false,
   "hardware_validated": false,
   "full_forscan_parity": false,
@@ -11,10 +11,9 @@
   "branch": "codex/discovery-foundation",
   "base_commit": "96ed8b438f0a46f5acf9f4107218fa81f76fd43c",
   "source_evidence": [
-    "docs/verification.json",
     "docs/manager-verification.json",
-    "docs/discovery-verification.json",
-    "docs/AUDIT.md"
+    "docs/AUDIT.md",
+    "docs/USB-GUIDE.md"
   ],
   "source_revision_method": "SHA256 input manifest in verification.json and installed component manifests; implementation commit recorded after commit/push",
   "artifacts": {
@@ -22,22 +21,22 @@
     "simulator": "/Applications/SYNC 3 Simulator.app",
     "portable_target": "build/syncscan_app",
     "portable_simulator": "build/syncscan_simulator",
-    "discovery": "Manager-generated0.5.2 package on actual safely ejectedUSB; prerequisite-audit only"
+    "discovery": "Ford GB5T-14G386-AD primary scan; separate minimal homebrew entry0.5.3; physical Ford media not prepared without Owner erase confirmation"
   },
   "qualification": {
-    "host": "passed; docs/verification.json",
-    "python_tests": 468,
-    "swift_tests": 19,
+    "host": "passed491Python/13native; full tools/check.sh retry, installed-source manifest stable",
+    "python_tests": 491,
+    "swift_tests": 20,
     "native_suites": 13,
     "sanitizer_suites": 13,
     "browser_checks": 20,
-    "native_gui": "Final installed0.7.1(10) Simulator recovery/all6menus/driving/restart and Manager owned-image formatting/preparation/import passed; physical USB nonerase passed onbuild9 with identical packaged bytes/disk executor.",
-    "physical_usb_preparation": "passed non-destructively through installed Manager",
+    "native_gui": "Installed0.7.2(18) four Manager areas/Settings/physical disk review cancellation/image Ford and custom prep/return recognition; Simulator6menus/APIM-only/recovery/restart; build17 unchanged engine driving/configuration; desktop relocked after checks",
+    "physical_usb_preparation": "Current campaign:17 original failed-package files preserved byte-for-byte; physical detection/selection/exFAT erase review/cancellation passed; no physical Ford or custom preparation",
     "physical_usb_erasure": "not authorized; not performed",
     "physical_apim": "unqualified",
-    "remote_ci": "Passed on687f5fb: Linux host/browser,macOS host/19Swift,actualARM Linux reference. Final implementation3446d9b is included unchanged.",
-    "arm_linux_gui": "12 stages passed through installed Simulator; actual shared production target,60second workload,virtualUSB/recovery,guestshutdown; noQNX/FMods",
-    "swift_source_scope": "19passingSwift tests; no Swift source changed in final Python/JS recovery fix"
+    "remote_ci": "Passed on b49b54b: Linux host/browser,macOS host/20Swift,actual ARM Linux reference, run47262445321",
+    "arm_linux_gui": "Final installed0.7.2(18):12 demonstrated stages; actual production target/60second workload/virtualUSB/recovery/guestshutdown; no QNX/FMods/factory",
+    "swift_source_scope": "14 shared and6 model tests; six selection/lifecycle regressions"
   },
   "feature_inventory": {
     "path": "data/parity.json",
@@ -55,7 +54,7 @@
   "milestones": [
     {
       "id": "discovery-usb",
-      "state": "host qualified; physical execution pending",
+      "state": "Ford scan disposable-media host acceptance; physical exFAT erase awaits Owner; vehicle execution unqualified",
       "evidence": [
         "discovery/SyncMyMod/autoinstall.sh",
         "tests/test_discovery.py",
@@ -129,7 +128,7 @@
     },
     {
       "id": "native-macos-manager",
-      "state": "0.5.0 installed; native Twin/Knowledge/APIM-only workflow and final packaged worker qualification passed",
+      "state": "0.7.2 native SwiftUI Manager; actual GUI and package workers tested; four ordinary sections",
       "evidence": [
         "manager/",
         "tools/syncscan/manager.py",
@@ -139,7 +138,7 @@
     },
     {
       "id": "sync-screen-feedback",
-      "state": "Current0.5.2 prerequisite refusal does not invoke unqualified GUI; no physical notification or safe-removal proof",
+      "state": "Ford utility original feedback requires physical test; custom0.5.3 only attempts documented existing status surface, physically unverified",
       "evidence": [
         "discovery/manager/",
         "docs/MANAGER.md"
@@ -612,18 +611,18 @@
     "Audio capabilities, safe physical application startup/recovery and trust provisioning"
   ],
   "discovery_readiness": {
-    "package_version": "0.5.2",
-    "mode": "prerequisite-audit-only",
-    "owner_usb_prepared": true,
+    "package_version": "GB5T-14G386-AD",
+    "mode": "original Ford Interrogator",
+    "homebrew_entry_test_version": "0.5.3",
+    "owner_usb_prepared": false,
     "physical_usb_erased": false,
-    "comprehensive_collection_enabled": false,
     "physical_qualified": false,
-    "first_pass_mx_connected": false,
+    "comprehensive_custom_collection_enabled": false,
     "cleanup_enabled": false,
-    "receipt": "docs/discovery-verification.json",
+    "receipt": "docs/manager-verification.json",
     "procedure": "docs/USB-GUIDE.md",
-    "blocker": "Installer operational/version, notification and post-child host-completion contracts remain unqualified",
-    "post_import": "Automatic unverified archive and private prerequisite-review.json; validated legacy collection still uses established analysis/handoff"
+    "blocker": "Owner must personally confirm physical FAT32 USB erasure as exFAT; documented Ford compatibility still requires vehicle acceptance",
+    "post_import": "Automatic verified original XML archive, vehicle association, normalized report, logical Twin update and durable handoff; custom entry evidence remains separate"
   },
   "current_campaign": {
     "physical_failure": "Owner reported three failed 0.5.2 vehicle attempts; original USB archived privately",
@@ -634,7 +633,9 @@
       "part_number": "NU5T-14G381-AD",
       "sha256": "e80fdbd52eb199be57e2a8155d5244c23831852f32e650dd288d291806d753de",
       "elf_count": 578,
-      "executed": false
+      "executed": false,
+      "package": "NU5T-14G381-AD_1689364279000.TAR.GZ",
+      "old_binary_releases_retained": false
     },
     "navigation": [
       "Home",
@@ -644,5 +645,18 @@
     ],
     "private_profiles_updated": 2,
     "private_vehicle_data_committed": false
-  }
+  },
+  "installed_build": "18",
+  "implementation_commit": "b49b54b87eaa800887ad2c955f74e9267b83ad97",
+  "next_owner_action": "Open installed Manager > USB Manager, select F-150 and USB DISK3.0, review Erase and Prepare Scan USB and personally confirm that device if its contents may be erased. Wait for USB ready before following Ford scan instructions. Do not repeat old0.5.2 test.",
+  "historical_failed_discovery": {
+    "package_version": "0.5.2",
+    "mode": "prerequisite-audit-only",
+    "prepared_on_mac": true,
+    "physical_result": "Owner reported three attempts with no notification or results; preserved privately; superseded"
+  },
+  "historical_source_evidence": [
+    "docs/verification.json",
+    "docs/discovery-verification.json"
+  ]
 }

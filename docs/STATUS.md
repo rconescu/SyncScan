@@ -1,4 +1,4 @@
-# Production correction — 0.7.2 (13)
+# Production correction — 0.7.2 (18)
 
 Baseline `96ed8b4` verified against origin. Owner reports three failed physical
 0.5.2 attempts: no screen feedback and no USB results. The returned media was
@@ -28,8 +28,35 @@ These are static facts, not execution or physical interface authority. Obsolete
 identities, hashes and analysis evidence remain. Genuine QNX/factory execution and
 physical FMods liveness are still blocked/unverified.
 
-Final installed graphical/physical USB acceptance and regression results are being
-recorded for this build; do not infer them from the historical receipts below.
+Final installed acceptance receipts are recorded in manager-verification.json.
+The physical FAT32 USB is detected and selectable; Ford scan preparation requires
+Owner confirmation to erase that particular disk as exFAT. No physical erasure or
+new physical Ford preparation is claimed. Both package types were independently
+prepared, verified and ejected through the installed native application on an
+owned disposable image. Returned representative Ford XML automatically imported
+and updated its isolated test profile and durable handoff.
+
+Native testing also reproduced the ARM lab holding the USB coordinator for its
+entire guest run, delaying Manager profile and drive loading. Lab work now uses
+its existing independent execution/cache locks, while USB actions retain their
+shared coordinator. Process-level regression tests prove both boundaries.
+
+Final checks passed **491 Python tests, 20 Swift tests, 13 native suites, 13
+sanitizer suites and 20 browser checks**. An earlier full run hit a 40-second legacy
+fixture timeout during concurrent heavy work; the complete rerun passed without
+increasing that timeout. Installed Simulator 0.7.2 (18) demonstrated 12 ARM Linux
+stages, including 60 seconds of bounded production workload, virtual USB, recovery
+and shutdown. This is not QNX, factory SYNC or actual FMods execution. Final code
+`b49b54b` passed all 3 cross-platform CI jobs in [run47262445321](https://github.com/rconescu/SyncScan/actions/runs/47262445321).
+Both apps have valid local ad-hoc signatures and 1,348 verified bundled components.
+The desktop relocked after native acceptance; optional final screenshots and
+leaving Manager open were unavailable. No owned app/worker/QEMU remained after
+shutdown.
+
+The replacement library occupies about 3.82 GB under the unchanged 8 GiB quota.
+10,119,725,117 logical bytes of obsolete managed files were removed after verifying
+the replacement and retaining reports; actual APFS physical reclamation was not
+measured. No navigation payload was acquired.
 
 ---
 
