@@ -134,13 +134,16 @@ int ss_native_backup(ss_native_journal *j,ss_app *app){ss_app_view v;uint8_t p[5
 int ss_native_undo(ss_native_journal *j,ss_app *app){ss_app_view v;int values[SS_MAX_CONFIG];size_t i;uint64_t token;int result;
  if(!j||!j->healthy||j->pending||!j->has_last||j->last_kind!=0||ss_app_read_view(app,&v)!=SS_COMPLETE)return 0;
  memcpy(values,v.config_values,sizeof(values));for(i=0;i<v.config_count;i++)if(j->last_mask&(1u<<i)){if(values[i]!=j->last_after[i])return 0;values[i]=j->last_before[i];}
- if(!ss_native_backup(j,app))return 0;token=ss_app_prepare(app,j->last_mask,values,v.config_count,1);if(!token)return 0;
+ if(!ss_native_backup(j,app))return 0;
+ token=ss_app_prepare(app,j->last_mask,values,v.config_count,1);if(!token)return 0;
  j->undoing=1;result=ss_app_commit(app,token,1)==SS_COMPLETE;j->undoing=0;
  return result&&ss_app_read_view(app,&v)==SS_COMPLETE&&v.transaction==SS_TX_VERIFIED&&!v.blocked&&!j->pending;
 }
 int ss_native_reconcile(ss_native_journal *j,ss_app *app){ss_app_view v;size_t i;int before=1,after=1;uint8_t p[512];
  if(!j||!j->healthy||!j->pending||ss_app_read_view(app,&v)!=SS_COMPLETE||!v.fresh_park||ss_app_check_operation(app,SS_ACTIVE_DIAGNOSTICS)!=SS_COMPLETE)return 0;
  for(i=0;i<v.config_count;i++)if(j->last_mask&(1u<<i)){before&=v.config_values[i]==j->last_before[i];after&=v.config_values[i]==j->last_after[i];}
- if(!before&&!after)return 0;record(j,p,j->last_kind,9,v.config_values,v.config_values,v.config_count,j->last_mask,v.revision);
- if(!snapshot(j,p,"state.bin")||!append(j,p)||ss_app_reconcile(app)!=SS_COMPLETE)return 0;j->pending=0;j->has_last=0;return 1;
+ if(!before&&!after)return 0;
+ record(j,p,j->last_kind,9,v.config_values,v.config_values,v.config_count,j->last_mask,v.revision);
+ if(!snapshot(j,p,"state.bin")||!append(j,p)||ss_app_reconcile(app)!=SS_COMPLETE)return 0;
+ j->pending=0;j->has_last=0;return 1;
 }
