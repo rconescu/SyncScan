@@ -1,5 +1,26 @@
 # Active reference: SYNC 3.4.23188
 
+## Stripped updater tables and actual native link
+
+The updater's IFS-stripped libc retains PT_DYNAMIC/SysV symbol tables but lacks
+ordinary .dynsym section descriptions. The former analyzer reported no exports;
+GNU BFD could not resolve write/_exit from that file either. Bounded program-header
+inspection now observes1920 symbols/1912 exported names and explicitly excludes
+an obsolete stack marker as a callable address. PT_NOTE data is not incorrectly
+subjected to PT_LOAD memory-size rules. Unsupported float-flag combinations remain
+quarantined rather than silently accepted.
+
+A private linker-only section view describes the actual retained symbols and
+normalizes their section references; it supplies no fake functions and preserves
+original loadable bytes. The original firmware remains unchanged. The result is
+an actual2572-byte ARM/QNX ET_EXEC with ldqnx.so.2/libc.so.3 and a failing unknown-
+symbol negative control. It uses a nonstandard entry and **does not establish
+normal CRT initialization, execution or deployability**. The probe and linker view
+are excluded from radio packages. See [link receipt](qnx-link-qualification.json)
+and [updater analysis](updater-runtime-analysis.json). Runtime/compiler/header/
+CRT/graphics and off-device rights remain distinct requirements.
+
+
 Ford NU5T-14G381-AD, 912,091,858 bytes, published MD5
 4562682493218bfa1f1826665b9bd6f9, SHA256
 e80fdbd52eb199be57e2a8155d5244c23831852f32e650dd288d291806d753de.

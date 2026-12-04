@@ -1,0 +1,34 @@
+{
+  "kind": "inert-updater-runtime-summary",
+  "ifs_sha256": "0c84baebdd57a3f39429c3285c38a2e297fb20fec01852a328c0548f68e677c9",
+  "libc_sha256": "cbed630ef214f5b9e5bae857e1f2ffd0d0cb353d174e9e8895f5c761fde273ae",
+  "objects_inspected": 57,
+  "inspection_limitations": [
+    {
+      "sha256": "f6cb095444f5bcf49e99817525edd7b8a71a564dd95d87f259bc28383bfd54f2",
+      "reason": "Contradictory ARM float ABI flags"
+    }
+  ],
+  "program_header_symbol_tables": 56,
+  "libc_symbols_observed": 1920,
+  "libc_exports_observed": 1912,
+  "libc_unused_stack_marker_excluded": 1,
+  "kernel_version_marker": "6.5.0",
+  "exact_kernel_build": null,
+  "service_pack": null,
+  "graphics_service_present": true,
+  "storage_driver_present": true,
+  "missing_dependency_names": [
+    "libWFD.so.1",
+    "libhiddi.so.1",
+    "libinputevents.so.1",
+    "libz.so.2"
+  ],
+  "ambiguous_dependency_names": [],
+  "loader_note": "Legacy QNX documents runtime linker inside libc with ldqnx.so.2 alias; normal-radio alias/startup and execution remain unverified",
+  "QNX_executed": false,
+  "factory_executed": false,
+  "normal_radio_runtime_qualified": false,
+  "personal_apim_chipset": null,
+  "scope": "Updater observations only; graph names do not prove service, symbol version or driver compatibility"
+}

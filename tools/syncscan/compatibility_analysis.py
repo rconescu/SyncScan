@@ -118,7 +118,7 @@ def arm_attributes(raw, endian):
 
 
 def inspect_symbols(path):
-    """ELF32/64 section-based .dynsym inspection, not a dynamic loader."""
+    """ELF .dynsym inspection with bounded ARM32 stripped-table fallback."""
     base = inspect_elf(path)
     stream, info = _regular(path, MAX_ELF)
     with stream:
@@ -136,6 +136,12 @@ def inspect_symbols(path):
                   'weak_imports': [], 'symbols_observed': 0, 'arm_attributes': None,
                   'executed': False, 'runtime_qualified': False}
         if shoff == 0 and count == 0:
+            if bits == 32 and base['architecture'] == 'ARM' and base['elf_type'] in (2, 3):
+                from .elf_dynamic import dynamic_view, observed_symbols, DynamicSymbolsUnavailable
+                try: result.update(observed_symbols(dynamic_view(read(0, info.st_size))))
+                except DynamicSymbolsUnavailable: pass
+                else:
+                    result['status'] = 'observed-from-program-headers'; return result
             result['status'] = 'section-table-absent'; return result
         required = 40 if bits == 32 else 64
         if not 1 <= count <= 4096 or entsize != required or names_index == 65535 or names_index >= count or shoff < (52 if bits == 32 else 64):
@@ -185,6 +191,18 @@ def inspect_symbols(path):
             result['symbols_observed'] = section['size'] // symsize
         after = os.fstat(stream.fileno())
         if (after.st_size, after.st_mtime_ns) != (info.st_size, info.st_mtime_ns): raise ValueError('ELF changed during static analysis')
+        if not dynsym_seen and bits == 32 and base['architecture'] == 'ARM' and base['elf_type'] in (2, 3):
+            from .elf_dynamic import dynamic_view, observed_symbols, DynamicSymbolsUnavailable
+            # A static executable need not contain PT_DYNAMIC. Distinguish it
+            # from a stripped dynamic object; malformed dynamic data is refused.
+            phoff, phsize, phcount = header[4], header[8], header[9]
+            if phsize == 32 and 0 < phcount <= 128:
+                program = read(phoff, phsize * phcount)
+                if any(struct.unpack_from(endian + 'I', program, n * phsize)[0] == 2 for n in range(phcount)):
+                    try: result.update(observed_symbols(dynamic_view(read(0, info.st_size))))
+                    except DynamicSymbolsUnavailable: pass
+                    else:
+                        result['status'] = 'observed-from-program-headers'; return result
     result.update(status=('observed-with-limitations' if invalid_indices else 'observed') if dynsym_seen else 'dynamic-symbol-table-absent', imports=sorted(imports), exports=sorted(exports),
                   weak_imports=sorted(weak), bindings=dict(bindings), symbol_types=dict(kinds),
                   invalid_symbol_section_indices=invalid_indices, symbol_versions_qualified=False, calling_signatures_qualified=False)

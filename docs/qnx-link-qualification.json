@@ -1,0 +1,79 @@
+{
+  "kind": "inert-QNX-runtime-link-qualification",
+  "compiler_sha256": "4e20c94981aff1346c6c940fd906d4b2ccad969e860ba5f41e8f60cb3845d607",
+  "target": "arm-fmods-nto-qnx6.5.0eabi",
+  "source_sha256": {
+    "apps/syncscan/qnx/link_probe.c": "262bdb4a93ea3cee386a967dfc83fbbfafa22eec8ea8aad327acbaaae9c48bcb",
+    "tools/qualify_qnx_link.py": "42b0dbce6c66547500889319d2fbe6dccf8af424e26ac801a155aad1e41cb517",
+    "tools/syncscan/elf_dynamic.py": "1fed945048fea876b85c3f83e3983abb0feb240a5ea6afb9075c6013123c0205"
+  },
+  "runtime_provenance": {
+    "updater_ifs_sha256": "0c84baebdd57a3f39429c3285c38a2e297fb20fec01852a328c0548f68e677c9",
+    "original_libc_sha256": "cbed630ef214f5b9e5bae857e1f2ffd0d0cb353d174e9e8895f5c761fde273ae",
+    "original_unchanged": true,
+    "source": "already retained23188 updater; static analysis only"
+  },
+  "linker_view": {
+    "derived_private_only": true,
+    "generated_functions": false,
+    "code_and_data_preserved": true,
+    "ELF_section_bookkeeping_changed": true,
+    "sha256": "d6d795e7158c81045238e7b5a7eaf8599b3b7dff45aa57c8f1899da90b642ded",
+    "exported_names_observed": 1912
+  },
+  "executable": {
+    "sha256": "24c8f45c8fb7d5e7d72c5af5a9aaf1da5b10826f1dd7f60adb5df000fe267dbc",
+    "bytes": 2572,
+    "structure": {
+      "schema_version": 1,
+      "format": "ELF",
+      "bits": 32,
+      "endianness": "little",
+      "machine": 40,
+      "architecture": "ARM",
+      "osabi": 0,
+      "osabi_name": "System V / unspecified",
+      "abi_version": 0,
+      "elf_type": 2,
+      "flags": 83886592,
+      "arm_eabi_version": 5,
+      "float_abi": "soft-float flag",
+      "interpreter": "/usr/lib/ldqnx.so.2",
+      "needed": [
+        "libc.so.3"
+      ],
+      "soname": null,
+      "rpath": null,
+      "runpath": null,
+      "runtime_hint": "QNX loader-name candidate; runtime unverified",
+      "qnx_qualified": false,
+      "abi_execution_qualified": false,
+      "executed": false,
+      "bytes": 2572
+    },
+    "imports": [
+      "_exit",
+      "write"
+    ],
+    "undefined_symbol_negative_control_passed": true
+  },
+  "stages": {
+    "native_executable_link": "demonstrated; custom entry/no normal CRT initialization",
+    "runtime_api_link": "demonstrated against actual retained libc exports, not stub functions",
+    "standard_console_startup": "blocked: authorized matching CRT/runtime initialization",
+    "shared_engine": "blocked: matching hosted C headers/runtime",
+    "production_application": "blocked: hosted sysroot and target lifecycle",
+    "native_graphics": "blocked: Screen headers/runtime, touch and factory display priority"
+  },
+  "QNX_executed": false,
+  "factory_executed": false,
+  "deployable": false,
+  "physical_qualified": false,
+  "limitations": [
+    "Linking is static analysis, not execution authorization or proof",
+    "Nonstandard entry is not a replacement for crt1/libc initialization",
+    "No QNX SDK, TLS, errno, thread or C++ ABI qualification",
+    "Updater library is not presumed identical to normal radio runtime",
+    "No firmware library or generated target is included in deployment packages"
+  ]
+}
