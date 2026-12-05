@@ -46,7 +46,8 @@
     "Documented DISPC XRGB8888 mode8 replaces incorrect self-consistent guest/model mode15; QTest independently rejects old mode",
     "MMC PSTATE differentiates read-ready bit11 and write-ready bit10; actual PIO guest verifies both",
     "Data-abort vector corrects LR offset and reports actual DFSR/DFAR; unmapped access0x60000000 exits91",
-    "Actual shared-library backend calls exposed scenario setter accepting physical mode; shared source now refuses without mutation, CLI refuses fixture selection outside simulation"
+    "Actual shared-library backend calls exposed scenario setter accepting physical mode; shared source now refuses without mutation, CLI refuses fixture selection outside simulation",
+    "Independent unsigned/signed EABI quotient/remainder bridge now uses8-byte aligned scratch. Direct register-contract tests pass and deliberate old4-byte alignment is rejected80; initial control did not call bridge and was retained as failed attempt."
   ],
   "kind": "source-bound-functional-OMAP5-reference-qualification",
   "passed": true,
@@ -92,6 +93,13 @@
       "observed": "2026-12-04",
       "reuse": "Register/address/format facts only; independent implementations. No source bodies copied.",
       "url": "https://raw.githubusercontent.com/torvalds/linux/master/arch/arm/boot/dts/ti/omap/omap5-l4.dtsi"
+    },
+    {
+      "content_sha256": "b089805d5b55ea9744646b593395aa3709cdf955c2c95bafc6a435aa463c3350",
+      "facts": "ARM32 public interface stack/doubleword alignment",
+      "observed": "2026-12-04",
+      "reuse": "Interface facts only; independent assembly and register-contract test.",
+      "url": "https://raw.githubusercontent.com/ARM-software/abi-aa/main/aapcs32/aapcs32.rst"
     }
   ],
   "resource_sample": {
@@ -137,9 +145,9 @@
     "core/src/transport.c": "d8f85d61756e59b95161308a835f79f2dd3e83831884f7e5f165b0158fa2e4f4",
     "docs/qnx-engine-link-qualification.json": "45f1c55c120a018d199d543399c691d024ffd1fc817e72db76499ef72d39ab7c",
     "docs/qnx-executable-qualification.json": "de77c10504d3f41716a3ec64b00c2c2114ea0bcfc0dce241a37fc13beb6a6eff",
-    "emulation/compat/runtime.c": "ba8fd16021c28a7eb8b1eededc30059f88ff22878278d7746674d10c8d62257d",
+    "emulation/compat/runtime.c": "b51b6099aed8892bf390ae2c2dc47449fb10178dc131712cb607f710eab01a06",
     "emulation/compat/runtime.ld": "dffc4293568f0e5cac7021fc414065610fa8f08ccf9f261cdf38096312471516",
-    "emulation/compat/start.S": "91a83fe83f7b91a001d3abe78c0b048a547c870b54a467aea7f87683dfab1174",
+    "emulation/compat/start.S": "f57415eb2334b741095c2026d3385373704615ca79053710e7dfbf7778a0d4bc",
     "emulation/qemu/COPYING": "dd3ce02338c3a48abb6ba59b48809f7108a8bd242cb0cc8be90daafa30707c28",
     "emulation/qemu/NOTICE.md": "f077b2b9b2c61333603bc6c4e4d04d9ae110ac8e658779758845a5119bc42e2e",
     "emulation/qemu/input-probe.c": "bbdd8d8d23325977fd41ef0c1a3a4e397d98bd7336d26fa415a11486a88eed34",
@@ -162,11 +170,11 @@
     "manager/Sources/RadioEmulation/UnixChannel.swift": "014318495424c57b633f16de7ac285a203a5395d9711c966044213e580e8d57d",
     "platforms/qnx/startup.S": "7d2dd8311f99867e65ddcda8a9269b9586cb8bd777103a4b7088d5715298171b",
     "platforms/qnx/startup.c": "707fe41d52a9b9ef2f9df61f64778b7fe1361ea282ae2416394aecadd59f0509",
-    "tools/qualify_compat_execution.py": "c730ea18f945ce4e7305afa5ac470c499362ec935b1f6ced9a9293bffb33002f",
+    "tools/qualify_compat_execution.py": "2a9be90c8a36811f2adbba2596a085a81b332b12ebd1550d2e949e4d27e321e6",
     "tools/qualify_omap5_components.py": "28291c90d05588539dfa2815b64d9c5dfe2a378b3bc89794f9f361447d295c7e",
     "tools/qualify_omap5_display.py": "7682b1f07cdd737cab60253c25e873e2b50ce1c0282617193803c9e01b5eb8a8",
     "tools/qualify_omap5_lab.py": "9fd52c295049ad82e5c9cc90a0ebe1be8c07f3cec528d44bb42b53cfa191dae0",
-    "tools/qualify_omap5_linux_boot.py": "a6e0872f515675e92722681343bd3a7eb276e6b6b329741fc9719bf686b30fd6",
+    "tools/qualify_omap5_linux_boot.py": "a40eaf3e5fd4145ddd8d9f87b8e6239bafdee50d75c8b80b4e28d60804b2b2dd",
     "tools/qualify_omap5_qtest.py": "dc95dbb2abd6c6dbd7b3c77a998fa79d88a61bc4abd99ac3112a15b6b765cff3",
     "tools/syncscan/boot_trace.py": "32a60fe414596694d5ee65eabb17c0d8eadf194123e64422bcb920f94de55a2e"
   },
@@ -184,8 +192,8 @@
         "evdev_same_ISO_sha256": "ddaaf77095fe206ff1b1383cd4d7b177e4ea79bcbcf9216463017f51a17b44ab",
         "factory_SYNC": false,
         "guest": "Alpine3.23.8 ARMv7; NOT QNX or Ford",
-        "guest_boot_seconds": 8.354,
         "guest_clean_shutdown_qualified": true,
+        "guest_run_including_input_and_shutdown_seconds": 6.48,
         "kind": "actual-OMAP-addressed-Linux-reference-boot",
         "limitations": [
           "Generic ARM/8250/EHCI bindings at documented OMAP addresses; not full Linux OMAP machine/PRCM/BSP",
@@ -198,7 +206,7 @@
           "emulation/qemu/input-probe.c": "bbdd8d8d23325977fd41ef0c1a3a4e397d98bd7336d26fa415a11486a88eed34",
           "emulation/qemu/reference.dts": "207845cabc2e12509dcc0e0d9ecde21a6c8fdbb2bec903bd6161dca1f7a6172c",
           "manager/Sources/RadioBridgeProbe/main.swift": "5bf9126aa0a99d8737867d6cb7cfc45e677f06f3b3c075673291393b504f1b7e",
-          "tools/qualify_omap5_linux_boot.py": "a6e0872f515675e92722681343bd3a7eb276e6b6b329741fc9719bf686b30fd6"
+          "tools/qualify_omap5_linux_boot.py": "a40eaf3e5fd4145ddd8d9f87b8e6239bafdee50d75c8b80b4e28d60804b2b2dd"
         },
         "trace": {
           "QNX_or_Ford_boot_proven": false,
@@ -214,10 +222,10 @@
             "SS_INPUT_PASS",
             "SS_OMAP_LINUX_READY"
           ],
-          "trace_bytes": 1296
+          "trace_bytes": 1245
         }
       },
-      "seconds": 27.296
+      "seconds": 23.489
     },
     "QTest": {
       "passed": true,
@@ -453,7 +461,7 @@
         ],
         "virtual_clock_control": true
       },
-      "seconds": 2.046
+      "seconds": 2.047
     },
     "components": {
       "passed": true,
@@ -517,7 +525,7 @@
           "Ford CIP/VIP/services"
         ],
         "physical_qualified": false,
-        "probe_sha256": "1605f80abfc483445e7ebeaeabf41aae5f91d2265886f980ea709c9724db1aa1",
+        "probe_sha256": "d0b97c88297bf04f348c5f4c999c7b6313b57265fb4db7aefd76c417f2152d03",
         "source": {
           "archive": "qemu-10.1.2.tar.xz",
           "bytes": 142050300,
@@ -529,7 +537,7 @@
           "url": "https://download.qemu.org/qemu-10.1.2.tar.xz"
         }
       },
-      "seconds": 3.992
+      "seconds": 3.277
     },
     "native_display_bridge": {
       "passed": true,
@@ -560,7 +568,7 @@
         "touch_driver_qualified": false,
         "width": 800
       },
-      "seconds": 11.201
+      "seconds": 5.629
     },
     "own_ELF_compatibility": {
       "passed": true,
@@ -568,7 +576,7 @@
         "Ford_executed": false,
         "QNX_booted": false,
         "QNX_libc_executed": false,
-        "compat_runtime_sha256": "ce190a5411c2d97487c4f890746a860875065e5b31963ccfe68e1bd69b1bf842",
+        "compat_runtime_sha256": "b5db853db030df096a3fd3486a1a539267ea1f53955b9deb11bd97ff95cdb009",
         "emulator_sha256": "2ab332241cac695ded2917eefebca29b0845970c2bc6e387c148d53f3a6ffd39",
         "kind": "actual-own-ARM-ELF-compatibility-execution",
         "limits": [
@@ -580,6 +588,28 @@
           "No physical transport, deployment, proprietary firmware or factory code executed"
         ],
         "negative_controls": {
+          "bad-division-alignment": {
+            "actual_EABI_bridge_alignment_refused": true,
+            "false_success": false,
+            "guest_exit_code": 80,
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [
+                {
+                  "count": 1,
+                  "event": "SS_COMPAT_REJECT:unaligned division remainder"
+                }
+              ],
+              "first_failure": "SS_COMPAT_REJECT:unaligned division remainder",
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_FAILURE"
+              ],
+              "trace_bytes": 200
+            }
+          },
           "data-abort": {
             "actual_CPU_data_abort": true,
             "false_success": false,
@@ -594,7 +624,7 @@
                 },
                 {
                   "count": 1,
-                  "event": "SS_COMPAT_EXCEPTION pc=8000148C instruction=E5933000 psr=600001D3 dfsr=00000005 dfar=60000000"
+                  "event": "SS_COMPAT_EXCEPTION pc=80001464 instruction=E5933000 psr=600001D3 dfsr=00000005 dfar=60000000"
                 }
               ],
               "first_failure": "Taking exception 4 [Data Abort] on CPU 0",
@@ -1002,17 +1032,17 @@
             }
           }
         },
-        "runtime_bytes": 19756,
+        "runtime_bytes": 19704,
         "source_sha256": {
           "core/include/syncscan/safety.h": "36133c538c9a34c24372f7b20198588af7ba57ded8117f38cbed7073aa9e6f51",
-          "emulation/compat/runtime.c": "ba8fd16021c28a7eb8b1eededc30059f88ff22878278d7746674d10c8d62257d",
+          "emulation/compat/runtime.c": "b51b6099aed8892bf390ae2c2dc47449fb10178dc131712cb607f710eab01a06",
           "emulation/compat/runtime.ld": "dffc4293568f0e5cac7021fc414065610fa8f08ccf9f261cdf38096312471516",
-          "emulation/compat/start.S": "91a83fe83f7b91a001d3abe78c0b048a547c870b54a467aea7f87683dfab1174",
-          "tools/qualify_compat_execution.py": "c730ea18f945ce4e7305afa5ac470c499362ec935b1f6ced9a9293bffb33002f",
+          "emulation/compat/start.S": "f57415eb2334b741095c2026d3385373704615ca79053710e7dfbf7778a0d4bc",
+          "tools/qualify_compat_execution.py": "2a9be90c8a36811f2adbba2596a085a81b332b12ebd1550d2e949e4d27e321e6",
           "tools/syncscan/boot_trace.py": "32a60fe414596694d5ee65eabb17c0d8eadf194123e64422bcb920f94de55a2e"
         }
       },
-      "seconds": 11.088
+      "seconds": 9.297
     }
   }
 }

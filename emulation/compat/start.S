@@ -56,22 +56,70 @@ enter:
 .global __aeabi_uldivmod
 __aeabi_uldivmod:
  push {r4,r5,lr}
- sub sp,sp,#12
+ sub sp,sp,#20
+ /* Public ARM EABI: stack and uint64_t remainder stay8-byte aligned. */
+#ifdef SS_COMPAT_BAD_DIV_ALIGNMENT
  add r4,sp,#4
+#else
+ add r4,sp,#8
+#endif
  str r4,[sp]
  bl ss_udivrem
- ldr r2,[sp,#4]
- ldr r3,[sp,#8]
- add sp,sp,#12
+ ldr r2,[r4]
+ ldr r3,[r4,#4]
+ add sp,sp,#20
  pop {r4,r5,pc}
 .global __aeabi_ldivmod
 __aeabi_ldivmod:
  push {r4,r5,lr}
- sub sp,sp,#12
+ sub sp,sp,#20
+ /* Public ARM EABI: stack and uint64_t remainder stay8-byte aligned. */
+#ifdef SS_COMPAT_BAD_DIV_ALIGNMENT
  add r4,sp,#4
+#else
+ add r4,sp,#8
+#endif
  str r4,[sp]
  bl ss_sdivrem
- ldr r2,[sp,#4]
- ldr r3,[sp,#8]
- add sp,sp,#12
+ ldr r2,[r4]
+ ldr r3,[r4,#4]
+ add sp,sp,#20
  pop {r4,r5,pc}
+
+/* Exercise the public quotient/remainder register contract directly. The
+ * current compiler can otherwise choose __udivdi3 rather than this bridge. */
+.global ss_div_bridge_test
+ss_div_bridge_test:
+ push {r4,lr}
+ mvn r0,#0
+ mvn r1,#0
+ mov r2,#2
+ mov r3,#0
+ bl __aeabi_uldivmod
+ cmn r0,#1
+ bne 9f
+ ldr r4,=0x7fffffff
+ cmp r1,r4
+ bne 9f
+ cmp r2,#1
+ bne 9f
+ cmp r3,#0
+ bne 9f
+ mvn r0,#6
+ mvn r1,#0
+ mov r2,#3
+ mov r3,#0
+ bl __aeabi_ldivmod
+ cmn r0,#2
+ bne 9f
+ cmn r1,#1
+ bne 9f
+ cmn r2,#1
+ bne 9f
+ cmn r3,#1
+ bne 9f
+ mov r0,#1
+ pop {r4,pc}
+9:
+ mov r0,#0
+ pop {r4,pc}

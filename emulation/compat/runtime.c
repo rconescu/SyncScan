@@ -57,7 +57,7 @@ int vsnprintf(char *out,size_t cap,const char *f,va_list ap){size_t used=0;while
  if(cap)out[used<cap?used:cap-1]=0;return (int)used;
 }
 int snprintf(char *out,size_t cap,const char *format,...){int n;va_list ap;va_start(ap,format);n=vsnprintf(out,cap,format,ap);va_end(ap);return n;}
-uint64_t ss_udivrem(uint64_t a,uint64_t b,uint64_t *remainder){uint64_t q=0,r=0;int i;if(!b)fail("division by zero");for(i=63;i>=0;i--){unsigned carry=(unsigned)(r>>63);r=(r<<1)|((a>>i)&1);if(carry||r>=b){r-=b;q|=(uint64_t)1<<i;}}if(remainder)*remainder=r;return q;}
+uint64_t ss_udivrem(uint64_t a,uint64_t b,uint64_t *remainder){uint64_t q=0,r=0;int i;if(remainder&&((uintptr_t)remainder&7))fail("unaligned division remainder");if(!b)fail("division by zero");for(i=63;i>=0;i--){unsigned carry=(unsigned)(r>>63);r=(r<<1)|((a>>i)&1);if(carry||r>=b){r-=b;q|=(uint64_t)1<<i;}}if(remainder)*remainder=r;return q;}
 int64_t ss_sdivrem(int64_t a,int64_t b,uint64_t *remainder){uint64_t r,q=ss_udivrem(a<0?0-(uint64_t)a:(uint64_t)a,b<0?0-(uint64_t)b:(uint64_t)b,&r);if(remainder)*remainder=a<0?0-r:r;return (int64_t)(((a<0)!=(b<0))?0-q:q);}
 long long __divdi3(long long a,long long b){return ss_sdivrem(a,b,0);}
 unsigned long long __udivdi3(unsigned long long a,unsigned long long b){return ss_udivrem(a,b,0);}
@@ -87,7 +87,9 @@ static void storage_test(int block){u32 before[128],after[128],pattern[128];unsi
 #endif
  media_write(511,before,block);mmc_sector(511,after,block);if(memcmp(after,before,512))fail("MMC restore readback");text("SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\n");}
 static void media_boot(void){volatile u32 *base=(volatile u32 *)0x480b4000;u32 header[128],ocr,n,i;base[0x10/4]=1;base[0x228/4]=0xf00;base[0x22c/4]=5;mmc_cmd(0,0,0);ocr=mmc_cmd(1,0x40ff8000u,2u<<16);if(!(ocr>>31))fail("MMC powerup");mmc_cmd(2,0,1u<<16);mmc_cmd(3,1u<<16,2u<<16);mmc_cmd(7,1u<<16,2u<<16);mmc_cmd(16,512,2u<<16);mmc_sector(0,header,!!(ocr&(1u<<30)));if(header[0]!=0x4c455353u||header[1]<52||header[1]>131072)fail("media header");n=header[1];storage_test(!!(ocr&(1u<<30)));*(volatile u32 *)0x81fff000=n;for(i=0;i<(n+511)/512;i++)mmc_sector(i+1,(u32 *)(0x82000000+i*512),!!(ocr&(1u<<30)));text("SS_COMPAT_EMMC_BOOT\n");}
+extern int ss_div_bridge_test(void);
 static void selftest(void){char b[80];void *a,*c,*r;uint64_t remain;
+ if(!ss_div_bridge_test())fail("division bridge selftest");
  if(ss_udivrem(0xffffffffffffffffULL,2,&remain)!=0x7fffffffffffffffULL||remain!=1)fail("division selftest");
  if(ss_sdivrem(-9223372036854775807LL,97,&remain)!=-95086309658296657LL||(int64_t)remain!=-78)fail("signed division selftest");
  if(snprintf(b,sizeof(b),"%02X %llu %.2f %ld",10u,18446744073709551615ULL,-13.456,-7L)!=33||strcmp(b,"0A 18446744073709551615 -13.46 -7"))fail("format selftest");

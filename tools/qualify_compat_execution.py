@@ -80,6 +80,10 @@ def qualify(emmc=False):
     out=execute(payloads['syncscan'],'missing-vfp',expected=91,boot=no_vfp,media=False)
     if 'SS_COMPAT_EXCEPTION' not in out:raise ValueError('Missing-VFP control did not expose an exception')
     negative['missing-vfp']={'guest_exit_code':91,'actual_CPU_exception':True,'false_success':False,'trace':summarize(out.encode())}
+    bad_alignment=folder/'bad-division-alignment.elf';t.command(flags+['-DSS_COMPAT_BAD_DIV_ALIGNMENT','-o',bad_alignment],folder,'compat-division-alignment-build',seconds=60)
+    out=execute(payloads['console'],'bad-division-alignment',expected=80,boot=bad_alignment,media=False)
+    if 'unaligned division remainder' not in out or 'SS_COMPAT_PROCESS_EXIT' in out:raise ValueError('Invalid ABI alignment was not refused')
+    negative['bad-division-alignment']={'guest_exit_code':80,'actual_EABI_bridge_alignment_refused':True,'false_success':False,'trace':summarize(out.encode())}
     abort=folder/'data-abort.elf';t.command(flags+['-DSS_COMPAT_DATA_ABORT','-o',abort],folder,'compat-data-abort-build',seconds=60)
     out=execute(payloads['console'],'data-abort',expected=91,boot=abort,media=False)
     if 'SS_COMPAT_EXCEPTION' not in out or 'dfar=60000000' not in out or '[Data Abort]' not in out:raise ValueError('Actual MMU fault evidence absent')
