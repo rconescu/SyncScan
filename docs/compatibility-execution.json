@@ -217,6 +217,39 @@
         }
       }
     },
+    "ARM_cooperative_mutexes": {
+      "QNX": false,
+      "QNX_mutex_layout": false,
+      "attributes_implemented": false,
+      "before": {
+        "QNX": false,
+        "kind": "actual-own-ARM-mutex-first-import-failure",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\npthread_mutex_unlockSS_COMPAT_REJECT:unsupported import\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "program_sha256": "2878fa61dccda1f74d10afe4994de070fcdbadf3a7dba560da3728cd65f87e34",
+        "source_sha256": "f816cd63bd722502959ea4eb5d5051a37e709ed3f5c24c2a559ad3e5205442c7"
+      },
+      "capacity": {
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COOPERATIVE_MUTEX_CAPACITY_REUSE_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "program_sha256": "afd23c56b79c12902d7bdd6bb5d12385616fb0afdb7abdbaeb828297595c4380"
+      },
+      "kind": "actual-own-ARM-cooperative-mutex-execution",
+      "opaque_object_registry": true,
+      "outputs": [
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_REAL_ARM_MUTEX_CONTENTION_EXCLUSION_LIFETIME_REFUSALS_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_REAL_ARM_MUTEX_CONTENTION_EXCLUSION_LIFETIME_REFUSALS_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_REAL_ARM_MUTEX_CONTENTION_EXCLUSION_LIFETIME_REFUSALS_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      ],
+      "preemption": false,
+      "program_sha256": "2878fa61dccda1f74d10afe4994de070fcdbadf3a7dba560da3728cd65f87e34",
+      "runtime_sha256": "adaa63d8fc6aaeb73c51649a9f415485819c4d5fb737d5ddf224132986de7ffe",
+      "same_original_failing_caller": true,
+      "source_sha256": {
+        "emulation/compat/mutex.c": "8f2c56d0be4110b496dcf84143f9f0d357b484cef4981f98a14832d5d6f8ed90",
+        "emulation/compat/mutex_probe.c": "f816cd63bd722502959ea4eb5d5051a37e709ed3f5c24c2a559ad3e5205442c7",
+        "emulation/compat/runtime.c": "ebaa71b85569653879c9dcd9f175fd8469b0517e53750c827faa10c1bac1e4f6",
+        "tools/qualify_mutexes.py": "af88e2d8705daf05380f2514cf0eef697e4040dfd90221da6d666633b0d41ac9"
+      }
+    },
     "ARM_heap_ownership": {
       "QNX": false,
       "allocation_context_not_logical_ownership": true,
@@ -1300,6 +1333,86 @@
       "first_frame_timed_out": "Explicit renderer index disabled batching; production EGL build selects actual driver and enables SDL batching",
       "texture_upload_refused": "Actual SDL set unpack alignment1; bounded RGBA row handling now permits compatible real packing state",
       "transport": "Guest instruction trace then located UART receive. FIFO and bounded row batches retained; fixed checked shared-RAM pixel transfer further lowers latency. This is independent compatibility transport, not TI GPU emulation."
+    },
+    "GNU_TLS_after_excluded_feature_edits": {
+      "CXX_thread_local_destructors": false,
+      "GNU_emutls_source_unchanged": true,
+      "QNX": false,
+      "QNX_native_TLS_layout": false,
+      "additional_compiler_TLS_variables_per_worker": 80,
+      "before": {
+        "QNX": false,
+        "corrected_client_source_sha256": "6a4baa9d68a0d1f30ef4b51bd4b6712d3edda18c697b1ae64ea2f90cd26c918d",
+        "kind": "actual-ARM-GNU-single-context-helper-isolation-failure",
+        "legacy_client_sha256": "cc5579eb55bacf6feb3bc908a89b31b2b0d18d543bf58b70b4c74ed961ed3c1c",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nSS_COMPILER_TLS_CROSS_CONTEXT_MISMATCH\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "program_sha256": "2f113a32c4949f1e622ae8644891b898f7b7509672eedeff853b108276cf0514",
+        "provenance": {
+          "QNX_sysroot": false,
+          "license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+          "single_context_configuration": true,
+          "source_archive_sha256": "130014580b52f292df5958461ccea39d7aa9d3f9e02a7f13a309e9ada6302518",
+          "source_url": "https://codeload.github.com/bigunclemax/gcc/tar.gz/a07570b654eb6e70adaf5af813b73799d94c9df8",
+          "unchanged_reused_file_sha256": {
+            "COPYING.RUNTIME": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74",
+            "COPYING3": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+            "libgcc/emutls.c": "a7891f3e5cbb73418226f73cef852d3c7417a8a25e9340cfa59a468da268f821",
+            "libgcc/gthr-single.h": "987159482593ee6a3aa5f29618113536a3b4eb1e08f8a2f32f451850f7f9397a"
+          }
+        },
+        "runtime_sha256": "0514bf12efbdf3f20e815a9e3b10e90e63ce78404f527288b3d9041ebd13289a",
+        "runtime_source_sha256": {
+          "emulation/compat/modules.c": "d4abf3067821d2425d53831735072fcd26b3cc2679c26e8db688375d40feb325",
+          "emulation/compat/pthread_keys.c": "4ca97c13c1df8e7e544cbe36095cc4b84ab06fdf062452f19f0d757b577d9d37",
+          "emulation/compat/runtime.c": "83dc5178b9ed80989ba3fb765640a008c98660e6c5fbce6c7a6c4af7003fb6be",
+          "emulation/compat/runtime.ld": "dffc4293568f0e5cac7021fc414065610fa8f08ccf9f261cdf38096312471516",
+          "emulation/compat/services.c": "460914e7f7deca67ee2084fc6b82720792496b0d6cb14ddcd1aab2ec78616bed",
+          "emulation/compat/start.S": "a726c55bb7d3352815e17c02a69876f39b2c8ab267eaa56762460e3000a8cd08",
+          "emulation/compat/threads.S": "001e3d14f11be098632bf6256ae3753588ebb2cfb191b46bd7832a54a717f2f7",
+          "emulation/compat/threads.c": "1ab2b51d3ad768b6385888a8d638122afbd36dbdc8fc2e4765311e9d46bf3236"
+        },
+        "single_helper_sha256": "6839539ca91ecb5064f4cd1facd6b2c73ffea6c84a3ae2e0f18354608133e731",
+        "source_sha256": "b1cb211e9ee445567b9d2e5d8f21719b0d7ab58cf1be14bb1d0a58c8457507dd"
+      },
+      "current_runtime_source_identity": "changed-but-independent-whole-ELF-rebuild-identical",
+      "independent_adapter_sha256": "9fb7f16251788e6dfe9d5650e44f92ac1e9e68055d0988a5f9981bf28b00d860",
+      "kind": "actual-ARM-GNU-emutls-cooperative-context-execution",
+      "legacy_contiguous_allocation_fixture": {
+        "corrected_check": "Actual per-context live allocation totals and largest free extent; not near-total contiguous capacity.",
+        "exit_status": 4,
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "sha256": "cc5579eb55bacf6feb3bc908a89b31b2b0d18d543bf58b70b4c74ed961ed3c1c"
+      },
+      "outputs": [
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nSS_TLS_HEAP_LIVE:288 FREE:8388128 LARGEST:8257024 ROOT:288\nSS_GNU_TLS_ACTUAL_CONTEXT_ISOLATION_GROWTH_ALIGNMENT_RECLAIM_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nSS_TLS_HEAP_LIVE:288 FREE:8388128 LARGEST:8257024 ROOT:288\nSS_GNU_TLS_ACTUAL_CONTEXT_ISOLATION_GROWTH_ALIGNMENT_RECLAIM_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nSS_TLS_HEAP_LIVE:288 FREE:8388128 LARGEST:8257024 ROOT:288\nSS_GNU_TLS_ACTUAL_CONTEXT_ISOLATION_GROWTH_ALIGNMENT_RECLAIM_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      ],
+      "preemption": false,
+      "program_sha256": "2f113a32c4949f1e622ae8644891b898f7b7509672eedeff853b108276cf0514",
+      "provenance": {
+        "QNX_sysroot": false,
+        "license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+        "single_context_configuration": true,
+        "source_archive_sha256": "130014580b52f292df5958461ccea39d7aa9d3f9e02a7f13a309e9ada6302518",
+        "source_url": "https://codeload.github.com/bigunclemax/gcc/tar.gz/a07570b654eb6e70adaf5af813b73799d94c9df8",
+        "unchanged_reused_file_sha256": {
+          "COPYING.RUNTIME": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74",
+          "COPYING3": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+          "libgcc/emutls.c": "a7891f3e5cbb73418226f73cef852d3c7417a8a25e9340cfa59a468da268f821",
+          "libgcc/gthr-single.h": "987159482593ee6a3aa5f29618113536a3b4eb1e08f8a2f32f451850f7f9397a"
+        }
+      },
+      "runtime_sha256": "0514bf12efbdf3f20e815a9e3b10e90e63ce78404f527288b3d9041ebd13289a",
+      "same_OS_compatibility_runtime": true,
+      "same_original_failing_client": true,
+      "source_sha256": {
+        "emulation/compat/compiler_thread_tls_probe.c": "b1cb211e9ee445567b9d2e5d8f21719b0d7ab58cf1be14bb1d0a58c8457507dd",
+        "emulation/compat/gthr_cooperative.h": "9fb7f16251788e6dfe9d5650e44f92ac1e9e68055d0988a5f9981bf28b00d860",
+        "tools/qualify_threaded_compiler_tls.py": "f0187ee5380f1e53b7b5e1a7ca7a501134461517121f52a88ab98e29d817a828"
+      },
+      "stress_yields_in_once_and_mutex": true,
+      "threaded_helper_sha256": "8791aa7ce644c5c6c3797ed749a0c75b76dfaeb13bdf79ec24db411f163ab093"
     },
     "GNU_TLS_cooperative_contexts": {
       "CXX_thread_local_destructors": false,

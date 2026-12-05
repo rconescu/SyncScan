@@ -90,12 +90,21 @@ Both rebuilt processes execute their real constructor and exit normally. Context
 threaded GNU TLS and actual production GLES/input regressions pass after the
 metadata fix; required check passes537Python/15native C suites.
 
-NextR26 has an actual pthread_mutex_unlock import failure. Default cooperative
-mutex operations and memory validation remain independently implementable;
-QNX object layout, attributes/priority inheritance and static initialization are
-separate unsupported requirements. Genuine QNX/Qt/Ford/FMods execution and
-factory screens remain absent. Independent work remains; no emulator completion
-or fresh desktop visual acceptance is claimed. Manager/media remain preserved.
+R26 now executes the identical mutex caller that rejected pthread_mutex_unlock.
+Two actual contexts yield inside critical sections without losing mutual
+exclusion. Ownership, trylock, destruction/reinitialization and64-object resource
+controls pass. Normal writable memory is required; readonly/MMIO addresses refuse.
+This is explicit-init default opaque-pointer behavior, not a QNX object layout,
+static initializer, attributes, priority inheritance or owner-destroy extension.
+Existing context/GNU TLS/C++/production GLES regressions pass; required check
+passes537Python/15native C suites. Excluded-feature source edits are accepted by
+the frozen TLS comparison only after a fresh whole-ELF rebuild matches exactly.
+
+NextR27 qualifies real C++ shared-static initialization across cooperative
+contexts; that combination remains disabled until its guard semantics pass.
+Genuine QNX/Qt/Ford/FMods execution and factory screens remain absent. Independent
+work remains; no emulator completion or fresh desktop visual acceptance is
+claimed. Manager/media remain preserved.
 
 # Current EGL platform progress —0.8.0(27), continued engineering
 

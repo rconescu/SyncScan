@@ -325,7 +325,7 @@
     "Full OMAP boot/clock/reset/DMA/multiblock/graphics/audio/CIP-VIP remains incomplete. Add behavior against concrete guest accesses and public documentation; do not implement blanket register success.",
     "Physical native startup/SDL/touch/factory priority/homebrew and independent recovery remain unqualified. No deployable native qualification package is enabled."
   ],
-  "next_task": "R26: frozen own ARM caller fails pthread_mutex_unlock; implement bounded default cooperative mutex APIs, memory checks and actual contention. R25 independent runtime/process builds now byte-identical and execute. Other independent runtime work remains; QNX/Qt/Ford unexecuted.",
+  "next_task": "R27: qualify compiler-generated C++ shared-static initialization across actual cooperative contexts; owner-aware guards needed, currently combination disabled. R26 real mutex contention and memory/refusal checks pass. Independent work remains; no QNX/Qt/Ford execution.",
   "owner_actions": [
     "Keep returned USB unchanged. No repeat full Ford scan, vehicle modification, QNX registration, vendor correspondence, purchase or physical installation is requested."
   ],
@@ -363,7 +363,7 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "R26",
+    "active_task": "R27",
     "status": "continuing-independent-implementation",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
@@ -394,7 +394,7 @@
       "Snapshot-resistant hardware anti-rollback",
       "Actual FMods installer execution"
     ],
-    "next_source_task": "R26: frozen own ARM caller fails pthread_mutex_unlock; implement bounded default cooperative mutex APIs, memory checks and actual contention. R25 independent runtime/process builds now byte-identical and execute. Other independent runtime work remains; QNX/Qt/Ford unexecuted.",
+    "next_source_task": "R27: qualify compiler-generated C++ shared-static initialization across actual cooperative contexts; owner-aware guards needed, currently combination disabled. R26 real mutex contention and memory/refusal checks pass. Independent work remains; no QNX/Qt/Ford execution.",
     "independent_work_remaining": [
       "EGL/context/window lifecycle and broader guest GLES dispatch",
       "Existing SDL QNX GL backend integration",
@@ -671,6 +671,15 @@
       "independent_whole_ELF_rebuilds_identical": true,
       "actual_rebuilt_processes_executed": true,
       "regression": "537Python/15C suites; actual production GLES/input, cooperative contexts and threaded GNU TLS"
+    },
+    "R26": {
+      "receipt": "docs/compatibility-execution.json",
+      "actual_contention_and_critical_section_yields": true,
+      "opaque_pointer_operations_only": true,
+      "QNX_object_layout_attributes_static_init": false,
+      "readonly_MMIO_addresses_refused": true,
+      "reference_mutex_limit": 64,
+      "regressions": "537Python/15C suites; actual contexts, GNU TLS with byte-identical runtime rebuild, C++ DSOs and production GLES/input"
     }
   }
 }

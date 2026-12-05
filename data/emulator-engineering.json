@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "R26",
+  "active": "R27",
   "tasks": [
     {
       "id": "F01",
@@ -365,13 +365,23 @@
     },
     {
       "id": "R26",
-      "state": "active",
-      "next": "Actual own ARM caller stops at pthread_mutex_unlock. Implement default opaque-pointer cooperative mutex operations with writable-memory validation; unknown attributes/static QNX layouts remain unsupported.",
+      "state": "done",
+      "next": "Same ARM caller now contends/yields inside real mutex critical sections; data/stack/heap validation rejects readonly/MMIO addresses, capacity/lifetime/ownership errors pass. Default initialized opaque-pointer subset only.",
       "dependencies": [
         "R25"
       ],
       "acceptance": "Same caller proves mutual exclusion while yielding inside critical sections, ownership/lifetime/resource/refusal behavior; no QNX data-layout or priority inheritance claim.",
-      "before_evidence": "private mutex-before.json"
+      "before_evidence": "private mutex-before.json",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R27",
+      "state": "active",
+      "next": "Establish actual compiler-generated C++ function-static initialization across cooperative contexts. Current combination is unqualified; create isolated opt-in qualification profile, capture the old single-context guard failure, then implement owner-aware guard waiting.",
+      "dependencies": [
+        "R26"
+      ],
+      "acceptance": "Same C++ caller initializes shared static once under contention and destroys once at process exit; recursive or abandoned initialization refuses, default profiles preserved."
     }
   ],
   "history": [

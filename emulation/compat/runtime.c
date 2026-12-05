@@ -8,6 +8,9 @@
 #error Cooperative console contexts are not qualified with C++/dlerror/graphics threading
 #endif
 #endif
+#if defined(SS_COMPAT_THREAD_MUTEX) && !defined(SS_COMPAT_THREADS)
+#error Cooperative mutex operations require the actual context scheduler
+#endif
 typedef __UINTPTR_TYPE__ uintptr_t;
 typedef __UINT64_TYPE__ uint64_t;
 typedef __INT64_TYPE__ int64_t;
@@ -158,6 +161,10 @@ unsigned __umodsi3(unsigned a,unsigned b){uint64_t r;ss_udivrem(a,b,&r);return (
 #ifdef SS_COMPAT_THREADS
 #include "threads.c"
 #endif
+#ifdef SS_COMPAT_THREAD_MUTEX
+static int ss_user_writable(u32,u32);
+#include "mutex.c"
+#endif
 #ifdef SS_COMPAT_SERVICES
 #include "services.c"
 #endif
@@ -182,6 +189,9 @@ void *dlopen(const char *,int);void *dlsym(void *,const char *);int dlclose(void
 #endif
 static uintptr_t symbol(const char *s,int function,int weak){
 #define BIND(x) if(!strcmp(s,#x))return (uintptr_t)x
+#ifdef SS_COMPAT_THREAD_MUTEX
+ BIND(pthread_mutex_init);BIND(pthread_mutex_destroy);BIND(pthread_mutex_lock);BIND(pthread_mutex_trylock);BIND(pthread_mutex_unlock);
+#endif
 #ifdef SS_COMPAT_THREADS
  BIND(pthread_create);BIND(pthread_join);BIND(pthread_detach);BIND(pthread_self);BIND(sched_yield);BIND(ss_compat_heap_statistics);
 #endif
@@ -260,6 +270,22 @@ static int process_address(u32 p,u32 n){return p>=0x100000 && n<=SS_PROCESS_END-
 struct segment {u32 address,size,flags;};
 static struct segment segments[8];static unsigned segment_count;
 static int loaded(u32 p,u32 n,unsigned flags){unsigned i;if(!process_address(p,n))return 0;for(i=0;i<segment_count;i++)if((segments[i].flags&flags)==flags && p>=segments[i].address && n<=segments[i].size && p-segments[i].address<=segments[i].size-n)return 1;return 0;}
+#ifdef SS_COMPAT_THREAD_MUTEX
+#ifdef SS_COMPAT_MULTI
+static int module_writable(u32,u32);
+#endif
+static int ss_user_writable(u32 p,u32 n){Block *b;unsigned steps=0;uintptr_t expected=(uintptr_t)heap.bytes,end=expected+sizeof(heap.bytes);
+ if(!n)return 0;if(loaded(p,n,2))return 1;
+#ifdef SS_COMPAT_MULTI
+ if(module_writable(p,n))return 1;
+#endif
+ if(p>=SS_STACK_BASE-131072&&n<=131072&&p<=SS_STACK_BASE-n)return 1;
+ for(b=blocks;b;b=b->next){uintptr_t base=(uintptr_t)(b+1);
+  if(++steps>262144||!block_address(b)||(uintptr_t)b!=expected||b->magic!=block_magic(b)||!b->size||(b->size&7)||b->free>1||b->size>end-base)fail("mutex heap range metadata");
+  expected=base+b->size;if(!b->free&&p>=base&&n<=b->size&&p-base<=b->size-n)return 1;
+ }return 0;
+}
+#endif
 
 extern void enter(u32,u32,u32) __attribute__((noreturn));
 static u32 mmc_cmd(unsigned cmd,u32 arg,unsigned kind){volatile u32 *base=(volatile u32 *)0x480b4000;unsigned i;base[0x230/4]=0xffffffffu;base[0x208/4]=arg;base[0x20c/4]=cmd<<24|kind;for(i=0;i<100000;i++){u32 status=base[0x230/4];if(status&0xffff0000u)fail("MMC command");if(status&1)return base[0x210/4];}fail("MMC timeout");return 0;}

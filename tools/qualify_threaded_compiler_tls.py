@@ -43,7 +43,15 @@ def after():
  if digest_file(p)!=record['program_sha256'] or digest_file(source)!=record['source_sha256'] or digest_file(folder/'corrected-client.c')!=record['corrected_client_source_sha256'] or digest_file(folder/'single-context.so.1')!=record['single_helper_sha256']:raise ValueError('Frozen TLS client/single helper changed')
  adapted=helper(ex,folder,True);rt=folder/'frozen-runtime.elf'
  if digest_file(folder/'emutls.c')!=provenance['unchanged_reused_file_sha256']['libgcc/emutls.c']:raise ValueError('GNU emutls source changed')
- if digest_file(rt)!=record['runtime_sha256'] or any(digest_file(ROOT/n)!=h for n,h in record['runtime_source_sha256'].items()):raise ValueError('Frozen OS compatibility runtime or its source changed; helper comparison is no longer isolated')
+ if digest_file(rt)!=record['runtime_sha256']:raise ValueError('Frozen OS compatibility runtime changed; helper comparison is no longer isolated')
+ source_identity='matches-frozen-build'
+ if any(digest_file(ROOT/n)!=h for n,h in record['runtime_source_sha256'].items()):
+  # Reproducible builds allow excluded-feature source edits to reuse the exact
+  # qualified executable. A fresh complete rebuild must match its WHOLE hash;
+  # no relaxed loadable-segment comparison or imported receipt grants authority.
+  rebuilt=runtime(ex)
+  if digest_file(rebuilt)!=record['runtime_sha256']:raise ValueError('Current source rebuild differs from frozen runtime; prepare a new paired experiment')
+  source_identity='changed-but-independent-whole-ELF-rebuild-identical'
  outputs=[]
  for i in range(3):
   out=execute(ex,[p,adapted,folder/'unused.so.1'],rt,'threaded-TLS-after-'+str(i))
@@ -52,5 +60,5 @@ def after():
  legacy=ex.folder/'threaded-compiler-tls-legacy.elf'
  if digest_file(legacy)!=record['legacy_client_sha256']:raise ValueError('Original contiguous-allocation fixture changed')
  legacy_failure=execute(ex,[legacy,adapted,folder/'unused.so.1'],rt,'threaded-TLS-legacy-contiguous-refusal',4)
- report={'kind':'actual-ARM-GNU-emutls-cooperative-context-execution','same_original_failing_client':True,'same_OS_compatibility_runtime':True,'before':record,'outputs':outputs,'program_sha256':digest_file(p),'threaded_helper_sha256':digest_file(adapted),'runtime_sha256':digest_file(rt),'GNU_emutls_source_unchanged':True,'provenance':provenance,'independent_adapter_sha256':digest_file(ROOT/'emulation/compat/gthr_cooperative.h'),'stress_yields_in_once_and_mutex':True,'additional_compiler_TLS_variables_per_worker':80,'legacy_contiguous_allocation_fixture':{'sha256':digest_file(legacy),'output':legacy_failure,'exit_status':4,'corrected_check':'Actual per-context live allocation totals and largest free extent; not near-total contiguous capacity.'},'QNX':False,'QNX_native_TLS_layout':False,'CXX_thread_local_destructors':False,'preemption':False,'source_sha256':{str(p.relative_to(ROOT)):digest_file(p) for p in [source,ROOT/'emulation/compat/gthr_cooperative.h',Path(__file__)]}};atomic_json(ex.t.root/'threaded-compiler-tls-qualification.json',report);return report
+ report={'kind':'actual-ARM-GNU-emutls-cooperative-context-execution','same_original_failing_client':True,'same_OS_compatibility_runtime':True,'current_runtime_source_identity':source_identity,'before':record,'outputs':outputs,'program_sha256':digest_file(p),'threaded_helper_sha256':digest_file(adapted),'runtime_sha256':digest_file(rt),'GNU_emutls_source_unchanged':True,'provenance':provenance,'independent_adapter_sha256':digest_file(ROOT/'emulation/compat/gthr_cooperative.h'),'stress_yields_in_once_and_mutex':True,'additional_compiler_TLS_variables_per_worker':80,'legacy_contiguous_allocation_fixture':{'sha256':digest_file(legacy),'output':legacy_failure,'exit_status':4,'corrected_check':'Actual per-context live allocation totals and largest free extent; not near-total contiguous capacity.'},'QNX':False,'QNX_native_TLS_layout':False,'CXX_thread_local_destructors':False,'preemption':False,'source_sha256':{str(p.relative_to(ROOT)):digest_file(p) for p in [source,ROOT/'emulation/compat/gthr_cooperative.h',Path(__file__)]}};atomic_json(ex.t.root/'threaded-compiler-tls-qualification.json',report);return report
 if __name__=='__main__':print(json.dumps(after() if '--after' in sys.argv else before(),indent=2))

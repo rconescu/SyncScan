@@ -710,3 +710,14 @@ and executes both results. Explicit assembly .file identities remove actual
 random cc*.o FILE-symbol names; the previous differences were outside loadable
 segments. This qualifies these owned research recipes, not every future build,
 a QNX runtime or factory execution.
+
+`qualify_mutexes.py --after` runs actual cooperative ARM contenders, including
+yields inside critical sections. Explicit initialization, ownership, trylock,
+resource/lifetime errors and readonly/MMIO refusals are tested. SS_COMPAT_THREAD_MUTEX
+uses a bounded opaque-address registry; no QNX structure layout/static initializer,
+attributes, priority inheritance or locked-owner destruction is supplied. Mutex
+objects must belong to normal writable loaded data, active heap or reserved
+application stacks. No device address is registered successfully.
+Reproducible runtime builds let the frozen GNU TLS comparison accept unrelated
+excluded-feature edits only after a fresh complete runtime rebuild matches its
+whole SHA256; no relaxed loadable-only comparison is used.
