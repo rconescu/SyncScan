@@ -7,6 +7,9 @@
  */
 #define SS_THREAD_LIMIT 8u
 #define SS_THREAD_STACK_BYTES 65536u
+#ifdef SS_COMPAT_ELF_TLS
+#include "elf_tls.c"
+#endif
 #ifdef SS_COMPAT_THREAD_ATTR
 #include "thread_attributes.c"
 #endif
@@ -39,6 +42,18 @@ int ss_compat_heap_statistics(unsigned *out,unsigned capacity){unsigned data[4+S
  if(blocks&&expected!=end)fail("heap statistics coverage");memcpy(out,data,sizeof(data));return 0;
 }
 unsigned pthread_self(void){ss_thread_setup();return (ss_threads[ss_current].generation<<3)|ss_current;}
+#ifdef SS_COMPAT_THREAD_NATIVE_TLS
+/* Only the cleanup-chain slot48 is corroborated against retained Qt5Core's
+ * actual __tls call site. Word2 is this reference profile's errno pointer.
+ * This is NOT a complete vendor TCB/header, ELF TLS or cancellation unwinder.
+ * Unsupported prefix fields are poisoned rather than fabricated zero-success
+ * state. Reused cooperative slots reset before a new thread can observe them. */
+static struct {unsigned generation;u32 words[13];} ss_native_tls[SS_THREAD_LIMIT];
+void *__tls(void){unsigned slot=ss_thread_slot(),i;u32 *p=ss_native_tls[slot].words;
+ if(ss_native_tls[slot].generation!=ss_threads[slot].generation){for(i=0;i<13;i++)p[i]=0xfadebad0u;p[2]=(u32)&ss_threads[slot].error;p[12]=0;ss_native_tls[slot].generation=ss_threads[slot].generation;}
+ return p;
+}
+#endif
 static int ss_thread_index(unsigned id){unsigned slot=id&7u;return ss_threads[slot].state!=SS_THREAD_FREE&&ss_threads[slot].generation==(id>>3)?(int)slot:-1;}
 #if defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_DL_INIT)
 static int ss_thread_live(unsigned id){int i=ss_thread_index(id);return i>=0&&ss_threads[i].state!=SS_THREAD_EXITED;}
@@ -48,13 +63,21 @@ static void ss_thread_stack_check(unsigned slot){struct ss_thread *t=ss_threads+
  if(t->stack){u32 *top=(u32 *)((char *)t->stack+t->stack_bytes-8);if(top[0]!=0x53535448||top[1]!=0x52454631)fail("cooperative stack upper guard");}
 #endif
 }
-static void ss_thread_release(unsigned slot){struct ss_thread *t=ss_threads+slot;if(slot==ss_current||t->state!=SS_THREAD_EXITED)fail("thread reclamation state");ss_thread_stack_check(slot);free(t->stack);t->stack=0;t->state=SS_THREAD_FREE;}
+static void ss_thread_release(unsigned slot){struct ss_thread *t=ss_threads+slot;if(slot==ss_current||t->state!=SS_THREAD_EXITED)fail("thread reclamation state");ss_thread_stack_check(slot);
+#ifdef SS_COMPAT_ELF_TLS
+ ss_elf_tls_release(slot);
+#endif
+ free(t->stack);t->stack=0;t->state=SS_THREAD_FREE;}
 static void ss_thread_collect(void){unsigned i;for(i=1;i<SS_THREAD_LIMIT;i++)if(i!=ss_current&&ss_threads[i].state==SS_THREAD_EXITED&&ss_threads[i].detached)ss_thread_release(i);}
 static int ss_thread_switch(void){unsigned i,next=SS_THREAD_LIMIT,previous=ss_current;ss_thread_stack_check(previous);
  for(i=1;i<SS_THREAD_LIMIT;i++){unsigned candidate=(previous+i)&7u;if(ss_threads[candidate].state==SS_THREAD_READY){next=candidate;break;}}
  if(next==SS_THREAD_LIMIT)return 0;
  if(ss_threads[previous].state==SS_THREAD_RUNNING)ss_threads[previous].state=SS_THREAD_READY;
- ss_threads[next].state=SS_THREAD_RUNNING;ss_current=next;ss_context_swap(&ss_threads[previous].context,&ss_threads[next].context);ss_thread_collect();return 1;
+ ss_threads[next].state=SS_THREAD_RUNNING;ss_current=next;
+#ifdef SS_COMPAT_ELF_TLS
+ ss_elf_tls_activate(next);
+#endif
+ ss_context_swap(&ss_threads[previous].context,&ss_threads[next].context);ss_thread_collect();return 1;
 }
 int sched_yield(void){ss_thread_setup();ss_thread_collect();ss_thread_switch();return 0;}
 int pthread_create(unsigned *id,const void *attributes,void *(*function)(void *),void *argument){unsigned i,generation;struct ss_thread *t;void *stack;
@@ -69,6 +92,9 @@ int pthread_create(unsigned *id,const void *attributes,void *(*function)(void *)
 #endif
  for(i=1;i<SS_THREAD_LIMIT;i++)if(ss_threads[i].state==SS_THREAD_FREE&&ss_threads[i].generation<(~0u>>3))break;
  if(i==SS_THREAD_LIMIT)return 11;stack=malloc(bytes);if(!stack)return 11;t=ss_threads+i;generation=t->generation+1;memset(t,0,sizeof(*t));t->generation=generation;t->state=SS_THREAD_READY;t->function=function;t->argument=argument;t->stack=stack;t->detached=detached;
+#ifdef SS_COMPAT_ELF_TLS
+ if(ss_elf_tls_prepare(i)){free(stack);t->stack=0;t->state=SS_THREAD_FREE;return 11;}
+#endif
 #ifdef SS_COMPAT_THREAD_ATTR
  t->stack_bytes=bytes;((u32 *)((char *)stack+bytes-8))[0]=0x53535448;((u32 *)((char *)stack+bytes-8))[1]=0x52454631;
 #endif

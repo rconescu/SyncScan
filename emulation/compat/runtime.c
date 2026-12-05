@@ -38,6 +38,12 @@
 #if defined(SS_COMPAT_THREAD_ATTR) && !defined(SS_COMPAT_THREADS)
 #error Thread attributes require actual thread contexts
 #endif
+#if defined(SS_COMPAT_THREAD_NATIVE_TLS) && !defined(SS_COMPAT_THREADS)
+#error Observed native TLS access requires real per-context lifetime
+#endif
+#if defined(SS_COMPAT_ELF_TLS) && (!defined(SS_COMPAT_THREADS) || defined(SS_COMPAT_MULTI))
+#error Native ELF TLS qualification currently requires single executable and contexts
+#endif
 typedef __UINTPTR_TYPE__ uintptr_t;
 typedef __UINT64_TYPE__ uint64_t;
 typedef __INT64_TYPE__ int64_t;
@@ -235,6 +241,9 @@ void *dlopen(const char *,int);void *dlsym(void *,const char *);int dlclose(void
 #endif
 static uintptr_t symbol(const char *s,int function,int weak){
 #define BIND(x) if(!strcmp(s,#x))return (uintptr_t)x
+#ifdef SS_COMPAT_THREAD_NATIVE_TLS
+ BIND(__tls);
+#endif
 #ifdef SS_COMPAT_THREAD_ATTR
  BIND(pthread_attr_init);BIND(pthread_attr_destroy);BIND(pthread_attr_setstacksize);BIND(pthread_attr_getstacksize);BIND(pthread_attr_setdetachstate);BIND(pthread_attr_getdetachstate);BIND(pthread_attr_setguardsize);BIND(pthread_attr_getguardsize);
 #endif
@@ -453,7 +462,13 @@ static void parse_image(const unsigned char *image,u32 image_size,u32 requested_
     if(h[0]!=0x464c457f||h[1]!=0x10101||(h[4]>>16)!=40||(elf_type!=2&&elf_type!=3))fail("ELF identity");
     load_bias=elf_type==3?requested_bias:0;
     entry=h[6]+load_bias;phoff=h[7];phnum=((const unsigned short *)image)[22];
-    if(((const unsigned short *)image)[21]!=32||phoff>image_size||phnum>8||phnum*32>image_size-phoff||(entry&3))fail("ELF headers");
+    if(((const unsigned short *)image)[21]!=32||phoff>image_size||phnum>
+#ifdef SS_COMPAT_ELF_TLS
+       16
+#else
+       8
+#endif
+       ||phnum*32>image_size-phoff||(entry&3))fail("ELF headers");
     for(i=0;i<phnum;i++){
         const u32 *p=(const u32 *)(image+phoff+i*32);
         if(p[0]==1){
@@ -466,6 +481,12 @@ static void parse_image(const unsigned char *image,u32 image_size,u32 requested_
     }
     for(i=0;i<phnum;i++){
         const u32 *p=(const u32 *)(image+phoff+i*32);
+#ifdef SS_COMPAT_ELF_TLS
+        if(p[0]==7){
+            if(elf_type!=2||p[1]>image_size||p[4]>image_size-p[1]||p[4]>p[5]||!p[7]||p[7]>4096||(p[7]&(p[7]-1))||p[2]%p[7]!=p[1]%p[7]||!loaded(p[2],p[4],4))fail("ELF TLS file range");
+            ss_elf_tls_configure(image+p[1],p[4],p[5],p[7]);
+        }
+#endif
         if(p[0]==2){
             u32 n;const u32 *d=(const u32 *)(p[2]+load_bias);
             if(!loaded((u32)d,p[5],4)||p[5]>4096)fail("dynamic bounds");
@@ -558,6 +579,9 @@ int probe_main(void){
     link_image();
 #endif
     entry=image_entry;phoff=image_phoff;phnum=image_phnum;elf_type=image_type;
+#ifdef SS_COMPAT_ELF_TLS
+    if(ss_elf_tls_prepare(0))fail("main ELF TLS allocation");ss_elf_tls_activate(0);
+#endif
 #ifdef SS_COMPAT_ZLIB_API
     if(elf_type==3){
         const char *(*version)(void)=(const char *(*)(void))exported("zlibVersion");

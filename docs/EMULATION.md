@@ -856,3 +856,23 @@ The default compiled runtime changed, so the previous GNU TLS pairing was
 preserved and a fresh current-runtime before/after pairing was executed using
 the same owned caller; the unadapted helper still fails42 and the adapted GNU
 helper passes three runs. No source-identity check was weakened.
+
+### R35/R36 actual native TLS subsets
+
+`tools/analyze_qt_tls.py` statically verifies the retained Qt5Core hash, actual
+__tls GOT/PLT and its direct offset48 read/write. No original Qt code executes.
+`tools/qualify_native_tls.py --after` executes the original failing owned caller
+with actual context-local cleanup chains and errno; unsupported prefix words are
+poisoned, not invented successful service state. This is not a full QNX TCB.
+
+`tools/qualify_elf_tls.py` builds an owned native TLS object with existing Apple
+Clang, then links using the existing community GNU linker. The identical linked
+ARM executable first rejects its extra PT_TLS header; accepting the header with
+main initialization intentionally removed then faults on the absent thread
+pointer. With real template/zero initialization, aligned per-context allocation
+and TPIDRURO switching, three runs pass before-constructor access, initialized
+and zero TLS,32-byte alignment and32child slot reuses. Six malformed template
+controls refuse. No GNU emutls helper, proprietary headers or runtime execute.
+Main ET_EXEC/local-exec only; DSO/DTV TLS and C++ thread-local destruction remain
+unsupported. Public references: [ARM ELF ABI](https://github.com/ARM-software/abi-aa/blob/main/aaelf32/aaelf32.rst),
+[GNU ARM TLS options](https://gcc.gnu.org/onlinedocs/gcc/ARM-Options.html).

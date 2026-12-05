@@ -1914,6 +1914,34 @@
         }
       }
     },
+    "QtCore_TLS_static": {
+      "PLT_stubs": [
+        432268
+      ],
+      "calls": [
+        {
+          "address": 619828,
+          "following_direct_accesses": [
+            {
+              "address": 619844,
+              "load": true,
+              "offset": 48
+            },
+            {
+              "address": 619864,
+              "load": false,
+              "offset": 48
+            }
+          ]
+        }
+      ],
+      "complete_QNX_layout": false,
+      "executed": false,
+      "interpretation": "Observed offset48 is a cleanup-chain pointer by data flow; other prefix fields and cancellation semantics are not qualified.",
+      "kind": "static-verified-QtCore-TLS-interface-observation",
+      "object_bytes": 4987152,
+      "object_sha256": "9f0befbf498524fd4e0963c6bfe5477da2841c7239e24986ee1ca7c05a64b791"
+    },
     "Qt_EGL_static_entrypoint_coverage": {
       "claim": "Name coverage only; not Qt initialization, full API conformance or factory execution",
       "objects": [
@@ -3606,6 +3634,76 @@
         "tools/build_compat_usb.py": "8d9a46299e8fbe58d98ad8cc7f1e2c6ae63586a37c69a6a5a60138dd43f0d1b1",
         "tools/qualify_compat_egl.py": "f907bff6f4c51295aec724b69313559d2a9b0906b3db1cfdfa6f8a19061aba27",
         "tools/qualify_egl_usb_threads.py": "96bd273bbbd154bfeafa77ad6fb88a80e46dd36363012119ea4ae4cbc06d5c25"
+      }
+    },
+    "compiler_native_ELF_TLS": {
+      "GNU_emutls": false,
+      "QNX": false,
+      "Qt": false,
+      "after_headers_missing_TP": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nTaking exception 4 [Data Abort] on CPU 0\n...from EL3 to EL3\n...with ESR 0x25/0x9600003f\n...with DFSR 0x5 DFAR 0x20\nAArch32 mode switch from abt to svc PC 0x80000088\nSS_COMPAT_EXCEPTION pc=00100634 instruction=E7B02002 psr=200001D3 dfsr=00000005 dfar=00000020\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL3\n...handling as semihosting call 0x20\n",
+      "before": {
+        "PT_TLS": [
+          7,
+          2496,
+          1055168,
+          1055168,
+          64,
+          68,
+          4,
+          32
+        ],
+        "QNX": false,
+        "clang_sha256": "fc5e3cbba6ad54059295cad716aacb05ace8235f5f7a6031f1d8c15d24bd6d66",
+        "clang_version": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin27.0.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin\n",
+        "kind": "actual-native-ELF-TLS-initialization-failure",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_REJECT:ELF headers\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "program_sha256": "eed4c1b219d36cca57018dde62febfbeb7dff80dd5d7d792775f1d483a7c390e",
+        "source_sha256": "a6af26d06bf8dbd702a6861435c0497c860e9b120303a1281fad493b55282f41",
+        "undefined_object_symbols": "         U pthread_create\n         U pthread_join\n         U puts\n         U sched_yield\n"
+      },
+      "kind": "actual-ARM-compiler-native-ELF-TLS-execution",
+      "local_exec_main_image_only": true,
+      "native_thread_pointer": true,
+      "negative_controls": {
+        "file-over-memory": {
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_REJECT:ELF TLS file range\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "program_sha256": "f420a34f5c005860bb8ea48d79826e8bc074567d99a9dddab3c3e4b712cca7f6"
+        },
+        "invalid-file-offset": {
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_REJECT:ELF TLS file range\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "program_sha256": "32f4234f80bd30062cad5b42350c88391c480a0c0624eac23c4223348ae6732a"
+        },
+        "nonpower-align": {
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_REJECT:ELF TLS file range\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "program_sha256": "a04ad0d02dea6016338f3528cca1ce105783c34c22e1c82cbba4a6494c1d4dde"
+        },
+        "over-align": {
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_REJECT:ELF TLS file range\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "program_sha256": "2fc80ac396fda31a42fcacd3bbd3e78a9454e7099e126afc8788b07397ce0309"
+        },
+        "oversized": {
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_REJECT:ELF TLS template\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "program_sha256": "972f6cae67c87666072a84ef28a572c566c349adedb78de1d15032027765aebf"
+        },
+        "zero-align": {
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_REJECT:ELF TLS file range\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "program_sha256": "bba858f97e2aa5138135eecfe0268b59e60e3f5105408cec01df37233f16ac6c"
+        }
+      },
+      "outputs": [
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_COMPILER_NATIVE_ELF_TLS_INITIALIZED_ZERO_ALIGNED_CONSTRUCTOR_THREADS_REUSE_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_COMPILER_NATIVE_ELF_TLS_INITIALIZED_ZERO_ALIGNED_CONSTRUCTOR_THREADS_REUSE_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_COMPILER_NATIVE_ELF_TLS_INITIALIZED_ZERO_ALIGNED_CONSTRUCTOR_THREADS_REUSE_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      ],
+      "program_sha256": "eed4c1b219d36cca57018dde62febfbeb7dff80dd5d7d792775f1d483a7c390e",
+      "runtime_sha256": "ed04868af1c019af8ff62e44202e2b6ccf9cef4d88ec91c2f88b87d69ae0818f",
+      "same_original_failing_caller": true,
+      "source_sha256": {
+        "emulation/compat/elf_tls.c": "07ec593a90fe21075a682cb5328513d86b66e4bb4031c5cce83f0801a3942b05",
+        "emulation/compat/elf_tls_probe.c": "a6af26d06bf8dbd702a6861435c0497c860e9b120303a1281fad493b55282f41",
+        "emulation/compat/runtime.c": "90e072296050a32eab553137e176841fcb6511a7c6469d0aed172ece77fc8a56",
+        "emulation/compat/threads.c": "ab84d71057486226376b0842bb82a58a8ce3583cbaf7f205bf26eb8dcd5a89d0",
+        "tools/qualify_elf_tls.py": "d7fb99ded2d6a8c6369b3724e0c499d9aa61f54db25c47e6622df1957014d097"
       }
     },
     "concurrent_USB_install_and_cold_boot": {
@@ -6938,6 +7036,20 @@
         "unsupported_error_corrected_to": 48
       }
     },
+    "native_TLS_regression": {
+      "Python": 545,
+      "actual_guest_reports": [
+        "var/R36-qualify_thread_attributes.json",
+        "var/R36-qualify_native_tls.json",
+        "var/R36-qualify_threads.json",
+        "var/R36-qualify_cxx_threads.json",
+        "var/R36-qualify_conditions.json",
+        "var/R36-qualify_once.json",
+        "var/R36-qualify_dlopen_init_threads.json"
+      ],
+      "check": "var/R36-check.log",
+      "native_C_suites": 15
+    },
     "native_graphical_acceptance": {
       "QNX": false,
       "factory": false,
@@ -6973,6 +7085,38 @@
         "platforms/native/journal.c": "2198eec69dd11cfef0755253790ae8759cf818a6aed6649a827e45f72fb18f58"
       },
       "syntax_only": true
+    },
+    "observed_native_TLS": {
+      "ELF_PT_TLS": false,
+      "QNX": false,
+      "Qt": false,
+      "before": {
+        "QNX": false,
+        "Qt": false,
+        "kind": "actual-ARM-native-tls-entry-refusal",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\n__tlsSS_COMPAT_REJECT:unsupported import\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "program_sha256": "cd3d64b079b0ae078aa911ebb607e0addd8ca1b6ac25fa6b04faedafdd0b2c19",
+        "source_sha256": "f2120f808321e21cb2c3c62d856b038c573b625171873d77ce5eb759e552de99"
+      },
+      "cancellation_unwinding": false,
+      "complete_QNX_layout": false,
+      "errno_pointer_offset": 8,
+      "kind": "actual-ARM-observed-native-TLS-access-subset",
+      "observed_Qt_cleanup_offset": 48,
+      "outputs": [
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_TLS_REAL_CONTEXT_ERRNO_CLEANUP_CHAINS_AND_REUSE_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_TLS_REAL_CONTEXT_ERRNO_CLEANUP_CHAINS_AND_REUSE_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_TLS_REAL_CONTEXT_ERRNO_CLEANUP_CHAINS_AND_REUSE_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      ],
+      "program_sha256": "cd3d64b079b0ae078aa911ebb607e0addd8ca1b6ac25fa6b04faedafdd0b2c19",
+      "runtime_sha256": "6676b688728db7acebe80c63674b78cc40cde97af5a4e039e1e1ae2b18119697",
+      "same_original_failing_caller": true,
+      "source_sha256": {
+        "emulation/compat/native_tls_probe.c": "f2120f808321e21cb2c3c62d856b038c573b625171873d77ce5eb759e552de99",
+        "emulation/compat/runtime.c": "6da3f5a85c1c3bd77ebf8560b2d9a0a10a96a02b3efdbefdab2947cf08a598a0",
+        "emulation/compat/threads.c": "218638ebdc79effad756b503f2cdc3407ae255726000f3f9f2b59d591c6f3bd6",
+        "tools/qualify_native_tls.py": "3875cfe07b94f11bc3e4d5a75fb6e13e07a956a2a70e79cea86406c06f632027"
+      }
     },
     "optional_ThreadSanitizer_attempt": {
       "ASAN_UBSAN_existing_qualification_unchanged": true,

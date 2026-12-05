@@ -871,10 +871,14 @@
     }
   },
   "active_engineering": {
-    "task": "R35",
-    "previous_completed": "R33",
-    "evidence": "docs/compatibility-execution.json reports.cooperative_thread_attributes",
-    "next_action": "Freeze actual __tls caller using observed QtCore cleanup-chain offset48, then implement real context-local lifetime.",
+    "task": "F04",
+    "completed_this_campaign": [
+      "R33",
+      "R35",
+      "R36"
+    ],
+    "next_action": "Execute exact reviewed retained libxml2 2.9.0 memory APIs; independent local IPC follows.",
+    "evidence": "docs/compatibility-execution.json",
     "QNX": false,
     "factory_HMI": false,
     "independent_work_remaining": true

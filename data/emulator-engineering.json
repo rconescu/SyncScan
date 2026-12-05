@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "R35",
+  "active": "F04",
   "tasks": [
     {
       "id": "F01",
@@ -536,19 +536,72 @@
     },
     {
       "id": "R35",
-      "state": "active",
+      "state": "done",
       "dependencies": [
         "R33"
       ],
       "implementation": "Native per-context TLS storage and actual observed Qt cleanup-chain access",
       "failure_evidence": "Retained Qt5Core SHA9f0befbf static call0x97534 to actual __tls PLT0x6988c loads/stores offset48. Runtime currently does not export __tls. No Qt instructions executed.",
       "acceptance": "Same owned ARM caller first refuses actual missing __tls import; actual contexts preserve separate TLS cleanup chains, errno and slot-reuse lifetime; no unsupported native ABI equivalence.",
-      "next": "Compile and freeze owned caller reproducing the observed offset48 access and per-context lifetime. Implement checked per-context storage, then qualify native ELF TLS separately.",
+      "next": "Identical owned ARM caller now executes real per-context cleanup-chain and errno storage, nested frames/yields and24slot-reuse cycles in three runs. Actual retained Qt static offset48 is corroborated; original Qt not executed.",
       "source_files": [
         "emulation/compat/threads.c",
         "emulation/compat/runtime.c"
       ],
-      "regression": "Pending actual guest before/after"
+      "regression": "var/R35-after.json; var/R36-qualify_native_tls.json;545Python/15C suites",
+      "evidence": "docs/compatibility-execution.json reports.observed_native_TLS"
+    },
+    {
+      "id": "R36",
+      "state": "done",
+      "dependencies": [
+        "R33",
+        "R35"
+      ],
+      "implementation": "Actual compiler-generated ARM local-exec ELF TLS with PT_TLS initialization and per-context TPIDRURO",
+      "failure_evidence": "Same actual executable first rejected its ninth program header; accepting TLS header without initialization then faults on zero thread pointer.",
+      "acceptance": "Initialized/zero/aligned TLS before constructors and across actual contexts, fresh storage after32slot reuses, six malformed template refusals.",
+      "next": "Completed three identical executable runs. Main ET_EXEC only; no DSO/dynamic TLS, vendor TCB or cancellation equivalence.",
+      "source_files": [
+        "emulation/compat/elf_tls.c",
+        "tools/qualify_elf_tls.py"
+      ],
+      "regression": "var/R36-after.json; seven affected guest regressions;545Python/15C suites",
+      "evidence": "docs/compatibility-execution.json reports.compiler_native_ELF_TLS"
+    },
+    {
+      "id": "F04",
+      "state": "active",
+      "dependencies": [
+        "Z01",
+        "R36"
+      ],
+      "implementation": "Execute next license-reviewed retained factory dependency: libxml2 2.9.0 CPU/XML memory APIs",
+      "failure_evidence": "Actual1046407-byte retained libxml2.so.1 identifies version20900; actual import graph includes missing stdio/ctype/math services. No libxml2 instructions executed yet.",
+      "acceptance": "Exact retained bytes/hash and MIT source review, isolated execution of real memory APIs, actual unsupported accesses refuse; no factory HMI claim.",
+      "next": "Review exact2.9.0 xmlstring license and scope, freeze initial runtime refusal, then resolve only observed memory-API dependencies.",
+      "source_files": [
+        "tools/qualify_retained_zlib.py",
+        "emulation/compat/runtime.c"
+      ],
+      "regression": "Pending actual retained component execution"
+    },
+    {
+      "id": "R37",
+      "state": "queued",
+      "dependencies": [
+        "R36"
+      ],
+      "implementation": "Real local Neutrino-style IPC channels/connections/message/reply behavior for observed service imports",
+      "failure_evidence": "Runtime has no MsgSend/Receive/Reply/Channel/Connect imports; retained graphics/resource services require IPC.",
+      "acceptance": "Actual ARM sender/server payload transfer/blocking/reply/error/destruction/stale-ID/refusal behavior; not a QNX kernel or fabricated resource service.",
+      "next": "Freeze own ARM request/reply caller and actual first missing-import failure.",
+      "source_files": [
+        "emulation/compat/runtime.c",
+        "emulation/compat/services.c",
+        "emulation/compat/threads.c"
+      ],
+      "regression": "Pending actual guest execution"
     }
   ],
   "history": [
@@ -622,7 +675,7 @@
     }
   ],
   "physical_operations_authorized": false,
-  "continuation_note": "R33 completed; continuing immediately into native TLS. Independent work remains; factory/QNX execution not established.",
+  "continuation_note": "R33/R35/R36 complete. Continuing actual reviewed factory dependency execution and local IPC; not project completion or exhaustion.",
   "tested_source_milestone": "ee7f9085f6195b58229454a0874b7432bc37ef7b",
   "remote_CI": {
     "id": 47524088107,

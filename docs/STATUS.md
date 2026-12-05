@@ -1,3 +1,10 @@
+R35/R36 completed: actual ARM per-context __tls cleanup-chain access and compiler
+native ELF TLS now execute, including initialization before constructors,32-byte
+alignment, separate child data, reuse and six malformed-template refusals.
+These are opt-in independent compatibility subsets, not QNX/Qt execution.
+545Python/15C suites and seven affected guest regressions pass. ContinuingF04
+reviewed retained libxml2 execution andR37 local IPC; independent work remains.
+
 R33 completed: identical ARM caller passes three runs with real variable stacks,
 attribute snapshots/detachment and bounded lifetime/refusal checks. Actual affected
 thread/mutex/condition/once/C++/loader regressions and current GNU TLS pair pass;
