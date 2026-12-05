@@ -38,6 +38,15 @@
 #if defined(SS_COMPAT_THREAD_ATTR) && !defined(SS_COMPAT_THREADS)
 #error Thread attributes require actual thread contexts
 #endif
+#if defined(SS_COMPAT_SCREEN_EVENT_WINDOW) && (!defined(SS_COMPAT_USB) || !defined(SS_COMPAT_THREAD_EVENTS))
+#error Native pointer metadata requires actual USB reports and threaded events
+#endif
+#if defined(SS_COMPAT_QTGUI_APPLICATION) && defined(SS_COMPAT_FS)
+#error Native Qt open flags are not the private littlefs ABI
+#endif
+#if defined(SS_COMPAT_EMBEDDED_QT_COMPONENTS) && (!defined(SS_COMPAT_EMBEDDED_PROGRAM) || !defined(SS_COMPAT_QT_QNX_PLUGIN) || !defined(SS_COMPAT_LARGE_LOADER) || !defined(SS_COMPAT_MODULE_TABLE))
+#error Embedded reviewed Qt components require the isolated complete component profile
+#endif
 #if defined(SS_COMPAT_SCREEN_BLIT) && !defined(SS_COMPAT_SCREEN_FILL)
 #error Software blits require the qualified synchronous native fill/flush profile
 #endif
@@ -163,12 +172,12 @@ void *malloc(size_t n){return calloc(1,n);}
 void *realloc(void *p,size_t n){Block *b;void *q;if(!p)return malloc(n);if(!n){free(p);return 0;}b=allocation(p);q=malloc(n);if(!q)return 0;memcpy(q,p,n<b->size?n:b->size);free(p);return q;}
 void *memmove(void *out,const void *in,size_t n){unsigned char *d=out;const unsigned char *v=in;if((uintptr_t)d<(uintptr_t)v)return memcpy(out,in,n);while(n){n--;d[n]=v[n];}return out;}
 void abort(void) __attribute__((noreturn));
-#if defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES) || defined(SS_COMPAT_SCREEN_DISPLAY) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES) || defined(SS_COMPAT_REFERENCE_RTC) || defined(SS_COMPAT_WINDOW_GROUP) || defined(SS_COMPAT_WINDOW_PRESENT) || defined(SS_COMPAT_GNU_DIVMOD) || defined(SS_COMPAT_WINDOW_BUFFER_INFO) || defined(SS_COMPAT_SCREEN_FILL)
+#if defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES) || defined(SS_COMPAT_SCREEN_DISPLAY) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES) || defined(SS_COMPAT_REFERENCE_RTC) || defined(SS_COMPAT_WINDOW_GROUP) || defined(SS_COMPAT_WINDOW_PRESENT) || defined(SS_COMPAT_GNU_DIVMOD) || defined(SS_COMPAT_WINDOW_BUFFER_INFO) || defined(SS_COMPAT_SCREEN_FILL) || defined(SS_COMPAT_PPS_CLIENT_LIFETIME) || defined(SS_COMPAT_SCREEN_EVENT_WINDOW)
 static int ss_user_writable(u32,u32);
 #if defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES)
 static int ss_user_access(u32,u32,unsigned);
 #endif
-#if defined(SS_COMPAT_THREAD_COND) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES) || defined(SS_COMPAT_REFERENCE_RTC) || defined(SS_COMPAT_WINDOW_GROUP) || defined(SS_COMPAT_WINDOW_PRESENT) || defined(SS_COMPAT_GNU_DIVMOD) || defined(SS_COMPAT_WINDOW_BUFFER_INFO) || defined(SS_COMPAT_SCREEN_FILL)
+#if defined(SS_COMPAT_THREAD_COND) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES) || defined(SS_COMPAT_REFERENCE_RTC) || defined(SS_COMPAT_WINDOW_GROUP) || defined(SS_COMPAT_WINDOW_PRESENT) || defined(SS_COMPAT_GNU_DIVMOD) || defined(SS_COMPAT_WINDOW_BUFFER_INFO) || defined(SS_COMPAT_SCREEN_FILL) || defined(SS_COMPAT_PPS_CLIENT_LIFETIME) || defined(SS_COMPAT_SCREEN_EVENT_WINDOW)
 static int ss_user_readable(u32,u32);
 #endif
 #endif
@@ -270,6 +279,9 @@ unsigned __umodsi3(unsigned a,unsigned b){uint64_t r;ss_udivrem(a,b,&r);return (
 #endif
 #ifdef SS_COMPAT_SERVICES
 #include "services.c"
+#ifdef SS_COMPAT_PPS_CLIENT_LIFETIME
+#include "pps_client_lifetime.c"
+#endif
 #ifdef SS_COMPAT_REFERENCE_RTC
 #include "reference_rtc.c"
 #endif
@@ -392,6 +404,7 @@ static uintptr_t symbol(const char *s,int function,int weak){
  if(!strcmp(s,"stat64"))return (uintptr_t)ss_process_stat64;
  if(!strcmp(s,"open64"))return (uintptr_t)ss_process_open64;
 #ifdef SS_COMPAT_QTGUI_APPLICATION
+ if(!strcmp(s,"open"))return (uintptr_t)ss_process_open;
  if(!strcmp(s,"realpath"))return (uintptr_t)ss_process_realpath;
 #endif
  if(!strcmp(s,"sysconf"))return (uintptr_t)ss_process_sysconf;
@@ -524,6 +537,12 @@ static uintptr_t symbol(const char *s,int function,int weak){
  #if defined(SS_COMPAT_WINDOW_PRESENT) && defined(SS_COMPAT_SCREEN_DISPLAY)
  BIND(screen_set_window_property_pv);
  #endif
+ #ifdef SS_COMPAT_SCREEN_EVENT_WINDOW
+ BIND(screen_get_event_property_pv);
+ #endif
+ #ifdef SS_COMPAT_PPS_CLIENT_LIFETIME
+ BIND(pps_encoder_initialize);BIND(pps_decoder_initialize);BIND(pps_encoder_cleanup);BIND(pps_decoder_cleanup);BIND(pps_encoder_reset);BIND(pps_encoder_buffer);BIND(pps_encoder_length);
+ #endif
  #ifdef SS_COMPAT_SCREEN_FILL
  BIND(screen_fill);BIND(screen_flush_blits);
  #ifdef SS_COMPAT_SCREEN_BLIT
@@ -610,7 +629,7 @@ static int process_address(u32 p,u32 n){return p>=0x100000 && n<=SS_PROCESS_END-
 struct segment {u32 address,size,flags;};
 static struct segment segments[8];static unsigned segment_count;
 static int loaded(u32 p,u32 n,unsigned flags){unsigned i;if(!process_address(p,n))return 0;for(i=0;i<segment_count;i++)if((segments[i].flags&flags)==flags && p>=segments[i].address && n<=segments[i].size && p-segments[i].address<=segments[i].size-n)return 1;return 0;}
-#if defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES) || defined(SS_COMPAT_SCREEN_DISPLAY) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES) || defined(SS_COMPAT_REFERENCE_RTC) || defined(SS_COMPAT_WINDOW_GROUP) || defined(SS_COMPAT_WINDOW_PRESENT) || defined(SS_COMPAT_GNU_DIVMOD) || defined(SS_COMPAT_WINDOW_BUFFER_INFO) || defined(SS_COMPAT_SCREEN_FILL)
+#if defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES) || defined(SS_COMPAT_SCREEN_DISPLAY) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES) || defined(SS_COMPAT_REFERENCE_RTC) || defined(SS_COMPAT_WINDOW_GROUP) || defined(SS_COMPAT_WINDOW_PRESENT) || defined(SS_COMPAT_GNU_DIVMOD) || defined(SS_COMPAT_WINDOW_BUFFER_INFO) || defined(SS_COMPAT_SCREEN_FILL) || defined(SS_COMPAT_PPS_CLIENT_LIFETIME) || defined(SS_COMPAT_SCREEN_EVENT_WINDOW)
 #ifdef SS_COMPAT_MULTI
 static int module_access(u32,u32,unsigned);
 #endif
@@ -626,7 +645,7 @@ static int ss_user_access(u32 p,u32 n,unsigned flags){Block *b;unsigned steps=0;
  }return 0;
 }
 static int ss_user_writable(u32 p,u32 n){return ss_user_access(p,n,2);}
-#if defined(SS_COMPAT_THREAD_COND) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES) || defined(SS_COMPAT_REFERENCE_RTC) || defined(SS_COMPAT_WINDOW_GROUP) || defined(SS_COMPAT_WINDOW_PRESENT) || defined(SS_COMPAT_GNU_DIVMOD) || defined(SS_COMPAT_WINDOW_BUFFER_INFO) || defined(SS_COMPAT_SCREEN_FILL)
+#if defined(SS_COMPAT_THREAD_COND) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES) || defined(SS_COMPAT_REFERENCE_RTC) || defined(SS_COMPAT_WINDOW_GROUP) || defined(SS_COMPAT_WINDOW_PRESENT) || defined(SS_COMPAT_GNU_DIVMOD) || defined(SS_COMPAT_WINDOW_BUFFER_INFO) || defined(SS_COMPAT_SCREEN_FILL) || defined(SS_COMPAT_PPS_CLIENT_LIFETIME) || defined(SS_COMPAT_SCREEN_EVENT_WINDOW)
 static int ss_user_readable(u32 p,u32 n){return ss_user_access(p,n,4);}
 #endif
 #endif
@@ -830,6 +849,16 @@ static void link_image(void){relocate(rel_address,rel_bytes);relocate(plt_addres
 #ifdef SS_COMPAT_QTCORE_API
 #include "qtcore_api.c"
 #endif
+#ifdef SS_COMPAT_EMBEDDED_QT_COMPONENTS
+/* Same reviewed immutable bytes/staging/table as the separate-loader profile.
+ * Embedding allows the existing native RFB harness to launch one owned ELF.
+ * Not a firmware image, QNX boot, external package or consumer fallback. */
+static void ss_embedded_qt_prepare(void){extern const unsigned char ss_qt_gui_start[],ss_qt_gui_end[],ss_qt_plugin_start[],ss_qt_plugin_end[],ss_qt_table_start[],ss_qt_table_end[],ss_qt_rtc_start[],ss_qt_rtc_end[];
+ if((u32)(ss_qt_gui_end-ss_qt_gui_start)!=5716560u||(u32)(ss_qt_plugin_end-ss_qt_plugin_start)!=747940u||(u32)(ss_qt_table_end-ss_qt_table_start)!=176u||(u32)(ss_qt_rtc_end-ss_qt_rtc_start)!=16u)fail("Embedded reviewed Qt image sizes");
+ memcpy((void *)0x88000000,ss_qt_gui_start,5716560);memcpy((void *)0x88800000,ss_qt_plugin_start,747940);memcpy((void *)0x81fff200,ss_qt_table_start,176);memcpy((void *)0x81fff400,ss_qt_rtc_start,16);
+ text("SS_REVIEWED_QT_COMPONENTS_OWNED_EMBEDDED_BOOTSTRAP\n");
+}
+#endif
 int probe_main(void){
 #ifdef SS_COMPAT_EMBEDDED_PROGRAM
     extern const unsigned char ss_program_start[],ss_program_end[];
@@ -847,6 +876,9 @@ int probe_main(void){
     text("SS_COMPAT_UNCONFIGURED_RAM_CONTROL\n");unaligned_ram_probe();
 #endif
     mmu();text("SS_COMPAT_MMU_ON\n");
+#ifdef SS_COMPAT_EMBEDDED_QT_COMPONENTS
+    ss_embedded_qt_prepare();
+#endif
 #ifdef SS_COMPAT_REFERENCE_RTC
     ss_reference_rtc_initialize();
 #endif

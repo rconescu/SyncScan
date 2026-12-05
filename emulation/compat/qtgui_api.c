@@ -85,6 +85,13 @@ static void ss_qtgui_apis(void){
 #endif
  region_destroy(region);backing_destroy(store);free(color);free(painter);free(region);free(store);}
 #endif
+#ifdef SS_COMPAT_QTGUI_INPUT
+ {void (*process)(unsigned)=(void *)exported("_ZN16QCoreApplication13processEventsE6QFlagsIN10QEventLoop17ProcessEventsFlagEE");
+ unsigned (*buttons)(void)=(void *)exported("_ZN15QGuiApplication12mouseButtonsEv");uint64_t deadline;
+ if(buttons())fail("Qt initial mouse state");text("SS_ORIGINAL_QT_USB_INPUT_READY\n");deadline=ss_compat_milliseconds()+5000;
+ while(!(buttons()&1)&&ss_compat_milliseconds()<deadline){sched_yield();process(0);}if(!(buttons()&1))fail("Original Qt USB mouse press deadline");text("SS_ORIGINAL_QT_USB_MOUSE_PRESS_PASS\n");
+ deadline=ss_compat_milliseconds()+5000;while((buttons()&1)&&ss_compat_milliseconds()<deadline){sched_yield();process(0);}if(buttons()&1)fail("Original Qt USB mouse release deadline");text("SS_ORIGINAL_QT_USB_MOUSE_RELEASE_PASS\n");}
+#endif
  window_destroy(window);free(window);text("SS_ORIGINAL_QWINDOW_CONSTRUCT_SHOW_DESTROY_PASS\n");}
 #endif
  app_destroy(app);free(app);

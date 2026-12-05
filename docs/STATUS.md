@@ -1,15 +1,15 @@
 # Current execution checkpoint —0.8.0(27)
 
-Original retained Qt now creates a real window and renders384000 verified pixels
-through its original painter/backing store/QNX plugin to the actual800x480
-scanout. Three lifecycle runs pass. This is independent compatibility execution,
-not QNX boot or a Ford screen. Apps and returned physical USB are unchanged.
+Original retained Qt now renders actual800x480 raster windows and receives real
+virtual USB touch input through its original QNX platform event handler. Three
+native RFB/CGImage runs verify press/release and complete worker/app/module cleanup.
+This is independent compatibility execution, not QNX boot or a Ford screen.
 
-The required545Python/15C check and thirteen affected profiles pass, including
-a newly matched GNU TLS control pair. Detailed evidence and scope are in
-EMULATION.md and compatibility-execution.json. F14 now also verifies three overlapping original Qt repaint frames per run.
-F15 Qt USB input remains actionable; emulator-engineering.json gives the exact next step.
-No Owner or vendor action is needed for that work. Product completion is false.
+Nine focused profiles and545Python/15C suites pass; the actual production619176-byte
+application also passes virtual USB installation, interrupted updates and recovery.
+Manager, installed apps and returned physical USB remain unchanged.
+F16 original Qt OpenGL context/window integration is next and independently actionable.
+No Owner/vendor action is needed; product completion remains false.
 
 # Current compiler runtime progress —0.8.0(27), continued engineering
 

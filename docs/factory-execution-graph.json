@@ -16,13 +16,13 @@
       "component": "QtCore5.6.3",
       "sha256": "9f0befbf498524fd4e0963c6bfe5477da2841c7239e24986ee1ca7c05a64b791",
       "evidence": "docs/compatibility-execution.json reports.retained_QtCore_timer",
-      "scope": "Original CPU/string/console-class/event/timer APIs; module constructors disabled, no GUI, Ford process or QNX execution."
+      "scope": "Original module lifecycle, console/string/event/timer, GUI application dependency and input delivery; no proprietary Ford process or QNX execution."
     },
     {
       "component": "QtGui5.6.3",
       "sha256": "80be64ebe279b36b4890db5962503144683ec3d0a431af0cc7d7608df3facb14",
-      "evidence": "docs/compatibility-execution.json reports.retained_QtGui_image",
-      "scope": "Original QtCore/QtGui DSO lifecycle and QImage software pixel generation/reclamation. No QGuiApplication/platform window or factory HMI execution yet."
+      "evidence": "docs/compatibility-execution.json reports.original_Qt_USB_input",
+      "scope": "Original QGuiApplication/QWindow/painter/backing store, three preserved scanout frames and original mouse press/release after real virtual USB input; original QNX plugin, clean lifecycle. Not Ford screens or QNX."
     }
   ],
   "factory_executed": false,

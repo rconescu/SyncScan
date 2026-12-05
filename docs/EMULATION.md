@@ -985,3 +985,5 @@ writes cannot be routed into a reused regular-file slot, persistent contents
 remain correct and regular-file readiness works. The default filesystem build
 profile is retained; the mixed profile is explicitly separate from deployment
 and graphics until those combinations are qualified.
+
+Original Qt USB input (F15): three actual native RFB/CGImage runs enumerate the virtual tablet, deliver press/release through TinyUSB and original QQnxScreenEventHandler, observe original QGuiApplication mouse state, and shut down workers/app/modules cleanly. Actual failures were native open, optional PPS initialization and missing event WINDOW getter. Native filesystem requests remain ENOSYS; empty PPS client objects only support bounded lifetime, not services/parsing/encoding. Real event window/source coordinates/wheel and generation checks preserve existing input contracts. Nine focused profiles and545Python/15C pass. Actual619176-byte production target USB install/cold boot/update/interruption/recovery and existing EGL regressions pass. F16 now targets original Qt EGL/OpenGL, not factory HMI or consumer Simulator completion.

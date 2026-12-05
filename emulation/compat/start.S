@@ -6,7 +6,13 @@
 .global _start
 _start:
  cpsid if
+#ifdef SS_COMPAT_EMBEDDED_QT_COMPONENTS
+ /* Reviewed embedded Qt data plus heap need a disjoint boot stack. The
+  * dedicated qualifier linker script asserts BSS ends below0x81d00000. */
+ ldr sp,=0x81e00000
+#else
  ldr sp,=0x80f00000
+#endif
  ldr r0,=vectors
  mcr p15,0,r0,c12,c0,0
  isb

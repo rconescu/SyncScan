@@ -25,6 +25,10 @@ static struct ss_event screen_events[4];
 static struct ss_screen_context *pointer_context(int,int,int);
 #ifdef SS_COMPAT_USB
 extern int ss_usb_next_pointer(int *,int *,int *);
+#ifdef SS_COMPAT_SCREEN_EVENT_WINDOW
+extern int ss_usb_next_pointer_details(int *,int *,int *,int *);
+static int ss_queue_pointer_details(int,int,int,int);
+#endif
 static unsigned usb_messages;
 void ss_usb_evidence(const char *s){if(usb_messages++>=64)fail("USB diagnostic budget");text(s);}
 #endif
@@ -137,11 +141,21 @@ int screen_get_event(screen_context_t c,screen_event_t h,uint64_t timeout){
  start=clock_nanoseconds();e->waiting=pthread_self();context->waiting++;
  for(;;){e->data[0]=SCREEN_EVENT_NONE;
 #ifdef SS_COMPAT_USB
+#ifdef SS_COMPAT_SCREEN_EVENT_WINDOW
+  {int x,y,b,wheel,r=ss_usb_next_pointer_details(&x,&y,&b,&wheel);if(r<0){result=service_fail(5);break;}if(r&&ss_queue_pointer_details(x,y,b,wheel)){result=-1;break;}}
+#else
   {int x,y,b,r=ss_usb_next_pointer(&x,&y,&b);if(r<0){result=service_fail(5);break;}
    if(r){struct ss_screen_context *target=pointer_context(x,y,b);if(target){unsigned next=(target->head+1)%64;int *row=(int *)target->events+target->head*8;
     if(next==target->tail){result=service_fail(11);break;}row[0]=SCREEN_EVENT_POINTER;row[1]=x;row[2]=y;row[3]=b;target->head=next;}}}
 #endif
-  if(context->tail!=context->head){int *row=(int *)context->events+context->tail*8;memcpy(e->data,row,4*sizeof(int));context->tail=(context->tail+1)%64;break;}
+#endif
+  if(context->tail!=context->head){int *row=(int *)context->events+context->tail*8;memcpy(e->data,row,
+#ifdef SS_COMPAT_SCREEN_EVENT_WINDOW
+ 8*sizeof(int)
+#else
+ 4*sizeof(int)
+#endif
+ );context->tail=(context->tail+1)%64;break;}
   if(!timeout||(timeout!=~(uint64_t)0&&clock_nanoseconds()-start>=timeout))break;sched_yield();
  }
  context->waiting--;e->waiting=0;return result;
@@ -157,12 +171,27 @@ int screen_get_event(screen_context_t c,screen_event_t h,uint64_t timeout){
    if(next==target->tail)return service_fail(11);
    row[0]=SCREEN_EVENT_POINTER;row[1]=x;row[2]=y;row[3]=b;target->head=next;}}}
 #endif
- if(context->tail!=context->head){int *row=(int *)context->events+context->tail*8;memcpy(e->data,row,4*sizeof(int));context->tail=(context->tail+1)%64;}
+ if(context->tail!=context->head){int *row=(int *)context->events+context->tail*8;memcpy(e->data,row,
+#ifdef SS_COMPAT_SCREEN_EVENT_WINDOW
+ 8*sizeof(int)
+#else
+ 4*sizeof(int)
+#endif
+ );context->tail=(context->tail+1)%64;}
  return 0;
 }
 #endif
 int screen_get_event_property_iv(screen_event_t h,int property,int *out){
- struct ss_event *e=event_for(h);if(!e||!out)return service_fail(22);
+ struct ss_event *e=event_for(h);
+#ifdef SS_COMPAT_SCREEN_EVENT_WINDOW
+ {unsigned bytes=(property==SCREEN_PROPERTY_POSITION||property==SCREEN_PROPERTY_SOURCE_POSITION)?8:4;
+  if(!e)return service_fail(22);if(property!=SCREEN_PROPERTY_TYPE&&!(e->data[0]==SCREEN_EVENT_POINTER&&(property==SCREEN_PROPERTY_POSITION||property==SCREEN_PROPERTY_SOURCE_POSITION||property==SCREEN_PROPERTY_BUTTONS||property==SCREEN_PROPERTY_MOUSE_WHEEL)))return service_fail(48);
+  if(!out||((u32)out&3)||!ss_user_writable((u32)out,bytes))return service_fail(14);
+  if(property==SCREEN_PROPERTY_SOURCE_POSITION){out[0]=e->data[5];out[1]=e->data[6];return 0;}if(property==SCREEN_PROPERTY_MOUSE_WHEEL){*out=e->data[7];return 0;}
+ }
+#else
+ if(!e||!out)return service_fail(22);
+#endif
  if(property==SCREEN_PROPERTY_TYPE){*out=e->data[0];return 0;}
  if(e->data[0]==SCREEN_EVENT_POINTER&&property==SCREEN_PROPERTY_POSITION){out[0]=e->data[1];out[1]=e->data[2];return 0;}
  if(e->data[0]==SCREEN_EVENT_POINTER&&property==SCREEN_PROPERTY_BUTTONS){*out=e->data[3];return 0;}
@@ -219,13 +248,30 @@ static int ss_window_above(const struct ss_window *a,const struct ss_window *b){
  return a->order>b->order;
 }
 static struct ss_window *pointer_capture;static unsigned capture_generation;
-static struct ss_screen_context *pointer_context(int x,int y,int buttons){struct ss_window *target=0;unsigned i;
+static struct ss_window *ss_pointer_window(int x,int y,int buttons){struct ss_window *target=0;unsigned i;
  if(pointer_capture&&pointer_capture->owner&&pointer_capture->generation==capture_generation)target=pointer_capture;
  else {pointer_capture=0;for(i=0;i<4;i++){struct ss_window *w=windows+i;if(w->owner&&w->visible&&w->front>=0&&x>=w->x&&y>=w->y&&x-w->x<w->width&&y-w->y<w->height&&(!target||ss_window_above(w,target)))target=w;}}
- if((buttons&1)&&target&&!pointer_capture){pointer_capture=target;capture_generation=target->generation;}
+#ifdef SS_COMPAT_SCREEN_EVENT_WINDOW
+ if(buttons&&target&&!pointer_capture)
+#else
+ if((buttons&1)&&target&&!pointer_capture)
+#endif
+ {pointer_capture=target;capture_generation=target->generation;}
+#ifdef SS_COMPAT_SCREEN_EVENT_WINDOW
+ if(!buttons)pointer_capture=0;
+#else
  if(!(buttons&1))pointer_capture=0;
- return target?target->owner:0;
+#endif
+ return target;
 }
+static struct ss_screen_context *pointer_context(int x,int y,int buttons){struct ss_window *target=ss_pointer_window(x,y,buttons);return target?target->owner:0;}
+#ifdef SS_COMPAT_SCREEN_EVENT_WINDOW
+static int ss_queue_pointer_details(int x,int y,int hid_buttons,int wheel){
+ int buttons=(hid_buttons&1)|((hid_buttons&2)<<1)|((hid_buttons&4)>>1)|(hid_buttons&24);struct ss_window *w=ss_pointer_window(x,y,buttons);struct ss_screen_context *c;unsigned next;int *row;
+ if(!w)return 0;c=w->owner;next=(c->head+1)%64;if(next==c->tail)return service_fail(11);row=(int *)c->events+c->head*8;
+ row[0]=SCREEN_EVENT_POINTER;row[1]=x;row[2]=y;row[3]=buttons;row[4]=(int)((w->generation<<8)|(unsigned)(w-windows+17));row[5]=x-w->x;row[6]=y-w->y;row[7]=wheel;c->head=next;return 0;
+}
+#endif
 #ifdef SS_COMPAT_WINDOW_PRESENT
 static uint64_t clock_nanoseconds(void);
 /* Supported RGBX pixels are opaque in either alpha interpretation. Global
@@ -280,6 +326,12 @@ static struct ss_window *window_for(screen_window_t handle){
  if(i<17||i>20)return 0;
  struct ss_window *w=&windows[i-17];return w->owner&&w->generation==(v>>8)?w:0;
 }
+#ifdef SS_COMPAT_SCREEN_EVENT_WINDOW
+int screen_get_event_property_pv(screen_event_t handle,int property,void **out){struct ss_event *e=event_for(handle);
+ if(!e)return service_fail(22);if(property!=SCREEN_PROPERTY_WINDOW||e->data[0]!=SCREEN_EVENT_POINTER)return service_fail(48);
+ if(!out||((u32)out&3)||!ss_user_writable((u32)out,4))return service_fail(14);*out=0;if(!window_for((void *)(u32)e->data[4]))return service_fail(22);*out=(void *)(u32)e->data[4];return 0;
+}
+#endif
 static screen_buffer_t buffer_handle(struct ss_window *w,unsigned i){return (void *)(uintptr_t)((w->generation<<8)|((w-windows)*2+i+49));}
 static struct ss_window *buffer_for(screen_buffer_t h,unsigned *index){
  uintptr_t v=(uintptr_t)h;unsigned n=v&255;if(n<49||n>56)return 0;

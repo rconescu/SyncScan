@@ -81,12 +81,12 @@
     "previous_vendor_request": "retired; history preserved in Git"
   },
   "date": "2026-12-05",
-  "phase": "continuous-original-Qt-input-integration",
+  "phase": "continuous-original-Qt-OpenGL-integration",
   "production_ready": false,
   "hardware_validated": false,
   "full_forscan_parity": false,
   "base_commit": "96880d2cd77b6c17709e43ce5700cf01305539a7",
-  "implementation_commit": "8debaaed3b624d0de64504a86ae303d4010e6564",
+  "implementation_commit": "701aa14",
   "installed_build": "27",
   "previous_checkpoint": {
     "git_commit": "96880d2cd77b6c17709e43ce5700cf01305539a7",
@@ -103,7 +103,7 @@
     "docs/EMULATION.md",
     "docs/QNX-ACCESS.md"
   ],
-  "source_revision_method": "Containing commit includes R52-R59 and original Qt window/painter source. Exact qualified profile source hashes remain in compatibility-execution.json; no release increment.",
+  "source_revision_method": "Containing commit includes original Qt native USB input, bounded empty PPS lifetime and real event metadata; no proprietary bytes or private data.",
   "qualification": {
     "host": "passed",
     "sources_unchanged": true,
@@ -904,7 +904,7 @@
     }
   },
   "active_engineering": {
-    "task": "F15",
+    "task": "F16",
     "completed_this_campaign": [
       "R33",
       "R35",
@@ -943,9 +943,13 @@
       "F13",
       "R60",
       "R61",
-      "F14"
+      "F14",
+      "R62",
+      "R63",
+      "R64",
+      "F15"
     ],
-    "next_action": "Reuse qualified TinyUSB/EHCI and internal native RFB harness in an isolated original-Qt --input profile. Capture actual Qt pointer-event getter failure before implementing window/source-position/wheel fields. Preserve real HID report details and legacy left-button API; verify original QGuiApplication mouse state changes and shutdown. Enable native endpoint validation for every Qt paint profile. Consumer Simulator remains unchanged.",
+    "next_action": "Create a separate owned qtgl_api.c caller for original QOpenGLContext/QWindow OpenGLSurface using reviewed Qt5.6.3 public sources. Execute actual original QNX EGL platform path; capture first real failure before implementing required behavior. Continue into original GL QPainter. No consumer test mode, Ford HMI execution or Owner action.",
     "evidence": "docs/compatibility-execution.json",
     "QNX": false,
     "factory_HMI": false,
@@ -976,9 +980,8 @@
       "continuation_automation_deleted": true
     },
     "next_commands_after_window": [
-      "Implement documented reference virtual-panel physical dimensions in emulation/compat/services.c, property69; preserve unknown actual Owner panel measurements.",
-      "python3 tools/qualify_retained_qt_gui.py --initialize --application --qnx-plugin --graphics --attempt > var/F11-next-attempt.json",
-      "After resolution advance to the next actual original Qt failure; no repeat Ford scan or vendor action."
+      "python3 tools/qualify_retained_qt_gl.py --attempt (after implementing owned reviewed caller)",
+      "Continue from first actual original Qt EGL/OpenGL failure; keep factory HMI execution rights separate."
     ],
     "next_regression_note": "If GNU runtime rebuild identity differs, preserve the old pair, run --refresh-runtime then --after --current-runtime; never weaken source guards. Requalify current graphics/production/install receipts after internal source changes before claiming current-source readiness.",
     "execution_results": {
@@ -1007,10 +1010,11 @@
       "installed_apps_changed": false,
       "QtGui": "Actual two-library linking, original QtCore/QtGui initialization/finalization,800x480 QImage fill/read/reclamation, three runs. No native GUI window yet.",
       "Qt_QNX_plugin": "Actual original module/metadata/static registration and GUI constructor entry; three real Mesa RPCs with host renderer resources/worker cleanup. GUI constructor not returned; no graphics context/window or Ford screen.",
-      "current_check": "545Python/15C and nine focused guest profiles pass"
+      "current_check": "545Python/15C, nine focused guest profiles, EGL and production installation/recovery pass",
+      "original_Qt_USB_input": "Three actual RFB/USB press/release cycles, original Qt mouse state and worker/app/module shutdown; independent runtime, not QNX."
     },
-    "regression_results": "545Python/15C suites;11 focused guest profiles; EGL and production GLES/DMA with ASAN/UBSAN; actual USB install/update/recovery all pass",
-    "current_source_commit": "7989acd",
-    "current_failure": "Original Qt QNX display property69 PHYSICAL_SIZE remains unsupported; var/F11-next-display-property.json."
+    "regression_results": "545Python/15C; nine focused input/raster/TLS/event/PPS profiles; real EGL and production USB installation/interrupted update/recovery pass",
+    "current_source_commit": "701aa14",
+    "current_failure": "No active F15 failure; original Qt input and shutdown pass. F16 original EGL/OpenGL path next."
   }
 }

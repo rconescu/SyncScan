@@ -24,6 +24,8 @@ int screen_create_event(screen_event_t *);
 int screen_destroy_event(screen_event_t);
 int screen_get_event(screen_context_t,screen_event_t,__UINT64_TYPE__);
 int screen_get_event_property_iv(screen_event_t,int,int *);
+int screen_get_event_property_pv(screen_event_t,int,void **);
+enum {SCREEN_PROPERTY_SOURCE_POSITION=41,SCREEN_PROPERTY_MOUSE_WHEEL=94,SCREEN_PROPERTY_WINDOW=52};
 int screen_set_event_property_iv(screen_event_t,int,const int *);
 int screen_send_event(screen_context_t,screen_event_t,int);
 int getpid(void);

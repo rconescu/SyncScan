@@ -88,6 +88,26 @@
       "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/plugins/platforms/qnx/qqnxrasterbackingstore.cpp",
       "sha256": "b22bb6812f93a83a27aad9354472e0cda4def85fc1af32d47c33fac598fce46c",
       "bytes": 5795
+    },
+    "qqnxscreeneventhandler.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/plugins/platforms/qnx/qqnxscreeneventhandler.cpp",
+      "sha256": "52a7a409cfbc0eac569e696ce9995daab5e7339970a362e22b6b9dd91d6d2946",
+      "bytes": 22740
+    },
+    "qqnxscreeneventhandler.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/plugins/platforms/qnx/qqnxscreeneventhandler.h",
+      "sha256": "3e08a7decc05b6a74403bb1a598444ce8afd1f4a3833a3975e3b72e79eecdee7",
+      "bytes": 3702
+    },
+    "qqnxvirtualkeyboardpps.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp",
+      "sha256": "a7bd7dbc4f7e09671d936879a4539619cf024593f76f5f52ac2ba2ae1dbc7923",
+      "bytes": 9502
+    },
+    "qqnxnavigatorpps.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/plugins/platforms/qnx/qqnxnavigatorpps.cpp",
+      "sha256": "5dcc8162468b984bf1fd8813f2359a5e39623cd8579e0d32abba8f3e49c4fa1f",
+      "bytes": 5367
     }
   },
   "permitted_entrypoints": [

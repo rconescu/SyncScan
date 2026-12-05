@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "F15",
+  "active": "F16",
   "tasks": [
     {
       "id": "F01",
@@ -1188,21 +1188,21 @@
     },
     {
       "id": "F15",
-      "state": "active",
+      "state": "done",
       "dependencies": [
         "F13"
       ],
       "implementation": "Original QNX Qt event-handler input over actual USB HID",
-      "failure_evidence": "Matching public handler requires event WINDOW52/source position41/wheel94; current independent event subset is TYPE/POSITION/BUTTONS. Qt mouse/input response has not been executed.",
-      "acceptance": "Actual virtual tablet press/release -> TinyUSB -> valid window-bound Screen events -> original Qt event handling/state changes; blocked wait and owned shutdown; no fabricated input response.",
-      "next": "Reuse qualified TinyUSB/EHCI and internal native RFB harness in an isolated original-Qt --input profile. Capture actual Qt pointer-event getter failure before implementing window/source-position/wheel fields. Preserve real HID report details and legacy left-button API; verify original QGuiApplication mouse state changes and shutdown. Enable native endpoint validation for every Qt paint profile. Consumer Simulator remains unchanged.",
+      "failure_evidence": "Actual original Qt failed first on native open, then PPS client initialization, then screen_get_event_property_pv; preserved private before receipts. Native files remain unavailable; bounded PPS empty lifetime permits honest optional keyboard absence. Actual event window/source-position/wheel now implemented.",
+      "acceptance": "Three actual native RFB -> USB tablet -> TinyUSB -> original Qt mouse press/release runs, actual CGImage frame; original application/window/module and worker cleanup pass. Independent compatibility runtime, not QNX/Ford.",
+      "next": "Create a separate owned qtgl_api.c caller for original QOpenGLContext/QWindow OpenGLSurface using reviewed Qt5.6.3 public sources. Execute actual original QNX EGL platform path; capture first real failure before implementing required behavior. Continue into original GL QPainter. No consumer test mode, Ford HMI execution or Owner action.",
       "source_files": [
         "emulation/compat/services.c",
         "emulation/compat/usb_input.c",
         "tools/build_compat_usb.py",
         "tools/qualify_retained_qt_gui.py"
       ],
-      "regression": "Pending actual Qt USB integration."
+      "regression": "Nine focused current profiles,545Python/15C; actual production USB/update/interruption/recovery and restored threaded EGL pass."
     },
     {
       "id": "R60",
@@ -1239,6 +1239,73 @@
         "tools/qualify_screen_blit.py"
       ],
       "regression": "var/R60-R61-blit-after.json"
+    },
+    {
+      "id": "R62",
+      "state": "done",
+      "implementation": "Reviewed exact original Qt component embedding and guarded boot stack",
+      "dependencies": [
+        "F14"
+      ],
+      "failure_evidence": "Preserved actual original Qt first failures; docs/compatibility-execution.json",
+      "acceptance": "Actual ARM execution, positive and negative bounds/lifetime controls; no fabricated service success.",
+      "next": "Create a separate owned qtgl_api.c caller for original QOpenGLContext/QWindow OpenGLSurface using reviewed Qt5.6.3 public sources. Execute actual original QNX EGL platform path; capture first real failure before implementing required behavior. Continue into original GL QPainter. No consumer test mode, Ford HMI execution or Owner action.",
+      "source_files": [
+        "emulation/compat/start.S",
+        "tools/qualify_retained_qt_input.py"
+      ],
+      "regression": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R63",
+      "state": "done",
+      "implementation": "Empty PPS encoder/decoder client lifetime without services or parsing",
+      "dependencies": [
+        "F14"
+      ],
+      "failure_evidence": "Preserved actual original Qt first failures; docs/compatibility-execution.json",
+      "acceptance": "Actual ARM execution, positive and negative bounds/lifetime controls; no fabricated service success.",
+      "next": "Create a separate owned qtgl_api.c caller for original QOpenGLContext/QWindow OpenGLSurface using reviewed Qt5.6.3 public sources. Execute actual original QNX EGL platform path; capture first real failure before implementing required behavior. Continue into original GL QPainter. No consumer test mode, Ford HMI execution or Owner action.",
+      "source_files": [
+        "emulation/compat/pps_client_lifetime.c",
+        "tools/qualify_pps_client_lifetime.py"
+      ],
+      "regression": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R64",
+      "state": "done",
+      "implementation": "Actual USB window/source-position/wheel metadata and generation-safe targets",
+      "dependencies": [
+        "F14"
+      ],
+      "failure_evidence": "Preserved actual original Qt first failures; docs/compatibility-execution.json",
+      "acceptance": "Actual ARM execution, positive and negative bounds/lifetime controls; no fabricated service success.",
+      "next": "Create a separate owned qtgl_api.c caller for original QOpenGLContext/QWindow OpenGLSurface using reviewed Qt5.6.3 public sources. Execute actual original QNX EGL platform path; capture first real failure before implementing required behavior. Continue into original GL QPainter. No consumer test mode, Ford HMI execution or Owner action.",
+      "source_files": [
+        "emulation/compat/services.c",
+        "emulation/compat/usb_input.c",
+        "tools/qualify_screen_event_metadata.py"
+      ],
+      "regression": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "F16",
+      "state": "active",
+      "implementation": "Original retained Qt OpenGL context/window and actual software GL rendering",
+      "dependencies": [
+        "F15"
+      ],
+      "failure_evidence": "Not yet attempted: original QNX EGLWindow requests actual RGBA buffers and native presentation; existing renderer has separate private presentation contract.",
+      "acceptance": "Actual original Qt creates context/window, renders verified pixels via real Mesa, presents actual scanout and releases resources. Not Ford screens/QNX boot.",
+      "next": "Create a separate owned qtgl_api.c caller for original QOpenGLContext/QWindow OpenGLSurface using reviewed Qt5.6.3 public sources. Execute actual original QNX EGL platform path; capture first real failure before implementing required behavior. Continue into original GL QPainter. No consumer test mode, Ford HMI execution or Owner action.",
+      "source_files": [
+        "emulation/compat/qtgl_api.c",
+        "emulation/compat/egl.c",
+        "emulation/compat/graphics.c",
+        "tools/qualify_retained_qt_gl.py"
+      ],
+      "regression": "Pending"
     }
   ],
   "history": [
@@ -1312,8 +1379,8 @@
     }
   ],
   "physical_operations_authorized": false,
-  "continuation_note": "Original unmodified Qt painter/backing-store/QNX plugin now execute three correctly preserved scanout frames per run. F15 actual USB-to-original-Qt input remains independently actionable. No genuine QNX boot, Ford HMI, factory screen, actual FMods, physical qualification or completed Simulator.",
-  "tested_source_milestone": "8debaaed3b624d0de64504a86ae303d4010e6564",
+  "continuation_note": "Original retained Qt raster window and actual USB input now execute with native frame delivery. F16 original OpenGL integration remains actionable. Genuine QNX/Ford/FMods and complete Simulator remain unachieved.",
+  "tested_source_milestone": "701aa14",
   "remote_CI": {
     "id": 47577667608,
     "head_sha": "8debaaed3b624d0de64504a86ae303d4010e6564",

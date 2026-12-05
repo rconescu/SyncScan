@@ -63,11 +63,12 @@ let graphicsDMA = args.count == 4 && (args[3] == "--production-gles-dma" || hubG
 let productionGLES = args.count == 4 && (args[3] == "--production-gles" || args[3] == "--production-gles-dma")
 let productionInput = args.count == 4 && (args[3] == "--production-input" || hubCold || productionGLES)
 let production = args.count == 4 && (args[3] == "--production-software" || productionInput)
+let qtInput = args.count == 4 && args[3] == "--qt-input"
 let windowRouting = args.count == 4 && args[3] == "--window-routing"
 let hubDisconnect = args.count == 4 && (args[3] == "--hub-disconnect" || args[3] == "--hub-disconnect-gles")
 let hubCache = args.count == 4 && args[3] == "--hub-cache"
 let hubInstall = args.count == 4 && (args[3] == "--hub-install" || args[3] == "--hub-install-gles" || hubDisconnect || hubCache)
-let usbInput = args.count == 4 && (args[3] == "--usb-input" || windowRouting || hubInstall)
+let usbInput = args.count == 4 && (args[3] == "--usb-input" || windowRouting || hubInstall || qtInput)
 let omap = args.count == 4 && (args[3] == "--omap-dispc" || sdl || production || usbInput || guestGraphics)
 var active:EmulatorProcess?
 do {
@@ -84,6 +85,10 @@ do {
         if (productionGLES || hubGLES) && p.width==800 && p.height==480 {
             if Array(p.bytes.prefix(3))==[250,247,244],let image=p.image(),let png=NSBitmapImageRep(cgImage:image).representation(using:.png,properties:[:]) {try? png.write(to:root.appendingPathComponent("owned-production.png"),options:.atomic)}
             if glesSamples<3 {glesSamples+=1;let lower=(420*800+540)*4,upper=(59*800+540)*4;fputs("Actual GLES button samples lower=\(Array(p.bytes[lower..<lower+3])) upper=\(Array(p.bytes[upper..<upper+3]))\n",stderr)}
+        }
+        if qtInput {
+            if p.width==800 && p.height==480 && Array(p.bytes.prefix(3))==[128,64,32] && Array(p.bytes.suffix(4).prefix(3))==[128,64,32] {found=p;ready.signal()}
+            return
         }
         if guestGraphics {
             let center=(240*800+400)*4
@@ -117,6 +122,23 @@ do {
     guard ready.wait(timeout:.now()+15) == .success else{throw GuestChannelError.timedOut}
     lock.lock();let pixels=found,error=failure;lock.unlock()
     if let error {throw error};guard let pixels,pixels.image() != nil else{throw GuestChannelError.invalid}
+    if qtInput {
+        let end=Date().addingTimeInterval(5)
+        while (!child.diagnostic.contains("SS_USB_ACTUAL_TABLET_ENUMERATED") || !child.diagnostic.contains("SS_ORIGINAL_QT_USB_INPUT_READY")) && Date()<end && !child.diagnostic.contains("SS_COMPAT_REJECT") {Thread.sleep(forTimeInterval:0.01)}
+        guard child.diagnostic.contains("SS_USB_ACTUAL_TABLET_ENUMERATED"),child.diagnostic.contains("SS_ORIGINAL_QT_USB_INPUT_READY"),child.diagnostic.contains("SS_ORIGINAL_QT_QPAINTER_BACKING_STORE_800X480_ACTUAL_SCANOUT_PIXELS_PASS") else{throw GuestChannelError.invalid}
+        try child.touch(x:400,y:240,down:true)
+        let pressEnd=Date().addingTimeInterval(5)
+        while !child.diagnostic.contains("SS_ORIGINAL_QT_USB_MOUSE_PRESS_PASS") && Date()<pressEnd && !child.diagnostic.contains("SS_COMPAT_REJECT") {Thread.sleep(forTimeInterval:0.01)}
+        guard child.diagnostic.contains("SS_ORIGINAL_QT_USB_MOUSE_PRESS_PASS") else{throw GuestChannelError.invalid}
+        try child.touch(x:400,y:240,down:false)
+        let releaseEnd=Date().addingTimeInterval(5)
+        while !child.diagnostic.contains("SS_COMPAT_PROCESS_EXIT") && Date()<releaseEnd && !child.diagnostic.contains("SS_COMPAT_REJECT") {Thread.sleep(forTimeInterval:0.01)}
+        guard child.diagnostic.contains("SS_ORIGINAL_QT_USB_MOUSE_RELEASE_PASS"),child.diagnostic.contains("SS_ORIGINAL_QGUIAPPLICATION_CONSTRUCT_DESTROY_PASS"),child.diagnostic.contains("SS_COMPAT_PROCESS_EXIT"),!child.diagnostic.contains("SS_COMPAT_FAILURE") else{throw GuestChannelError.invalid}
+        child.stopAndWait();guard !child.running,child.diagnostic.contains("SS_HOST_GL_BRIDGE_REAPED"),child.diagnostic.contains("SS_HOST_EGL_RESOURCES contexts=0 surfaces=0") else{throw GuestChannelError.invalid}
+        fputs(child.diagnostic+"\n",stderr)
+        print("{\"actual_original_Qt_raster_pixels\":true,\"RFB_USB_to_original_Qt_mouse_state\":true,\"native_CGImage\":true,\"application_lifecycle\":true,\"owned_process_stopped\":true,\"QNX\":false,\"factory_SYNC\":false,\"physical_USB\":false}")
+        exit(0)
+    }
     if hubCache {let state=try child.blocks();child.stopAndWait();print(String(data:try JSONSerialization.data(withJSONObject:state),encoding:.utf8)!);exit(0)}
     if guestGraphics {
         let end=Date().addingTimeInterval(5)

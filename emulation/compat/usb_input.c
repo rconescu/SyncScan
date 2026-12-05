@@ -13,7 +13,7 @@ static unsigned attached,started,overflow;
 static unsigned observed_press,observed_release;
 void ss_usb_trace(unsigned stage,unsigned value){static unsigned count;char line[96];if(count++>=24)return;snprintf(line,sizeof(line),"SS_USB_TRACE stage=%u value=%u\n",stage,value);ss_usb_evidence(line);}
 int ss_usb_press_release_seen(void){return attached&&observed_press&&observed_release;}
-struct sample {int x,y,buttons;};
+struct sample {int x,y,buttons,wheel;};
 static struct sample queue[32];static unsigned head,tail;
 static void registers(const char *phase){char s[160];volatile uint32_t *op=(volatile uint32_t *)0x4a064c10;
  snprintf(s,sizeof(s),"SS_USB_%s cmd=%08x status=%08x port=%08x config=%08x\n",phase,op[0],op[1],op[0x44/4],op[0x40/4]);ss_usb_evidence(s);}
@@ -54,7 +54,7 @@ void tuh_hid_report_received_cb(uint8_t a,uint8_t i,const uint8_t *r,uint16_t n)
   if(x<=32767&&y<=32767&&!(r[0]&0xe0)){
    if(r[0]&1)observed_press=1;else if(observed_press)observed_release=1;
    unsigned next=(head+1)%32;if(next==tail){overflow=1;ss_usb_evidence("SS_USB_INPUT_OVERFLOW\n");}
-   else {queue[head]=(struct sample){(int)((x*799u+16383)/32767),(int)((y*479u+16383)/32767),(r[0]&1)};head=next;}
+   else {queue[head]=(struct sample){(int)((x*799u+16383)/32767),(int)((y*479u+16383)/32767),(r[0]&31),(int)(int8_t)r[5]};head=next;}
   }else ss_usb_evidence("SS_USB_INVALID_TABLET_REPORT\n");
  }else ss_usb_evidence("SS_USB_INVALID_TABLET_REPORT_LENGTH\n");
  if(attached&&!overflow&&!tuh_hid_receive_report(a,i))ss_usb_evidence("SS_USB_REPORT_REQUEST_FAILED\n");
@@ -68,7 +68,10 @@ int ss_usb_poll(void){
   if(++polls==100||polls==500)registers("POLL");}
  return overflow?-1:0;
 }
-int ss_usb_next_pointer(int *x,int *y,int *buttons){
+int ss_usb_next_pointer_details(int *x,int *y,int *buttons,int *wheel){
  if(ss_usb_poll()<0)return -1;if(head==tail)return 0;
- *x=queue[tail].x;*y=queue[tail].y;*buttons=queue[tail].buttons;tail=(tail+1)%32;return 1;
+ *x=queue[tail].x;*y=queue[tail].y;*buttons=queue[tail].buttons;*wheel=queue[tail].wheel;tail=(tail+1)%32;return 1;
 }
+
+/* Preserve the already qualified left-button-only caller contract. */
+int ss_usb_next_pointer(int *x,int *y,int *buttons){int wheel,result=ss_usb_next_pointer_details(x,y,buttons,&wheel);if(result>0)*buttons&=1;return result;}
