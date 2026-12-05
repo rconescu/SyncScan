@@ -325,7 +325,7 @@
     "Full OMAP boot/clock/reset/DMA/multiblock/graphics/audio/CIP-VIP remains incomplete. Add behavior against concrete guest accesses and public documentation; do not implement blanket register success.",
     "Physical native startup/SDL/touch/factory priority/homebrew and independent recovery remain unqualified. No deployable native qualification package is enabled."
   ],
-  "next_task": "R23: actual frozen ARM caller fails pthread_create; implement cooperative contexts with correct callee/VFP/FPSCR state and per-context errno/keys. R21 on-demand initialization and R22 real duplicate-constructor/order defect resolved. Independent work remains; QNX/Qt/Ford unexecuted.",
+  "next_task": "R25: fix actual nondeterministic cc*.o STT_FILE names in assembly build inputs; loaded bytes already identical but whole ELF hashes differ. Cooperative ARM contexts and GNU emutls isolation now execute. Further independent runtime work remains; no QNX/Qt/Ford/FMods execution.",
   "owner_actions": [
     "Keep returned USB unchanged. No repeat full Ford scan, vehicle modification, QNX registration, vendor correspondence, purchase or physical installation is requested."
   ],
@@ -363,7 +363,7 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "R23",
+    "active_task": "R25",
     "status": "continuing-independent-implementation",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
@@ -394,7 +394,7 @@
       "Snapshot-resistant hardware anti-rollback",
       "Actual FMods installer execution"
     ],
-    "next_source_task": "R23: actual frozen ARM caller fails pthread_create; implement cooperative contexts with correct callee/VFP/FPSCR state and per-context errno/keys. R21 on-demand initialization and R22 real duplicate-constructor/order defect resolved. Independent work remains; QNX/Qt/Ford unexecuted.",
+    "next_source_task": "R25: fix actual nondeterministic cc*.o STT_FILE names in assembly build inputs; loaded bytes already identical but whole ELF hashes differ. Cooperative ARM contexts and GNU emutls isolation now execute. Further independent runtime work remains; no QNX/Qt/Ford/FMods execution.",
     "independent_work_remaining": [
       "EGL/context/window lifecycle and broader guest GLES dispatch",
       "Existing SDL QNX GL backend integration",
@@ -645,6 +645,24 @@
       "planned_order_separate_from_completed_order": true,
       "new_ELF_files_or_unmapping": false,
       "regression": "536 Python /15 native C suites; C++ DSOs,8-library table,large images,resident lookup,production GLES/input"
+    },
+    "R23_R24": {
+      "receipt": "docs/compatibility-execution.json",
+      "actual_cooperative_contexts": true,
+      "preemption_and_QNX_TCB": false,
+      "GNU_emutls_source_unchanged": true,
+      "same_client_and_frozen_OS_runtime_paired": true,
+      "TLS_extra_variables_per_worker": 80,
+      "heap_payload_bytes_after_join": {
+        "all_live": 288,
+        "root_live": 288,
+        "worker_live": 0,
+        "total_free": 8388128,
+        "largest_free": 8257024
+      },
+      "legacy_impossible_contiguous_allocation_refused": true,
+      "graphics_CXX_loader_threading_enabled": false,
+      "regressions": "537 Python tests /15native C suites; actual production GLES/input and previous single-context/runtime clients"
     }
   }
 }

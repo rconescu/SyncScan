@@ -9,6 +9,16 @@ from syncscan.compatibility_analysis import dependency_graph
 from syncscan.knowledge import KnowledgeBase,normalize_apim_decoder,SharedKnowledgePolicy,validate_definition
 
 class NativeIntegrationTests(unittest.TestCase):
+    @unittest.skipUnless(sys.platform=='darwin' and Path('/usr/bin/sandbox-exec').is_file(),'Actual macOS sandbox command required')
+    def test_native_step_failure_reports_actual_exit_status_and_keeps_log(self):
+        import tempfile
+        from syncscan.qnx_toolchain import Toolchain
+        with tempfile.TemporaryDirectory() as directory:
+            tool=Toolchain(Path(directory).resolve())
+            with self.assertRaisesRegex(ValueError,r'exit 4, expected 0'):
+                tool.command(['/bin/sh','-c','exit 4'],tool.root/'build','known-exit-four',seconds=5)
+            self.assertTrue((tool.root/'logs/known-exit-four').is_file())
+
     def test_ifs_output_never_accepts_paths_links_or_executable_files(self):
         import tempfile
         from syncscan.ifs_analysis import validate_inventory

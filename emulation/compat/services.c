@@ -3,7 +3,11 @@
  * This is an in-process reference service, NOT the QNX Screen server/protocol.
  */
 #include "services.h"
+#ifdef SS_COMPAT_THREADS
+#define service_error (*ss_thread_errno())
+#else
 static int service_error;
+#endif
 int *__get_errno_ptr(void){return &service_error;}
 static int service_fail(int error){service_error=error;return -1;}
 struct ss_screen_context {unsigned generation;void *events;unsigned count,head,tail;};

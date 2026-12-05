@@ -3,6 +3,11 @@
  * separately reviewed permissively licensed component API experiments.
  * No proprietary libc/kernel code, IPC, filesystem or security-success stubs.
  */
+#ifdef SS_COMPAT_THREADS
+#if !defined(SS_COMPAT_SERVICES) || defined(SS_COMPAT_CXX) || defined(SS_COMPAT_DLOPEN) || defined(SS_COMPAT_GRAPHICS)
+#error Cooperative console contexts are not qualified with C++/dlerror/graphics threading
+#endif
+#endif
 typedef __UINTPTR_TYPE__ uintptr_t;
 typedef __UINT64_TYPE__ uint64_t;
 typedef __INT64_TYPE__ int64_t;
@@ -63,6 +68,9 @@ static void fail(const char *reason){text("SS_COMPAT_REJECT:");text(reason);fini
  * coalescing. Checked headers retain foreign/interior/double-free refusal.
  * No concurrent allocator or protected process-isolation claim. */
 typedef struct block {size_t size;struct block *next,*previous;u32 free;struct block *free_next,*free_previous;u32 magic,pad;} Block;
+#ifdef SS_COMPAT_THREADS
+static unsigned ss_thread_slot(void);
+#endif
 static union {uint64_t align;unsigned char bytes[8388608];} heap;
 static Block *blocks,*free_blocks;
 static u32 block_magic(Block *b){return (u32)(uintptr_t)b^0x5353424cu;}
@@ -80,7 +88,11 @@ void *calloc(size_t n,size_t size){Block *b;size_t needed;if(size&&n>SIZE_MAX/si
  if(!blocks){blocks=(Block *)heap.bytes;blocks->size=sizeof(heap.bytes)-sizeof(Block);blocks->next=blocks->previous=0;blocks->free=1;blocks->magic=block_magic(blocks);free_insert(blocks);}
  for(b=free_blocks;b;b=b->free_next)if(b->size>=needed)break;if(!b)return 0;free_unlink(b);
  if(b->size>=needed+sizeof(Block)+8){Block *tail=(Block *)((unsigned char *)(b+1)+needed);tail->size=b->size-needed-sizeof(Block);tail->next=b->next;tail->previous=b;tail->free=1;tail->magic=block_magic(tail);tail->pad=0;if(tail->next)tail->next->previous=tail;b->next=tail;b->size=needed;free_insert(tail);}
- b->free=0;memset(b+1,0,b->size);return b+1;
+ b->free=0;
+#ifdef SS_COMPAT_THREADS
+ b->pad=ss_thread_slot(); /* Actual allocation context; no payload inspection. */
+#endif
+ memset(b+1,0,b->size);return b+1;
 }
 void free(void *p){Block *b,*other;if(!p)return;b=allocation(p);b->free=1;
  if(b->next&&b->next->free){other=b->next;free_unlink(other);b->size+=sizeof(Block)+other->size;b->next=other->next;if(b->next)b->next->previous=b;other->magic=0;}
@@ -143,6 +155,9 @@ int __divsi3(int a,int b){return (int)ss_sdivrem(a,b,0);}
 int __modsi3(int a,int b){uint64_t r;ss_sdivrem(a,b,&r);return (int)(int64_t)r;}
 unsigned __udivsi3(unsigned a,unsigned b){return (unsigned)ss_udivrem(a,b,0);}
 unsigned __umodsi3(unsigned a,unsigned b){uint64_t r;ss_udivrem(a,b,&r);return (unsigned)r;}
+#ifdef SS_COMPAT_THREADS
+#include "threads.c"
+#endif
 #ifdef SS_COMPAT_SERVICES
 #include "services.c"
 #endif
@@ -167,6 +182,9 @@ void *dlopen(const char *,int);void *dlsym(void *,const char *);int dlclose(void
 #endif
 static uintptr_t symbol(const char *s,int function,int weak){
 #define BIND(x) if(!strcmp(s,#x))return (uintptr_t)x
+#ifdef SS_COMPAT_THREADS
+ BIND(pthread_create);BIND(pthread_join);BIND(pthread_detach);BIND(pthread_self);BIND(sched_yield);BIND(ss_compat_heap_statistics);
+#endif
 #ifdef SS_COMPAT_DLOPEN
  BIND(dlopen);BIND(dlsym);BIND(dlclose);BIND(dlerror);
 #endif

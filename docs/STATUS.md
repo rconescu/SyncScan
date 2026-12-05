@@ -61,11 +61,32 @@ reverse completion order in three runs. Existing C++ DSOs,8-library table,large
 objects,resident lookup and production GLES/input regressions pass. Required
 check passes536Python/15native C suites.
 
-NextR23 has an actual pthread_create import failure. Cooperative ARM contexts,
-per-context keys/errno and callee/VFP preservation remain independently
-implementable. No proprietary Ford/Qt code has executed, no genuine QNX has
-booted and factory screens remain absent. Independent work remains; not emulator
-completion. Manager and returned media remain protected.
+R23 executes the same ARM client that rejected pthread_create, using actual
+cooperative contexts, separate64KiB stacks, preserved VFP/FPSCR, per-context keys
+and errno, real joins/detachment and stack reclamation. Capacity/stale-ID/error
+controls pass. Reference limit8 contexts includes main; no preemption/QNX TCB.
+C++/loader/graphics threading combinations remain compile-time rejected.
+
+R24 reuses unchanged GNU emutls with an independent atomic gthread adapter.
+The same corrected ARM client and frozen OS runtime fail with the single-context
+helper, then pass three times with isolated initialized/zero/aligned variables,
+80 additional variables per worker and actual array growth/destructor cleanup.
+Measured after joins:288 live payload bytes, all root-owned; zero worker-owned;
+8,388,128 free total versus8,257,024 largest extent. The original near-total
+contiguous request still correctly refuses: it was a fragmentation assumption,
+not proof of a leak. Original fixture is preserved; corrected accounting checks
+ownership and the largest extent. Heap capacity/canary/corruption tests pass.
+
+Required check passes537Python/15C suites; production GLES/input, previous
+single-context keys/TLS/C++ and loader regressions pass. Public Ford MY19 source
+was inspected, not executed: it contains Qt5.2.1 and Windows pthread artifacts,
+not the retained ARM/QNX Qt5.6.3 prerequisites.269,684,736 allocated bytes of new
+irrelevant research staging were reclaimed; firmware remains unchanged.
+
+NextR25 fixes observed non-reproducible whole ELF hashes: cc*.o assembly FILE
+symbols vary while loaded bytes match. Independent implementation remains;
+QNX/Qt/Ford/FMods execution and factory screens are still absent. No emulator
+completion or fresh desktop visual acceptance is claimed. Manager/media preserved.
 
 # Current EGL platform progress —0.8.0(27), continued engineering
 

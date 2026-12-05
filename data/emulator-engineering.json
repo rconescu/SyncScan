@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "R23",
+  "active": "R25",
   "tasks": [
     {
       "id": "F01",
@@ -334,13 +334,33 @@
     },
     {
       "id": "R23",
-      "state": "active",
-      "next": "Frozen own ARM caller actually fails pthread_create. Implement bounded cooperative contexts/stacks and per-context keys/errno, with VFP/FPSCR preservation; keep preemption, QNX TCB, graphics/C++ threading unsupported.",
+      "state": "done",
+      "next": "Same ARM client now executes real cooperative contexts with separate64KiB stacks, VFP/FPSCR and key/errno state; join/detach/capacity/stale/error controls pass. No preemption or QNX TCB.",
       "dependencies": [
         "R22"
       ],
       "acceptance": "Same caller creates real ARM contexts, yields, joins and validates stack/VFP/errno/key isolation and resource reclamation; capacity/detach/stale/error controls.",
-      "before_evidence": "private threads-before.json"
+      "before_evidence": "private threads-before.json",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R24",
+      "state": "done",
+      "next": "Unchanged GNU emutls source plus independent atomic gthread adapter isolates real compiler TLS across contexts. Same corrected client and frozen OS runtime fail with single-context helper and pass with threaded helper. Original impossible near-total contiguous-allocation fixture preserved as refusal; actual worker-owned bytes zero, root288.",
+      "dependencies": [
+        "R23"
+      ],
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R25",
+      "state": "active",
+      "next": "Actual repeated runtime rebuilds have identical loadable bytes but different whole ELF hashes; temporary cc*.o FILE symbols from assembly inputs are the cause. Add explicit stable assembly file identities and qualify two independent complete rebuilds.",
+      "dependencies": [
+        "R24"
+      ],
+      "acceptance": "Runtime and own process executable whole SHA256 values repeat; actual instruction execution and existing tests remain correct.",
+      "before_evidence": "docs/compatibility-execution.json runtime_rebuild_nonloaded_difference"
     }
   ],
   "history": [

@@ -688,3 +688,18 @@ causing two constructors and reversed finalization. The startup plan and actual
 completion sequence are now separate; the same ELF reads9 instead of11, runs
 once and finalizes in reverse completion order. No new ELF file loading,
 unmapping, QNX or Qt execution is claimed.
+
+`qualify_threads.py --after` runs actual cooperative ARM contexts with separate
+stacks, AAPCS callee/VFP registers and FPSCR, per-context errno/key storage and
+real join/detach/reclamation. This is eight-context reference scheduling with
+64KiB child stacks, no preemption, QNX TCB, cancellation or signal implementation.
+C++/dlerror/graphics threading combinations are rejected at compilation.
+`qualify_threaded_compiler_tls.py` reuses unchanged verified GNU emutls with an
+independent atomic gthread adapter. Explicit stress yields test once/mutex
+contention; the same corrected client and frozen OS runtime pair fails with the
+single-context helper and passes with the thread-aware helper. Worker-owned heap
+payload is zero after joins;288 root bytes remain. The old near-total contiguous
+allocation fixture remains a refusal control because total free space does not
+imply one contiguous extent. Aggregate allocation-context statistics are checked
+for bounds, canaries, coalescing and corrupted owned metadata. They inspect no
+payload data and are not physical APIM memory measurements.

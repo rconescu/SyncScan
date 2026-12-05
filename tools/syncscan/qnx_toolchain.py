@@ -80,7 +80,7 @@ class Toolchain:
             try:process.wait(timeout=5)
             except subprocess.TimeoutExpired:os.killpg(process.pid,signal.SIGKILL);process.wait(timeout=5)
             (self.root/'logs'/name).write_bytes(output)
-        if code!=expected:raise ValueError('Compiler step '+name+' stopped: '+output[-1800:].decode(errors='replace'))
+        if code!=expected:raise ValueError('Compiler step '+name+' stopped (exit '+str(code)+', expected '+str(expected)+'): '+output[-1800:].decode(errors='replace'))
         return output.decode(errors='replace')
     def isolation(self):
         self.command(['/usr/bin/true'],self.root,'isolation-start',seconds=10)

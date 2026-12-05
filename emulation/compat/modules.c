@@ -37,6 +37,9 @@ static void module_visit(unsigned i){struct module *m=modules+i;unsigned j;if(m-
        * an exception unwinder or a claim of a loaded proprietary C++ library. */
       &&strcmp(name,"libsyncscan-cxx.so.1")
 #endif
+#ifdef SS_COMPAT_THREADS
+      &&strcmp(name,"libsyncscan-lab.so.1")
+#endif
      ) {text(name);fail("missing module dependency");}
   }else module_visit((unsigned)n);
  }
