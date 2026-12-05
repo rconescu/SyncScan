@@ -1,61 +1,63 @@
-# Native radio Simulator correction — 0.8.0 (26)
+# Functional OMAP5 reference and native compatibility execution —0.8.0(27)
 
-Continued from3522c68. The installed Simulator is now a minimal native
-SwiftUI/AppKit radio window with an800x480-aspect guest display, power/retry,
-restart and virtual USB controls. Browser/mock/vehicle modes, development
-panels and ARM Linux demonstrations are removed from the installed product.
-Useful harnesses and regression tests remain internal. No normal-radio runtime
-is qualified: the display stays black with a concise boot error. This is a
-product correction, **not completion of the hardware emulator**.
+Verified baseline96880d2. Source milestones2e89131,fc3f787 and79f9d6a implement actual
+hardware/runtime work. **The genuine QNX/Ford emulator is still unfinished.**
+No proprietary kernel, libc, Ford HMI or FMods process was executed. The installed
+Simulator remains a minimal native radio window and stays blank with a truthful
+error until a qualified normal-radio environment exists. No mock fallback.
 
-- Native RFB/QMP integration passed against authored ARM guest code: real800x480
-  pixels decoded into CGImage, pointer sent to an absolute QEMU input device,
-  private virtual USB attachment/confirmed removal, reset and owned-process exit.
-  This is neither QNX nor Ford, and does not qualify a guest touch driver or safe
-  filesystem removal. [Bridge receipt](radio-bridge-qualification.json).
-- Independent startup now links a3,952-byte console and56,908-byte production
-  entry with real libc initialization, constructor/finalizer arrays and normal
-  ARM32 executable entry. All imports resolve against observed retained exports.
-  No vendor CRT was copied. Outputs are inert research files, not deployment
-  packages. **QNX execution, graphics, homebrew and recovery remain unqualified.**
-  [Executable receipt](qnx-executable-qualification.json).
-- The actual radio entry creates an unidentified, non-simulated APIM-only core;
-  it fabricates neither modules nor vehicle identity. Six production menus and
-  the existing safety/security/storage restrictions remain. No physical provider
-  or qualified consequential operation is enabled.
-- Manager retains Home, USB Manager, My Vehicles and Backups. The factory/saved
-  settings comparison now names its actual purpose and requests the correct
-  input files. Build installation is serialized; executable rollback bundles
-  are preserved as verified ZIPs instead of competing launchable apps.
-- Host qualification passed527Python,15native,15sanitizer and20browser checks;
-  source hashes were unchanged. Current installed/ARM/remote receipts are recorded in
-  the structured checkpoint. Native Swift suite contains31tests.
-- Installed GUI observations: minimal Simulator blank/error/retry/scaling and
-  close/relaunch/quit; Manager four areas, actual independent vehicle profiles,
-  stored15package Ford report, protected returned USB detection, Settings and
-  bundled-file verification. No physical preparation or vehicle writes.
-- Returned USB remains11files/79,578bytes, hash-identical to private originals.
-  Only23188 remains active locally; no new SDK, firmware, container or paid
-  dependency. No account, vendor contact or repeat full Ford scan is requested.
+- A coherent single-core OMAP-addressed reference now includes real virtual CPU,
+  MMU/GIC/RAM/SRAM/UART, DMTIMER2 interrupts, PIO eMMC reads/writes, XRGB8888
+  DISPC scanout and reused EHCI/storage/HID devices. Public Linux/TI facts guide
+  independent wrappers. This is neither a full OMAP BSP nor an identified APIM.
+- A pinned free Alpine ARMv7 OS boots on this machine, reads actual virtual USB
+  payloads, consumes native RFB pointer events through evdev and powers off.
+  Generic ARM/8250/EHCI DT bindings and PSCI are reference-only, not TI ROM.
+- Own linked ARM/QNX console/production executables and the62,168-byte shared
+  engine actually execute through an independent C/ELF compatibility subset.
+  Original _start/constructor/exit, real relocations21/22/23, VFP, allocator and
+  production API calls run. No Neutrino kernel/IPC/TLS/threads/Screen equivalence.
+- Real first failures drove VFP/startup and launcher corrections. Actual MMU data
+  abort diagnostics report the correct PC/DFSR/DFAR. Guest eMMC write/read/restore
+  and interrupted-write overlay discard preserve the sparse baseline hash.
+- Guest-generated800x480 DISPC pixels reach the production native CGImage bridge;
+  a guest counter proves re-execution after reset. Public-driver cross-checking
+  corrected XRGB8888 mode8 and eMMC read/write ready bits.50QTest commands include
+  rejection of the former incorrect format, rather than self-consistent success.
+- Direct native library calls found a fixture scenario setter accepting physical
+  mode. Existing motion/transport stayed locked; shared source/CLI now reject the
+  call without mutation. Seven backend refusals pass in ARM compatibility, and
+  all14scenario values are refused by the actual installed Manager library.
+  The independent runtime also now tests actual signed/unsigned EABI register
+  returns, fixes doubleword scratch alignment and rejects deliberate misalignment.
+- Host533Python/32Swift/15native/15sanitizer/20browser checks pass. The serial
+  reference loop passes five independently asserted stages; none marks QNX or
+  factory execution passed. See [actual receipts](omap5-functional-qualification.json).
+- Both apps are installed at0.8.0(27), signatures verified. Simulator GUI retry,
+  blank error/scaling/relaunch/quit and Manager four sections, selected actual
+  F-150, separate Explorer,15package report, protected USB and Settings verified.
+  Manager's ordinary navigation and workflows were preserved; no new features.
+- Package cache remains3,837,974,343bytes/8GiB quota,28objects; only23188 is the
+  active SYNC release. No duplicate SDK, Docker image, firmware or paid tooling.
+  Reference scanout workload10.057s: sampled QEMU peak20,873,216bytes RSS/6.7%CPU,
+  oneCPU/256MiB budget. This is not factory performance or a Linux startup limit.
+- Returned USB and private originals remain11files/79,578bytes, all hashes match,
+  no added/missing files, preparation, erasure or ejection. Source privacy check:
+  eight exact/normalized private identifier forms across333files, zero matches.
 
-Final qualification: source **d51d25e**, installed0.8.0(26), both signatures
-and all1411Manager/3Simulator component hashes verified after execution. All3
-remote jobs passed (Linux,macOS,actualARM), run47448016750. Final installed-code
-ARM pipeline passed12stages:300.011691s,0errors,136->140KiB RSS,3FDs/1thread,
-0children,22.635678CPU seconds;47SDL dummy-driver checks. Actual radio C entry
-also ran offline under Linux CRT with no fabricated vehicle/modules. This is
-not QNX or factory/HMI/homebrew execution. Guest256MiB/1CPU; sampled QEMU peak
-541,736,960bytes; process closed. Bundle sizes: Manager70.5MB, Simulator1.54MB.
+Missing operating services, normal-radio runtime files, virtual hardware and
+execution authority are separately itemized in [EMULATION.md](EMULATION.md) and
+the receipt. General compatibility/runtime/peripheral work remains unfinished;
+SDK absence is not used as a blanket prohibition. Genuine QNX boot, factory
+screens, native SDL/QNX, actual homebrew and real installation/recovery are not
+qualified. No repeat full Ford scan, physical modification or vendor action now.
 
-Two real pipeline defects were corrected during final testing: generated graphics
-builds wrote inside the signed app, and the strict guest exporter omitted the new
-radio-entry result filename. Failure receipts were retained. Private cache builds,
-post-run signature/component checks and actual result-fetch validation now pass.
-No Owner USB data changed. Source privacy check and remote synchronization are
-recorded in the final structured checkpoint.
+All3 remote jobs passed on79f9d6a (run47462788012). Final287host and57actual-VM
+input hashes match current source. Both installed signatures/component maps remain
+unchanged after interaction; no owned emulator, bridge or app process remains.
 
-Separate gates and precise remaining dependencies: [EMULATION.md](EMULATION.md).
-Current evidence and continuation: [checkpoint.json](checkpoint.json).
+Current structured continuation and final remote-CI result: [checkpoint.json](checkpoint.json).
+Earlier source-bound findings follow as history, not current completion claims.
 
 ---
 

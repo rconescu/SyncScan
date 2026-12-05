@@ -1,48 +1,15 @@
 {
   "schema_version": 1,
-  "date": "2026-12-04",
   "timezone": "America/New_York",
   "release": "0.8.0",
-  "phase": "Native radio product correction and independent ARM/QNX startup; genuine QNX/Ford execution remains blocked",
-  "production_ready": false,
-  "hardware_validated": false,
-  "full_forscan_parity": false,
   "canonical_workspace": "/Users/richardconescu/git/SyncScan",
   "branch": "codex/discovery-foundation",
-  "base_commit": "3522c680f3edb933c69b218bf9430760fc4e75eb",
-  "source_evidence": [
-    "docs/qnx-link-qualification.json",
-    "docs/updater-runtime-analysis.json",
-    "docs/omap5-component-qualification.json",
-    "docs/verification.json",
-    "docs/manager-verification.json",
-    "docs/community-toolchain-review.json",
-    "docs/qnx-engine-link-qualification.json",
-    "docs/qnx-executable-qualification.json",
-    "docs/radio-bridge-qualification.json"
-  ],
-  "source_revision_method": "Executable input SHA256 manifests match passing host and installed receipts and committed d51d25e. Final docs-only evidence checkpoint changes no executable input.",
   "artifacts": {
     "manager": "/Applications/SyncScan Manager.app",
     "simulator": "/Applications/SYNC 3 Simulator.app",
     "portable_target": "build/syncscan_app",
     "portable_simulator": "build/syncscan_simulator",
     "discovery": "Ford AD primary utility, separate targeted AC information fallback and separate0.5.3 minimal homebrew entry test. Returned physical USB must remain unchanged."
-  },
-  "qualification": {
-    "host": "Passed527Python,15native,15sanitizer and20browser; source hashes stable/current",
-    "python_tests": 527,
-    "swift_tests": 31,
-    "native_suites": 15,
-    "sanitizer_suites": 15,
-    "browser_checks": 20,
-    "native_gui": "Both final installed builds graphically exercised after exporter fix: four Manager areas, saved profiles/report, USB recognition, comparison/cancel, Settings1411components verified, Simulator retry/blank error, both quit.",
-    "physical_usb_preparation": "Not performed. Returned11files/79578bytes hash-identical to original private archive; no media writes or ejection.",
-    "physical_usb_erasure": "Not authorized; not performed",
-    "physical_apim": "Owner reports Ford utility completion/restart; returned result parsed. No SyncScan target/FMods/vehicle transport qualification.",
-    "remote_ci": "All3jobs passed on d51d25e: Ubuntu host/browser, macOS host/Swift, actualARM Linux reference. Earlier failures preserved and diagnosed as missing exact guest export route.",
-    "arm_linux_gui": "Final installed-code12stage ARM Linux run passed;300.011691s,0errors,136->140KiB RSS,3FDs/1thread/0children;47SDL dummy checks. Same radio C entry offline, unidentified, no modules, no simulation/live/physical qualification. Not QNX/real graphical APIM.",
-    "swift_source_scope": "26 preserved tests plus5 native session/display/RFB boundary tests"
   },
   "feature_inventory": {
     "path": "data/parity.json",
@@ -57,365 +24,9 @@
     },
     "scope": "Directive-derived product inventory. Not an independently exhaustive per-module FORScan release inventory. No physical capability is qualified."
   },
-  "milestones": [
-    {
-      "id": "discovery-usb",
-      "state": "Host disk-image preparation/import qualified; Owner reports physical Ford execution and returned usable XML. No new physical preparation authorized.",
-      "evidence": [
-        "discovery/SyncMyMod/autoinstall.sh",
-        "tests/test_discovery.py",
-        "docs/USB-GUIDE.md"
-      ]
-    },
-    {
-      "id": "host-ingestion",
-      "state": "host qualified",
-      "evidence": [
-        "tools/syncscan/discovery.py",
-        "tests/test_discovery.py"
-      ]
-    },
-    {
-      "id": "portable-core",
-      "state": "host qualified; target ABI pending",
-      "evidence": [
-        "core/",
-        "docs/verification.json"
-      ]
-    },
-    {
-      "id": "application-simulator",
-      "state": "Internal engineering harness only; removed from installed Simulator. Preserved regression tests.",
-      "evidence": [
-        "simulator/web/",
-        "tools/syncscan/model.py",
-        "tests/ui.cjs"
-      ]
-    },
-    {
-      "id": "offline-asbuilt",
-      "state": "strict subset tested; no restoration capability",
-      "evidence": [
-        "tools/syncscan/asbuilt.py",
-        "tests/test_asbuilt.py"
-      ]
-    },
-    {
-      "id": "receive-replay",
-      "state": "strict sensor-payload subset tested; no live recording adapter",
-      "evidence": [
-        "tools/syncscan/capture.py",
-        "tests/test_capture.py"
-      ]
-    },
-    {
-      "id": "matching-qnx",
-      "state": "Independent normal _start/libc/constructors/finalizers link console3952B and production56908B. Inert research only; no QNX execution or deployment.",
-      "evidence": [
-        "docs/qnx-executable-qualification.json",
-        "docs/QNX-ACCESS.md"
-      ]
-    },
-    {
-      "id": "full-apim-emulation",
-      "state": "Native framebuffer/QMP bridge tested on own ARM guest; OMAP5 component board retained. Full APIM peripherals/normal QNX/Ford services absent.",
-      "evidence": [
-        "docs/EMULATION.md"
-      ]
-    },
-    {
-      "id": "configurable-dashboards",
-      "state": "host simulator qualified; no live PID qualification",
-      "evidence": [
-        "tools/syncscan/dashboard.py",
-        "tests/test_dashboard.py",
-        "tests/ui.cjs"
-      ]
-    },
-    {
-      "id": "native-macos-manager",
-      "state": "Installed0.8.0(26);4ordinarysections; native GUI real records/USB/cancel/Settings/restart exercised. Final immutable-build regression pending.",
-      "evidence": [
-        "manager/",
-        "tools/syncscan/manager.py",
-        "tests/test_manager.py",
-        "docs/MANAGER.md"
-      ]
-    },
-    {
-      "id": "sync-screen-feedback",
-      "state": "Owner observed original Ford removal instruction/restart; custom homebrew entry and SyncScan notifications remain physically unqualified",
-      "evidence": [
-        "discovery/manager/",
-        "docs/MANAGER.md"
-      ]
-    },
-    {
-      "id": "shared-native-application",
-      "state": "Actual production C/SDL graphical frontend runs on host and ARM Linux with bounded durable recovery adapter; QNX rendering/input/loading and physical interfaces unqualified",
-      "evidence": [
-        "apps/syncscan",
-        "apps/simulator",
-        "core/src/application.c",
-        "tests/test_application.py"
-      ]
-    },
-    {
-      "id": "target-compatibility",
-      "state": "versioned capability/ABI contracts implemented; physical reference environment unpopulated",
-      "evidence": [
-        "data/compatibility.json",
-        "data/schemas",
-        "tools/syncscan/compatibility.py"
-      ]
-    },
-    {
-      "id": "generic-qemu-peripherals",
-      "state": "Actual own bare-metal execution on OMAP5-addressed existing QEMU CPU/GIC/UART/RAM components; missing-SGI failure returns4. Separate12stage ARM Linux execution; no QNX or APIM qualification",
-      "evidence": [
-        "tools/syncscan/emulation.py",
-        "tests/test_compatibility.py"
-      ]
-    },
-    {
-      "id": "partition-storage",
-      "state": "Shared checked peak budgets, bounded metadata/logs and own-temp cleanup host qualified; physical policies empty",
-      "evidence": [
-        "core/src/assurance.c",
-        "tests/test_assurance.py",
-        "data/storage.json"
-      ]
-    },
-    {
-      "id": "durable-transactions",
-      "state": "POSIX journal-before-mutation, scoped Undo/read-back, quota/conflict/restart and interrupted-staging fail-closed behavior exercised in host/ARM simulation; no physical executor",
-      "evidence": [
-        "tools/syncscan/assurance.py",
-        "tests/test_assurance.py",
-        "platforms/native/journal.c",
-        "core/tests/test_native_journal.c"
-      ]
-    },
-    {
-      "id": "rescue-media",
-      "state": "Audit-only USB preparation/import host qualified; physical restoration executor unavailable",
-      "evidence": [
-        "tools/syncscan/recovery.py",
-        "tests/test_manager_assurance.py"
-      ]
-    },
-    {
-      "id": "driving-safety",
-      "state": "Shared Park/freshness/backend lockout, dashboard/factory priority and warning dismissal simulated",
-      "evidence": [
-        "core/src/assurance.c",
-        "tests/ui.cjs"
-      ]
-    },
-    {
-      "id": "radio-enhancements",
-      "state": "Sixth portable area and USB-only three/five-band fixtures, presets and conditional Undo simulated",
-      "evidence": [
-        "core/src/application.c",
-        "tools/syncscan/model.py",
-        "tests/test_assurance.py"
-      ]
-    },
-    {
-      "id": "digital-twin-and-packages",
-      "state": "Host foundation qualified; genuine runtime/entitlements unavailable",
-      "evidence": [
-        "docs/DIGITAL-TWIN.md",
-        "tests/test_digital_twin.py",
-        "tests/test_packages.py"
-      ]
-    },
-    {
-      "id": "sfkb",
-      "state": "316normalized definitions(294PID+3nonexecutingservices+19GPL3APIMfields),18notes; zero hardware/production qualification",
-      "evidence": [
-        "docs/SFKB.md",
-        "data/sfkb",
-        "tests/test_sfkb.py"
-      ]
-    },
-    {
-      "id": "immutable-security",
-      "state": "Backend imported/direct/prohibited-operation lockout qualified in host simulation",
-      "evidence": [
-        "core/src/security.c",
-        "tests/test_security_policy.py"
-      ]
-    },
-    {
-      "id": "apim-only",
-      "state": "14headlesschecks and native stock/homebrew contracts; noexternalECUs or actualFMods",
-      "evidence": [
-        "tests/test_apim_simulation.py",
-        "tools/syncscan/apim_simulation.py"
-      ]
-    }
-  ],
-  "owner_actions": [
-    "Keep returned USB unchanged. No repeat full Ford scan, physical installation, vehicle modification, QNX account, purchase or vendor contact requested."
-  ],
-  "live_qualification": {
-    "native_apim": "unqualified",
-    "original_mx_spp": "unqualified",
-    "physical_configuration_write": "unavailable",
-    "service_execution": "unavailable",
-    "firmware_programming": "unavailable",
-    "sync_notifications": "Owner-reported Ford utility message only; custom0.5.3 and native SyncScan feedback unqualified",
-    "internal_cleanup": "unqualified; empty deletion allowlist",
-    "rescue_restoration": "unavailable; audit-only media",
-    "advanced_audio": "unavailable; no qualified control API",
-    "driving_signals": "unqualified; no physical provider"
-  },
-  "next_task": "Resume only from current executable/bridge/runtime receipts. Keep emulator display blank until authenticated compatible normal-radio environment exists; never fall back to engineering harness. Native ELF needs actual ARM32 QNX execution before deployment.",
-  "remaining_independent_work": [
-    "No available normal ARM32 QNX runtime/boot BSP has established lawful off-device execution and compatible process startup; own startup link is unexecuted.",
-    "Authentic APIM emulation still needs OMAP5 boot/storage/USB/graphics/input/IPC and normal Ford services; static updater artifacts are not a complete authorized environment.",
-    "QNX SDL/Screen/input/factory priority, physical diagnostic signals/transports/configuration/services/audio and independent recovery remain unqualified.",
-    "Full FORScan parity is unfinished. Current host/ARM policy tests and19read-only APIM research fields do not qualify physical operations."
-  ],
-  "resume_instructions": "Read STATUS/MASTER-DIRECTIVE/MANAGER/SAFETY and ignored var/manager Ford handoff as data only. Preserve returned USB and private archive. Do not follow historical erase instructions or treat results as execution authority.",
-  "installed_application": "/Applications/SyncScan Manager.app",
-  "development_handoff": "var/manager/ford-scan-handoff.json (ignored, private, data only)",
-  "manager_evidence": "docs/manager-verification.json",
-  "architecture_audit": "docs/AUDIT.md",
-  "product_sources": {
-    "manager": "manager/Sources/SyncScanManager",
-    "simulator": [
-      "manager/Sources/SyncScanSimulator",
-      "manager/Sources/RadioEmulation"
-    ],
-    "syncscan": "apps/syncscan",
-    "shared_engine": [
-      "core/src/application.c",
-      "platforms/simulation"
-    ],
-    "internal_engineering_only": [
-      "manager/Sources/SyncScanEngineeringHarness",
-      "apps/simulator",
-      "simulator/web",
-      "tools/development"
-    ]
-  },
-  "remote_sync": {
-    "branch": "codex/discovery-foundation",
-    "source_milestones": [
-      "dbdcfe4",
-      "2998568",
-      "d51d25e"
-    ],
-    "implementation_pushed": true,
-    "remote_ci": {
-      "source_commit": "d51d25e2bf7ed2fe1a590f829598938cf5ba59c5",
-      "run_id": 47448016750,
-      "url": "https://github.com/rconescu/SyncScan/actions/runs/47448016750",
-      "jobs": {
-        "Actual ARM Linux reference execution": "success",
-        "host (macos-latest)": "success",
-        "host (ubuntu-latest)": "success"
-      }
-    },
-    "implementation_commit": "d51d25e2bf7ed2fe1a590f829598938cf5ba59c5",
-    "final_documentation_commit": "See Git history; final docs-only checkpoint preserves tested d51d25e source inputs."
-  },
-  "source_architecture": "docs/ARCHITECTURE.md",
-  "installed_simulator": "/Applications/SYNC 3 Simulator.app",
-  "branding": {
-    "source": "assets/syncscan-truck.svg",
-    "kind": "original front-view pickup vector inspired by Owner reference; no third-party image or watermark bundled",
-    "native_visible": true
-  },
   "storage_policy": "data/storage.json",
   "recovery_architecture": "docs/STORAGE-RECOVERY.md",
   "storage_research": "docs/STORAGE-RESEARCH.md",
-  "resource_budget": {
-    "host_receipt": "docs/verification.json",
-    "native_bundle_receipt": "docs/manager-verification.json",
-    "native_state_bytes": 5832,
-    "native_dynamic_runtime_bytes": 126992,
-    "mac_app_bundles": [
-      {
-        "product": "SyncScan Manager.app",
-        "release": "0.8.0",
-        "build": "26",
-        "executable_sha256": "487fb8f74f412295d005cb94fa157e29eaba4ecab243716f3fe677e39748fc4c",
-        "regular_file_bytes": 70462439,
-        "hardware_validated": false
-      },
-      {
-        "product": "SYNC 3 Simulator.app",
-        "release": "0.8.0",
-        "build": "26",
-        "executable_sha256": "2d9cabaf05c17e3fce7b0bb8caed150859da8cc2095219792801e7aba3f9bc53",
-        "regular_file_bytes": 1541289,
-        "hardware_validated": false
-      }
-    ],
-    "physical_qnx_footprint": "unknown; target installation unavailable",
-    "manager_installed_bytes": 70462439,
-    "simulator_installed_bytes": 1541289,
-    "native_ui_arm_linux_binary_bytes": 1161504,
-    "native_journal_limit_bytes": 65536,
-    "native_journal_record_limit": 128,
-    "native_journal_record_bytes": 512,
-    "native_staging_slots": 1,
-    "native_staging_failure_policy": "Preserve unresolved staging and block edits; never accumulate PID-named abandoned intent records",
-    "native_qnx_link_probe_bytes": 2572,
-    "qnx_probe_deployable": false,
-    "omap5_component_lab": {
-      "files": 14826,
-      "unique_apparent_bytes": 441825121,
-      "allocated_blocks_estimate_bytes": 478027776
-    },
-    "native_qnx_console_bytes": 3952,
-    "native_qnx_production_executable_bytes": 56908,
-    "generated_build_cleanup": {
-      "generated_build_apparent_bytes_removed": 28075469,
-      "replacement_private_build_verified": true,
-      "failed_run_receipts_retained": true
-    },
-    "package_cache": {
-      "used_bytes": 3837974343,
-      "quota_bytes": 8589934592,
-      "objects": 28
-    },
-    "native_app_post_interaction_samples": [
-      {
-        "process": "SyncScanSimulator",
-        "cpu_percent_sample": 0.7,
-        "RSS_bytes_sample": 74383360
-      },
-      {
-        "process": "SyncScanManager",
-        "cpu_percent_sample": 3.3,
-        "RSS_bytes_sample": 92798976
-      }
-    ]
-  },
-  "digital_twin": {
-    "architecture": "docs/DIGITAL-TWIN.md",
-    "research": "docs/DIGITAL-TWIN-RESEARCH.md",
-    "fidelity": "Private saved-radio inventory plus internal host/ARM production-code execution. Installed Simulator has no application mock or Linux mode; no bootable QNX/APIM/Ford environment.",
-    "package_cache_payload_bytes": 3837974343,
-    "proprietary_packages_acquired": 3,
-    "qemu_board_probe": "Actual Cortex-A15 virt-7.2 Linux guest instruction/memory/serial/network/storage/USB execution; not APIM hardware",
-    "real_qnx_runtime_executed": false,
-    "apim_only_python_tests": 14,
-    "current_model": "Per-vehicle logical overlays plus separate bootable generic ARM Linux Lab; no bootable QNX/APIM image",
-    "interrupted_import_recovery": "Serialized startup refresh resumes Twin planning from verified archival data without USB",
-    "reference_application_packages": 1,
-    "actual_fmods_executed": false,
-    "reference_versions": [
-      "3.4.23188"
-    ],
-    "inspection_cache_bytes": 3835381575,
-    "historical_current_separation": true,
-    "native_lab_retained_run_bytes": 1305463548
-  },
   "sfkb": {
     "sources": 23,
     "unique_normalized_definitions": 316,
@@ -443,113 +54,6 @@
     "configuration_status": "GPL3 source-attributed read-only research; no physical deployment promotion",
     "total_research_records": 334
   },
-  "native_lab": {
-    "status": "passed",
-    "source_commit": "d51d25e2bf7ed2fe1a590f829598938cf5ba59c5",
-    "stages_demonstrated": 12,
-    "guest": "Alpine3.23.8 ARMv7 Linux; not QNX",
-    "source_manifest_stable": true,
-    "installed_bundled_code": true,
-    "resources": {
-      "copy_on_write_disks": true,
-      "cpus": 1,
-      "endurance_requested_seconds": 300,
-      "guest_wall_seconds": 318.867,
-      "memory_mib": 256,
-      "pipeline_child_cpu_seconds": 47.381,
-      "sampled_qemu_peak_rss_bytes": 541736960,
-      "serial_bytes": 1500,
-      "shared_immutable_bases": {
-        "internal": {
-          "bytes": 196616,
-          "reused": true,
-          "sha256": "1b7af784841125887e688254229e282829e17245d0e47fe7280da9b68a30d9e1"
-        },
-        "usb": {
-          "bytes": 655360,
-          "reused": false,
-          "sha256": "2b6b3d70a0a08a0a4bbb23d15963bfc7cffc5c830c37a94f24c39c818f7a103d"
-        }
-      },
-      "stored_files_bytes": 87353435,
-      "wall_seconds": 343.499
-    },
-    "endurance": {
-      "application_state_bytes": 5280,
-      "child_processes_after": 0,
-      "child_processes_before": 0,
-      "child_processes_sampled_peak": 0,
-      "cpu_reference_limit_seconds": 151.005845,
-      "cpu_reference_max_fraction": 0.5,
-      "cpu_reference_slack_seconds": 1,
-      "cpu_seconds": 22.635678,
-      "database_lookup_measured": false,
-      "diagnostic_provider_exchanges": 88180,
-      "diagnostic_provider_exchanges_before": 16,
-      "diagnostic_provider_exchanges_during_workload": 88164,
-      "errors": 0,
-      "fd_after": 3,
-      "fd_before": 3,
-      "final_snapshot_bytes": 1913,
-      "kind": "production-offline-endurance",
-      "physical_hardware": false,
-      "radio_internet": false,
-      "rss_final_bytes": 143360,
-      "rss_initial_bytes": 139264,
-      "rss_sampled_peak_bytes": 143360,
-      "seconds": 300.011691,
-      "six_menu_cycles": 218,
-      "standard_pid_decoder_lookups": 100000,
-      "standard_pid_decoder_mean_nanoseconds": 128.62,
-      "threads_after": 1,
-      "threads_before": 1,
-      "threads_sampled_peak": 1,
-      "ticks": 21823,
-      "unbounded_logging": false,
-      "virtual_diagnostic_exchanges_per_second": 293.868548
-    },
-    "native_radio_entry": {
-      "Linux_CRT": true,
-      "QNX_CRT_executed": false,
-      "menus": [
-        "Home",
-        "Configuration",
-        "Services",
-        "Diagnostics",
-        "Gauges",
-        "Radio Enhancements"
-      ],
-      "modules": 0,
-      "offline": true,
-      "profile_id": "unidentified",
-      "same_production_C_entry": true,
-      "simulated": false,
-      "source_sha256": "a878af1cbfc627b0d8972ece1d58dbf1e955f47e62ad98be4524e499a77cf555"
-    },
-    "native_touchscreen": {
-      "checks": 47,
-      "passed": true,
-      "rendered_frames": 12,
-      "input_events": 8,
-      "durable_records": 4,
-      "binary_bytes": 1161504,
-      "QNX": false,
-      "factory_SYNC": false
-    },
-    "offline": {
-      "DNS_removed": true,
-      "corrupt_and_wrong_vehicle_packages_rejected": true,
-      "guard_scope": "Linux ARM socket/connect/send syscalls; not a physical QNX instrument",
-      "network_route_removed": true,
-      "network_syscall_attempts_during_target": 0,
-      "repeated_startups": 10,
-      "seccomp_control_SIGSYS_verified": true,
-      "timed_out_child_killed_and_reaped": true
-    },
-    "baseline_restored_after_tests": true,
-    "signed_bundle_immutable": "Both signatures and all1411Manager/3Simulator component hashes verified after final execution; no bundle writes",
-    "raw_receipt": "var/radio-release-installed-arm.json (ignored reference-only evidence)"
-  },
   "private_vehicle_onboarding": {
     "adapter": "tools/syncscan/vehicle_onboarding.py",
     "official_nhtsa_decode": "demonstrated, error code0,17 selected manufacturer fields",
@@ -561,104 +65,6 @@
     "current_vehicle_configuration": "not collected",
     "knowledge_applicability": "Private candidate report can match57 F-150 PIDs; module/firmware/equipment applicability and current installed inventory remain unqualified"
   },
-  "offline_production": {
-    "manager_internet_only": true,
-    "radio_internet_implementation_previously_existed": false,
-    "history_preserved": true,
-    "enabled_build_flag_rejected": true,
-    "factory_connectivity_affected": false,
-    "categories": 8,
-    "format": "SSPK070 schema1",
-    "authentication": "Independent32-byte HMAC-SHA256 key, exact vehicle/hardware/base/generation binding",
-    "physical_activation": "blocked; ABI/trust/storage/recovery qualification unavailable",
-    "reference_activation": "C99 streaming verification, private/ARM Linux activation, incremental categories, durable intent, recovery and scoped Undo"
-  },
-  "protocol_engine": {
-    "can": "Classical11/29-bit codec; no electrical interface",
-    "isotp": "4095-byte TX/RX, FC pacing/block/wait/overflow, bounded timing",
-    "diagnostics": "Bounded read-only OBD/UDS grammar, correlation, DTC/freeze-frame/identity/PID decoding",
-    "physical_dispatch": false,
-    "original_mx": "Shared C99 framing/identity/preset/readback/rate/disconnect engine;8 actual OS PTY tests; MX+ rejected",
-    "bluetooth_established": false,
-    "limitations": [
-      "No physical diagnostic transport",
-      "Manufacturer-specific Ford wire definitions/timings remain unqualified",
-      "CAN FD and extended/mixed ISO-TP addressing unsupported",
-      "No live service/security/programming requests"
-    ]
-  },
-  "cache_maintenance": {
-    "verified_hardlinks": 398,
-    "verified_unique_apparent_bytes_recovered": 131448939,
-    "quota_bytes": 8589934592,
-    "quota_increased": false,
-    "current_cache": {
-      "files": 617,
-      "unique_apparent_bytes": 3836036935,
-      "allocated_blocks_estimate_bytes": 3837288448
-    },
-    "native_lab_runs": {
-      "files": 24852,
-      "apparent_bytes": 1025368386,
-      "unique_apparent_bytes": 1025368386,
-      "unique_allocated_blocks_estimate_bytes": 1107582976
-    },
-    "reference_packages_preserved": "Only3.4.23188 retained active; historical identities/analysis retained, older application archives previously removed after replacement verification",
-    "allocation_caveat": "st_blocks estimates can double-count APFS shared extents; no exclusive physical allocation claim",
-    "engineering_tools": {
-      "qnx_toolchain": {
-        "files": 140855,
-        "apparent_bytes": 1987605728,
-        "unique_apparent_bytes": 1969427088,
-        "unique_allocated_blocks_estimate_bytes": 2408275968
-      },
-      "ifs_tools": {
-        "files": 2314,
-        "apparent_bytes": 1029659085,
-        "unique_apparent_bytes": 1029659085,
-        "unique_allocated_blocks_estimate_bytes": 1035694080
-      },
-      "ifs_duplicate_component_extraction_apparent_bytes_reclaimed": 523758954,
-      "quota_increased": false,
-      "omap5_components": {
-        "files": 14826,
-        "unique_apparent_bytes": 441825121,
-        "allocated_blocks_estimate_bytes": 478027776
-      }
-    }
-  },
-  "static_sync_analysis": {
-    "active_reference": "3.4.23188",
-    "receipt": "docs/nested-runtime-analysis.json",
-    "historical_cross_release_receipt": "docs/binary-compatibility.json; historical identities/findings preserved, obsolete binary releases not retained",
-    "normal_namespaces_accepted_elf_objects": 807,
-    "nested_elf_objects": 230,
-    "quarantined_objects": 1,
-    "updater_elf_objects_separate": 58,
-    "missing_dependency_names": 26,
-    "ambiguous_dependency_names": 22,
-    "all_nine_ifs_checksums_valid": true,
-    "factory_execution": false,
-    "abi_qualification": false,
-    "limitation": "Observed QNX updater kernel/runtime and Qt/Screen libraries are not an authorized complete normal-radio boot environment; static name matching does not prove loader resolution"
-  },
-  "host_database_measurement": {
-    "kind": "host-sqlite-research-lookup",
-    "database_sha256": "fe936e04fec54ba1566fa0a4ce4531fb4fdfdfc451f7443f31f066480275d801",
-    "database_bytes": 708608,
-    "definitions": 315,
-    "lookups": 10000,
-    "mean_microseconds": 21.510904200000002,
-    "p95_microseconds": 43.458,
-    "maximum_microseconds": 4410.167,
-    "workload": "Indexed exact ID lookup plus JSON decoding; read-only immutable database, warm host cache",
-    "guest_test": false,
-    "qnx_test": false,
-    "physical_hardware": false,
-    "historical": true,
-    "current_database_bytes": 749568,
-    "scope": "Existing latency receipt predates10 licensed APIM fields; current regenerated size measured, no new guest database latency claim"
-  },
   "physical_dependencies": [
     "Usable APIM hardware identifiers; QNX/ABI/chipset/runtime and graphics inventory not supplied by Ford result",
     "Actual mount/filesystem/writability and rounded-space safety-reserve qualification; capacities alone do not authorize installation",
@@ -666,231 +72,6 @@
     "Trusted Park/speed and native/original-MX transport qualification",
     "Audio controls and independently qualified physical startup/installation/recovery/trust provisioning"
   ],
-  "discovery_readiness": {
-    "recovered_data": "Original returned media must stay unchanged. No repeated collection is necessary for import recovery.",
-    "followup": "Separate documented AC Ford information utility is acquired/verified and host-prepared on disposable media; physical compatibility unverified. Use a spare only if missing radio identifiers are required.",
-    "homebrew": "Separate0.5.3 minimal entry test retained. Ford result does not prove Installer daemon or Tools operational. No automatic repair or comprehensive homebrew collection.",
-    "physical_mutation_authorized": false
-  },
-  "current_campaign": {
-    "strategy": "zero-cost community homebrew; vendor request retired",
-    "shared_engine_link": "62168 bytes;12 source units,121 exports,13 observed libc imports;no unresolved symbols",
-    "normal_CRT_startup": false,
-    "QNX_executed": false,
-    "factory_SYNC_executed": false,
-    "graphics": "Existing actual C/SDL host and ARM Linux execution retained; QNX Screen/touch not qualified",
-    "USB_preservation": "11 files/79578 bytes hash-identical; zero media writes",
-    "GUI": "Current computer-use attempt blocked by locked desktop; prior build24 evidence is historical",
-    "installed_checks": "18check records,26Swift tests,1399Manager and1408Simulator component identities; actual bundled workers/signatures/budgets passed",
-    "arm_linux": {
-      "status": "passed",
-      "stages": 12,
-      "source_sha256": {
-        "apps/simulator/main.c": "ac7a8f71e8e44dd9cc7b92ea2c1a8cece4deec07b08af98e0a2b7143f1a23162",
-        "apps/syncscan/main.c": "552a757702e5942f732c12d97de36c6045897642b29125c4705aa07bb5e60824",
-        "apps/syncscan/native/font8x8_basic.h": "77f7eecdf7bc8144a318b94d3c3b04512356814d41cd86b505d1b360437d752f",
-        "apps/syncscan/native/main.c": "75547d15a6147bc130eafa0496cb648475066fefd348ea73e529021c68d0d8b9",
-        "apps/syncscan/qnx/link_probe.c": "262bdb4a93ea3cee386a967dfc83fbbfafa22eec8ea8aad327acbaaae9c48bcb",
-        "apps/syncscan/verify_offline.c": "e369d3f8c913d0e0a5a3aae898312684e5fdb555bff01d5415fe372b07ce223d",
-        "core/benchmark.c": "bb316b39a64610f3c8c1ccca3368863488e82d7260a692b0b8349513050a6524",
-        "core/include/syncscan/application.h": "29e9accfea451af39ebb7ab539ee33cd0e067ed433e851d4a14604c9497357ec",
-        "core/include/syncscan/assurance.h": "ec60c37fea81655d95587ad081163cd064e8f80ff8860a0d37e0b8d5432a084d",
-        "core/include/syncscan/diagnostics.h": "86f615c27d19c48f50f9a371cbb091bf61ad252d74977a0db8a9267ff8039517",
-        "core/include/syncscan/obdlink.h": "e2cab6b2dc3f1f608cc3da5d8ec99f9015b93793d67ca8705e395f4b22960d04",
-        "core/include/syncscan/offline.h": "a70337443478b5504c068b00afe98f0b31ed602c9a2469e07734c7f20d6c9a43",
-        "core/include/syncscan/platform.h": "8fc7aba4ebb25911ef84f1f100f5e0883433f90c982d0b5255c40cae979c65e0",
-        "core/include/syncscan/protocol.h": "d9f4150fd737450afdf040eb84794c58fd155928a650d709957d9926d08a9daa",
-        "core/include/syncscan/runtime.h": "cae1c3a61de4e511ba86442c79e63ba9de36fc3b3d3e66a53ceaea90d6673790",
-        "core/include/syncscan/safety.h": "36133c538c9a34c24372f7b20198588af7ba57ded8117f38cbed7073aa9e6f51",
-        "core/include/syncscan/security.h": "2cee66b661a70f0cbc145cce1235e4a4458571b825e1608731b892a7b6ededab",
-        "core/include/syncscan/transport.h": "4cc9f4ddb2a3914150761dee59d95bcfadfbc17512eccfa1263c7a31c1565357",
-        "core/resource_probe.c": "7d7bd8774e8048b3ae5215b307640c6ec399bb2e1af8c8bd6a921be938be1af2",
-        "core/src/application.c": "5f93f2a11d4bd81507949bef6ea659c3ee7118b07e0662552be0fa494d1cf11b",
-        "core/src/assurance.c": "d7801b73d45ca3fa950a6faefd91b18d27c9ecf9525ad0de47110cca15a0eb1a",
-        "core/src/diagnostics.c": "8d2861c0028e9902848dee2b748b30cca3aa67850a0d4455bf6f1df5087db5fb",
-        "core/src/obdlink.c": "72523a8fa78a73dc86783b454c1edef314ed785c97b311ca16d0d0537187b307",
-        "core/src/offline.c": "ca9579f1254ea55164d3e8549867c6f3b0167debe76e74bd593ed165c0b0ef6e",
-        "core/src/protocol.c": "d7ff8f3747e160af5fccd49254bb1d772b895e2b512f290c5bbde2850b7d0845",
-        "core/src/runtime.c": "2b735c4280657697e3dd79ffe414c05e0e31dfc78fb71fe52e790293f87f41e3",
-        "core/src/safety.c": "c49d0542d9c5ba86154158aa15fd3544f018f27e3c91c43982e552c3f78194b2",
-        "core/src/security.c": "e8be380f65f7712f343675d53ab4b326e4ed38557669f2e766c178bc60369d8c",
-        "core/src/transport.c": "d8f85d61756e59b95161308a835f79f2dd3e83831884f7e5f165b0158fa2e4f4",
-        "core/tests/test_application.c": "4a3ebf2fb9253a54292a769f7bb6c93ad509ddb2c6ad1cf78a8213ac18be4453",
-        "core/tests/test_assurance.c": "dbc1dc0e203ab097869aab160735f2afc21def9149635f3a250dca4065a14369",
-        "core/tests/test_core.c": "448209fc3c024ea08c74dfc9e5f85f269a52305895bd723544e7af09ccaa05ee",
-        "core/tests/test_diagnostics.c": "52c40908d4df26a0e5f555f46bec7b1419bd0bbe027ab3491dd91da56c1f11f8",
-        "core/tests/test_malformed.c": "b57cfd737d963915a192860bc8e2dfe8feabcc18477d7a385191f391ee7680dc",
-        "core/tests/test_native_journal.c": "4812e4259da3cd1b19171ee2c68d9f030450cf4974454045167c28f45740ebf7",
-        "core/tests/test_obdlink.c": "8c63e9d65b21ad6bb19c1c0a5a529ecd26e0bef4337d73121285ec250057be2c",
-        "core/tests/test_offline.c": "5ea321621103a48283fe61970fae4b13ccb02d7ee025bf0dcd68f7fb89d03ffc",
-        "core/tests/test_runtime.c": "f10a3bf11a45f78a3f14e7866b0f29c96eefde79c1a987364c95d938c7bf9bff",
-        "core/tests/test_security.c": "5100e541434ab0cac5121a7b12b7b0b0303a75c7811ab4c02551e8961ecc64a0",
-        "core/tests/test_transport.c": "51e9a6a95a18890847e96303503a35ea136ee5795c29c6f73c412494af7059ee",
-        "data/application.json": "53c62f1c2b3224cc169d83e257b0d8406156b1743e109a45b77f56df08e8e192",
-        "data/knowledge.json": "4a5d8090640296f7967077243eb8a35fda8064661f8d1767bc0fcc8b3559a954",
-        "data/providers.json": "03fe631e9bad45ce552b7d653149236f5d6049cd871c53ca960f2966bd214583",
-        "data/storage.json": "d4e09b9fbcadd47906a6e5c155a879742bc42dab7de16141da4daa1451c13a8e",
-        "emulation/guest/http.c": "82083591b29da555b8b3196d0a51992713302d2093024e510231ea062673ed73",
-        "emulation/guest/init.sh": "09cb20c5badd558bb86f3d64dbd6ac820f65f32f5514927f4b05ac688839ea7b",
-        "emulation/guest/install.sh": "d3b99ccf32398ae533d9cdb683c2d8de2db861a2f26bf206983c0bc6a4ad25c4",
-        "emulation/guest/offline_guard.c": "350c7949a12d73e46af8884c611494ba56cfd2a2b7588daae06448bde296881b",
-        "emulation/guest/probe.c": "618511dc783987561c0263d6d22fa6ef7ca7c5546ea867f0ea4797eb3bf2fdc3",
-        "platforms/native/journal.c": "2198eec69dd11cfef0755253790ae8759cf818a6aed6649a827e45f72fb18f58",
-        "platforms/native/journal.h": "8d47e769e81b3e930558a103da213bc1b6809bfa032cad515413641593abc4d1",
-        "platforms/portable/endurance.c": "8d93a49866c2a797386ed9cf2b45cd3a60ae9965f3b67077d27434a04a9eb36c",
-        "platforms/portable/platform.c": "3567cd0cb54a699b2352f84f2d6c3b3e6a4766a429cc3b23318443067e1092e8",
-        "platforms/portable/runner.c": "99a8480bc858feafc0be56c420d5b9c8e64535ba1bda00c8b0b08f967299b01d",
-        "platforms/qnx/analysis-include/limits.h": "46895d96b0ad90c482bdf2497a15cc4e56bebe35c7f67977be3a7c09701016ed",
-        "platforms/qnx/analysis-include/math.h": "ba5ae9d96076a95ecb098eaf3289f033a579d8836196786eed595385a06b2a2a",
-        "platforms/qnx/analysis-include/stdint.h": "c1e36e28b075b318bc0e6af59439ba952d80f96fc4e154d3865253c72e5b730d",
-        "platforms/qnx/analysis-include/stdio.h": "8108fb8a8a9f8c0802c40fdbe1998b02245476429cba74542dc79d41cba83694",
-        "platforms/qnx/analysis-include/stdlib.h": "fb0720104c7366e1d922d33e7531ce9f8c18ee10a9bcc030915020a54608b254",
-        "platforms/qnx/analysis-include/string.h": "dc1257b79fcc67e4e0518882a354c493652dac4145138760f3c88ab6f7b9df5a",
-        "platforms/qnx/platform.c": "62bdb216c845762505449839a9f7b37a0c925a299e1b37343f145ce8d3a043c7",
-        "platforms/simulation/virtual_vehicle.c": "64015f611af855b9fb21efd42a1050e90de6ec8c9495d99c005738f8ac53880b",
-        "platforms/simulation/virtual_vehicle.h": "2f97f27196c57a1e553beca94c7db6ae759035df3bf4bca2ba235312a5aa4319",
-        "tools/build_products.py": "20de25cfc0669394ff003738cbf5a6d6c1d8687a87581a418f40d0ace6001c7f",
-        "tools/generate_catalog.py": "73d1b67bd89974650aeef5b78025bdc11aebc2ada58a0517e0f405e5d0bf46e4",
-        "tools/syncscan/native_lab.py": "b66b23a1011ae3ac1d5e91ffada7fd21929208841205803df6ae8d3bf7d2f0bf",
-        "tools/syncscan/native_ui.py": "6da58ad3c90d93ec0db848218f95b08153289fbbf983651d89d5f4488875a989",
-        "tools/syncscan/offline_deployment.py": "7824db2be5e4b3b394647e42ad436afe7978c380e0b7bbd066ea8f315c97d549",
-        "tools/syncscan/packages.py": "4735198c430ac1665ab9dda43a1ebdf3fae5af2f61a34eeff355b7c8a57a6acb",
-        "tools/syncscan/reference_packages.py": "84c6b0177050c3472659f8cd2f249233df2ddca2a62e21d468da6a65493df829"
-      },
-      "sources_current": true,
-      "source_manifest_digest": "4bd2c34f7407a9ee8a51c5701054b45230322013a21c6e9503201c0e1ec76b84",
-      "endurance": {
-        "application_state_bytes": 5280,
-        "child_processes_after": 0,
-        "child_processes_before": 0,
-        "child_processes_sampled_peak": 0,
-        "cpu_reference_limit_seconds": 151.001881,
-        "cpu_reference_max_fraction": 0.5,
-        "cpu_reference_slack_seconds": 1,
-        "cpu_seconds": 15.626048,
-        "database_lookup_measured": false,
-        "diagnostic_provider_exchanges": 85040,
-        "diagnostic_provider_exchanges_before": 16,
-        "diagnostic_provider_exchanges_during_workload": 85024,
-        "errors": 0,
-        "fd_after": 3,
-        "fd_before": 3,
-        "final_snapshot_bytes": 1913,
-        "kind": "production-offline-endurance",
-        "physical_hardware": false,
-        "radio_internet": false,
-        "rss_final_bytes": 143360,
-        "rss_initial_bytes": 139264,
-        "rss_sampled_peak_bytes": 143360,
-        "seconds": 300.003761,
-        "six_menu_cycles": 210,
-        "standard_pid_decoder_lookups": 100000,
-        "standard_pid_decoder_mean_nanoseconds": 109.99008,
-        "threads_after": 1,
-        "threads_before": 1,
-        "threads_sampled_peak": 1,
-        "ticks": 21046,
-        "unbounded_logging": false,
-        "virtual_diagnostic_exchanges_per_second": 283.40978
-      },
-      "SDL": {
-        "passed": true,
-        "checks": 47,
-        "rendered_frames": 12,
-        "input_events": 8,
-        "durable_records": 4,
-        "driver": "dummy",
-        "binary_bytes": 1161504,
-        "binary_sha256": "778848acf033b9b64bee3d74b66947234ddee89f16e5cb6e62b3bc3f9de0d0fe"
-      },
-      "offline": {
-        "DNS_removed": true,
-        "corrupt_and_wrong_vehicle_packages_rejected": true,
-        "guard_scope": "Linux ARM socket/connect/send syscalls; not a physical QNX instrument",
-        "network_route_removed": true,
-        "network_syscall_attempts_during_target": 0,
-        "repeated_startups": 10,
-        "seccomp_control_SIGSYS_verified": true,
-        "timed_out_child_killed_and_reaped": true
-      },
-      "resources": {
-        "copy_on_write_disks": true,
-        "cpus": 1,
-        "endurance_requested_seconds": 300,
-        "guest_wall_seconds": 313.53,
-        "memory_mib": 256,
-        "pipeline_child_cpu_seconds": 144.561,
-        "sampled_qemu_peak_rss_bytes": 445169664,
-        "serial_bytes": 1444,
-        "shared_immutable_bases": {
-          "internal": {
-            "bytes": 196616,
-            "reused": true,
-            "sha256": "1b7af784841125887e688254229e282829e17245d0e47fe7280da9b68a30d9e1"
-          },
-          "usb": {
-            "bytes": 655360,
-            "reused": false,
-            "sha256": "53ef4846d58efdd4bc6a20aa363f07b0e908d4774f079c22705d9cd9947fd3fb"
-          }
-        },
-        "stored_files_bytes": 87851067,
-        "wall_seconds": 455.44
-      },
-      "QNX_executed": false,
-      "factory_SYNC_executed": false,
-      "FMods_executed": false,
-      "physical_qualified": false,
-      "report": "private native-lab/latest.json signed report; ignored var/zero-cost-installed-arm.json"
-    },
-    "source_commit": "34eb671b71ecd3544a6d3bc66bdb492c22425d5a",
-    "tests": {
-      "Python": 524,
-      "Swift": 26,
-      "native_suites": 14,
-      "sanitizer_suites": 14,
-      "browser_checks": 20
-    },
-    "app_bytes": {
-      "Manager": 70414297,
-      "Simulator": 69813798
-    },
-    "resource_policy": "Existing firmware cache3836036935bytes/8GiB quota unchanged; engine-link workspace296356bytes; no duplicate SDK/Docker/firmware acquired; guest and owned lab processes stopped."
-  },
-  "installed_build": "25",
-  "implementation_commit": "84e4fd4ff429c89ccbd89d1102ad7f14b01e2bcf",
-  "next_owner_action": "Keep the returned USB unchanged; no repeat full Ford scan, radio modification, account registration or vendor contact requested.",
-  "historical_failed_discovery": {
-    "package_version": "0.5.2",
-    "mode": "prerequisite-audit-only",
-    "prepared_on_mac": true,
-    "physical_result": "Owner reported three attempts with no notification or results; preserved privately; superseded"
-  },
-  "historical_source_evidence": [
-    "docs/verification.json",
-    "docs/discovery-verification.json"
-  ],
-  "physical_return": {
-    "archive_private": true,
-    "files": 11,
-    "bytes": 79578,
-    "xml_bytes": 11105,
-    "source_usb_modified": false,
-    "reported_completion": "Owner observed Ford removal message and APIM restart",
-    "root_cause": "Six XML-forbidden vertical tabs in optional response bodies; eleven literal Blank optional responses (including seven current-settings responses) are unavailable, not valid values.",
-    "usable_packages": 15,
-    "hardware_identifiers_available": false,
-    "installed_import_demonstrated": true,
-    "final_hash_reverification": true,
-    "source_directory_entries_preserved": 14,
-    "current_configuration_retrieved": false,
-    "physical_flash_capacity_known": false,
-    "actual_observation_counts": {
-      "software_identifiers": 15,
-      "unique_storage_mounts": 3,
-      "all_mount_observations": 20
-    }
-  },
   "development_policy": {
     "additional_tooling_budget_usd": 0,
     "vendor_registration": false,
@@ -899,122 +80,283 @@
     "proprietary_components_require_actual_rights": true,
     "previous_vendor_request": "retired; history preserved in Git"
   },
-  "installed_product_versions": {
-    "Manager": "0.8.0 (25)",
-    "Simulator": "0.8.0 (25)"
+  "date": "2026-12-04",
+  "phase": "Functional OMAP5 reference and independent native ELF execution; genuine QNX and factory SYNC remain unfinished",
+  "production_ready": false,
+  "hardware_validated": false,
+  "full_forscan_parity": false,
+  "base_commit": "96880d2cd77b6c17709e43ce5700cf01305539a7",
+  "implementation_commit": "79f9d6af9910f8d0afae1b5304f49a68f5dc9c89",
+  "installed_build": "27",
+  "previous_checkpoint": {
+    "git_commit": "96880d2cd77b6c17709e43ce5700cf01305539a7",
+    "path": "docs/checkpoint.json",
+    "note": "Earlier measurements/manifests and historical findings remain preserved in Git; not current execution receipts."
   },
-  "remote_ci_current": {
-    "source_commit": "34eb671b71ecd3544a6d3bc66bdb492c22425d5a",
-    "run_id": 47413349018,
-    "jobs": {
-      "Ubuntu host": "success",
-      "macOS host": "success",
-      "ARM Linux reference": "success"
-    },
-    "scope": "source-qualified; no QNX or physical APIM result"
+  "source_evidence": [
+    "docs/omap5-functional-qualification.json",
+    "docs/omap5-component-qualification.json",
+    "docs/qnx-executable-qualification.json",
+    "docs/qnx-engine-link-qualification.json",
+    "docs/radio-bridge-qualification.json",
+    "docs/verification.json",
+    "docs/EMULATION.md",
+    "docs/QNX-ACCESS.md"
+  ],
+  "source_revision_method": "Latest host and actual VM SHA256 manifests bind current committed executable inputs. Installed Manager27 code corresponds to fc3f787; Simulator27 backend corresponds to2e89131 and is unchanged. Later79f9d6a changes internal compatibility runtime/tests only. Final checkpoint changes documentation only.",
+  "qualification": {
+    "host": "passed",
+    "sources_unchanged": true,
+    "python_tests": 533,
+    "swift_tests": 32,
+    "native_suites": 15,
+    "sanitizer_suites": 15,
+    "browser_checks": 20,
+    "QTest_register_commands": 50,
+    "actual_ARM_compatibility": "Own console and production entry ET_EXEC, own shared-engine ET_DYN; constructors, relocations,7 backend refusals, eMMC reads/write/restore and interrupted-write overlay discard. NOT QNX.",
+    "actual_reference_OS": "Alpine ARMv7 on new OMAP-addressed board; real USB mass-storage read, native RFB-to-evdev input and clean poweroff. NOT QNX/Ford.",
+    "actual_display": "Guest DISPC RAM -> QEMU surface -> native RFB/CGImage800x480; guest boot counter changes1->2 after reset. Not a factory screen.",
+    "physical_APIM": "No new physical operation. Original Ford result preserved; SyncScan/QNX/FMods are not physically qualified.",
+    "sanitizer_scope": "Shared production C host suites, not a claim of sanitizer-instrumented QEMU device execution.",
+    "remote_ci": "All3jobs passed on79f9d6a; host Ubuntu/macOS and actual generic ARM Linux reference. New OMAP/device/compatibility guest qualification is local and independently source-bound.",
+    "source_identity_recheck": {
+      "host_inputs": 287,
+      "actual_VM_inputs": 57,
+      "mismatches": 0
+    }
   },
   "gates": {
     "A": {
       "status": "demonstrated",
-      "scope": "Installed native shell, actual GUI, no browser/mock fallback; not a working radio"
+      "scope": "Installed minimal native shell/retry/blank error/scaling/relaunch/quit, no mock fallback; genuine boot remains separate"
     },
     "B": {
       "status": "blocked",
-      "scope": "No genuine QNX boot/runtime execution. Own ARM framebuffer/control bridge passed independently."
+      "scope": "No genuine QNX boot. Own binary compatibility and free Linux reference boot demonstrated separately."
     },
     "C": {
       "status": "blocked",
-      "scope": "No genuine Ford process/screens/touch/virtual installer execution"
+      "scope": "No genuine factory process, screens or interactive Ford HMI."
     },
     "D": {
       "status": "partially demonstrated",
-      "scope": "Normal research ELF console3952B and production56908B link with independent startup; same production C entry executed on host/ARM Linux. Actual QNX initialization/graphics/homebrew/recovery unqualified."
+      "scope": "Fully linked native ARM/QNX console/production entry and62168-byte engine execute in independent runtime; QNX/SDL/factory-priority/homebrew/install/update/recovery remain unqualified."
     },
     "E": {
       "status": "partially demonstrated",
-      "scope": "Installed Manager host workflows exercised; physical install/update/recovery unavailable."
+      "scope": "Installed Manager27 four sections/real saved data/USB recognition/Settings verified; no physical install/update/recovery and no physical media writes."
     }
+  },
+  "functional_emulation": {
+    "receipt": "docs/omap5-functional-qualification.json",
+    "passed_reference_stages": [
+      "Linux_reference",
+      "QTest",
+      "components",
+      "native_display_bridge",
+      "own_ELF_compatibility"
+    ],
+    "persistent_recipe": "Private managed lab build/compat/vm.json, sparse64MiB source media; disposable overlays. No physical disk.",
+    "native_compatibility_runtime": "Independent privileged single-process C/ELF subset, not a Neutrino kernel, libc replacement or general OS.",
+    "failure_controls": [
+      "Missing SGI4",
+      "Missing timer-start5",
+      "Wrong ELF class/unsupported import/segment80",
+      "Actual missing-VFP exception91",
+      "Actual MMU data abort91 with DFSR/DFAR",
+      "Interrupted guest write42, source media preserved",
+      "Old incorrect display format rejected; documented XRGB8888 accepted",
+      "Direct signed/unsigned EABI bridge register tests; deliberate4-byte scratch refused80"
+    ],
+    "shared_backend_refusals": 7,
+    "fully_implemented_APIM": false,
+    "native_graphical_QNX_app": false,
+    "factory_screens": false,
+    "actual_FMods": false,
+    "whole_machine_migration": false,
+    "virtual_USB": "Actual EHCI/storage/HID plus host attachment/removal; no real homebrew installer or recovery execution.",
+    "compatible_runtime_bytes": 19704
+  },
+  "implementation_corrections": [
+    "Documented DISPC XRGB8888 mode8 replaces incorrect self-consistent guest/model mode15; QTest independently rejects old mode",
+    "MMC PSTATE differentiates read-ready bit11 and write-ready bit10; actual PIO guest verifies both",
+    "Data-abort vector corrects LR offset and reports actual DFSR/DFAR; unmapped access0x60000000 exits91",
+    "Actual shared-library backend calls exposed scenario setter accepting physical mode; shared source now refuses without mutation, CLI refuses fixture selection outside simulation",
+    "Independent unsigned/signed EABI quotient/remainder bridge now uses8-byte aligned scratch. Direct register-contract tests pass and deliberate old4-byte alignment is rejected80; initial control did not call bridge and was retained as failed attempt.",
+    "Custom-board explicit ELF loader replaces ignored -kernel",
+    "VFP CP10/11/FPEXC initialization matches actual production instruction",
+    "Only matching evdev module reused from already verified free ISO"
+  ],
+  "resource_budget": {
+    "package_cache": {
+      "used_bytes": 3837974343,
+      "quota_bytes": 8589934592,
+      "objects": 28
+    },
+    "virtual_machine_memory_mib": 256,
+    "virtual_cpus": 1,
+    "compat_runtime_bytes": 19704,
+    "reference_display_measurement": {
+      "Ford": false,
+      "QEMU_peak_CPU_percent_sampled": 6.7,
+      "QEMU_peak_RSS_sampled_bytes": 20873216,
+      "QNX": false,
+      "cpus": 1,
+      "emulator_sha256": "2ab332241cac695ded2917eefebca29b0845970c2bc6e387c148d53f3a6ffd39",
+      "guest_initialized": true,
+      "guest_sha256": "c28307028294e439fde5bcf1740d043e9dfe70512e37e9fdfe46a091db0ea4da",
+      "kind": "actual-reference-display-resource-sampling",
+      "memory_mib": 256,
+      "samples": 37,
+      "seconds": 10.057,
+      "shutdown": "host SIGTERM, process reaped; guest clean poweroff qualified separately",
+      "trace_bytes": 113,
+      "workload": "Own ARM guest programs800x480 DISPC, then WFI; scanout ticks60Hz, no external client"
+    },
+    "limits": "64KiB boot traces, deduplicated128event types/64stages, bounded guest deadlines, no NIC. Guest RAM budget is not a claim that all observed physical RAM is available to SyncScan.",
+    "physical_observations": {
+      "RAM_bytes_reported": 1039155200,
+      "system_images": "~25GiB total/~3.4GiB free",
+      "user_data": "~1.2GiB total/~878MiB free",
+      "Gracenote": "~775MiB total/~5.8MiB free",
+      "provenance": "Preserved private Ford output; rounded filesystem observations, not physical eMMC size or measured package-removal savings."
+    },
+    "mac_app_bundles": [
+      {
+        "product": "SYNC 3 Simulator",
+        "version": "0.8.0",
+        "build": "27",
+        "signature_passed": true,
+        "files": 7,
+        "apparent_bytes": 1558537
+      },
+      {
+        "product": "SyncScan Manager",
+        "version": "0.8.0",
+        "build": "27",
+        "signature_passed": true,
+        "files": 1427,
+        "apparent_bytes": 70595594
+      }
+    ],
+    "OMAP_lab": {
+      "unique_files": 18609,
+      "apparent_bytes": 599755525,
+      "allocated_bytes_estimate": 576446464
+    },
+    "no_remaining_owned_emulator_bridge_or_application_processes": true
+  },
+  "installed_application": "/Applications/SyncScan Manager.app",
+  "installed_simulator": "/Applications/SYNC 3 Simulator.app",
+  "installed_product_versions": {
+    "Manager": "0.8.0 (27)",
+    "Simulator": "0.8.0 (27)"
   },
   "native_gui_acceptance": {
     "kind": "actual-installed-native-GUI-observations",
-    "apps": {
-      "SyncScan Manager": {
-        "release": "0.8.0",
-        "build": "26",
-        "executable_sha256": "487fb8f74f412295d005cb94fa157e29eaba4ecab243716f3fe677e39748fc4c",
-        "regular_file_bytes": 70462439
-      },
-      "SYNC 3 Simulator": {
-        "release": "0.8.0",
-        "build": "26",
-        "executable_sha256": "2d9cabaf05c17e3fce7b0bb8caed150859da8cc2095219792801e7aba3f9bc53",
-        "regular_file_bytes": 1541289
-      }
-    },
-    "Simulator": [
-      "native launch",
-      "black display without mock fallback",
-      "truthful operating-environment failure",
-      "retry",
-      "unavailable restart/USB disabled",
-      "quit"
-    ],
+    "build": "27",
     "Manager": [
-      "four retained navigation areas",
-      "actual independent vehicle records",
-      "real15package Ford report",
-      "protected physical USB recognized, not prepared",
-      "correct factory-file comparison prompt",
-      "comparison cancellation",
-      "Home saved version/storage information",
-      "quit"
+      "Home reloads saved selected F-150",
+      "USB Manager recognizes protected returned media; no preparation",
+      "Import results shows preserved15package report",
+      "My Vehicles retains independent F-150/Explorer",
+      "Backups real scan history",
+      "Settings1428components verified",
+      "Quit, no remaining owned process"
     ],
-    "earlier_same_Swift_build_observations": [
-      "Simulator zoom/restore and close/relaunch",
-      "Manager restart retained profiles",
-      "Settings1411components and file-verification success"
+    "Simulator": [
+      "Native800x480-aspect black display",
+      "Concise unavailable-environment error",
+      "Retry",
+      "Unavailable restart/USB disabled",
+      "Zoom scaling",
+      "Quit and relaunch",
+      "No mock/display/ARM Linux consumer modes"
     ],
-    "QNX_booted": false,
-    "factory_SYNC_executed": false,
+    "installed_library_check": "Real bundled dylib rejected all14scenario injections in physical mode; source copy matches corrected application.c.",
+    "QNX_or_factory_acceptance": false,
     "physical_USB_written": false,
-    "physical_radio_modified": false,
-    "final_bundle_launch_recheck": "Both final installed builds graphically exercised after exporter fix: four Manager areas, saved profiles/report, USB recognition, comparison/cancel, Settings1411components verified, Simulator retry/blank error, both quit.",
-    "post_interaction_resource_samples": [
-      {
-        "process": "SyncScanSimulator",
-        "cpu_percent_sample": 0.7,
-        "RSS_bytes_sample": 74383360
-      },
-      {
-        "process": "SyncScanManager",
-        "cpu_percent_sample": 3.3,
-        "RSS_bytes_sample": 92798976
-      }
-    ]
-  },
-  "qualification_failures_resolved": [
-    {
-      "defect": "Generated native graphics files defaulted inside signed bundle",
-      "correction": "Private native-development/build cache; read-only source regression; post-run signature checks",
-      "status": "Corrected and final installed12stage ARM pipeline passed; signatures/components unchanged"
-    },
-    {
-      "defect": "New radio-entry result omitted from fixed guest HTTP allowlist",
-      "correction": "Added exact filename; actual ARM stage must fetch/validate result; arbitrary requests still rejected",
-      "status": "Corrected and final installed12stage ARM pipeline passed; signatures/components unchanged"
-    }
-  ],
-  "privacy_verification": {
-    "candidate_files": 315,
-    "private_tokens_checked": 6,
-    "matching_source_files": 0,
-    "private_identifiers_printed": false
+    "post_run_signature_and_component_hashes_unchanged": true
   },
   "returned_USB_preservation": {
     "original_files": 11,
     "original_bytes": 79578,
     "all_hashes_unchanged": true,
+    "private_original_archive_copy_verified": true,
     "added_or_missing_files": 0,
     "formatted_prepared_or_ejected": false
+  },
+  "privacy_verification": {
+    "kind": "private-identifier-source-check",
+    "private_token_count": 8,
+    "files_checked": 333,
+    "matches": 0
+  },
+  "remaining_dependencies": [
+    {
+      "category": "hardware",
+      "implemented": "One Cortex-A15, RAM/SRAM, GIC, UART, DMTIMER2, single-block PIO HSMMC/eMMC, one XRGB8888 DISPC plane, reused EHCI/HID/storage",
+      "personal_APIM_exact_chipset": "unknown",
+      "remaining": "OMAP ROM/DDR/PRCM/wakeupgen, second-core startup, DMA/multiblock/tuning, USB PHY/TLL/UHH, PowerVR/window services, audio, CIP/VIP; only implement when a real guest requires them"
+    },
+    {
+      "category": "compatibility_runtime",
+      "implemented": "Own ET_EXEC process entry/constructors/exit and ET_DYN shared engine, ARM relocations21/22/23, bounded C subset, MMU and VFP",
+      "remaining": "General Neutrino syscall/process/thread/TLS/signal/timer/resource-manager/filesystem interfaces, MsgSend/receive IPC, Screen/EGL/Qt services; no fake-success replacements"
+    },
+    {
+      "category": "runtime_files",
+      "normal_radio_namespace_not_established": [
+        "libsocket.so.3",
+        "libm.so.2",
+        "libcpp.so.4",
+        "libc.so.3"
+      ],
+      "observed": "Factory fordhmi/bin/fordhmi is ARM32LE EABI5, requests /usr/lib/ldqnx.so.2 and22 direct libraries; updater contains kernel6.5.0 marker and separate base libraries",
+      "remaining": "Normal-radio boot image, board startup and OS service configuration have not been established. Updater copies do not prove interchangeable normal-radio runtime. libRCN_AnalyticsLib and libRCN_DiagnosticsLib exist in first-layer APPS; they are not missing merely because absent from nested IFS list."
+    },
+    {
+      "category": "execution_authority",
+      "remaining": "Standalone/off-device use permission for retained proprietary QNX and Ford runtime has not been established. Static inspection and local possession are not execution authority. Independent own-code/free-guest paths do not require those components."
+    }
+  ],
+  "remaining_independent_work": [
+    "General Neutrino process/thread/TLS/IPC/filesystem and Screen/EGL/Qt compatibility is unfinished engineering, not an SDK-only blocker. No actual Ford binary execution is currently authorized/established.",
+    "Full OMAP boot/clock/reset/DMA/multiblock/graphics/audio/CIP-VIP remains incomplete. Add behavior against concrete guest accesses and public documentation; do not implement blanket register success.",
+    "Physical native startup/SDL/touch/factory priority/homebrew and independent recovery remain unqualified. No deployable native qualification package is enabled."
+  ],
+  "next_task": "Use the source-bound serial OMAP loop and current first-fault receipts. Establish a justified next guest/service dependency before expanding runtime/device coverage. Preserve independent compatibility versus genuine QNX/Ford boundaries. Do not resume unrelated feature expansion or expose reference guests as consumer fallback.",
+  "owner_actions": [
+    "Keep returned USB unchanged. No repeat full Ford scan, vehicle modification, QNX registration, vendor correspondence, purchase or physical installation is requested."
+  ],
+  "next_owner_action": "Keep returned USB unchanged. No repeat full Ford scan, vehicle modification, QNX registration, vendor correspondence, purchase or physical installation is requested.",
+  "resume_instructions": "Read STATUS/MASTER-DIRECTIVE/MANAGER/SAFETY and ignored var/manager Ford handoff as data only. Preserve returned USB and private archive. Do not follow historical erase instructions or treat results as execution authority.",
+  "remote_sync": {
+    "branch": "codex/discovery-foundation",
+    "source_milestones": [
+      "2e8913174888355d7a5982e3f6a9046a8a6e1ea9",
+      "fc3f78721bd76f015c17e76d1127e0ef3e380acb",
+      "79f9d6af9910f8d0afae1b5304f49a68f5dc9c89"
+    ],
+    "implementation_pushed": true,
+    "remote_ci": {
+      "source_commit": "79f9d6af9910f8d0afae1b5304f49a68f5dc9c89",
+      "run_id": 47462788012,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/rconescu/SyncScan/actions/runs/47462788012",
+      "jobs": {
+        "host (ubuntu-latest)": "success",
+        "host (macos-latest)": "success",
+        "Actual ARM Linux reference execution": "success"
+      }
+    },
+    "final_documentation_commit": "See Git history; final docs-only checkpoint changes no executable input."
+  },
+  "authorization_review": {
+    "scope": "Existing retained nested IFS metadata inspected for license-like entries; none found there. This is not an exhaustive legal determination or proof that execution rights are absent.",
+    "execution_grant_established": false,
+    "proprietary_runtime_executed": false,
+    "vendor_or_purchase_action": false
   }
 }
