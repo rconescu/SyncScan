@@ -86,7 +86,7 @@
   "hardware_validated": false,
   "full_forscan_parity": false,
   "base_commit": "96880d2cd77b6c17709e43ce5700cf01305539a7",
-  "implementation_commit": "b2cb5fb",
+  "implementation_commit": "ec077f2353716a00ae099f0153c73f0f284fb652",
   "installed_build": "27",
   "previous_checkpoint": {
     "git_commit": "96880d2cd77b6c17709e43ce5700cf01305539a7",
@@ -103,7 +103,7 @@
     "docs/EMULATION.md",
     "docs/QNX-ACCESS.md"
   ],
-  "source_revision_method": "Committed R33/TLS milestones plus following component/IPC source checkpoint; per-receipt hashes identify the actual executed stage. Vector IPC has syntax-only evidence until the scheduled continuation.",
+  "source_revision_method": "Source milestone ec077f2 plus a following documentation-only checkpoint. Exact executed-stage hashes remain in compatibility-execution.json; R38 vector code has syntax-only evidence and awaits the scheduled guest qualification.",
   "qualification": {
     "host": "passed",
     "sources_unchanged": true,
@@ -897,6 +897,14 @@
       "scheduled_continuation_UTC": "2026-12-05T18:56:59Z",
       "future_scheduled_occurrences_verified": 1,
       "permanent_restriction": false
+    },
+    "current_source_commit": "ec077f2353716a00ae099f0153c73f0f284fb652",
+    "remote_CI_current": {
+      "id": 47539564551,
+      "source_commit": "ec077f2353716a00ae099f0153c73f0f284fb652",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/rconescu/SyncScan/actions/runs/47539564551"
     }
   },
   "active_engineering": {
@@ -935,6 +943,16 @@
       "scheduled_continuation_UTC": "2026-12-05T18:56:59Z",
       "future_scheduled_occurrences_verified": 1,
       "permanent_restriction": false
-    }
+    },
+    "next_commands_after_window": [
+      "python3 tools/qualify_ipc_vectors.py > var/R38-before.json",
+      "python3 tools/qualify_ipc_vectors.py --after > var/R38-after.json",
+      "python3 tools/qualify_ipc.py --after > var/R38-base-IPC.json",
+      "python3 tools/qualify_elf_tls.py --after > var/R38-native-TLS.json",
+      "python3 tools/qualify_retained_xml.py --after --parser > var/R38-retained-XML.json",
+      "python3 tools/qualify_threaded_compiler_tls.py --after --current-runtime > var/R38-GNU-TLS.json",
+      "./tools/check.sh > var/R38-check.log 2>&1"
+    ],
+    "next_regression_note": "If GNU runtime rebuild identity differs, preserve the old pair, run --refresh-runtime then --after --current-runtime; never weaken source guards. Requalify current graphics/production/install receipts after internal source changes before claiming current-source readiness."
   }
 }

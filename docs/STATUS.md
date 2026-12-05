@@ -1,3 +1,8 @@
+Source milestone **ec077f2** is synchronized to origin. The following commit is
+a documentation-only continuation checkpoint. RemoteCI47539564551 is still
+running; no result is claimed. The three-hour workload deferral and exact next
+commands are recorded in checkpoint.json and the engineering queue.
+
 Current engineering checkpoint: R33, R35, R36, F04 and R37 have actual ARM
 execution evidence. Original retained MIT libxml2 now parses UTF8 XML, builds
 trees, reports malformed input, recovers and returns live allocations0->0.
