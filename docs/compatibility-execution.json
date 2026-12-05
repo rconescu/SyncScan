@@ -6175,6 +6175,28 @@
         "tools/syncscan/engineering_source.py": "072c8964cc9cf59eb54e253f408d0d950a5e855033a8fd6eca44f26bc8a74e1e"
       }
     },
+    "final_remote_CI": {
+      "ARM_scope": "Actual ARM Linux production-core reference, not QNX/APIM/factory execution. New compatibility/graphics/USB tests were demonstrated locally and separately.",
+      "conclusion": "success",
+      "id": 47524088107,
+      "jobs": [
+        {
+          "conclusion": "success",
+          "name": "Actual ARM Linux reference execution"
+        },
+        {
+          "conclusion": "success",
+          "name": "host (ubuntu-latest)"
+        },
+        {
+          "conclusion": "success",
+          "name": "host (macos-latest)"
+        }
+      ],
+      "source_commit": "ee7f9085f6195b58229454a0874b7432bc37ef7b",
+      "status": "completed",
+      "url": "https://github.com/rconescu/SyncScan/actions/runs/47524088107"
+    },
     "final_resource_inventory": {
       "empty_staging_cleanup": {
         "empty_owned_install_staging_directories_removed": 3,
@@ -6204,6 +6226,12 @@
       "owned_QEMU_or_graphics_processes": 0,
       "package_cache_quota_bytes": 8589934592,
       "physical_USB_written": false
+    },
+    "final_source_privacy_and_process_check": {
+      "owned_QEMU_or_graphics_processes": 0,
+      "physical_USB_written": false,
+      "private_tokens_checked": 4,
+      "source_matches": 0
     },
     "heap_actual_paired": {
       "QNX": false,

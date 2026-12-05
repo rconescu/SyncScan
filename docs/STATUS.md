@@ -179,7 +179,9 @@ adds bounded transient-network retries to reviewed free build prerequisites, kee
 all underlying authorization/TLS/partial/hash/quota checks and honors Retry-After.
 Certificate/integrity/access/storage failures do not retry. Host jobs now finish
 independently. Eight focused tests, strict actual native-source compilation and
-545Python/15C suites pass locally; remote requalification is still required.
+545Python/15C suites pass locally. Remote requalification47524088107 passes all
+three Linux/macOS/actual-ARM-Linux jobs on sourceee7f908. The earlier failed run
+remains in history; a successful fresh run does not prove that a retry occurred.
 An optional TSAN wrapper was denied by the launcher's existing graphics-library
 read scope before guest execution. Its log/hash are preserved, the unused wrapper
 removed, and no policy bypass or TSAN pass is claimed. Existing ASAN/UBSAN passes
@@ -983,3 +985,11 @@ first physical pass keeps the original MX disconnected. QNX ABI, graphics,
 notification, FMods, storage, gear/speed provenance, audio and live transports still
 need actual hardware evidence. Account creation is not a prerequisite for that pass
 or for continued independent engineering. No credentials or private VIN data are in Git.
+
+
+Latest source milestone: **ee7f908** (0.8.0 build27, no release increment).
+CI [47524088107](https://github.com/rconescu/SyncScan/actions/runs/47524088107)
+passes Linux/macOS host checks and the actual ARM Linux reference. This is not
+QNX or factory execution. Native GUI acceptance remains blocked by Mac lock.
+The following Git checkpoint changes documentation only. NextR33 remains queued;
+independent engineering is not exhausted and no background continuation is claimed.
