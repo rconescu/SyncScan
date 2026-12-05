@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "F10",
+  "active": "F11",
   "tasks": [
     {
       "id": "F01",
@@ -797,21 +797,41 @@
     },
     {
       "id": "F10",
-      "state": "active",
+      "state": "done",
       "dependencies": [
         "F09"
       ],
       "implementation": "Reviewed original QtGui software image/render APIs with real original QtCore symbol resolution",
-      "failure_evidence": "Retained normal-radio QtGui5.6.3 is5716560bytes SHA80be64ebe279b36b4890db5962503144683ec3d0a431af0cc7d7608df3facb14. Existing selected API harness maps only one original DSO; multi-object original dependency resolution must be integrated before graphical API attempts.",
-      "acceptance": "Original QtGui instructions create/fill/read actual software pixels; preserve module/source/license identities and unsupported import traps. This alone is not a Ford HMI screen.",
-      "next": "Review matching Qt image API source/licensing; reuse modules.c for explicitly reviewed QtGui+QtCore components without module constructors or proprietary libraries; attempt actual QImage creation/fill and resolve first failure.",
+      "failure_evidence": "Original QImage constructor actually faulted at QtGui+0xd11b8, QGuiApplication::primaryScreen, DFAR8. Public source declares a global QList screen_list; skipping original DSO initialization left it null. Same unmodified objects pass after real dependency-ordered Qt module initialization.",
+      "acceptance": "Three runs execute both original DSOs initialization/finalization, actual800x480 QImage fill/pixel/data verification and allocation reclamation. No plugin, GUI window, Ford screen or QNX claim.",
+      "next": "Complete actual F11 QGuiApplication/platform-plugin initialization. F10 runtime regressions pass; required check545Python/15C suites passes.",
       "source_files": [
         "emulation/compat/modules.c",
         "emulation/compat/runtime.c",
-        "tools/qualify_retained_qt.py",
-        "docs/factory-execution-graph.json"
+        "emulation/compat/qtgui_api.c",
+        "tools/qualify_retained_qt_gui.py",
+        "data/qtgui-component-review.json"
       ],
-      "regression": "Pending actual original QtGui execution"
+      "regression": "var/F10-current.json; current QtCore timer/module-table/GNU TLS guest regressions",
+      "evidence": "docs/compatibility-execution.json reports.retained_QtGui_image"
+    },
+    {
+      "id": "F11",
+      "state": "active",
+      "dependencies": [
+        "F10"
+      ],
+      "implementation": "Original QGuiApplication and retained Qt QNX platform plugin initialization",
+      "failure_evidence": "First actual QGuiApplication constructor reaches realpath after explicit native file-service refusals. Original module/raster APIs execute; actual GUI constructor has not returned.",
+      "acceptance": "Original GUI application instance and platform integration produce real guest window pixels and events; no fabricated window/provider responses.",
+      "next": "Retry with one GUI application per process; preserve precise first failure. Review original LGPL Qt QNX plugin/metadata and public QStaticPlugin registration to avoid reimplementing dynamic plugin filesystem discovery. Native filesystem functions remain explicit failures until implemented.",
+      "source_files": [
+        "emulation/compat/qtgui_api.c",
+        "emulation/compat/modules.c",
+        "tools/qualify_retained_qt_gui.py",
+        "data/qtgui-component-review.json"
+      ],
+      "regression": "var/F11-Gui-application-first-attempt.log; current F10 negative/positive paired original objects"
     }
   ],
   "history": [
@@ -885,7 +905,7 @@
     }
   ],
   "physical_operations_authorized": false,
-  "continuation_note": "Aetherion resource window closed and one-shot removed. R38-R42/F04-F09 actual execution demonstrated. Original QtCore console/event/timer APIs execute; no original module constructors, GUI, Ford HMI, genuine QNX or FMods. Independent F10 implementation continues.",
+  "continuation_note": "Original QtCore+QtGui dependency linking and original DSO lifecycle now execute; actual QImage pixels verified in memory. Native GUI/platform initialization remains active; no factory HMI/QNX/installed Simulator completion. Resource window ended; no Owner action needed.",
   "tested_source_milestone": "ee7f9085f6195b58229454a0874b7432bc37ef7b",
   "remote_CI": {
     "id": 47524088107,

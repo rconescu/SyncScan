@@ -29,10 +29,26 @@ static uintptr_t module_symbol(const char *name){unsigned i,j;uintptr_t weak=0;
   if(!(s[3]>>16)||(binding!=1&&binding!=2)||visibility==1||visibility==2||strcmp(module_string(m,s[0]),name))continue;
   {u32 value=s[1]+m->bias;if(value<s[1]||!module_loaded(m,value&~1u,s[2]?s[2]:1,4))fail("module exported symbol bounds");if(binding==1)return value;if(!weak)weak=value;}
  }}return weak;}
-static int module_index(const char *name){unsigned i;for(i=1;i<module_count;i++)if(!strcmp(name,modules[i].name))return (int)i;return -1;}
+static int module_index(const char *name){unsigned i;for(i=
+#ifdef SS_COMPAT_QTGUI_API
+ 0
+#else
+ 1
+#endif
+;i<module_count;i++)if(!strcmp(name,modules[i].name))return (int)i;return -1;}
 static void module_visit(unsigned i){struct module *m=modules+i;unsigned j;if(m->visited==2)return;if(m->visited==1)fail("dependency cycle unsupported");m->visited=1;
  for(j=0;j<m->needed_count;j++){const char *name=module_string(m,m->needed[j]);int n=module_index(name);
-  if(n<0){/* These names describe independently implemented export bindings,
+  if(n<0){
+#ifdef SS_COMPAT_QTGUI_API
+   /* Explicitly omitted dependencies, not loaded libraries or successful OS
+    * providers. Function imports trap and data imports guard on use. Only the
+    * reviewed union is admitted; unknown dependency names still fail closed. */
+   static const char *omitted[]={"libEGL.so.1","libGLESv2.so.1","libc.so.3","libcpp.so.4","libicudata.so.49","libicui18n.so.49","libicuuc.so.49","libm.so.2","libpps.so.1","libz.so.2"};unsigned k;
+   for(k=0;k<sizeof(omitted)/sizeof(omitted[0]);k++)if(!strcmp(name,omitted[k]))break;
+   if(k==sizeof(omitted)/sizeof(omitted[0])){text(name);fail("unreviewed component dependency");}
+   text("SS_COMPONENT_DEPENDENCY_NOT_LOADED:");text(name);text("\n");
+#else
+   /* These names describe independently implemented export bindings,
             * not an assertion that the original libraries were loaded. */
    if(strcmp(name,"libc.so.3")&&strcmp(name,"libscreen.so.1")
 #ifdef SS_COMPAT_CXX
@@ -44,9 +60,15 @@ static void module_visit(unsigned i){struct module *m=modules+i;unsigned j;if(m-
       &&strcmp(name,"libsyncscan-lab.so.1")
 #endif
      ) {text(name);fail("missing module dependency");}
+#endif
   }else module_visit((unsigned)n);
  }
- m->visited=2;if(i)order[order_count++]=i;
+ m->visited=2;
+#ifdef SS_COMPAT_QT_MODULE_INIT
+ order[order_count++]=i; /* Both reviewed objects are DSOs, including primary. */
+#else
+ if(i)order[order_count++]=i;
+#endif
 }
 static void modules_load(void){unsigned i,j,k,count=2;const char *names[MODULE_LIMIT-1]={"libssmiddle.so.1","libssleaf.so.1"};
 #ifdef SS_COMPAT_MODULE_TABLE
@@ -75,19 +97,45 @@ static void modules_load(void){unsigned i,j,k,count=2;const char *names[MODULE_L
 #endif
  u32 sizes[2]={*(volatile u32 *)0x81fff100,*(volatile u32 *)0x81fff104};
 #endif
- module_save(0,"SyncScan");module_count=1;
+#ifdef SS_COMPAT_QTGUI_API
+ module_save(0,"libQt5Core.so.5");
+ if(!soname||strcmp(module_string(modules,soname),"libQt5Core.so.5"))fail("primary reviewed QtCore soname");
+#else
+ module_save(0,"SyncScan");
+#endif
+ module_count=1;
  for(i=0;i<count;i++){if(!sizes[i])continue;if(sizes[i]>limit)fail("module image limit");parse_image((const unsigned char *)addresses[i],sizes[i],biases[i]);if(image_type!=3)fail("dependency must be shared object");module_save(module_count,names[i]);module_count++;}
  for(i=1;i<module_count;i++){struct module *m=modules+i;if(!m->soname||strcmp(module_string(m,m->soname),m->name))fail("dependency soname mismatch");}
  for(i=0;i<module_count;i++)for(j=i+1;j<module_count;j++)for(k=0;k<modules[i].count;k++){unsigned n;for(n=0;n<modules[j].count;n++)if(modules[i].segments[k].address<modules[j].segments[n].address+modules[j].segments[n].size&&modules[j].segments[n].address<modules[i].segments[k].address+modules[i].segments[k].size)fail("module segment overlap");}
+#ifdef SS_COMPAT_QTGUI_API
+ for(i=0;i<module_count;i++)module_visit(i);
+#else
  module_visit(0);
+#endif
  for(i=0;i<module_count;i++){module_select(i);link_image();}
  module_select(0);text("SS_COMPAT_MODULES_LINKED\n");
 }
 static void module_call(unsigned index,u32 fn){if(!fn)return;if(!module_loaded(modules+index,fn&~1u,1,1))fail("module lifecycle address");((void(*)(void))fn)();}
 static void module_array(unsigned index,u32 address,u32 bytes,int reverse){struct module *m=modules+index;u32 i;if(!bytes)return;if(bytes%4||bytes>512||!module_loaded(m,address,bytes,4))fail("module lifecycle array");for(i=0;i<bytes/4;i++){u32 n=reverse?bytes/4-i-1:i;module_call(index,((u32 *)address)[n]);}}
 static void module_complete(unsigned i){struct module *m=modules+i;if(m->initialized||completed_count==MODULE_LIMIT-1)fail("module completion state");m->initializing=0;m->initialized=1;completed[completed_count++]=i;}
-static void module_initializers(void){unsigned j;if(modules_ready)fail("module initialization repeated");modules_ready=1;for(j=0;j<order_count;j++){unsigned i=order[j];struct module *m=modules+i;if(m->initialized)continue;m->initializing=1;module_call(i,m->init);module_array(i,m->init_array,m->init_bytes,0);module_complete(i);}modules[0].initialized=1;module_select(0);}
-static void module_finalizers(void){unsigned j;if(!modules_ready)fail("module finalization before initialization");modules_stopping=1;for(j=completed_count;j;j--){unsigned i=completed[j-1];struct module *m=modules+i;module_array(i,m->fini_array,m->fini_bytes,1);module_call(i,m->fini);m->initialized=0;}modules[0].initialized=0;modules_ready=0;}
+static void module_initializers(void){unsigned j;if(modules_ready)fail("module initialization repeated");modules_ready=1;for(j=0;j<order_count;j++){unsigned i=order[j];struct module *m=modules+i;if(m->initialized)continue;m->initializing=1;
+#ifdef SS_COMPAT_QT_MODULE_INIT
+ text("SS_ORIGINAL_QT_MODULE_INIT_ENTER:");text(m->name);text("\n");
+#endif
+ module_call(i,m->init);module_array(i,m->init_array,m->init_bytes,0);module_complete(i);
+#ifdef SS_COMPAT_QT_MODULE_INIT
+ text("SS_ORIGINAL_QT_MODULE_INIT_RETURN:");text(m->name);text("\n");
+#endif
+}modules[0].initialized=1;module_select(0);}
+static void module_finalizers(void){unsigned j;if(!modules_ready)fail("module finalization before initialization");modules_stopping=1;for(j=completed_count;j;j--){unsigned i=completed[j-1];struct module *m=modules+i;
+#ifdef SS_COMPAT_QT_MODULE_INIT
+ text("SS_ORIGINAL_QT_MODULE_FINI_ENTER:");text(m->name);text("\n");
+#endif
+ module_array(i,m->fini_array,m->fini_bytes,1);module_call(i,m->fini);m->initialized=0;
+#ifdef SS_COMPAT_QT_MODULE_INIT
+ text("SS_ORIGINAL_QT_MODULE_FINI_RETURN:");text(m->name);text("\n");
+#endif
+}modules[0].initialized=0;modules_ready=0;}
 #ifdef SS_COMPAT_DLOPEN
 #include "dl.c"
 #endif

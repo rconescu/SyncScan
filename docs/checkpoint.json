@@ -371,7 +371,7 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "F10",
+    "active_task": "F11",
     "status": "active-native-runtime-and-factory-component-engineering",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
@@ -911,7 +911,7 @@
     }
   },
   "active_engineering": {
-    "task": "F10",
+    "task": "F11",
     "completed_this_campaign": [
       "R33",
       "R35",
@@ -927,9 +927,10 @@
       "F06",
       "F07",
       "F08",
-      "F09"
+      "F09",
+      "F10"
     ],
-    "next_action": "Review matching Qt image API source/licensing; reuse modules.c for explicitly reviewed QtGui+QtCore components without module constructors or proprietary libraries; attempt actual QImage creation/fill and resolve first failure.",
+    "next_action": "Original QGuiApplication first fails at realpath; use single GUI application lifecycle and investigate reviewed actual Qt QNX plugin static registration; no fabricated file or plugin success.",
     "evidence": "docs/compatibility-execution.json",
     "QNX": false,
     "factory_HMI": false,
@@ -987,8 +988,10 @@
       "production_USB_regression": "passed actual owned virtual USB/eMMC installation, cold boot, update, interrupted update, authenticated recovery and negative controls",
       "QNX": false,
       "Ford_HMI": false,
-      "installed_apps_changed": false
+      "installed_apps_changed": false,
+      "QtGui": "Actual two-library linking, original QtCore/QtGui initialization/finalization,800x480 QImage fill/read/reclamation, three runs. No native GUI window yet."
     },
-    "regression_results": "545Python/15C suites;11 focused guest profiles; EGL and production GLES/DMA with ASAN/UBSAN; actual USB install/update/recovery all pass"
+    "regression_results": "545Python/15C suites;11 focused guest profiles; EGL and production GLES/DMA with ASAN/UBSAN; actual USB install/update/recovery all pass",
+    "current_source_commit": "9d241c416642e6ee2c15262d9ad9b40b094cd54a"
   }
 }

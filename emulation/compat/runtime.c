@@ -53,6 +53,9 @@
 #if defined(SS_COMPAT_PIPES) && !defined(SS_COMPAT_THREADS)
 #error Pipe waits require actual cooperative contexts
 #endif
+#if defined(SS_COMPAT_QTGUI_API) && (!defined(SS_COMPAT_QTCORE_API) || !defined(SS_COMPAT_MULTI) || !defined(SS_COMPAT_MODULE_TABLE))
+#error Reviewed QtGui components require the explicit multi-image API profile
+#endif
 #if defined(SS_COMPAT_CXX_ALLOC) && !defined(SS_COMPAT_CXX)
 #error C++ allocation requires actual C++ lifecycle subset
 #endif
@@ -186,7 +189,10 @@ static void module_finalizers(void);
 char **environ;static int initialized;
 void _init_libc(int argc,char **argv,char **env,void *aux,void(*last)(void)){
  if(initialized||argc!=1||!argv||!argv[0]||argv[1]||!env||env[0]||!aux)fail("process vectors");environ=env;initialized=1;if(last && atexit(last))fail("loader finalizer");
-#ifdef SS_COMPAT_MULTI
+#if defined(SS_COMPAT_MULTI) && (!defined(SS_COMPAT_QTGUI_API) || defined(SS_COMPAT_QT_MODULE_INIT))
+#ifdef SS_COMPAT_QT_MODULE_INIT
+ if(!last&&atexit(module_finalizers))fail("reviewed Qt module finalizer registration");
+#endif
  module_initializers();
 #endif
 }
@@ -263,7 +269,12 @@ unsigned __umodsi3(unsigned a,unsigned b){uint64_t r;ss_udivrem(a,b,&r);return (
 #if defined(SS_COMPAT_ZLIB_API) || defined(SS_COMPAT_LIBXML_API) || defined(SS_COMPAT_QTCORE_API)
 #ifdef SS_COMPAT_QTCORE_API
 static u32 import_traps[512][4] __attribute__((aligned(4)));static unsigned trap_count;
-static const char *qt_data_guards[12];static unsigned qt_data_guard_count;
+#ifdef SS_COMPAT_QTGUI_API
+static const char *qt_data_guards[16];
+#else
+static const char *qt_data_guards[12];
+#endif
+static unsigned qt_data_guard_count;
 #elif defined(SS_COMPAT_LIBXML_API)
 static u32 import_traps[64][4] __attribute__((aligned(4)));static unsigned trap_count,unsupported_data_count;
 #else
@@ -432,9 +443,13 @@ static uintptr_t symbol(const char *s,int function,int weak){
 #endif
  if(function && trap_count<sizeof(import_traps)/sizeof(import_traps[0])){u32 *v=import_traps[trap_count++];v[0]=0xe59f0000;v[1]=0xe59ff000;v[2]=(u32)s;v[3]=(u32)unsupported_called;return (uintptr_t)v;}
 #ifdef SS_COMPAT_QTCORE_API
- if(!function){static const char *allowed[]={"tzname","_ZTISt9exception","_Stdout","_ZSt7nothrow","_Flt","_Ctype","_Stderr","_ZTVN10__cxxabiv121__vmi_class_type_infoE","_ZTVN10__cxxabiv117__class_type_infoE","environ","timezone","_ZTVN10__cxxabiv120__si_class_type_infoE"};unsigned i;
+ if(!function){static const char *allowed[]={"tzname","_ZTISt9exception","_Stdout","_ZSt7nothrow","_Flt","_Ctype","_Stderr","_ZTVN10__cxxabiv121__vmi_class_type_infoE","_ZTVN10__cxxabiv117__class_type_infoE","environ","timezone","_ZTVN10__cxxabiv120__si_class_type_infoE"
+#ifdef SS_COMPAT_QTGUI_API
+,"_Dbl","_Inf","_Touptab"
+#endif
+};unsigned i;
   for(i=0;i<qt_data_guard_count;i++)if(!strcmp(qt_data_guards[i],s))return 0x60000000u+i*4;
-  for(i=0;i<sizeof(allowed)/sizeof(allowed[0]);i++)if(!strcmp(allowed[i],s)){if(qt_data_guard_count==12)fail("Qt data guard capacity");text("SS_UNIMPLEMENTED_QT_DATA_GUARD:");text(s);text("\n");qt_data_guards[qt_data_guard_count]=s;return 0x60000000u+4*qt_data_guard_count++;}
+  for(i=0;i<sizeof(allowed)/sizeof(allowed[0]);i++)if(!strcmp(allowed[i],s)){if(qt_data_guard_count==sizeof(qt_data_guards)/sizeof(qt_data_guards[0]))fail("Qt data guard capacity");text("SS_UNIMPLEMENTED_QT_DATA_GUARD:");text(s);text("\n");qt_data_guards[qt_data_guard_count]=s;return 0x60000000u+4*qt_data_guard_count++;}
  }
 #endif
 #ifdef SS_COMPAT_LIBXML_API
@@ -581,7 +596,11 @@ static void relocate(u32 address,u32 bytes){
         else fail("unsupported relocation");
     }
 }
-static uintptr_t exported(const char *name){u32 i;
+static uintptr_t exported(const char *name){
+#ifdef SS_COMPAT_QTGUI_API
+ {uintptr_t value=module_symbol(name);if(!value)fail("reviewed component export absent");return value;}
+#endif
+u32 i;
     for(i=0;i<symbol_count;i++){
         const u32 *s=(const u32 *)(symbols+i*16);
         if((s[3]>>16) && !strcmp(symbol_name(s),name))return symbol_value(i);

@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "component": "QtGui5.6.3 selected original software image APIs",
+  "source_package": "NU5T-14G381-AD_1689364279000.TAR.GZ",
+  "container": "fordhmi/fordhmi.ifs",
+  "sha256": "80be64ebe279b36b4890db5962503144683ec3d0a431af0cc7d7608df3facb14",
+  "bytes": 5716560,
+  "paired_QtCore_sha256": "9f0befbf498524fd4e0963c6bfe5477da2841c7239e24986ee1ca7c05a64b791",
+  "basis": "Same retained Qt5 release paired with the hash-verified OpenSource-build QtCore. Selected matching upstream image APIs carry LGPL2.1/Qt exception notices. Private unmodified-library API experiments only, no binary redistribution, original module constructors, Ford HMI or proprietary QNX runtime.",
+  "license": "LGPL-2.1 with Qt LGPL Exception1.1, as selected matching upstream source",
+  "license_review": "data/qtcore-component-review.json",
+  "upstream_review": {
+    "qimage.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/gui/image/qimage.cpp",
+      "sha256": "832a67b835c0573e2897ade43789971de401ff6bef89a6e960706a7e0d9295e6",
+      "bytes": 172247
+    },
+    "qimage.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/gui/image/qimage.h",
+      "sha256": "32eae49a1f5f3f04c5b493832421f60734a3e749dbe08873d16da4d8fea1d3d4",
+      "bytes": 16053
+    },
+    "qpaintdevice.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/gui/painting/qpaintdevice.h",
+      "sha256": "6d18d99684e68e009046f36fbb5a4d3c06e126a6c212ce83836a23dfd445b636",
+      "bytes": 4148
+    },
+    "qguiapplication.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/gui/kernel/qguiapplication.cpp",
+      "sha256": "3a921aa490fe063d5c6a93edbaf1044e789fece6c1c4a657a8f42450403cd89e",
+      "bytes": 132233
+    },
+    "qpaintdevice.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/gui/painting/qpaintdevice.cpp",
+      "sha256": "3bf4117a84a030dcb8e8b7ef22e62d9400b9e9257ca10cf92594d367d131c487",
+      "bytes": 3025
+    }
+  },
+  "actual_DT_NEEDED_union": [
+    "libEGL.so.1",
+    "libGLESv2.so.1",
+    "libQt5Core.so.5",
+    "libc.so.3",
+    "libcpp.so.4",
+    "libicudata.so.49",
+    "libicui18n.so.49",
+    "libicuuc.so.49",
+    "libm.so.2",
+    "libpps.so.1",
+    "libz.so.2"
+  ],
+  "unmapped_dependency_names": [
+    "libEGL.so.1",
+    "libGLESv2.so.1",
+    "libc.so.3",
+    "libcpp.so.4",
+    "libicudata.so.49",
+    "libicui18n.so.49",
+    "libicuuc.so.49",
+    "libm.so.2",
+    "libpps.so.1",
+    "libz.so.2"
+  ],
+  "permitted_entrypoints": [
+    "_ZN6QImageC1EiiNS_6FormatE",
+    "_ZN6QImage4fillEj",
+    "_ZN6QImageD1Ev",
+    "_ZNK6QImage5widthEv",
+    "_ZNK6QImage6heightEv",
+    "_ZNK6QImage12bytesPerLineEv",
+    "_ZNK6QImage5pixelEii",
+    "_ZNK6QImage9constBitsEv",
+    "_ZN15QGuiApplicationC1ERiPPci",
+    "_ZN15QGuiApplicationD1Ev"
+  ],
+  "proprietary_runtime_executed": false,
+  "Ford_HMI": false,
+  "QNX": false,
+  "module_initialization_experiment": "Explicit private opt-in: original LGPL QtCore+QtGui initialization/finalization only. Required by actual primaryScreen null-list failure; public Qt source declares the screen_list/window_list global QList objects. No external proprietary dependency, plugin or Ford application is loaded; unsupported calls/data remain traps/guards.",
+  "default_API_profile_module_constructors": false,
+  "module_initializers_permitted_for_private_2_object_experiment": true
+}

@@ -84,6 +84,9 @@ static void ss_qt_application(void){
  text("SS_ORIGINAL_QTCORE_APPLICATION_CONSTRUCT_DESTROY_PASS\n");
 }
 #endif
+#ifdef SS_COMPAT_QTGUI_API
+#include "qtgui_api.c"
+#endif
 static void ss_qtcore_apis(void){const char *(*version)(void)=(void *)exported("qVersion");
  unsigned short (*checksum)(const char *,unsigned)=(void *)exported("_Z9qChecksumPKcj");
  void (*start_timer)(void *)=(void *)exported("_ZN13QElapsedTimer5startEv");
@@ -101,8 +104,11 @@ static void ss_qtcore_apis(void){const char *(*version)(void)=(void *)exported("
 #ifdef SS_COMPAT_QTCORE_STRINGS
  ss_qt_strings();
 #endif
-#ifdef SS_COMPAT_QTCORE_APPLICATION
+#if defined(SS_COMPAT_QTCORE_APPLICATION) && !defined(SS_COMPAT_QTGUI_APPLICATION)
  ss_qt_application();
+#endif
+#ifdef SS_COMPAT_QTGUI_API
+ ss_qtgui_apis();
 #endif
  exit(0);
 }

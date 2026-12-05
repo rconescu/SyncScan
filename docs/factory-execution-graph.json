@@ -17,6 +17,12 @@
       "sha256": "9f0befbf498524fd4e0963c6bfe5477da2841c7239e24986ee1ca7c05a64b791",
       "evidence": "docs/compatibility-execution.json reports.retained_QtCore_timer",
       "scope": "Original CPU/string/console-class/event/timer APIs; module constructors disabled, no GUI, Ford process or QNX execution."
+    },
+    {
+      "component": "QtGui5.6.3",
+      "sha256": "80be64ebe279b36b4890db5962503144683ec3d0a431af0cc7d7608df3facb14",
+      "evidence": "docs/compatibility-execution.json reports.retained_QtGui_image",
+      "scope": "Original QtCore/QtGui DSO lifecycle and QImage software pixel generation/reclamation. No QGuiApplication/platform window or factory HMI execution yet."
     }
   ],
   "factory_executed": false,

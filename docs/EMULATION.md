@@ -20,7 +20,11 @@ This profile runs on the declared process stack, skips original module
 constructors, traps unsupported function calls and guards unsupported data.
 Native file requests explicitly fail; no proprietary libc/HMI or QNX code runs.
 Observed native pipe commands are translated to the real FIFO implementation,
-not confused with private numeric flags. No original QtGui pixels have run yet.
+not confused with private numeric flags. The separate reviewed QtGui profile now resolves actual QtCore symbols, runs
+original dependency-ordered DSO initialization/finalization and creates/verifies
+actual800x480 QImage pixels. Its paired no-init control faults in primaryScreen;
+no counterfeit screen-list object is supplied. This is not a GUI platform or
+factory HMI screen. F11 actual GUI startup remains under development.
 
 Screen is an independently implemented in-process API subset, not QNX's server
 or device protocol. Four generation-checked contexts/windows, at most two real

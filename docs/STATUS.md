@@ -22,7 +22,15 @@ actual619176-byte production USB installation/update/recovery and failure refusa
 pass on owned virtual media. Original physical USB remains untouched. Apps remain0.8.0(27), unchanged. No fresh installed GUI
 acceptance, factory screen, QNX boot or physical qualification is claimed.
 
-Continuing F10: original QtGui+QtCore dependency integration and software pixels.
+Original QtGui now also creates/fills/verifies an800x480 QImage and frees its
+pixel storage in three runs. The first real primaryScreen null-list fault was
+resolved by executing original QtCore/QtGui module initialization, with actual
+reverse finalization. These are library-generated image bytes, not a factory
+interface or displayed GUI window. Core timer, eight-library table/negative and
+GNU TLS regressions pass; the new required check passes545Python/15C suites.
+
+Continuing F11: original QGuiApplication first fails at realpath. The reviewed
+QNX platform plugin and public static-plugin registration are the next path.
 The exact queue and evidence are in emulator-engineering.json and
 compatibility-execution.json. This is an engineering checkpoint, not completion.
 
