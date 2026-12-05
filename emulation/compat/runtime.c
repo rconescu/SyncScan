@@ -70,9 +70,16 @@ static void (*finalizers[32])(void);static unsigned finalizer_count;
 int atexit(void(*f)(void)){if(!f||finalizer_count==32)return -1;finalizers[finalizer_count++]=f;return 0;}
 void exit(int code){while(finalizer_count)finalizers[--finalizer_count]();finish(code);}
 void _exit(int code){finish(code);}
+#ifdef SS_COMPAT_MULTI
+static void module_initializers(void);
+static void module_finalizers(void);
+#endif
 char **environ;static int initialized;
 void _init_libc(int argc,char **argv,char **env,void *aux,void(*last)(void)){
  if(initialized||argc!=1||!argv||!argv[0]||argv[1]||!env||env[0]||!aux)fail("process vectors");environ=env;initialized=1;if(last && atexit(last))fail("loader finalizer");
+#ifdef SS_COMPAT_MULTI
+ module_initializers();
+#endif
 }
 ptrdiff_t write(int fd,const void *p,size_t n){size_t i;const char *s=p;if(!initialized)return -1;
 #ifdef SS_COMPAT_FS
@@ -145,10 +152,11 @@ static void mmu(void){u32 i,base=(u32)table,domain=1;
  memset(table,0,sizeof(table));for(i=0x800;i<0x900;i++)table[i]=(i<<20)|ram;for(i=0x400;i<0x500;i++)table[i]=(i<<20)|0xc12;for(i=1;i<4;i++)table[i]=((0x80f+i)<<20)|ram;table[0x580]=0x58000c12;
  __asm__ volatile("dsb sy;mcr p15,0,%0,c2,c0,0;mcr p15,0,%1,c3,c0,0;mov r0,#0;mcr p15,0,r0,c8,c7,0;mrc p15,0,r2,c1,c0,0;orr r2,r2,#1;mcr p15,0,r2,c1,c0,0;isb"::"r"(base),"r"(domain):"r0","r2","memory");}
 static int process_address(u32 p,u32 n){return p>=0x100000 && n<=0x200000 && p<=0x300000-n;}
-static struct {u32 address,size,flags;} segments[8];static unsigned segment_count;
+struct segment {u32 address,size,flags;};
+static struct segment segments[8];static unsigned segment_count;
 static int loaded(u32 p,u32 n,unsigned flags){unsigned i;if(!process_address(p,n))return 0;for(i=0;i<segment_count;i++)if((segments[i].flags&flags)==flags && p>=segments[i].address && n<=segments[i].size && p-segments[i].address<=segments[i].size-n)return 1;return 0;}
 
-extern void enter(u32,u32) __attribute__((noreturn));
+extern void enter(u32,u32,u32) __attribute__((noreturn));
 static u32 mmc_cmd(unsigned cmd,u32 arg,unsigned kind){volatile u32 *base=(volatile u32 *)0x480b4000;unsigned i;base[0x230/4]=0xffffffffu;base[0x208/4]=arg;base[0x20c/4]=cmd<<24|kind;for(i=0;i<100000;i++){u32 status=base[0x230/4];if(status&0xffff0000u)fail("MMC command");if(status&1)return base[0x210/4];}fail("MMC timeout");return 0;}
 static void mmc_sector(u32 sector,u32 *out,int block){volatile u32 *base=(volatile u32 *)0x480b4000;unsigned i;base[0x204/4]=512;mmc_cmd(17,block?sector:sector*512,(2u<<16)|(1u<<21)|(1u<<4));if((base[0x224/4]&0xc00)!=0x800)fail("MMC read buffer state");for(i=0;i<128;i++)out[i]=base[0x220/4];}
 static void media_write(u32 sector,const u32 *data,int block){volatile u32 *base=(volatile u32 *)0x480b4000;unsigned i;base[0x204/4]=512;mmc_cmd(24,block?sector:sector*512,(2u<<16)|(1u<<21));if((base[0x224/4]&0xc00)!=0x400)fail("MMC write buffer state");for(i=0;i<128;i++)base[0x220/4]=data[i];if(!(base[0x230/4]&2))fail("MMC write incomplete");}
@@ -186,6 +194,12 @@ static void selftest(void){char b[80];void *a,*c,*r;uint64_t remain;
  a=calloc(1,100);c=calloc(1,100);if(!a||!c||((uintptr_t)a&7)||((unsigned char *)a)[99])fail("allocator selftest");free(a);free(c);r=calloc(1,400000);if(!r||calloc(SIZE_MAX,2))fail("allocator coalesce/overflow");free(r);
  text("SS_COMPAT_RUNTIME_SELFTEST_PASS\n");}
 static u32 strings,symbols,string_bytes,symbol_count,load_bias;
+static u32 image_entry,image_type,image_phoff,image_phnum,rel_address,rel_bytes,plt_address,plt_bytes;
+#ifdef SS_COMPAT_MULTI
+static u32 dso_init,dso_fini,dso_init_array,dso_init_bytes,dso_fini_array,dso_fini_bytes;
+static u32 needed[8],needed_count,soname;
+static uintptr_t module_symbol(const char *);
+#endif
 static const char *symbol_name(const u32 *symbol_entry){
     u32 offset=symbol_entry[0],n;
     if(offset>=string_bytes)fail("symbol offset");
@@ -202,6 +216,9 @@ static u32 symbol_value(u32 index){
         if(value<s[1]||!loaded(value&~1u,1,4))fail("defined symbol bounds");
         return value;
     }
+#ifdef SS_COMPAT_MULTI
+    {uintptr_t value=module_symbol(symbol_name(s));if(value)return value;}
+#endif
     return symbol(symbol_name(s),(s[3]&15)==2,(s[3]&0xf0)==0x20);
 }
 static void relocate(u32 address,u32 bytes){
@@ -211,12 +228,13 @@ static void relocate(u32 address,u32 bytes){
     for(i=0;i<bytes/8;i++){
         const u32 *rel=(const u32 *)address+i*2;
         u32 target=rel[0]+load_bias,type=rel[1]&255,index=rel[1]>>8;
-        if(target<rel[0]||!loaded(target,4,2))fail("relocation target");
+        if((target&3)||target<rel[0]||!loaded(target,4,2))fail("relocation target");
         if(type==23){
             u32 value=*(u32 *)target+load_bias;
             if(index||value<load_bias||!loaded(value&~1u,1,4))fail("relative relocation");
             *(u32 *)target=value;
         }else if(type==21||type==22)*(u32 *)target=symbol_value(index);
+        else if(type==2){u32 value=symbol_value(index),addend=*(u32 *)target;*(u32 *)target=((value&~1u)+addend)|(value&1u);}
         else fail("unsupported relocation");
     }
 }
@@ -227,41 +245,18 @@ static uintptr_t exported(const char *name){u32 i;
     }
     fail("required export");return 0;
 }
-int probe_main(void){
-#ifdef SS_COMPAT_EMBEDDED_PROGRAM
-    extern const unsigned char ss_program_start[],ss_program_end[];
-    const unsigned char *image=ss_program_start;
-#else
-    const unsigned char *image=(const unsigned char *)0x82000000;
-#endif
-    const u32 *h=(const u32 *)image;
-    u32 i,entry,phoff,phnum,rel=0,relsz=0,plt=0,pltsz=0,hash=0,syment=0;
-    u32 image_size=*(volatile u32 *)0x81fff000,elf_type,section_offset,section_count;
-#ifdef SS_COMPAT_EMBEDDED_PROGRAM
-    image_size=(u32)(ss_program_end-ss_program_start);
-#endif
-    text("SS_COMPAT_BOOT\n");
-#ifdef SS_COMPAT_UNCONFIGURED_RAM
-    text("SS_COMPAT_UNCONFIGURED_RAM_CONTROL\n");unaligned_ram_probe();
-#endif
-    mmu();text("SS_COMPAT_MMU_ON\n");
-#ifdef SS_COMPAT_EMMC
-    media_boot();image_size=*(volatile u32 *)0x81fff000;
-#endif
-#ifdef SS_COMPAT_DATA_ABORT
-    text("SS_COMPAT_DATA_ABORT_CONTROL\n");
-    (void)*(volatile u32 *)0x60000000;
-    fail("unmapped memory unexpectedly readable");
-#endif
-#ifndef SS_COMPAT_NO_VFP
-    selftest();
+static void parse_image(const unsigned char *image,u32 image_size,u32 requested_bias){
+    const u32 *h=(const u32 *)image;u32 i,entry,phoff,phnum,rel=0,relsz=0,plt=0,pltsz=0,hash=0,syment=0,elf_type,section_offset,section_count;
+    segment_count=0;strings=symbols=string_bytes=symbol_count=0;
+#ifdef SS_COMPAT_MULTI
+    dso_init=dso_fini=dso_init_array=dso_init_bytes=dso_fini_array=dso_fini_bytes=needed_count=soname=0;
 #endif
     /* The actual pinned SDL software client is 521232 bytes. Allow at most
      * 1MiB file data; mapped PT_LOADs remain independently bounded to 2MiB. */
     if(image_size<52||image_size>1048576)fail("image length");
     elf_type=h[4]&0xffff;
     if(h[0]!=0x464c457f||h[1]!=0x10101||(h[4]>>16)!=40||(elf_type!=2&&elf_type!=3))fail("ELF identity");
-    load_bias=elf_type==3?0x100000:0;
+    load_bias=elf_type==3?requested_bias:0;
     entry=h[6]+load_bias;phoff=h[7];phnum=((const unsigned short *)image)[22];
     if(((const unsigned short *)image)[21]!=32||phoff>image_size||phnum>8||phnum*32>image_size-phoff||(entry&3))fail("ELF headers");
     for(i=0;i<phnum;i++){
@@ -285,6 +280,16 @@ int probe_main(void){
                 else if(tag==17)rel=v+load_bias;else if(tag==18)relsz=v;
                 else if(tag==6)symbols=v+load_bias;else if(tag==5)strings=v+load_bias;
                 else if(tag==10)string_bytes=v;else if(tag==4)hash=v+load_bias;else if(tag==11)syment=v;
+                #ifdef SS_COMPAT_MULTI
+                else if(tag==1){if(needed_count==8)fail("dependency count");needed[needed_count++]=v;}
+                else if(tag==14)soname=v;
+                else if(tag==12)dso_init=v+load_bias;
+                else if(tag==13)dso_fini=v+load_bias;
+                else if(tag==25)dso_init_array=v+load_bias;
+                else if(tag==27)dso_init_bytes=v;
+                else if(tag==26)dso_fini_array=v+load_bias;
+                else if(tag==28)dso_fini_bytes=v;
+#endif
                 else if(elf_type==3&&(tag==12||tag==13||tag==25||tag==26)&&v){
 #ifndef SS_COMPAT_ZLIB_API
                     fail("unsupported DSO lifecycle");
@@ -315,7 +320,49 @@ int probe_main(void){
     }
     if(syment!=16||!symbol_count||symbol_count>4096||!loaded(symbols,symbol_count*16,4)||!loaded(strings,string_bytes,4)||!string_bytes)fail("dynamic tables");
     if(relsz&&pltsz&&rel<plt+pltsz&&plt<rel+relsz)fail("overlapping relocations");
-    relocate(rel,relsz);relocate(plt,pltsz);text("SS_COMPAT_ELF_LINKED\n");
+    image_entry=entry;image_type=elf_type;image_phoff=phoff;image_phnum=phnum;
+    rel_address=rel;rel_bytes=relsz;plt_address=plt;plt_bytes=pltsz;
+
+}
+static void link_image(void){relocate(rel_address,rel_bytes);relocate(plt_address,plt_bytes);text("SS_COMPAT_ELF_LINKED\n");}
+#ifdef SS_COMPAT_MULTI
+#include "modules.c"
+#endif
+int probe_main(void){
+#ifdef SS_COMPAT_EMBEDDED_PROGRAM
+    extern const unsigned char ss_program_start[],ss_program_end[];
+    const unsigned char *image=ss_program_start;
+#else
+    const unsigned char *image=(const unsigned char *)0x82000000;
+#endif
+    u32 entry,phoff,phnum,elf_type;
+    u32 image_size=*(volatile u32 *)0x81fff000;
+#ifdef SS_COMPAT_EMBEDDED_PROGRAM
+    image_size=(u32)(ss_program_end-ss_program_start);
+#endif
+    text("SS_COMPAT_BOOT\n");
+#ifdef SS_COMPAT_UNCONFIGURED_RAM
+    text("SS_COMPAT_UNCONFIGURED_RAM_CONTROL\n");unaligned_ram_probe();
+#endif
+    mmu();text("SS_COMPAT_MMU_ON\n");
+#ifdef SS_COMPAT_EMMC
+    media_boot();image_size=*(volatile u32 *)0x81fff000;
+#endif
+#ifdef SS_COMPAT_DATA_ABORT
+    text("SS_COMPAT_DATA_ABORT_CONTROL\n");
+    (void)*(volatile u32 *)0x60000000;
+    fail("unmapped memory unexpectedly readable");
+#endif
+#ifndef SS_COMPAT_NO_VFP
+    selftest();
+#endif
+    parse_image(image,image_size,0x100000);
+#ifdef SS_COMPAT_MULTI
+    modules_load();
+#else
+    link_image();
+#endif
+    entry=image_entry;phoff=image_phoff;phnum=image_phnum;elf_type=image_type;
 #ifdef SS_COMPAT_ZLIB_API
     if(elf_type==3){
         const char *(*version)(void)=(const char *(*)(void))exported("zlibVersion");
@@ -367,7 +414,13 @@ int probe_main(void){
         memset(stack,0,256);stack[0]=1;stack[1]=0x3ff100;strcpy((char *)0x3ff100,"SyncScan");
         stack[4]=3;stack[5]=0x100000+phoff;stack[6]=4;stack[7]=32;stack[8]=5;stack[9]=phnum;
         stack[10]=6;stack[11]=4096;stack[12]=9;stack[13]=entry;
-        __asm__ volatile("dsb sy;isb":::"memory");enter(entry,(u32)stack);
+        __asm__ volatile("dsb sy;isb":::"memory");enter(entry,(u32)stack,
+#ifdef SS_COMPAT_MULTI
+        (u32)module_finalizers
+#else
+        0
+#endif
+        );
     }
     return 1;
 }

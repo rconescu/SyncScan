@@ -71,6 +71,14 @@ Next active taskR07 is actual dependent DSO loading and initialization, followed
 by actual USB mass-storage deliveryR08. These remain independently actionable;
 the campaign has not reached the all-paths-exhausted stopping condition.
 
+R07 subsequently passed: the same own executable that failed on ss_middle_get
+now executes real code/data from two dependent ARM DSOs. Dependency-ordered
+constructors and reverse destructors run; missing libraries/symbols, wrong
+SONAME/class, unaligned relocations and unsupported cycles fail before startup.
+Existing console, native entry and shared production engine/refusal controls
+still execute after the shared-parser refactor. Active work is nowR08: actual
+read-only FAT32/USB package delivery. Genuine QNX/Ford execution remains false.
+
 ---
 
 # Previous functional OMAP5 reference checkpoint

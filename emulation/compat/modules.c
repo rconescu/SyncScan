@@ -1,0 +1,44 @@
+/* Bounded dependency loader for reviewed OWN ELF images. Uses the same parser
+ * and relocator as the single-image path. No host dlopen, proprietary loader,
+ * filesystem search, unresolved-success stubs or QNX execution claim.
+ */
+enum {MODULE_LIMIT=3};
+struct module {
+ struct segment segments[8];u32 count,strings,symbols,string_bytes,symbol_count,bias;
+ u32 entry,type,phoff,phnum,rel,relsz,plt,pltsz,init,fini,init_array,init_bytes,fini_array,fini_bytes,needed[8],needed_count,soname;
+ const char *name;unsigned visited;
+};
+static struct module modules[MODULE_LIMIT];static unsigned module_count,order[MODULE_LIMIT],order_count,modules_ready;
+static void module_save(unsigned i,const char *name){struct module *m=modules+i;memset(m,0,sizeof(*m));memcpy(m->segments,segments,sizeof(segments));m->count=segment_count;m->strings=strings;m->symbols=symbols;m->string_bytes=string_bytes;m->symbol_count=symbol_count;m->bias=load_bias;
+ m->entry=image_entry;m->type=image_type;m->phoff=image_phoff;m->phnum=image_phnum;m->rel=rel_address;m->relsz=rel_bytes;m->plt=plt_address;m->pltsz=plt_bytes;m->init=dso_init;m->fini=dso_fini;m->init_array=dso_init_array;m->init_bytes=dso_init_bytes;m->fini_array=dso_fini_array;m->fini_bytes=dso_fini_bytes;m->needed_count=needed_count;memcpy(m->needed,needed,sizeof(needed));m->soname=soname;m->name=name;}
+static void module_select(unsigned i){struct module *m=modules+i;memcpy(segments,m->segments,sizeof(segments));segment_count=m->count;strings=m->strings;symbols=m->symbols;string_bytes=m->string_bytes;symbol_count=m->symbol_count;load_bias=m->bias;image_entry=m->entry;image_type=m->type;image_phoff=m->phoff;image_phnum=m->phnum;rel_address=m->rel;rel_bytes=m->relsz;plt_address=m->plt;plt_bytes=m->pltsz;}
+static int module_loaded(const struct module *m,u32 address,u32 bytes,unsigned flags){unsigned i;if(!process_address(address,bytes))return 0;for(i=0;i<m->count;i++)if((m->segments[i].flags&flags)==flags&&address>=m->segments[i].address&&bytes<=m->segments[i].size&&address-m->segments[i].address<=m->segments[i].size-bytes)return 1;return 0;}
+static const char *module_string(const struct module *m,u32 offset){u32 i;if(offset>=m->string_bytes)fail("module string offset");for(i=offset;i<m->string_bytes;i++)if(!((char *)m->strings)[i])return (const char *)m->strings+offset;fail("module string termination");return 0;}
+static uintptr_t module_symbol(const char *name){unsigned i,j;uintptr_t weak=0;
+ for(i=0;i<module_count;i++){struct module *m=modules+i;for(j=0;j<m->symbol_count;j++){const u32 *s=(const u32 *)(m->symbols+j*16);unsigned binding=(s[3]>>4)&15,visibility=(s[3]>>8)&3;
+  if(!(s[3]>>16)||(binding!=1&&binding!=2)||visibility==1||visibility==2||strcmp(module_string(m,s[0]),name))continue;
+  {u32 value=s[1]+m->bias;if(value<s[1]||!module_loaded(m,value&~1u,s[2]?s[2]:1,4))fail("module exported symbol bounds");if(binding==1)return value;if(!weak)weak=value;}
+ }}return weak;}
+static int module_index(const char *name){unsigned i;for(i=1;i<module_count;i++)if(!strcmp(name,modules[i].name))return (int)i;return -1;}
+static void module_visit(unsigned i){struct module *m=modules+i;unsigned j;if(m->visited==2)return;if(m->visited==1)fail("dependency cycle unsupported");m->visited=1;
+ for(j=0;j<m->needed_count;j++){const char *name=module_string(m,m->needed[j]);int n=module_index(name);
+  if(n<0){/* These names describe independently implemented export bindings,
+            * not an assertion that the original libraries were loaded. */
+   if(strcmp(name,"libc.so.3")&&strcmp(name,"libscreen.so.1")) {text(name);fail("missing module dependency");}
+  }else module_visit((unsigned)n);
+ }
+ m->visited=2;if(i)order[order_count++]=i;
+}
+static void modules_load(void){unsigned i,j,k;const char *names[2]={"libssmiddle.so.1","libssleaf.so.1"};u32 addresses[2]={0x82400000,0x82600000},sizes[2]={*(volatile u32 *)0x81fff100,*(volatile u32 *)0x81fff104},biases[2]={0x200000,0x280000};
+ module_save(0,"SyncScan");module_count=1;
+ for(i=0;i<2;i++){if(!sizes[i])continue;if(sizes[i]>131072)fail("module image limit");parse_image((const unsigned char *)addresses[i],sizes[i],biases[i]);if(image_type!=3)fail("dependency must be shared object");module_save(module_count,names[i]);module_count++;}
+ for(i=1;i<module_count;i++){struct module *m=modules+i;if(!m->soname||strcmp(module_string(m,m->soname),m->name))fail("dependency soname mismatch");}
+ for(i=0;i<module_count;i++)for(j=i+1;j<module_count;j++)for(k=0;k<modules[i].count;k++){unsigned n;for(n=0;n<modules[j].count;n++)if(modules[i].segments[k].address<modules[j].segments[n].address+modules[j].segments[n].size&&modules[j].segments[n].address<modules[i].segments[k].address+modules[i].segments[k].size)fail("module segment overlap");}
+ module_visit(0);
+ for(i=0;i<module_count;i++){module_select(i);link_image();}
+ module_select(0);text("SS_COMPAT_MODULES_LINKED\n");
+}
+static void module_call(unsigned index,u32 fn){if(!fn)return;if(!module_loaded(modules+index,fn&~1u,1,1))fail("module lifecycle address");((void(*)(void))fn)();}
+static void module_array(unsigned index,u32 address,u32 bytes,int reverse){struct module *m=modules+index;u32 i;if(!bytes)return;if(bytes%4||bytes>512||!module_loaded(m,address,bytes,4))fail("module lifecycle array");for(i=0;i<bytes/4;i++){u32 n=reverse?bytes/4-i-1:i;module_call(index,((u32 *)address)[n]);}}
+static void module_initializers(void){unsigned j;if(modules_ready)fail("module initialization repeated");modules_ready=1;for(j=0;j<order_count;j++){unsigned i=order[j];struct module *m=modules+i;module_call(i,m->init);module_array(i,m->init_array,m->init_bytes,0);}module_select(0);}
+static void module_finalizers(void){unsigned j;if(!modules_ready)fail("module finalization before initialization");for(j=order_count;j;j--){unsigned i=order[j-1];struct module *m=modules+i;module_array(i,m->fini_array,m->fini_bytes,1);module_call(i,m->fini);}modules_ready=0;}

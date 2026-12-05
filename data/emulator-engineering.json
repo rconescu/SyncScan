@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "R07",
+  "active": "R08",
   "tasks": [
     {
       "id": "F01",
@@ -100,16 +100,17 @@
     },
     {
       "id": "R07",
-      "state": "active",
+      "state": "done",
       "next": "Load own dependent shared libraries, relocate real code/data, dependency-ordered initialization and reverse finalization",
       "dependencies": [
         "R04"
       ],
-      "acceptance": "Same actual executable first exposes unsupported import, then runs linked DSO code/constructors/destructors; malformed/missing dependencies fail closed"
+      "acceptance": "Same actual executable first exposes unsupported import, then runs linked DSO code/constructors/destructors; malformed/missing dependencies fail closed",
+      "evidence": "docs/compatibility-execution.json"
     },
     {
       "id": "R08",
-      "state": "queued",
+      "state": "active",
       "next": "Actual compatibility-runtime USB mass-storage package delivery with reused TinyUSB MSC host",
       "dependencies": [
         "R05",
@@ -153,6 +154,10 @@
     },
     {
       "resolved": "Filesystem unavailable and installer puts import missing; same clients now perform actual persistence and authenticated production boot",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "resolved": "Same client unsupported ss_middle_get now resolves real dependent DSO code/data; actual constructors/finalizers and seven malformed/missing dependency refusals run",
       "evidence": "docs/compatibility-execution.json"
     }
   ],

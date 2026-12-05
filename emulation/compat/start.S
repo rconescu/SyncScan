@@ -50,7 +50,7 @@ fault:
 enter:
  mov sp,r1
  mov r1,r0
- mov r0,#0
+ mov r0,r2
  bx r1
 /* ARM EABI quotient/remainder register bridge to independent C long division. */
 .global __aeabi_uldivmod

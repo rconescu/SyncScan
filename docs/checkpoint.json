@@ -363,7 +363,7 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "R07",
+    "active_task": "R08",
     "status": "continuing-independent-implementation",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
@@ -374,7 +374,8 @@
       "Actual TinyUSB EHCI/HID enumeration and native RFB press/release consumption",
       "Pinned littlefs real eMMC filesystem, cold-boot files and six interrupted publication boundaries",
       "Existing SSPK070 C verifier authenticates actual573520-byte production ELF; filesystem boot after raw payload is zeroed; update/recovery generations1/2/3, three update interruptions",
-      "Actual native AppKit window displays ARM production pixels and consumes mouse input; corrected long QMP socket and shutdown cleanup"
+      "Actual native AppKit window displays ARM production pixels and consumes mouse input; corrected long QMP socket and shutdown cleanup",
+      "Actual own main+two dependent ARM DSOs: code/data relocation including ABS32, dependency-first constructors, reverse destructors; seven negatives and unchanged console/shared production engine regressions"
     ],
     "still_false": [
       "genuine QNX boot",
@@ -386,7 +387,7 @@
       "Persistent preferences in non-simulated production frontend",
       "Snapshot-resistant hardware anti-rollback"
     ],
-    "next_source_task": "R07: actual own dependent DSO loading and lifecycle, then R08 USB MSC package delivery",
+    "next_source_task": "R08: reviewed read-only FatFs over actual TinyUSB MSC to authenticate/install the production SSPK070 package",
     "independent_work_remaining": [
       "USB MSC delivery and production file-service integration",
       "Multiple DSO loading and required runtime services",
@@ -430,6 +431,7 @@
     },
     "Owner_action_required_now": null,
     "all_independent_work_exhausted": false,
-    "implementation_before_persistence": "6fee72ec8e373e73b74a96a537c919b5006dfe10"
+    "implementation_before_persistence": "6fee72ec8e373e73b74a96a537c919b5006dfe10",
+    "implementation_before_dependent_DSO": "1f08eeef05fac307b463b01aa0f5134e8a5715f0"
   }
 }

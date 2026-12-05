@@ -45,6 +45,17 @@ the108-byte QMP socket failure is corrected by short private endpoints, and
 application termination waits for owned children. The ordinary Simulator keeps
 its genuine-environment gate and truthful blank/error display.
 
+The same bounded ELF parser now supports an internal three-object dependency
+experiment, not a second loader implementation. Real own ARM libraries resolve
+function and data references, including ARM ABS32 relocations; dependency-first
+constructors and reverse destructors execute around the unchanged process CRT.
+Missing objects/symbols, wrong class/SONAME, unaligned relocation targets and
+unsupported dependency cycles fail before initialization. Run
+`tools/qualify_compat_modules.py`. Sources follow the public
+[Arm ELF ABI](https://github.com/ARM-software/abi-aa/blob/main/aaelf32/aaelf32.rst).
+This is not a general-purpose dlopen implementation, complete QNX loader,
+thread/TLS runtime or authorization to execute proprietary DSO constructors.
+
 SDL2.32.10's pinned source and QNX software backend are reused under SDL's zlib
 license. Derived private files retain the upstream notices and identify changes.
 The frontend uses its actual C renderer and engine, not recreated factory art.
