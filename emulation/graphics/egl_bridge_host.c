@@ -16,6 +16,7 @@ static unsigned egl_identifier(void *object,unsigned type){
  return 0;
 }
 static void egl_forget(unsigned id){for(unsigned i=0;i<16;i++)if(egl_objects[i].id==id)egl_objects[i]=(struct remote_egl_object){0};}
+static unsigned egl_current_id(void *object,unsigned type){if(!object)return 0;for(unsigned i=0;i<16;i++)if(egl_objects[i].id&&egl_objects[i].object==object&&egl_objects[i].type==type)return egl_objects[i].id;return 0;}
 static EGLDisplay egl_display_for(unsigned id){return id==1&&egl_display?egl_display:(EGLDisplay)(uintptr_t)(id?1:0);}
 static unsigned egl_row(const uint32_t *row,unsigned width,unsigned char *out){unsigned x=0,used=0;while(x<width){unsigned count=1;while(x+count<width&&row[x+count]==row[x])count++;put(out+used,count);put(out+used+4,row[x]);used+=8;x+=count;}return used;}
 static int egl_attributes(const unsigned char *p,unsigned words_count,EGLint *out,int virtual_window){
@@ -50,7 +51,7 @@ static int process_egl(unsigned op,const unsigned char *p,unsigned n,unsigned ch
  case SS_EGL_WINDOW_SURFACE:{EGLSurface surface;if(!words(p,n,4)||get(p,2)<1||get(p,2)>800||get(p,3)<1||get(p,3)>480)return -1;
   const EGLint dimensions[]={EGL_WIDTH,(EGLint)get(p,2),EGL_HEIGHT,(EGLint)get(p,3),EGL_NONE};surface=eglCreatePbufferSurface(egl_display_for(get(p,0)),egl_object(get(p,1),REMOTE_CONFIG),dimensions);id=egl_identifier(surface,REMOTE_SURFACE);
   if(surface&&!id){eglDestroySurface(egl_display_for(get(p,0)),surface);ss_egl_adapter_error(EGL_BAD_ALLOC);}put(out,id);return 0;}
- case SS_EGL_CURRENT:if(!words(p,n,4))return -1;put(out,eglMakeCurrent(egl_display_for(get(p,0)),egl_object(get(p,1),REMOTE_SURFACE),egl_object(get(p,2),REMOTE_SURFACE),egl_object(get(p,3),REMOTE_CONTEXT)));return 0;
+ case SS_EGL_CURRENT:if(!words(p,n,4))return -1;result=eglMakeCurrent(egl_display_for(get(p,0)),egl_object(get(p,1),REMOTE_SURFACE),egl_object(get(p,2),REMOTE_SURFACE),egl_object(get(p,3),REMOTE_CONTEXT));put(out,result);return 0;
  case SS_EGL_INTERVAL:if(!words(p,n,2))return -1;put(out,eglSwapInterval(egl_display_for(get(p,0)),(EGLint)get(p,1)));return 0;
  case SS_EGL_SWAP:if(!words(p,n,2))return -1;put(out,eglSwapBuffers(egl_display_for(get(p,0)),egl_object(get(p,1),REMOTE_SURFACE)));return 0;
  case SS_EGL_ERROR:if(n)return -1;put(out,(unsigned)eglGetError());return 0;
@@ -65,13 +66,25 @@ static int process_egl(unsigned op,const unsigned char *p,unsigned n,unsigned ch
  case SS_EGL_RAM:{uint32_t row[800];unsigned width,height,bytes;if(!words(p,n,5)||!graphics_ram||get(p,2)!=SS_GL_RAM_ADDRESS||(width=get(p,3))<1||width>800||(height=get(p,4))<1||height>480)return -1;
   for(unsigned y=0;y<height;y++){unsigned actual;if(!ss_egl_copy_row(egl_display_for(get(p,0)),egl_object(get(p,1),REMOTE_SURFACE),y,row,800,&actual)||actual!=width)return -1;memcpy((unsigned char *)graphics_ram+y*width*4,row,width*4);}
   bytes=width*height*4;atomic_thread_fence(memory_order_seq_cst);put(out,bytes);put(out+4,ss_gl_checksum(graphics_ram,bytes));*size=8;return 0;}
+ case SS_EGL_BIND_API:if(!words(p,n,1))return -1;put(out,eglBindAPI(get(p,0)));return 0;
+ case SS_EGL_QUERY_API:if(n)return -1;put(out,eglQueryAPI());return 0;
+ case SS_EGL_QUERY_STRING:{const char *value;unsigned length;if(!words(p,n,2))return -1;value=eglQueryString(egl_display_for(get(p,0)),(EGLint)get(p,1));if(!value){put(out,0);return 0;}if(get(p,1)==EGL_EXTENSIONS)value=""; /* No unimplemented host-only extension advertised. */
+  length=(unsigned)strlen(value)+1;if(length>2048)return -1;put(out,length);memcpy(out+4,value,length);*size=(4+length+3)&~3u;return 0;}
+ case SS_EGL_QUERY_SURFACE:case SS_EGL_QUERY_CONTEXT:if(!words(p,n,3))return -1;
+  result=op==SS_EGL_QUERY_SURFACE?eglQuerySurface(egl_display_for(get(p,0)),egl_object(get(p,1),REMOTE_SURFACE),(EGLint)get(p,2),&value):eglQueryContext(egl_display_for(get(p,0)),egl_object(get(p,1),REMOTE_CONTEXT),(EGLint)get(p,2),&value);put(out,result);put(out+4,(unsigned)value);*size=8;return 0;
+ case SS_EGL_CURRENT_CONTEXT:{EGLContext context;if(n)return -1;context=eglGetCurrentContext();id=egl_current_id(context,REMOTE_CONTEXT);if(context&&!id)return -1;put(out,id);return 0;}
+ case SS_EGL_CURRENT_DISPLAY:{EGLDisplay display;if(n)return -1;display=eglGetCurrentDisplay();if(display&&display!=egl_display)return -1;put(out,display?1:0);return 0;}
+ case SS_EGL_CURRENT_SURFACE:{EGLSurface surface;if(!words(p,n,1))return -1;surface=eglGetCurrentSurface((EGLint)get(p,0));id=egl_current_id(surface,REMOTE_SURFACE);if(surface&&!id)return -1;put(out,id);return 0;}
+ case SS_EGL_RELEASE_THREAD:if(n)return -1;result=eglReleaseThread();put(out,result);return 0;
+ case SS_EGL_PBUFFER:{EGLSurface surface;unsigned attrs;if(n<12||(attrs=get(p,2))>65||n!=12+attrs*4||egl_attributes(p+12,attrs,attributes,0))return -1;
+  surface=eglCreatePbufferSurface(egl_display_for(get(p,0)),egl_object(get(p,1),REMOTE_CONFIG),attrs?attributes:NULL);id=egl_identifier(surface,REMOTE_SURFACE);if(surface&&!id){eglDestroySurface(egl_display_for(get(p,0)),surface);ss_egl_adapter_error(EGL_BAD_ALLOC);}put(out,id);return 0;}
  case SS_EGL_SET_ERROR:if(!words(p,n,1)||get(p,0)<EGL_NOT_INITIALIZED||get(p,0)>EGL_CONTEXT_LOST)return -1;ss_egl_adapter_error((EGLint)get(p,0));put(out,0);return 0;
  default:return -1;
  }
 }
 static int cleanup_egl(void){unsigned contexts=0,surfaces=0;if(!egl_display)return 0;
  if(!ss_egl_resource_counts(egl_display,&contexts,&surfaces))return -1;
- if(contexts||surfaces)eglMakeCurrent(egl_display,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT);
+ if(contexts||surfaces)eglReleaseThread();
  if(egl_initialized)eglTerminate(egl_display);
  if(!ss_egl_resource_counts(egl_display,&contexts,&surfaces))return -1;
  fprintf(stderr,"SS_HOST_EGL_RESOURCES contexts=%u surfaces=%u\n",contexts,surfaces);return contexts||surfaces?-1:0;

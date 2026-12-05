@@ -1,3 +1,27 @@
+# Current EGL platform progress —0.8.0(27), continued engineering
+
+Three actual ARM runs now validate Mesa-backed API binding, current-state and
+context/surface queries, release, pbuffer allocation and blue-pixel readback.
+The corrected frozen caller first stopped at eglQueryContext and now completes.
+A fixture initially expected a destroyed handle to retain its previous value;
+EGL1.4 permits immediate invalidation while bound resources await release. That
+assertion was corrected against the specification; real errors and cleanup remain
+required. The adapter delegates lifetimes to the existing Mesa core.
+
+All21EGL import names observed in the retained Qt5 QNX platform plugin, and all16
+in the Qt4 plugin, now have entrypoints. This is static name coverage, not Qt
+startup, API conformance or factory screens. Production GLES/input/lifecycle and
+the original EGL caller regressions pass after the changes; required check passes
+536Python tests and15native C suites. The installed Simulator0.8.0(27) source,
+resources and signature verify; fresh desktop CUA acceptance is blocked by Mac
+lock. Manager remains unchanged. **QNX, Qt, Ford screens and FMods are unexecuted.**
+
+NextR14 has a concrete execution receipt: an own linked caller stops at
+pthread_getspecific, also imported by the observed QtCore. Main-context key state
+and actual destructor callbacks are independently implementable; real thread
+creation and the proprietary QNX TLS layout remain separate, unsupported work.
+This checkpoint does not claim independent work exhausted or emulator completion.
+
 # Current virtual installation —0.8.0(27), continued engineering
 
 The current619,156-byte GLES production executable now passes three actual USB

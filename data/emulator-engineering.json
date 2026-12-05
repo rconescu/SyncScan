@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "G06",
+  "active": "R14",
   "tasks": [
     {
       "id": "F01",
@@ -229,12 +229,23 @@
     },
     {
       "id": "G06",
-      "state": "active",
-      "next": "Execute own linked caller of EGL current/query/bind/release APIs observed in retained Qt4/Qt5 QNX platform plugins. Implement real Mesa-backed state and retained-handle semantics, then repeat same caller. No proprietary execution inferred.",
+      "state": "done",
+      "next": "Same corrected frozen caller now queries real Mesa state, invalid handles and pbuffer pixels in three runs; 21 Qt5 and16 Qt4 EGL import names have adapters, without claiming Qt execution",
       "dependencies": [
         "G05"
       ],
-      "acceptance": "Actual documented lifecycle/query behavior, correct retired/current handle identity, real errors; first actual missing import preserved"
+      "acceptance": "Actual documented current state, immediate public-handle invalidation, release and pbuffer readback; lifecycle remains managed by stock Mesa",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R14",
+      "state": "active",
+      "next": "Frozen own POSIX-key caller actually stops at pthread_getspecific, which retained QtCore imports. Integrate real bounded main-context key storage/destructors; keep thread creation and QNX TLS layout unsupported.",
+      "dependencies": [
+        "G06"
+      ],
+      "acceptance": "Same caller performs actual set/get/delete/capacity/stale-handle behavior and callback execution; no cross-thread or QNX claim",
+      "before_evidence": "private pthread-keys-before.json; source emulation/compat/pthread_keys_probe.c"
     }
   ],
   "history": [

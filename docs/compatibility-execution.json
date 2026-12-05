@@ -693,6 +693,195 @@
         "SS_COMPAT_PROCESS_EXIT"
       ]
     },
+    "EGL_current_query_pbuffer": {
+      "QNX": false,
+      "Qt_executed": false,
+      "emulator_sha256": "264561281bce4929c4af79962712c167ce069810d4a3bdb33df80d4bf0ef0f85",
+      "factory_SYNC": false,
+      "host_bridge_ASAN_UBSAN": true,
+      "host_bridge_sha256": "6b847fa5addc994655aff7d117a8f0496cfaa069d26a0f7d13fce6d2f6a80ee2",
+      "kind": "actual-ARM-EGL-query-current-invalidated-handles-pbuffer",
+      "outputs": [
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_GRAPHICS_UART_FIFO_ENABLED\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\nSS_EGL_QUERY_CURRENT_INVALID_HANDLE_PBUFFER_PASS\n\nSS_COMPAT_PROCESS_EXIT\nSS_HOST_EGL_RESOURCES contexts=0 surfaces=0\nSS_HOST_GL_BRIDGE_REAPED requests=49 code=0\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_GRAPHICS_UART_FIFO_ENABLED\nSS_EGL_QUERY_CURRENT_INVALID_HANDLE_PBUFFER_PASS\n\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\nSS_COMPAT_PROCESS_EXIT\nSS_HOST_EGL_RESOURCES contexts=0 surfaces=0\nSS_HOST_GL_BRIDGE_REAPED requests=49 code=0\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_GRAPHICS_UART_FIFO_ENABLED\nSS_EGL_QUERY_CURRENT_INVALID_HANDLE_PBUFFER_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\nSS_HOST_EGL_RESOURCES contexts=0 surfaces=0\nSS_HOST_GL_BRIDGE_REAPED requests=49 code=0\n"
+      ],
+      "program_sha256": "5a65a183e40a4f5220f55ced14a6d1d7bea90d6309ad77c3b2fe5eaa6d51d909",
+      "runtime_sha256": "b1e7f4302c6459568050bcc746d830389aa7149ac7d8afcca9a5760439f58831",
+      "same_original_failing_caller": true,
+      "source_sha256": {
+        "emulation/compat/egl.c": "068ba99f4154539eea87c781bd871325145ef924ed70d1530618d71a67420d27",
+        "emulation/compat/egl_query_probe.c": "306281498fcb09945b614de356aabfe3d8f9f8670f54343db20b54e16eb87678",
+        "emulation/compat/gles.c": "6128d2a79d84af0361a18564f7fab78fabf201f82deef17ebae2f33af0518f06",
+        "emulation/compat/graphics.c": "68670cb2df7f95791f9b676c8a1fcce3d914754b7d182d5649ded3fd199e5417",
+        "emulation/compat/runtime.c": "d122e49f7b922ba51a6ab0109bab1cde5c206353d55c32b752d25fd731dbd5e1",
+        "emulation/compat/services.c": "2b8adeebd2718f0f84d1a9fffa32271a97ff5d545b17d3256bb97fc7b994b114",
+        "emulation/graphics/bridge_host.c": "1ee237a996b9fbe2183847435e10d1cc7b24b6f45f617dc8839dda036135dd79",
+        "emulation/graphics/bridge_protocol.h": "07dd9358823f45cb378845ed65879d91932e17dabc1c7c06170b7e374e1a1f19",
+        "emulation/graphics/egl_bridge_host.c": "747c6f76a493c9270d3f62c2fc7d416684c399abce68d8e876238d61fdae4667",
+        "emulation/graphics/egl_osmesa_driver.c": "34507db72839612871b7f1f11254b47792d0e313b5bdf6ee40282d971ed87d51",
+        "emulation/graphics/gles_bridge_host.c": "4b58b9e215736d220237797f128d015e002d7b7f79f94c5e1a03002c955da71d",
+        "tools/qualify_compat_egl.py": "9c4bfed2bd0a4c747bf0ef7e6ec4b7ae1ae13f5f3037b2149046d9973e402e0d",
+        "tools/qualify_egl_queries.py": "8a2762272be49277f2cf6a9951ae91e84f19b90f35b82523b9a0892a20789628",
+        "tools/syncscan/gles_transport.py": "f4fb6c9e2aff1ede291da0fac005d8bbc6b6c6d166fa8cb2ddb667097684c60b"
+      }
+    },
+    "EGL_post_query_production_regression": {
+      "EGL_library_sha256": "86300cbce62461103efcac3eab7d42970e30bfc1060bef5745a7f03f0de41f19",
+      "QNX": false,
+      "Qt": false,
+      "actual_SDL_build": {
+        "GLES_renderer": true,
+        "QNX": false,
+        "QNX_GL_backend_sha256": "e7a673e969f76e4c036c2a231352961b5f2392f19ebda89ab6f98c51fa26ed7a",
+        "binary_sha256": "341ba8d5008105bfb9870cce04a8e461b7c45150463bfce1802a28bb68068114",
+        "bytes": 619156,
+        "derived_GLES_renderer_sha256": "5bd1971116cc82b1c8c85f6e5b1304f736ab597d5c416ba34e7056e2cc2210c7",
+        "derived_upstream_backend_sha256": "f637722ffbfb53e5f8332f42784343c5113af8a750365ce4a085425e1f578c03",
+        "factory": false,
+        "internal_interactive_window": false,
+        "kind": "SDL-independent-compatibility-build",
+        "original_source_unchanged": true,
+        "physical_operations": false,
+        "production_source": true,
+        "simulated_vehicle": false,
+        "source": {
+          "bytes": 7630262,
+          "compatibility": {
+            "purpose": "native-touchscreen-frontend-build"
+          },
+          "dependencies": [],
+          "entitlement": "open-source",
+          "id": "sdl2-source-2.32.10",
+          "kind": "source",
+          "license": "Zlib",
+          "part_number": null,
+          "provenance": "Upstream GitHub release asset size/SHA256; runtime build is separately reviewed, never executes arbitrary downloaded installers.",
+          "provider": "sdl-source",
+          "redistribution": true,
+          "sha256": "5f5993c530f084535c65a6879e9b26ad441169b3e25d789d83287040a9ca5165",
+          "url": "https://www.libsdl.org/release/SDL2-2.32.10.tar.gz",
+          "version": "2.32.10"
+        },
+        "source_sha256": {
+          "apps/syncscan/native/main.c": "3fa0fc69cf67d76c7b73b952f96751846cdd2880bade61b3c5243ad03f4b679c",
+          "core/src/application.c": "c3adb844719ec1a38ec4757a4ccf69c8daacf85f99e4362f125e78c3e2c5291e",
+          "core/src/assurance.c": "d7801b73d45ca3fa950a6faefd91b18d27c9ecf9525ad0de47110cca15a0eb1a",
+          "core/src/diagnostics.c": "8d2861c0028e9902848dee2b748b30cca3aa67850a0d4455bf6f1df5087db5fb",
+          "core/src/obdlink.c": "72523a8fa78a73dc86783b454c1edef314ed785c97b311ca16d0d0537187b307",
+          "core/src/offline.c": "ca9579f1254ea55164d3e8549867c6f3b0167debe76e74bd593ed165c0b0ef6e",
+          "core/src/protocol.c": "d7ff8f3747e160af5fccd49254bb1d772b895e2b512f290c5bbde2850b7d0845",
+          "core/src/runtime.c": "2b735c4280657697e3dd79ffe414c05e0e31dfc78fb71fe52e790293f87f41e3",
+          "core/src/safety.c": "c49d0542d9c5ba86154158aa15fd3544f018f27e3c91c43982e552c3f78194b2",
+          "core/src/security.c": "e8be380f65f7712f343675d53ab4b326e4ed38557669f2e766c178bc60369d8c",
+          "core/src/transport.c": "d8f85d61756e59b95161308a835f79f2dd3e83831884f7e5f165b0158fa2e4f4",
+          "data/application.json": "53c62f1c2b3224cc169d83e257b0d8406156b1743e109a45b77f56df08e8e192",
+          "data/knowledge.json": "4a5d8090640296f7967077243eb8a35fda8064661f8d1767bc0fcc8b3559a954",
+          "emulation/compat/compiler_support.c": "082719c72b156d30ff7558fe1dae4d12757545a1bd89f51edf9ece91efc5fb17",
+          "emulation/compat/include/errno.h": "d4068472c044418bdc78585daa5f536f9455bc5639e55bf266c036646c373d88",
+          "emulation/compat/include/fcntl.h": "d094795e96c26e2e5cb2532fb31d3d6c0e2198d0aa34188ac5be1a45da861ea8",
+          "emulation/compat/include/stdio.h": "7798d4956551716ff2f4340a3f9cc826b37920fd4cbe07463e73155fadbc2ffb",
+          "emulation/compat/include/sys/stat.h": "a5afb14599eecba12a9d3c9ca39bf317b9217b0697fd23b03d2c60f891fb0156",
+          "emulation/compat/include/sys/types.h": "e9530c81b36116bf2c6570fef99222c7dbcf50c3edc9d832f96661c975d1e10c",
+          "emulation/compat/include/time.h": "fbfcee1230f523fb9fe75333d53f1c49d1058bf55366a186c9d2fc49836c9fa5",
+          "emulation/compat/include/unistd.h": "1fa2b6ab6db81a3ffb9bd4e4805b81b313938dfddf810eddab4784f1407df4ca",
+          "emulation/compat/sdl_config.h": "18c80285f0f610d03b434fb530e73a2c6fde47599331e4f3a9b33cc1bc5e88f4",
+          "emulation/compat/sdl_platform.c": "aa8ee059a397f118277e2930f7bc677b991f12018dee8feeb4c578b90a8e22b8",
+          "emulation/compat/services.h": "aef47353587ff8e27cdd498835f2ade43d657673fc48a9c419cef7089ba7bbbe",
+          "emulation/compat/unavailable_fs.c": "b041b049e336d8fd78d461e34ac00e929b14fd96b4337afa3e139c768c141734",
+          "platforms/native/journal.c": "2198eec69dd11cfef0755253790ae8759cf818a6aed6649a827e45f72fb18f58",
+          "platforms/qnx/startup.S": "7d2dd8311f99867e65ddcda8a9269b9586cb8bd777103a4b7088d5715298171b",
+          "platforms/qnx/startup.c": "707fe41d52a9b9ef2f9df61f64778b7fe1361ea282ae2416394aecadd59f0509",
+          "platforms/simulation/virtual_vehicle.c": "64015f611af855b9fb21efd42a1050e90de6ec8c9495d99c005738f8ac53880b",
+          "tools/build_compat_sdl.py": "aee0cbe3fedf13ac1edceec89546c53d4d51521d0e49ecd32315c25ea9aff4e8",
+          "tools/generate_catalog.py": "73d1b67bd89974650aeef5b78025bdc11aebc2ada58a0517e0f405e5d0bf46e4"
+        }
+      },
+      "factory_SYNC": false,
+      "host_bridge_ASAN_UBSAN": true,
+      "host_bridge_sha256": "6b847fa5addc994655aff7d117a8f0496cfaa069d26a0f7d13fce6d2f6a80ee2",
+      "kind": "actual-production-SyncScan-SDL-GLES-compatibility-execution",
+      "own_program_unchanged_during_execution": true,
+      "program_sha256": "341ba8d5008105bfb9870cce04a8e461b7c45150463bfce1802a28bb68068114",
+      "repetitions": [
+        {
+          "QNX": false,
+          "actual_Mesa_GLES_renderer": true,
+          "actual_SDL_guest_pixels": true,
+          "cold_boot_from_authenticated_COW_filesystem": false,
+          "factory_SYNC": false,
+          "first_frame_seconds": 1.2526570558547974,
+          "height": 480,
+          "input_repaint_seconds": 0.3877500295639038,
+          "native_CGImage": true,
+          "owned_process_stopped": true,
+          "owned_shared_pixel_transfer": true,
+          "production_SyncScan": true,
+          "touch_consumed": true,
+          "width": 800
+        },
+        {
+          "QNX": false,
+          "actual_Mesa_GLES_renderer": true,
+          "actual_SDL_guest_pixels": true,
+          "cold_boot_from_authenticated_COW_filesystem": false,
+          "factory_SYNC": false,
+          "first_frame_seconds": 0.8344539403915405,
+          "height": 480,
+          "input_repaint_seconds": 0.5625360012054443,
+          "native_CGImage": true,
+          "owned_process_stopped": true,
+          "owned_shared_pixel_transfer": true,
+          "production_SyncScan": true,
+          "touch_consumed": true,
+          "width": 800
+        },
+        {
+          "QNX": false,
+          "actual_Mesa_GLES_renderer": true,
+          "actual_SDL_guest_pixels": true,
+          "cold_boot_from_authenticated_COW_filesystem": false,
+          "factory_SYNC": false,
+          "first_frame_seconds": 1.0765689611434937,
+          "height": 480,
+          "input_repaint_seconds": 0.5557329654693604,
+          "native_CGImage": true,
+          "owned_process_stopped": true,
+          "owned_shared_pixel_transfer": true,
+          "production_SyncScan": true,
+          "touch_consumed": true,
+          "width": 800
+        }
+      ],
+      "runtime_sha256": "19167e043d6cc84a4947dcb07562262315d1443a378523f4c57e5371c75ad9b5",
+      "source_sha256": {
+        "emulation/compat/egl.c": "068ba99f4154539eea87c781bd871325145ef924ed70d1530618d71a67420d27",
+        "emulation/compat/egl_probe.c": "d0fceda3010c23f49432ba8f8bc7d0d2e1e70394bc6196997f9f68135043b4c9",
+        "emulation/compat/gles.c": "6128d2a79d84af0361a18564f7fab78fabf201f82deef17ebae2f33af0518f06",
+        "emulation/compat/graphics.c": "68670cb2df7f95791f9b676c8a1fcce3d914754b7d182d5649ded3fd199e5417",
+        "emulation/compat/runtime.c": "d122e49f7b922ba51a6ab0109bab1cde5c206353d55c32b752d25fd731dbd5e1",
+        "emulation/compat/services.c": "2b8adeebd2718f0f84d1a9fffa32271a97ff5d545b17d3256bb97fc7b994b114",
+        "emulation/graphics/bridge_host.c": "1ee237a996b9fbe2183847435e10d1cc7b24b6f45f617dc8839dda036135dd79",
+        "emulation/graphics/bridge_protocol.h": "07dd9358823f45cb378845ed65879d91932e17dabc1c7c06170b7e374e1a1f19",
+        "emulation/graphics/egl_bridge_host.c": "747c6f76a493c9270d3f62c2fc7d416684c399abce68d8e876238d61fdae4667",
+        "emulation/graphics/egl_osmesa_driver.c": "34507db72839612871b7f1f11254b47792d0e313b5bdf6ee40282d971ed87d51",
+        "emulation/graphics/gles_bridge_host.c": "4b58b9e215736d220237797f128d015e002d7b7f79f94c5e1a03002c955da71d",
+        "manager/Sources/RadioBridgeProbe/main.swift": "8e35c13359da26e10e63f3eb120645b9b9cbcc2d6331a105ed793ea1eef66a89",
+        "manager/Sources/RadioEmulation/EmulatorProcess.swift": "e12ed960dc80047ba256c9a6f47408c9bb744dbfde9e4e5e343f9fb930e28ba3",
+        "tools/qualify_compat_egl.py": "9c4bfed2bd0a4c747bf0ef7e6ec4b7ae1ae13f5f3037b2149046d9973e402e0d",
+        "tools/syncscan/gles_transport.py": "f4fb6c9e2aff1ede291da0fac005d8bbc6b6c6d166fa8cb2ddb667097684c60b"
+      }
+    },
+    "EGL_query_fixture_correction": {
+      "correction": "EGL1.4 invalidates destroyed handles immediately, although their underlying bound resources can remain until release. Stock Mesa getters return NO_CONTEXT/NO_SURFACE; the corrected caller requires invalidation, real query errors, successful release and actual pbuffer pixels.",
+      "incorrect_expectation": "Destroyed current context/surface getter must return the prior handle",
+      "sections": [
+        "3.2",
+        "3.7.4"
+      ],
+      "source": "https://registry.khronos.org/EGL/specs/eglspec.1.4.pdf",
+      "validation_not_removed": true
+    },
     "GLES_host_decoder_bounds": {
       "ASAN_UBSAN_decoder_and_probe": true,
       "EGL_library_sha256": "86300cbce62461103efcac3eab7d42970e30bfc1060bef5745a7f03f0de41f19",
@@ -919,6 +1108,64 @@
       "source_sha256": "e641ae27191d387599219694560d221b7feaa91c900bcec46bf444218ed66025",
       "source_tree_sha256": "80fcdd30679e129a056a10bff7169185cec927a0ac9132adae20fe765804b93c",
       "source_url": "https://archive.mesa3d.org/mesa-24.3.4.tar.xz"
+    },
+    "Qt_EGL_static_entrypoint_coverage": {
+      "claim": "Name coverage only; not Qt initialization, full API conformance or factory execution",
+      "objects": [
+        {
+          "executed": false,
+          "missing_entrypoint_names": [],
+          "object": "APPS:/qt5/plugins/platforms/libqqnx.so",
+          "observed_EGL_imports": [
+            "eglBindAPI",
+            "eglChooseConfig",
+            "eglCreateContext",
+            "eglCreatePbufferSurface",
+            "eglCreateWindowSurface",
+            "eglDestroyContext",
+            "eglDestroySurface",
+            "eglGetConfigAttrib",
+            "eglGetCurrentContext",
+            "eglGetCurrentDisplay",
+            "eglGetCurrentSurface",
+            "eglGetDisplay",
+            "eglGetError",
+            "eglGetProcAddress",
+            "eglInitialize",
+            "eglMakeCurrent",
+            "eglQueryContext",
+            "eglQueryString",
+            "eglSwapBuffers",
+            "eglSwapInterval",
+            "eglTerminate"
+          ],
+          "sha256": "2dd12ed7283de2c14513681a316f22802c4292fa65bec5d6b485d1242e06eed8"
+        },
+        {
+          "executed": false,
+          "missing_entrypoint_names": [],
+          "object": "APPS:/NAV/Job2/resource/qt4/plugin/libqnx.so",
+          "observed_EGL_imports": [
+            "eglBindAPI",
+            "eglChooseConfig",
+            "eglCreateContext",
+            "eglCreateWindowSurface",
+            "eglDestroyContext",
+            "eglDestroySurface",
+            "eglGetConfigAttrib",
+            "eglGetCurrentContext",
+            "eglGetDisplay",
+            "eglGetError",
+            "eglGetProcAddress",
+            "eglInitialize",
+            "eglMakeCurrent",
+            "eglQueryString",
+            "eglSwapBuffers",
+            "eglTerminate"
+          ],
+          "sha256": "09be32ac29fb9c2d3e9b505fb4153a2f4be6271bc25befc51ba26ebbd946a6f2"
+        }
+      ]
     },
     "SDL_GLES_first_requirement": {
       "QNX": false,
@@ -3497,6 +3744,15 @@
         "manager/Sources/SyncScanSimulator/App.swift": "5f7a2e820848be3012ebf6ccc53911c868b18bc527780a8dcadca8dbee74ea20"
       },
       "version": "0.8.0(27)"
+    },
+    "installed_Simulator_after_G05": {
+      "Manager_binary_unchanged": true,
+      "build": "27",
+      "desktop_CUA_acceptance": "blocked: Mac locked and automatic unlock failed; no fresh visual acceptance claimed",
+      "genuine_factory_environment_available": false,
+      "installed_binary_sha256": "16631fd02b18d0797ac784d0ebcc25213724f3c84da67b84f892211fcd1cb967",
+      "source_resources_signature_verified": true,
+      "version": "0.8.0"
     },
     "installed_production": {
       "FMods": false,

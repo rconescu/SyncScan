@@ -153,6 +153,7 @@ static uintptr_t symbol(const char *s,int function,int weak){
 #ifdef SS_COMPAT_GRAPHICS
  BIND(ss_gl_call);BIND(ss_gl_present);
 #ifdef SS_COMPAT_EGL
+ BIND(eglBindAPI); BIND(eglQueryAPI); BIND(eglQueryString); BIND(eglQuerySurface); BIND(eglQueryContext); BIND(eglGetCurrentContext); BIND(eglGetCurrentDisplay); BIND(eglGetCurrentSurface); BIND(eglReleaseThread); BIND(eglCreatePbufferSurface);
  BIND(eglGetDisplay);BIND(eglInitialize);BIND(eglGetConfigs);BIND(eglChooseConfig);BIND(eglGetConfigAttrib);BIND(eglCreateContext);BIND(eglCreateWindowSurface);BIND(eglMakeCurrent);BIND(eglGetProcAddress);BIND(eglSwapInterval);BIND(eglSwapBuffers);BIND(eglGetError);BIND(eglDestroyContext);BIND(eglDestroySurface);BIND(eglTerminate);
 #endif
 #endif

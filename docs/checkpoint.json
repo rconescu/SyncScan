@@ -325,7 +325,7 @@
     "Full OMAP boot/clock/reset/DMA/multiblock/graphics/audio/CIP-VIP remains incomplete. Add behavior against concrete guest accesses and public documentation; do not implement blanket register success.",
     "Physical native startup/SDL/touch/factory priority/homebrew and independent recovery remain unqualified. No deployable native qualification package is enabled."
   ],
-  "next_task": "G06: Qt-observed EGL current/query/bind/release APIs: prepare frozen linked caller, observe missing import, extend real Mesa state and preserved current-handle lifetimes. Independent implementation remains; QNX/Ford/FMods are not executed.",
+  "next_task": "R14: integrate independently authored POSIX key storage for the one actual execution context; frozen caller fails pthread_getspecific. Qualify actual values/destructor callbacks, reject unsupported pthread_create. G06 query/state/pbuffer and production regressions pass. Independent work remains; no QNX/Qt/Ford/FMods execution.",
   "owner_actions": [
     "Keep returned USB unchanged. No repeat full Ford scan, vehicle modification, QNX registration, vendor correspondence, purchase or physical installation is requested."
   ],
@@ -363,7 +363,7 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "G06",
+    "active_task": "R14",
     "status": "continuing-independent-implementation",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
@@ -394,7 +394,7 @@
       "Snapshot-resistant hardware anti-rollback",
       "Actual FMods installer execution"
     ],
-    "next_source_task": "G06: Qt-observed EGL current/query/bind/release APIs: prepare frozen linked caller, observe missing import, extend real Mesa state and preserved current-handle lifetimes. Independent implementation remains; QNX/Ford/FMods are not executed.",
+    "next_source_task": "R14: integrate independently authored POSIX key storage for the one actual execution context; frozen caller fails pthread_getspecific. Qualify actual values/destructor callbacks, reject unsupported pthread_create. G06 query/state/pbuffer and production regressions pass. Independent work remains; no QNX/Qt/Ford/FMods execution.",
     "independent_work_remaining": [
       "EGL/context/window lifecycle and broader guest GLES dispatch",
       "Existing SDL QNX GL backend integration",
@@ -552,6 +552,23 @@
         "var/USB-GLES-final-check.log",
         "var/USB-GLES-integration-swift.log"
       ]
+    },
+    "G06": {
+      "actual_corrected_query_runs": 3,
+      "Qt4_EGL_names": 16,
+      "Qt5_EGL_names": 21,
+      "Qt_executed": false,
+      "original_wrong_expectation_corrected_from_EGL_spec": true,
+      "regression": "var/G06-check.log"
+    },
+    "installed_Simulator": {
+      "version": "0.8.0",
+      "build": "27",
+      "installed_binary_sha256": "16631fd02b18d0797ac784d0ebcc25213724f3c84da67b84f892211fcd1cb967",
+      "source_resources_signature_verified": true,
+      "Manager_binary_unchanged": true,
+      "desktop_CUA_acceptance": "blocked: Mac locked and automatic unlock failed; no fresh visual acceptance claimed",
+      "genuine_factory_environment_available": false
     }
   }
 }

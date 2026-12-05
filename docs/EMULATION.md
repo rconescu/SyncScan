@@ -609,3 +609,11 @@ receipts. Neither is an FMods installer or physical USB/APIM acceptance test.
 The UART bridge retains all tracing but forwards bounded status lines atomically.
 GuestRAMImage only removes the exact private file it created after process exit;
 its actual restart and replacement-preservation tests are separate from disk media.
+
+`qualify_egl_queries.py --after` executes the same corrected own ARM caller three
+times: API selection, strings, current state, context/surface attributes, proper
+invalidated-handle errors, release and actual pbuffer pixels. Stock Mesa retains
+resource lifetime ownership; no duplicate registry manufactures success. The
+initial fixture expectation of a still-valid destroyed handle was corrected
+against EGL1.4 sections3.2/3.7.4. All observed EGL entrypoint names in the retained
+Qt4/Qt5 platform plugins are covered, which is expressly not Qt execution.
