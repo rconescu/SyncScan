@@ -24,6 +24,10 @@ static uint64_t boot_epoch;
 #ifdef SS_COMPAT_FS_DEPLOY
 static void installed_boot(u32 *);
 static int ss_compat_install(void);
+static int ss_compat_stage_installed_boot(void);
+#ifdef SS_COMPAT_USB
+extern int ss_usb_storage_present(void);
+#endif
 #endif
 #endif
 void *memset(void *p,int v,size_t n){unsigned char *q=p;while(n--)*q++=(unsigned char)v;return p;}
@@ -130,6 +134,10 @@ static uintptr_t symbol(const char *s,int function,int weak){
  BIND(open);BIND(openat);BIND(mkdirat);BIND(close);BIND(fsync);BIND(fstat);BIND(fstatat);BIND(read);BIND(lseek);BIND(fcntl);BIND(renameat);BIND(unlinkat);BIND(getuid);BIND(time);BIND(fopen);BIND(fclose);BIND(fprintf);BIND(ss_fs_format_owned);BIND(ss_fs_programmed_sectors);
 #ifdef SS_COMPAT_FS_DEPLOY
  BIND(ss_compat_install);
+ BIND(ss_compat_stage_installed_boot);
+#ifdef SS_COMPAT_USB
+ BIND(ss_usb_storage_present);
+#endif
 #endif
 #endif
 #ifdef SS_COMPAT_SERVICES

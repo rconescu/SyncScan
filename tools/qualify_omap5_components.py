@@ -54,6 +54,14 @@ def qualify():
             atomic_json(receipt,{'sha256':SOURCE['sha256'],'excluded_subtree':'roms; external firmware not needed or executed','entries':len(selected)})
     if source.is_symlink() or not receipt.is_file() or json.loads(receipt.read_text())['sha256']!=SOURCE['sha256']:
         raise ValueError('Interrupted/unidentified QEMU source preserved for review')
+    from syncscan.qemu_usb_hub import ORIGINAL,PREVIOUS_OUTPUTS,transform
+    pristine=source.parent/'qemu-10.1.2-original-hub.c';hub=source/'hw/usb/dev-hub.c'
+    if not pristine.exists():
+        with tarfile.open(archive) as tar:pristine.write_bytes(tar.extractfile(SOURCE['prefix']+'/hw/usb/dev-hub.c').read())
+    if pristine.is_symlink() or digest_file(pristine)!=ORIGINAL:raise ValueError('Original QEMU hub provenance changed')
+    original=pristine.read_bytes();altered=transform(original)
+    if hub.is_symlink() or (hub.read_bytes() not in (original,altered) and digest_file(hub) not in PREVIOUS_OUTPUTS):raise ValueError('Unknown hub modifications preserved')
+    hub.write_bytes(altered)
     board=ROOT/'emulation/qemu/syncscan-omap5.c';shutil.copyfile(board,source/'hw/arm/syncscan-omap5.c')
     shutil.copyfile(ROOT/'emulation/qemu/omap5-timer.c',source/'hw/arm/omap5-timer.c')
     shutil.copyfile(ROOT/'emulation/qemu/omap5-hsmmc.c',source/'hw/arm/omap5-hsmmc.c')
@@ -61,7 +69,7 @@ def qualify():
     shutil.copyfile(ROOT/'emulation/qemu/omap5-ehci.c',source/'hw/arm/omap5-ehci.c')
     config=source/'hw/arm/Kconfig';text=config.read_text();marker='config SYNCSCAN_OMAP5\n'
     if marker in text:text=text[:text.index(marker)]
-    config.write_text(text+'\n'+marker+'    bool\n    select A15MPCORE\n    select SERIAL_MM\n    select GENERIC_LOADER\n    select SD\n    select USB_EHCI_SYSBUS\n    select USB_HID\n    select USB_STORAGE_CLASSIC\n')
+    config.write_text(text+'\n'+marker+'    bool\n    select A15MPCORE\n    select SERIAL_MM\n    select GENERIC_LOADER\n    select SD\n    select USB_EHCI_SYSBUS\n    select USB_HID\n    select USB_STORAGE_CLASSIC\n    select USB_HUB\n')
     meson=source/'hw/arm/meson.build';text=meson.read_text();line="arm_ss.add(when: 'CONFIG_SYNCSCAN_OMAP5', if_true: files('syncscan-omap5.c'))\n"
     if line not in text:meson.write_text(text+line)
     (source/'configs/devices/arm-softmmu/default.mak').write_text('CONFIG_SYNCSCAN_OMAP5=y\n')
@@ -74,7 +82,7 @@ def qualify():
     version.write_text(text[:begin] + '\nprintf \'#define QEMU_PKGVERSION "%s"\\n#define QEMU_FULL_VERSION "%s"\\n\' "$pkgversion" "$fullversion"\n')
     build=t.root/'build/qemu';build.mkdir(exist_ok=True)
     t.env.update(PYTHONNOUSERSITE='1',PKG_CONFIG='/opt/homebrew/bin/pkg-config',PKG_CONFIG_PATH='/opt/homebrew/opt/glib/lib/pkgconfig:/opt/homebrew/opt/pixman/lib/pkgconfig')
-    inputs={str(p.relative_to(ROOT)):digest_file(p) for p in [board,ROOT/'emulation/qemu/omap5-timer.c',ROOT/'emulation/qemu/omap5-hsmmc.c',ROOT/'emulation/qemu/omap5-dispc.c',ROOT/'emulation/qemu/omap5-ehci.c',*sorted((ROOT/'emulation/qemu').glob('omap5-probe.*')),ROOT/'tools/qualify_omap5_components.py']}
+    inputs={str(p.relative_to(ROOT)):digest_file(p) for p in [board,ROOT/'emulation/qemu/omap5-timer.c',ROOT/'emulation/qemu/omap5-hsmmc.c',ROOT/'emulation/qemu/omap5-dispc.c',ROOT/'emulation/qemu/omap5-ehci.c',*sorted((ROOT/'emulation/qemu').glob('omap5-probe.*')),ROOT/'tools/syncscan/qemu_usb_hub.py',ROOT/'tools/qualify_omap5_components.py']}
     binary=build/'qemu-system-arm';stamp=t.root/'component-build.json'
     if not binary.is_file() or not stamp.is_file() or json.loads(stamp.read_text()).get('inputs')!=inputs:
         t.command([source/'configure','--python='+sys.executable,'--cc='+t.env['CC'],'--cxx='+t.env['CXX'],

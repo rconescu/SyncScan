@@ -325,7 +325,7 @@
     "Full OMAP boot/clock/reset/DMA/multiblock/graphics/audio/CIP-VIP remains incomplete. Add behavior against concrete guest accesses and public documentation; do not implement blanket register success.",
     "Physical native startup/SDL/touch/factory priority/homebrew and independent recovery remain unqualified. No deployable native qualification package is enabled."
   ],
-  "next_task": "Use the source-bound serial OMAP loop and current first-fault receipts. Establish a justified next guest/service dependency before expanding runtime/device coverage. Preserve independent compatibility versus genuine QNX/Ford boundaries. Do not resume unrelated feature expansion or expose reference guests as consumer fallback.",
+  "next_task": "First execute own linked Qt-style ARM32 clock client, then real monotonic counter/resolution and bounded sleep implementation; no actual Qt execution claim",
   "owner_actions": [
     "Keep returned USB unchanged. No repeat full Ford scan, vehicle modification, QNX registration, vendor correspondence, purchase or physical installation is requested."
   ],
@@ -363,7 +363,7 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "R12",
+    "active_task": "R13",
     "status": "continuing-independent-implementation",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
@@ -379,7 +379,8 @@
       "Actual read-only FAT32 USB MSC/SCSI loads the573784-byte SSPK container through1133 real READ10 commands, authenticates/installs573520-byte application, then cold-boots it from persistent storage; updates/recovery/interruptions and six refusals pass",
       "CUA actual native window: authenticated USB-installed filesystem copy boots with raw staging zeroed, renders800x480 and consumes real mouse events through USB/Screen/SDL; owned process reaped and snapshot/source hashes unchanged",
       "Real Screen composition, positioned/clipped buffers, hide/show/destroy underlay restoration; identical original failing client now passes",
-      "Actual targeted USB events queued per Screen context; same original cross-context leak client now passes through native pixel/input bridge"
+      "Actual targeted USB events queued per Screen context; same original cross-context leak client now passes through native pixel/input bridge",
+      "Concurrent actual HS hub HID/MSC read, authenticated production install, unplug, reset, production touch and new-process cold boot; three repetitions; explicit QCOW2 no-flush=false; actual qTD retirement race corrected"
     ],
     "still_false": [
       "genuine QNX boot",
@@ -389,20 +390,19 @@
       "native physical APIM qualification",
       "Persistent preferences in non-simulated production frontend",
       "Snapshot-resistant hardware anti-rollback",
-      "Actual FMods installer execution",
-      "Simultaneous root-port HID and MSC operation in compatibility runtime"
+      "Actual FMods installer execution"
     ],
-    "next_source_task": "R12: high-speed hub/concurrent same-controller USB MSC and HID, reusing QEMU/TinyUSB",
+    "next_source_task": "First execute own linked Qt-style ARM32 clock client, then real monotonic counter/resolution and bounded sleep implementation; no actual Qt execution claim",
     "independent_work_remaining": [
-      "Concurrent USB HID+MSC and live virtual insertion/removal qualification",
-      "Required runtime threads/TLS/IPC/timing services",
+      "Observed Qt monotonic clock dependency and bounded sleep",
+      "Required threads/TLS/IPC and larger dynamic-linking services",
       "EGL/OpenGL ES software rendering and compatible Qt services",
       "Factory execution basis and exact normal-radio runtime dependencies"
     ],
     "host_regression": {
       "python": 536,
       "native_C": 15,
-      "swift": 35,
+      "swift": 36,
       "failures": 0,
       "repeated_unrelated_Linux_endurance": false,
       "sanitizer_C": 15
@@ -436,11 +436,9 @@
       }
     },
     "privacy": {
-      "kind": "private-identifier-source-check",
       "private_token_count": 4,
-      "files_checked": 364,
-      "matches": 0,
-      "method": "VIN/MAC/ESN shape-validated private values; exact and punctuation-normalized source comparison"
+      "files_checked": 394,
+      "matches": 0
     },
     "Owner_action_required_now": null,
     "all_independent_work_exhausted": false,
@@ -455,6 +453,21 @@
       "ARM_Linux": "passed",
       "QNX": false
     },
-    "implementation_before_installed_native_window": "4d5d3c5"
+    "implementation_before_installed_native_window": "4d5d3c5",
+    "last_actual_progress": {
+      "HID_and_MSC_behind_HS_hub": true,
+      "authenticated_production_installs_reset_touch_and_cold_boot_repetitions": 3,
+      "actual_USB_removal_mid_read_refused_zero_filesystem_writes": true,
+      "original_USB_and_emmc_hashes_unchanged": true,
+      "QNX": false,
+      "factory_SYNC": false
+    },
+    "installed_current": {
+      "version": "0.8.0(27)",
+      "Simulator_binary_sha256": "34a4134a471242a52b4d32c9c7a12851486fcec3d025afc9edf02d9a8a8c2b68",
+      "signature_and_source_receipt_verified": true,
+      "fresh_CUA_acceptance": "blocked: Mac locked; supported automatic unlock failed; earlier native acceptance remains bound to its source",
+      "engineering_native_bridge": "actual CGImage/pixels/input in headless guest bridge; not fresh CUA visual acceptance"
+    }
   }
 }

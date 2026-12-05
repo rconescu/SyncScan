@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "R12",
+  "active": "R13",
   "tasks": [
     {
       "id": "F01",
@@ -154,13 +154,24 @@
     },
     {
       "id": "R12",
-      "state": "active",
-      "next": "Enable functional high-speed virtual hub and real concurrent USB storage plus touchscreen, reusing existing QEMU hub and TinyUSB hub classes",
+      "state": "done",
+      "next": "Actual concurrent high-speed USB input and FAT package installation, reset and cold boot of authenticated production ELF",
       "dependencies": [
         "R08",
         "R11"
       ],
-      "acceptance": "Actual same-controller HID and MSC enumerate behind the hub; SCSI package data and real touch are consumed without corruption, disconnect fails safely"
+      "acceptance": "Actual same-controller HID and MSC enumerate behind the hub; SCSI package data and real touch are consumed without corruption, disconnect fails safely",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R13",
+      "state": "active",
+      "next": "Run own linked clock_gettime client matching observed Qt QElapsedTimer ARM32 call; implement real monotonic clock/resolution and bounded sleep from the architectural counter",
+      "dependencies": [
+        "R07",
+        "R12"
+      ],
+      "acceptance": "Same linked client first fails unsupported imports then reads advancing real time and sleeps; invalid/unsupported clocks refuse without fabricated wall time; Qt itself not executed"
     }
   ],
   "history": [
@@ -214,6 +225,18 @@
     },
     {
       "resolved": "Actual USB event leaked to first polling context; targeted context queue now delivers real events",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "resolved": "Original full-speed QEMU hub rejected before guest boot; HS descriptor attachment now enumerates actual HID and MSC",
+      "evidence": "private bounded hub traces; completed aggregate pending"
+    },
+    {
+      "resolved": "snapshot=on forced no-flush=true despite writethrough; explicit owned QCOW2 overlay replaces it, actual cache guard now passes",
+      "evidence": "private actual-native-snapshot-cache.json and hub runtime trace"
+    },
+    {
+      "resolved": "Concurrent HID interrupts exposed stale inactive EHCI QH overlay before a new storage qTD retired; require actual qTD completion; three install/reset/cold-boot/touch repetitions and unplug refusal passed",
       "evidence": "docs/compatibility-execution.json"
     }
   ],

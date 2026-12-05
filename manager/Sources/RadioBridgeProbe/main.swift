@@ -54,20 +54,32 @@ if args.count==3 && args[1]=="--send-pointer" {
     } catch { fputs("Pointer bridge failed: \(error)\n",stderr);exit(1) }
 }
 let sdl = args.count == 4 && args[3] == "--sdl-software"
-let productionInput = args.count == 4 && args[3] == "--production-input"
+let hubCold = args.count == 4 && args[3] == "--hub-cold-boot"
+let productionInput = args.count == 4 && (args[3] == "--production-input" || hubCold)
 let production = args.count == 4 && (args[3] == "--production-software" || productionInput)
 let windowRouting = args.count == 4 && args[3] == "--window-routing"
-let usbInput = args.count == 4 && (args[3] == "--usb-input" || windowRouting)
+let hubDisconnect = args.count == 4 && args[3] == "--hub-disconnect"
+let hubCache = args.count == 4 && args[3] == "--hub-cache"
+let hubInstall = args.count == 4 && (args[3] == "--hub-install" || hubDisconnect || hubCache)
+let usbInput = args.count == 4 && (args[3] == "--usb-input" || windowRouting || hubInstall)
 let omap = args.count == 4 && (args[3] == "--omap-dispc" || sdl || production || usbInput)
 var active:EmulatorProcess?
 do {
     let root=URL(fileURLWithPath:args[1]),qemu=URL(fileURLWithPath:args[2])
-    let child=EmulatorProcess(configuration:try EmulatorConfiguration(executable:qemu,kernel:root.appendingPathComponent("display.elf"),directory:root,machine:omap ? "syncscan-omap5-components" : "virt-7.2"))
+    let child=EmulatorProcess(configuration:try EmulatorConfiguration(executable:qemu,kernel:root.appendingPathComponent("display.elf"),directory:root,machine:omap ? "syncscan-omap5-components" : "virt-7.2",ownedMedia:(hubInstall || hubCold) ? root.appendingPathComponent("owned-emmc.raw") : nil,highSpeedHub:hubInstall || hubCold,startupUSB:hubInstall ? root.appendingPathComponent("owned-usb.raw") : nil))
     active=child
+    DispatchQueue.global().asyncAfter(deadline:.now()+60){child.stopAndWait();fputs("Bounded internal guest acceptance deadline\n",stderr);exit(124)}
     let ready=DispatchSemaphore(value:0);let lock=NSLock();var found:GuestPixels?,failure:Error?;var expectedBoot:UInt8=1;var observedFrames=0;var previousNotice:Data?
+    var hubProduction=false
     child.frame={p in
         lock.lock();defer{lock.unlock()}
         if omap && observedFrames<3 {fputs("Actual DISPC frame \(p.width)x\(p.height): \(Array(p.bytes.prefix(4))) last=\(Array(p.bytes.suffix(4)))\n",stderr);observedFrames+=1}
+        if hubInstall && hubProduction {
+            let button=(420*800+540)*4
+            if p.width==800 && p.height==480 && Array(p.bytes.prefix(3))==[250,247,244] && Array(p.bytes[button..<button+3])==[129,90,36] {
+                if let previousNotice,p.bytes.subdata(in:366*800*4..<409*800*4)==previousNotice{return};found=p;ready.signal()
+            };return
+        }
         if production {
             // Unknown motion correctly keeps the actual engine in locked Gauges.
             let button=(420*800+540)*4
@@ -85,10 +97,11 @@ do {
         if p.width==800 && p.height==480 && p.bytes[2]==255 && p.bytes[400*4+1]==255 && p.bytes[799*4]==255 && (!omap || p.bytes[(479*800+799)*4]==expectedBoot) {found=p;ready.signal()}
     }
     child.failed={e in lock.lock();failure=e;lock.unlock();ready.signal()}
-    try child.launch();defer{child.stop()}
+    try child.launch();defer{child.stopAndWait()}
     guard ready.wait(timeout:.now()+15) == .success else{throw GuestChannelError.timedOut}
     lock.lock();let pixels=found,error=failure;lock.unlock()
     if let error {throw error};guard let pixels,pixels.image() != nil else{throw GuestChannelError.invalid}
+    if hubCache {let state=try child.blocks();child.stopAndWait();print(String(data:try JSONSerialization.data(withJSONObject:state),encoding:.utf8)!);exit(0)}
     if sdl || production {
         if productionInput {
             let deadline=Date().addingTimeInterval(5)
@@ -102,10 +115,11 @@ do {
             while !child.diagnostic.contains("SS_NATIVE_GRAPHICS_ACTION action=204 result=1 menu=4 simulated=0") && Date()<actionDeadline {Thread.sleep(forTimeInterval:0.02)}
             guard child.diagnostic.contains("SS_NATIVE_GRAPHICS_ACTION action=204 result=1 menu=4 simulated=0") else{throw GuestChannelError.invalid}
         }
+        if hubCold {guard child.diagnostic.contains("SS_COMPAT_VERIFIED_INSTALLED_BOOT") else{throw GuestChannelError.invalid};fputs(child.diagnostic+"\n",stderr)}
         child.stop()
         for _ in 0..<60 {if !child.running{break};Thread.sleep(forTimeInterval:0.05)}
         guard !child.running else{throw GuestChannelError.timedOut}
-        print("{\"actual_SDL_guest_pixels\":true,\"production_SyncScan\":\(production),\"native_CGImage\":true,\"width\":800,\"height\":480,\"owned_process_stopped\":true,\"QNX\":false,\"factory_SYNC\":false,\"touch_consumed\":\(productionInput)}")
+        print("{\"actual_SDL_guest_pixels\":true,\"production_SyncScan\":\(production),\"cold_boot_from_authenticated_COW_filesystem\":\(hubCold),\"native_CGImage\":true,\"width\":800,\"height\":480,\"owned_process_stopped\":true,\"QNX\":false,\"factory_SYNC\":false,\"touch_consumed\":\(productionInput)}")
         exit(0)
     }
     // Own ARM code paints three non-Ford colour bars through real QEMU ramfb.
@@ -113,9 +127,20 @@ do {
     if usbInput {
         lock.lock();expectedBoot=0x77;found=nil;lock.unlock()
         while ready.wait(timeout:.now()) == .success {}
-        let enumerationDeadline=Date().addingTimeInterval(5)
-        while !child.diagnostic.contains("SS_USB_ACTUAL_TABLET_ENUMERATED") && Date()<enumerationDeadline {Thread.sleep(forTimeInterval:0.02)}
+        let enumerationDeadline=Date().addingTimeInterval(hubInstall ? 12 : 5)
+        while (!child.diagnostic.contains("SS_USB_ACTUAL_TABLET_ENUMERATED") || (hubInstall && !child.diagnostic.contains("SS_USB_MSC_INTERLEAVE_WAIT"))) && Date()<enumerationDeadline {Thread.sleep(forTimeInterval:0.02)}
         guard child.diagnostic.contains("SS_USB_ACTUAL_TABLET_ENUMERATED") else{fputs("Actual CPU state: \((try? child.engineeringCPUState()) ?? "unavailable")\n",stderr);throw GuestChannelError.timedOut}
+        if hubInstall {
+            guard child.diagnostic.contains("SS_USB_MSC_INTERLEAVE_WAIT") else{throw GuestChannelError.timedOut}
+            let blocks=try child.blocks()["return"] as? [[String:Any]] ?? []
+            guard let row=blocks.first(where:{$0["device"] as? String=="owned-emmc"}),let inserted=row["inserted"] as? [String:Any],let cache=inserted["cache"] as? [String:Any],cache["writeback"] as? Bool==false,cache["no-flush"] as? Bool==false else{fputs("Actual block-cache state: \(blocks)\n",stderr);throw GuestChannelError.invalid}
+            if hubDisconnect {
+                try child.requestUSBRemoval();let end=Date().addingTimeInterval(7)
+                while !child.diagnostic.contains("SS_HUB_INSTALL_INPUT_FAILED") && Date()<end{Thread.sleep(forTimeInterval:0.02)}
+                guard child.diagnostic.contains("SS_USB_MSC_REMOVED"),child.diagnostic.contains("SS_HUB_REJECT_NO_FILESYSTEM_WRITES"),!child.diagnostic.contains("SS_INSTALL_COMMITTED") else{throw GuestChannelError.invalid}
+                fputs(child.diagnostic+"\n",stderr);child.stopAndWait();print("{\"actual_USB_unplug_during_package_read\":true,\"installation_refused\":true,\"filesystem_writes\":0,\"owned_process_stopped\":true,\"QNX\":false,\"factory_SYNC\":false}");exit(0)
+            }
+        }
         try child.touch(x:400,y:240,down:true);Thread.sleep(forTimeInterval:0.15)
         try child.touch(x:400,y:240,down:false)
         guard ready.wait(timeout:.now()+15) == .success else{throw GuestChannelError.timedOut}
@@ -123,7 +148,23 @@ do {
         guard consumed?.bytes[(479*800+799)*4]==0x77 else{throw GuestChannelError.invalid}
         // Frame proof and UART proof must agree; the model receiving input alone
         // does not qualify guest consumption.
-        guard child.diagnostic.contains(windowRouting ? "SS_SCREEN_ROUTED_USB_PRESS_RELEASE" : "SS_SCREEN_ACTUAL_USB_PRESS_RELEASE_CONSUMED") else{throw GuestChannelError.invalid}
+        guard child.diagnostic.contains(hubInstall ? "SS_USB_CONCURRENT_INSTALL_AND_INPUT_PASS" : windowRouting ? "SS_SCREEN_ROUTED_USB_PRESS_RELEASE" : "SS_SCREEN_ACTUAL_USB_PRESS_RELEASE_CONSUMED") else{throw GuestChannelError.invalid}
+        if hubInstall {
+            guard child.diagnostic.contains("SS_USB_ACTUAL_HID_DURING_MSC_READ"),child.diagnostic.contains("SS_INSTALL_AUTHENTICATED_GENERATION=1") else{throw GuestChannelError.invalid}
+            try child.requestUSBRemoval();let end=Date().addingTimeInterval(5)
+            while !child.diagnostic.contains("SS_HUB_INSTALL_CLEAN_EXIT_READY_FOR_RESET") && Date()<end{Thread.sleep(forTimeInterval:0.02)}
+            guard child.diagnostic.contains("SS_USB_MSC_REMOVED"),child.diagnostic.contains("SS_COMPAT_PROCESS_EXIT") else{throw GuestChannelError.timedOut}
+            let tabletEpoch=child.diagnostic.components(separatedBy:"SS_USB_ACTUAL_TABLET_ENUMERATED").count
+            lock.lock();hubProduction=true;found=nil;lock.unlock();while ready.wait(timeout:.now()) == .success {}
+            try child.restart();guard ready.wait(timeout:.now()+15) == .success else{throw GuestChannelError.timedOut}
+            let inputEnd=Date().addingTimeInterval(5)
+            while child.diagnostic.components(separatedBy:"SS_USB_ACTUAL_TABLET_ENUMERATED").count<=tabletEpoch && Date()<inputEnd{Thread.sleep(forTimeInterval:0.02)}
+            guard child.diagnostic.components(separatedBy:"SS_USB_ACTUAL_TABLET_ENUMERATED").count>tabletEpoch else{throw GuestChannelError.timedOut}
+            lock.lock();guard let initial=found else{lock.unlock();throw GuestChannelError.invalid};previousNotice=initial.bytes.subdata(in:366*800*4..<409*800*4);found=nil;lock.unlock();while ready.wait(timeout:.now()) == .success {}
+            try child.touch(x:598,y:440,down:true);Thread.sleep(forTimeInterval:0.15);try child.touch(x:598,y:440,down:false)
+            guard ready.wait(timeout:.now()+3) == .success,child.diagnostic.contains("SS_COMPAT_VERIFIED_INSTALLED_BOOT"),child.diagnostic.contains("SS_NATIVE_GRAPHICS_ACTION action=204 result=1 menu=4 simulated=0") else{throw GuestChannelError.timedOut}
+            fputs(child.diagnostic+"\n",stderr);child.stopAndWait();print("{\"concurrent_actual_HID_MSC_package_install\":true,\"actual_guest_USB_unmount\":true,\"reset_booted_authenticated_production_ELF\":true,\"actual_production_pixels_and_touch\":true,\"native_CGImage\":true,\"owned_process_stopped\":true,\"QNX\":false,\"factory_SYNC\":false,\"FMods\":false}");exit(0)
+        }
         child.stop();for _ in 0..<60 {if !child.running{break};Thread.sleep(forTimeInterval:0.05)}
         guard !child.running else{throw GuestChannelError.timedOut}
         print("{\"actual_guest_USB_HID_enumeration\":true,\"RFB_pointer_consumed_by_Screen_client\":true,\"press_and_release\":true,\"native_CGImage\":true,\"cross_context_routing\":\(windowRouting),\"owned_process_stopped\":true,\"physical_USB\":false,\"QNX\":false,\"factory_SYNC\":false}")
@@ -161,4 +202,4 @@ do {
     for _ in 0..<60 {if !child.running{break};Thread.sleep(forTimeInterval:0.05)}
     guard !child.running else{throw GuestChannelError.timedOut}
     print("{\"guest_framebuffer\":true,\"width\":800,\"height\":480,\"ARM_guest_pixels\":true,\"RFB_pointer_sent\":true,\"QEMU_absolute_input_device\":true,\"guest_touch_driver_qualified\":false,\"QMP_USB_attached\":true,\"QMP_USB_removed_confirmed\":true,\"QMP_reset\":true,\"owned_process_stopped\":true,\"QNX\":false,\"factory_SYNC\":false}")
-}catch{Thread.sleep(forTimeInterval:0.15);fputs("Radio bridge failed: \(error) \(active?.diagnostic ?? "")\n",stderr);exit(1)}
+}catch{active?.stopAndWait();fputs("Radio bridge failed: \(error) \(active?.diagnostic ?? "")\n",stderr);exit(1)}

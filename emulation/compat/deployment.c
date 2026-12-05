@@ -49,3 +49,6 @@ static int ss_compat_install(void){u32 sector[128],size,i;unsigned char *candida
  {char line[120];snprintf(line,sizeof(line),"SS_INSTALL_AUTHENTICATED_GENERATION=%u CATEGORY=%u SECTORS=%u\n",result.generation,(unsigned)result.category,ss_fs_programmed_sectors());text(line);}return 0;
 }
 static void installed_boot(u32 *size){ss_offline_result result;unsigned char *raw=dep_current(&result);if(!raw)fail("installed application authentication or storage");*size=(u32)result.payload_bytes;memcpy((void *)0x82000000,raw+232,*size);free(raw);}
+/* Only the independent VM's owned bootstrap record, never an APIM bootloader.
+ * A verified installed object must exist before selecting its next cold boot. */
+static int ss_compat_stage_installed_boot(void){ss_offline_result result;unsigned char *raw=dep_current(&result);u32 header[128],verified[128];if(!raw)return -1;free(raw);mmc_sector(0,header,media_block_addressed);if(header[0]!=0x4c455353u)return -1;header[1]=52;header[2]=1;media_write(0,header,media_block_addressed);mmc_sector(0,verified,media_block_addressed);if(memcmp(header,verified,512))return -1;text("SS_OWN_REFERENCE_NEXT_BOOT_AUTHENTICATED_OBJECT\n");return 0;}

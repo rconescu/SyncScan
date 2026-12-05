@@ -5,10 +5,13 @@
 #include "timer/SDL_timer_c.h"
 extern unsigned delay(unsigned);
 extern unsigned long long ss_compat_milliseconds(void);
-static Uint64 epoch;
-void SDL_TicksInit(void){epoch=ss_compat_milliseconds();}
-void SDL_TicksQuit(void){epoch=0;}
-Uint64 SDL_GetTicks64(void){return ss_compat_milliseconds()-epoch;}
+static Uint64 epoch;static SDL_bool ticks_ready;
+void SDL_TicksInit(void){if(!ticks_ready){epoch=ss_compat_milliseconds();ticks_ready=SDL_TRUE;}}
+void SDL_TicksQuit(void){epoch=0;ticks_ready=SDL_FALSE;}
+/* SDL_TIMERS_DISABLED skips SDL_InitMainThread's timer initialization. Ticks
+ * still have to start lazily, relative to this application rather than the
+ * previous process/VM uptime. No worker thread or manufactured clock needed. */
+Uint64 SDL_GetTicks64(void){if(!ticks_ready)SDL_TicksInit();return ss_compat_milliseconds()-epoch;}
 Uint32 SDL_GetTicks(void){return (Uint32)SDL_GetTicks64();}
 Uint64 SDL_GetPerformanceCounter(void){return ss_compat_milliseconds();}
 Uint64 SDL_GetPerformanceFrequency(void){return 1000;}

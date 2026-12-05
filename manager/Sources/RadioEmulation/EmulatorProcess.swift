@@ -25,8 +25,9 @@ struct GuestSocketDirectory {
 public struct EmulatorConfiguration {
     public let executable:URL, kernel:URL, directory:URL
     public let ownedMedia:URL?
+    public let highSpeedHub:Bool,startupUSB:URL?
     public let machine:String
-    public init(executable:URL,kernel:URL,directory:URL,machine:String,ownedMedia:URL? = nil)throws {
+    public init(executable:URL,kernel:URL,directory:URL,machine:String,ownedMedia:URL? = nil,highSpeedHub:Bool = false,startupUSB:URL? = nil)throws {
         guard ["virt-7.2","syncscan-omap5-components"].contains(machine),
               executable.path.hasPrefix("/opt/local/") || executable.path.hasPrefix("/opt/homebrew/") || executable.path.contains("/Library/Caches/SyncScanEngineering/"),
               !kernel.path.hasPrefix("/Volumes/"),!kernel.path.hasPrefix("/dev/"),
@@ -37,7 +38,10 @@ public struct EmulatorConfiguration {
         if let media=ownedMedia {
             guard machine=="syncscan-omap5-components",media==directory.appendingPathComponent("owned-emmc.raw"),media.standardizedFileURL==media.resolvingSymlinksInPath(),lstat(media.path,&info)==0,info.st_mode&S_IFMT==S_IFREG,info.st_uid==getuid(),info.st_nlink==1,info.st_size==64*1024*1024 else{throw GuestChannelError.invalid}
         }
+        if highSpeedHub && machine != "syncscan-omap5-components" {throw GuestChannelError.invalid}
+        if let usb=startupUSB {guard highSpeedHub,usb==directory.appendingPathComponent("owned-usb.raw"),usb.standardizedFileURL==usb.resolvingSymlinksInPath(),lstat(usb.path,&info)==0,info.st_mode&S_IFMT==S_IFREG,info.st_uid==getuid(),info.st_nlink==1,info.st_size==64*1024*1024 else{throw GuestChannelError.invalid}}
         self.executable=executable;self.kernel=kernel;self.directory=directory;self.machine=machine;self.ownedMedia=ownedMedia
+        self.highSpeedHub=highSpeedHub;self.startupUSB=startupUSB
     }
 }
 
@@ -79,9 +83,17 @@ public final class EmulatorProcess {
         let sandbox=root.appendingPathComponent("guest.sb");try profile.write(to:sandbox,atomically:true,encoding:.utf8)
         task.executableURL=URL(fileURLWithPath:"/usr/bin/sandbox-exec")
         task.arguments=["-f",sandbox.path,configuration.executable.path,"-M",configuration.machine,"-cpu","cortex-a15","-m","256","-smp","1","-nodefaults","-net","none","-display","none","-serial",genericReference ? "null" : "stdio","-monitor","none","-vnc","unix:"+channels.appendingPathComponent("rfb.sock").path,"-qmp","unix:"+channels.appendingPathComponent("qmp.sock").path+",server=on,wait=off"]
-        if genericReference { task.arguments! += ["-kernel",configuration.kernel.path] } else { task.arguments! += ["-L",root.path,"-device","loader,file="+configuration.kernel.path+",cpu-num=0","-device","usb-tablet,bus=usb-bus.0,usb_version=2"] }
+        if genericReference { task.arguments! += ["-kernel",configuration.kernel.path] } else {
+            task.arguments! += ["-L",root.path,"-device","loader,file="+configuration.kernel.path+",cpu-num=0"]
+            if configuration.highSpeedHub {task.arguments! += ["-device","usb-hub,id=radio-hub,bus=usb-bus.0,port=1,ports=2,high-speed=on","-device","usb-tablet,bus=usb-bus.0,port=1.1,usb_version=2"]}
+            else{task.arguments! += ["-device","usb-tablet,bus=usb-bus.0,usb_version=2"]}
+        }
         if genericReference { task.arguments! += ["-device","ramfb","-device","qemu-xhci,id=usb","-device","usb-tablet,bus=usb.0"] }
-        if let media=configuration.ownedMedia { task.arguments! += ["-drive","if=sd,index=0,file="+media.path+",format=raw,snapshot=on"] }
+        if let media=configuration.ownedMedia {let overlay=try GuestDiskOverlay.prepare(source:media,root:root,profile:sandbox);task.arguments! += ["-drive","if=sd,index=0,id=owned-emmc,file="+overlay.path+",format=qcow2,cache=writethrough"]}
+        if let usb=configuration.startupUSB {
+            let node:[String:Any]=["driver":"raw","node-name":"radio-media","read-only":true,"file":["driver":"file","filename":usb.path]]
+            task.arguments! += ["-blockdev",String(data:try JSONSerialization.data(withJSONObject:node),encoding:.utf8)!,"-device","usb-storage,id=radio-usb,drive=radio-media,bus=usb-bus.0,port=1.2"]
+        }
         task.environment=["PATH":"/usr/bin:/bin","TMPDIR":root.path]
         task.standardInput=FileHandle.nullDevice;task.standardOutput=FileHandle.nullDevice
         let errors=Pipe();errorPipe=errors;task.standardError=errors
@@ -137,7 +149,9 @@ public final class EmulatorProcess {
         guard supportsVirtualUSB,copy.path.hasPrefix(root.path+"/"),copy.standardizedFileURL==copy.resolvingSymlinksInPath(),let control else{throw GuestChannelError.invalid}
         var info=stat();guard lstat(copy.path,&info)==0,info.st_mode&S_IFMT==S_IFREG,info.st_size>0,info.st_size<=2*1024*1024*1024 else{throw GuestChannelError.invalid}
         _ = try control.command("blockdev-add",arguments:["driver":"raw","node-name":"radio-media","file":["driver":"file","filename":copy.path]])
-        do{_ = try control.command("device_add",arguments:["driver":"usb-storage","drive":"radio-media","id":"radio-usb"])}
+        var device:[String:Any]=["driver":"usb-storage","drive":"radio-media","id":"radio-usb"]
+        if configuration.highSpeedHub{device["bus"]="usb-bus.0";device["port"]="1.2"}
+        do{_ = try control.command("device_add",arguments:device)}
         catch{_ = try? control.command("blockdev-del",arguments:["node-name":"radio-media"]);throw error}
     }
     public func requestUSBRemoval()throws {guard let control else{throw GuestChannelError.closed};_ = try control.command("device_del",arguments:["id":"radio-usb"]);try control.waitForRemoval("radio-usb");_ = try control.command("blockdev-del",arguments:["node-name":"radio-media"])}

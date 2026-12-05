@@ -16,13 +16,13 @@ def prepare(ex,host=False):
  (folder/'ffconf.h').write_text('/* ALTERED private profile: bounded own images; guest is read only. */\n'+config)
  return folder
 
-def build(ex):
+def build(ex,hub=False):
  folder=prepare(ex);shutil.copyfile(ROOT/'emulation/compat/usb_storage.c',folder/'usb_storage.c')
  # The upstream private integer definitions use only ISO C99 types.
- inc=ex.t.root/'build/usb-msc-compat/include'
+ inc=ex.t.root/'build'/('usb-hub-compat/include' if hub else 'usb-msc-compat/include')
  (inc/'string.h').write_text((ROOT/'platforms/qnx/analysis-include/string.h').read_text()+'\nchar *strchr(const char *,int);\n')
- flags=[*ex.flags,'-DSYNCSCAN_INERT_LINK_ANALYSIS=1','-DFS_FATFS_WINDOW_ALIGNMENT=4','-DCFG_TUH_MSC=1','-DCFG_TUH_MSC_MAXLUN=1','-I',folder,'-I',inc,'-I',ex.t.root/'sources/tinyusb-86ad6e56c170/src']
- flags[flags.index('-I'):flags.index('-I')]=['-I',ex.t.root/'build/usb-msc-compat/include']
+ flags=[*ex.flags,'-DSYNCSCAN_INERT_LINK_ANALYSIS=1','-DFS_FATFS_WINDOW_ALIGNMENT=4','-DCFG_TUH_MSC=1','-DCFG_TUH_MSC_MAXLUN=1',*(['-DCFG_TUH_HUB=1','-DCFG_TUH_DEVICE_MAX=2','-DSS_USB_INTERLEAVE_TEST'] if hub else []),'-I',folder,'-I',inc,'-I',ex.t.root/'sources/tinyusb-86ad6e56c170/src']
+ flags[flags.index('-I'):flags.index('-I')]=['-I',inc]
  outputs=[]
  for name in ['ff.c','usb_storage.c']:
   out=folder/(name+'.o');ex.t.command([*flags,'-c',folder/name,'-o',out],folder,'fat-compile-'+name,seconds=30);outputs.append(out)

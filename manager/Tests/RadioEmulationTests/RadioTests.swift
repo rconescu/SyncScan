@@ -59,4 +59,27 @@ final class RadioTests:XCTestCase {
         XCTAssertFalse(child.running)
     }
 
+    func testActualCowOverlayRejectsChangedBackingAndNeverChangesRawSource()throws {
+        guard FileManager.default.isExecutableFile(atPath:"/opt/local/bin/qemu-img") || FileManager.default.isExecutableFile(atPath:"/opt/homebrew/bin/qemu-img") else{throw XCTSkip("Local QEMU image tool unavailable")}
+        let root=URL(fileURLWithPath:"/private/tmp").appendingPathComponent("radio-cow-"+UUID().uuidString)
+        try FileManager.default.createDirectory(at:root,withIntermediateDirectories:true)
+        defer{try? FileManager.default.removeItem(at:root)}
+        let source=root.appendingPathComponent("owned-emmc.raw"),profile=root.appendingPathComponent("image.sb")
+        XCTAssertTrue(FileManager.default.createFile(atPath:source.path,contents:Data("immutable base".utf8)))
+        let handle=try FileHandle(forWritingTo:source);try handle.truncate(atOffset:64*1024*1024);try handle.close()
+        let original=try Data(contentsOf:source,options:.mappedIfSafe)
+        let policy="(version 1)(deny default)(allow process* sysctl-read mach-lookup file-read*)(allow file-write* (literal \"/dev/null\") (subpath \""+root.path+"\"))"
+        try policy.write(to:profile,atomically:true,encoding:.utf8)
+        let overlay=try GuestDiskOverlay.prepare(source:source,root:root,profile:profile)
+        XCTAssertEqual(try GuestDiskOverlay.prepare(source:source,root:root,profile:profile),overlay)
+        let valid=try Data(contentsOf:overlay)
+        var changed=valid;let offset=Int(GuestDiskOverlay.number(valid,8,8));changed[offset]=UInt8(ascii:"X")
+        try changed.write(to:overlay);XCTAssertThrowsError(try GuestDiskOverlay.prepare(source:source,root:root,profile:profile))
+        try valid.write(to:overlay);changed=valid;changed[79]=1
+        try changed.write(to:overlay);XCTAssertThrowsError(try GuestDiskOverlay.validate(overlay))
+        try FileManager.default.removeItem(at:overlay);try FileManager.default.createSymbolicLink(at:overlay,withDestinationURL:source)
+        XCTAssertThrowsError(try GuestDiskOverlay.prepare(source:source,root:root,profile:profile))
+        XCTAssertEqual(try Data(contentsOf:source),original)
+    }
+
 }

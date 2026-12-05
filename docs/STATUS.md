@@ -1,3 +1,29 @@
+# Current execution checkpoint —0.8.0(27), continued engineering
+
+The independent compatibility lab now runs simultaneous actual USB HID and MSC
+behind a high-speed-only extension of QEMU's existing MIT hub. Actual failures
+exposed the original full-speed-only root mismatch, missing negotiated descriptor
+attachment, and stale EHCI queue-head completion during unrelated HID interrupts.
+The driver now requires retirement of the actual transfer descriptor. Three
+complete package-read/install/reset/production-touch/cold-process-boot repetitions
+passed; actual unplug during the paused read refused installation with zero
+filesystem writes. Original source USB/eMMC hashes remained unchanged.
+
+The exact production SDL application is573,644bytes after fixing lazy tick
+initialization for builds without timer workers. Its real shared engine stays
+non-simulated, APIM-only, unknown Park, zero modules and locked vehicle operations.
+QEMU temporary snapshot mode was observed to force no-flush despite writethrough;
+the native launcher now uses an explicit, validated QCOW2 overlay. Actual QMP
+cache state must show no-flush=false before the integration test continues.
+Changed backing names, dirty/unsupported flags and symlinks are rejected.
+
+This is not QNX, factory SYNC or FMods execution. The installed Simulator retains
+its blank/error gate; there is no consumer engineering mode or fake factory screen.
+Next active taskR13 is real monotonic clock services required by the observed
+Qt QElapsedTimer call, not another vehicle scan. See the source-bound receipts in
+[compatibility-execution.json](compatibility-execution.json) and the
+[engineering queue](../data/emulator-engineering.json). Independent work remains.
+
 # Continued actual executable integration —0.8.0(27), no release increment
 
 Continued from verified c475344. The consumer Simulator is **not finished**:

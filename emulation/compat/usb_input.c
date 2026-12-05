@@ -10,10 +10,18 @@ extern unsigned delay(unsigned);
 extern void ss_usb_evidence(const char *);
 static bool polling;
 static unsigned attached,started,overflow;
+static unsigned observed_press,observed_release;
+void ss_usb_trace(unsigned stage,unsigned value){static unsigned count;char line[96];if(count++>=24)return;snprintf(line,sizeof(line),"SS_USB_TRACE stage=%u value=%u\n",stage,value);ss_usb_evidence(line);}
+int ss_usb_press_release_seen(void){return attached&&observed_press&&observed_release;}
 struct sample {int x,y,buttons;};
 static struct sample queue[32];static unsigned head,tail;
 static void registers(const char *phase){char s[160];volatile uint32_t *op=(volatile uint32_t *)0x4a064c10;
  snprintf(s,sizeof(s),"SS_USB_%s cmd=%08x status=%08x port=%08x config=%08x\n",phase,op[0],op[1],op[0x44/4],op[0x40/4]);ss_usb_evidence(s);}
+void ss_usb_dump(void){registers("TRANSFER_FAILURE");
+#if CFG_TUH_HUB
+ extern void ss_ehci_dump(void);ss_ehci_dump();
+#endif
+}
 uint32_t tusb_time_millis_api(void){return (uint32_t)ss_compat_milliseconds();}
 void tusb_time_delay_ms_api(uint32_t ms){while(ms){unsigned n=ms>1000?1000:ms;delay(n);ms-=n;}}
 bool hcd_init(uint8_t port,const tusb_rhport_init_t *init){
@@ -40,10 +48,11 @@ void tuh_hid_mount_cb(uint8_t address,uint8_t instance,const uint8_t *descriptor
  attached=1;ss_usb_evidence("SS_USB_ACTUAL_TABLET_ENUMERATED\n");
  if(!tuh_hid_receive_report(address,instance))ss_usb_evidence("SS_USB_REPORT_REQUEST_FAILED\n");
 }
-void tuh_hid_umount_cb(uint8_t a,uint8_t i){(void)a;(void)i;attached=0;head=tail=0;ss_usb_evidence("SS_USB_TABLET_REMOVED\n");}
+void tuh_hid_umount_cb(uint8_t a,uint8_t i){(void)a;(void)i;attached=0;head=tail=observed_press=observed_release=0;ss_usb_evidence("SS_USB_TABLET_REMOVED\n");}
 void tuh_hid_report_received_cb(uint8_t a,uint8_t i,const uint8_t *r,uint16_t n){
  if(attached&&n==6){unsigned x=r[1]|r[2]<<8,y=r[3]|r[4]<<8;
   if(x<=32767&&y<=32767&&!(r[0]&0xe0)){
+   if(r[0]&1)observed_press=1;else if(observed_press)observed_release=1;
    unsigned next=(head+1)%32;if(next==tail){overflow=1;ss_usb_evidence("SS_USB_INPUT_OVERFLOW\n");}
    else {queue[head]=(struct sample){(int)((x*799u+16383)/32767),(int)((y*479u+16383)/32767),(r[0]&1)};head=next;}
   }else ss_usb_evidence("SS_USB_INVALID_TABLET_REPORT\n");

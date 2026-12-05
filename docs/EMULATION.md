@@ -495,3 +495,22 @@ Neither is a replacement for QNX system calls, Screen drivers, APIM peripherals
 or factory libraries. QEMU user emulation is not a QNX syscall compatibility
 layer. The new nested-IFS evidence and GNU target-compiler route narrow the
 missing pieces, but no genuine QNX, factory HMI or FMods process has run.
+
+
+## Concurrent USB and saved native execution
+
+The internal hub profile reuses pinned TinyUSB0.18.0 and QEMU10.1.2's MIT hub,
+with a narrow high-speed-only extension. It implements no transaction translator,
+full/low-speed tunnelling or physical USB compliance claim. Standard EHCI periodic
+heads now cover1..256ms without altering the fixed64-byte hardware queue layout.
+An actual unrelated completion exposed a software race: an inactive old queue
+head overlay does not prove the newly linked descriptor has retired. The driver
+checks that descriptor, consistent with [EHCI1.0 section4.10.4](https://www.intel.in/content/dam/www/public/us/en/documents/technical-specifications/ehci-specification-for-usb.pdf).
+
+`python3 tools/qualify_compat_hub.py` creates only owned regular images and runs
+actual read-only FAT32/SCSI package reads interleaved with real USB press/release.
+It tests unplug refusal, three authenticated production installs, actual USB
+unmount, QMP reset, real SDL pixels/input and a second process boot from each saved
+QCOW2 filesystem. The raw backing images never change. Explicit overlays replace
+QEMU's unsafe temporary snapshot no-flush setting; native QMP verifies this.
+All execution uses independently compiled code. QNX/Ford/FMods flags remain false.
