@@ -50,6 +50,9 @@
 #if defined(SS_COMPAT_IPC_VECTORS) && !defined(SS_COMPAT_IPC)
 #error Vector messages require local IPC
 #endif
+#if defined(SS_COMPAT_PIPES) && !defined(SS_COMPAT_THREADS)
+#error Pipe waits require actual cooperative contexts
+#endif
 typedef __UINTPTR_TYPE__ uintptr_t;
 typedef __UINT64_TYPE__ uint64_t;
 typedef __INT64_TYPE__ int64_t;
@@ -145,9 +148,9 @@ void *malloc(size_t n){return calloc(1,n);}
 void *realloc(void *p,size_t n){Block *b;void *q;if(!p)return malloc(n);if(!n){free(p);return 0;}b=allocation(p);q=malloc(n);if(!q)return 0;memcpy(q,p,n<b->size?n:b->size);free(p);return q;}
 void *memmove(void *out,const void *in,size_t n){unsigned char *d=out;const unsigned char *v=in;if((uintptr_t)d<(uintptr_t)v)return memcpy(out,in,n);while(n){n--;d[n]=v[n];}return out;}
 void abort(void) __attribute__((noreturn));
-#if defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC)
+#if defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES)
 static int ss_user_writable(u32,u32);
-#if defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_IPC)
+#if defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES)
 static int ss_user_access(u32,u32,unsigned);
 #endif
 #ifdef SS_COMPAT_THREAD_COND
@@ -181,11 +184,24 @@ void _init_libc(int argc,char **argv,char **env,void *aux,void(*last)(void)){
  module_initializers();
 #endif
 }
+#ifdef SS_COMPAT_PIPES
+struct ss_pipe_fd;
+static struct ss_pipe_fd *ss_pipe_descriptor(int);
+static ptrdiff_t ss_pipe_write(int,const void *,size_t);
+int *__get_errno_ptr(void);
+#endif
 ptrdiff_t write(int fd,const void *p,size_t n){size_t i;const char *s=p;if(!initialized)return -1;
+#ifdef SS_COMPAT_PIPES
+ if(ss_pipe_descriptor(fd))return ss_pipe_write(fd,p,n);
+#endif
 #ifdef SS_COMPAT_FS
  if(fd>=3)return fs_write(fd,p,n);
 #endif
- if((fd!=1&&fd!=2)||n>65536)return -1;for(i=0;i<n;i++)uart_byte((unsigned char)s[i]);return (ptrdiff_t)n;}
+ if((fd!=1&&fd!=2)||n>65536){
+#ifdef SS_COMPAT_PIPES
+ * __get_errno_ptr()=fd!=1&&fd!=2?9:48;
+#endif
+ return -1;}for(i=0;i<n;i++)uart_byte((unsigned char)s[i]);return (ptrdiff_t)n;}
 /* Bounded integer/string/fixed-decimal formatting subset. Unsupported formats
  * are refused, not made-up. Live radio snapshot uses no floating values. */
 static void emit(char *s,size_t cap,size_t *n,char c){if(*n+1<cap)s[*n]=c;(*n)++;}
@@ -222,6 +238,9 @@ unsigned __umodsi3(unsigned a,unsigned b){uint64_t r;ss_udivrem(a,b,&r);return (
 #endif
 #ifdef SS_COMPAT_SERVICES
 #include "services.c"
+#ifdef SS_COMPAT_PIPES
+#include "pipes.c"
+#endif
 #ifdef SS_COMPAT_IPC
 #include "ipc.c"
 #endif
@@ -261,6 +280,9 @@ void *dlopen(const char *,int);void *dlsym(void *,const char *);int dlclose(void
 #endif
 static uintptr_t symbol(const char *s,int function,int weak){
 #define BIND(x) if(!strcmp(s,#x))return (uintptr_t)x
+#ifdef SS_COMPAT_PIPES
+ BIND(pipe);BIND(select);BIND(read);BIND(close);BIND(fcntl);
+#endif
 #ifdef SS_COMPAT_IPC_VECTORS
  BIND(MsgSendv);BIND(MsgSendv_r);BIND(MsgSendvnc);BIND(MsgSendvnc_r);BIND(MsgReceivev);BIND(MsgReceivev_r);BIND(MsgReplyv);BIND(MsgReplyv_r);
 #endif
@@ -375,7 +397,7 @@ static int process_address(u32 p,u32 n){return p>=0x100000 && n<=SS_PROCESS_END-
 struct segment {u32 address,size,flags;};
 static struct segment segments[8];static unsigned segment_count;
 static int loaded(u32 p,u32 n,unsigned flags){unsigned i;if(!process_address(p,n))return 0;for(i=0;i<segment_count;i++)if((segments[i].flags&flags)==flags && p>=segments[i].address && n<=segments[i].size && p-segments[i].address<=segments[i].size-n)return 1;return 0;}
-#if defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC)
+#if defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES)
 #ifdef SS_COMPAT_MULTI
 static int module_access(u32,u32,unsigned);
 #endif

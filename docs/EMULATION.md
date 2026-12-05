@@ -909,3 +909,21 @@ and `--after`, then existing IPC/TLS/component/graphics/production regressions a
 `./tools/check.sh`. Do not describe its syntax-only check as execution. Preserve
 the original before fixtures and source guards. Public vector semantics:
 [MsgSendv](https://www.qnx.com/developers/docs/6.6.0.update/com.qnx.doc.neutrino.lib_ref/topic/m/msgsendv.html).
+
+### R38–R40 vector messages and descriptor readiness
+
+The identical original vector caller now passes three ARM runs. Gather/scatter
+uses descriptor snapshots and actual reply byte counts; short replies preserve
+the untouched tail. nc send, invalid counts/addresses and independent buffer
+boundaries are exercised. `tools/qualify_pipes.py` likewise executes its original
+failing caller three times with real FIFO bytes, blocking, select readiness/EOF,
+architectural-counter timeout,512-byte atomicity, bounds and generation checks.
+Private reference fcntl/timeval/fd-set layouts are not a native QNX ABI claim.
+No signal delivery, subprocess inheritance or pipe-manager protocol is implied.
+
+`tools/qualify_pipe_filesystem.py` uses only a fresh sparse owned virtual disk.
+Two real cold boots verify that file and pipe descriptors do not collide, pipe
+writes cannot be routed into a reused regular-file slot, persistent contents
+remain correct and regular-file readiness works. The default filesystem build
+profile is retained; the mixed profile is explicitly separate from deployment
+and graphics until those combinations are qualified.

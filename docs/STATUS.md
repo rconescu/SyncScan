@@ -1,3 +1,11 @@
+Resource window closed before actual execution resumed at18:56:15UTC; its one-time
+continuation was removed. R38 vectors, R39 FIFO/readiness and R40 mixed persistent
+file/pipe descriptor ownership now have actual ARM execution evidence. Native
+ABI/kernel/resource-manager/SIGPIPE behavior remain explicitly unqualified.
+545Python/15C suites and affected guest regressions pass. RemoteCI47539564551
+passed on ec077f2. New retained QtCore OpenSource build markers are under focused
+review; Qt itself has not yet executed. ContinuingF05, not product completion.
+
 Source milestone **ec077f2** is synchronized to origin. The following commit is
 a documentation-only continuation checkpoint. RemoteCI47539564551 is still
 running; no result is claimed. The three-hour workload deferral and exact next

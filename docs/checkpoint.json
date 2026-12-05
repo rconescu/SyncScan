@@ -370,8 +370,8 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "R38",
-    "status": "temporary-heavyweight-deferral-with-source-work-and-scheduled-continuation",
+    "active_task": "F05",
+    "status": "active-native-runtime-and-factory-component-engineering",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
     "implemented_and_executed": [
@@ -406,7 +406,7 @@
       "Snapshot-resistant hardware anti-rollback",
       "Actual FMods installer execution"
     ],
-    "next_source_task": "Honor three-hour resource window; then execute tools/qualify_ipc_vectors.py before/after and refresh current-source affected guest/production qualification.",
+    "next_source_task": "Pin newly observed actual QtCore OpenSource license configuration and corresponding LGPL source; qualify selected original component APIs in isolated guest.",
     "independent_work_remaining": [
       "R38 actual vector IPC execution and current-source qualification",
       "R39 observed Qt pipe/select descriptor readiness",
@@ -876,7 +876,7 @@
       "ASAN_UBSAN_existing_qualification_unchanged": true
     },
     "resource_coordination": {
-      "status": "temporary-heavyweight-deferral-lightweight-engineering-permitted",
+      "status": "closed-owner-window-elapsed",
       "reason": "Owner-authorized Aetherion shared-Mac qualification window",
       "not_before_UTC": "2026-12-05T18:56:02Z",
       "not_before_America_New_York": "2026-12-05T13:56:02-05:00",
@@ -896,33 +896,38 @@
       "continuation_automation": "resume-syncscan-after-aetherion-qualification",
       "scheduled_continuation_UTC": "2026-12-05T18:56:59Z",
       "future_scheduled_occurrences_verified": 1,
-      "permanent_restriction": false
+      "permanent_restriction": false,
+      "resumed_at_UTC": "2026-12-05T18:56:15Z",
+      "continuation_automation_deleted": true
     },
     "current_source_commit": "ec077f2353716a00ae099f0153c73f0f284fb652",
     "remote_CI_current": {
       "id": 47539564551,
       "source_commit": "ec077f2353716a00ae099f0153c73f0f284fb652",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "url": "https://github.com/rconescu/SyncScan/actions/runs/47539564551"
     }
   },
   "active_engineering": {
-    "task": "R38",
+    "task": "F05",
     "completed_this_campaign": [
       "R33",
       "R35",
       "R36",
       "F04",
-      "R37"
+      "R37",
+      "R38",
+      "R39",
+      "R40"
     ],
-    "next_action": "Honor three-hour resource window; then execute tools/qualify_ipc_vectors.py before/after and refresh current-source affected guest/production qualification.",
+    "next_action": "Pin newly observed actual QtCore OpenSource license configuration and corresponding LGPL source; qualify selected original component APIs in isolated guest.",
     "evidence": "docs/compatibility-execution.json",
     "QNX": false,
     "factory_HMI": false,
     "independent_work_remaining": true,
     "resource_coordination": {
-      "status": "temporary-heavyweight-deferral-lightweight-engineering-permitted",
+      "status": "closed-owner-window-elapsed",
       "reason": "Owner-authorized Aetherion shared-Mac qualification window",
       "not_before_UTC": "2026-12-05T18:56:02Z",
       "not_before_America_New_York": "2026-12-05T13:56:02-05:00",
@@ -942,7 +947,9 @@
       "continuation_automation": "resume-syncscan-after-aetherion-qualification",
       "scheduled_continuation_UTC": "2026-12-05T18:56:59Z",
       "future_scheduled_occurrences_verified": 1,
-      "permanent_restriction": false
+      "permanent_restriction": false,
+      "resumed_at_UTC": "2026-12-05T18:56:15Z",
+      "continuation_automation_deleted": true
     },
     "next_commands_after_window": [
       "python3 tools/qualify_ipc_vectors.py > var/R38-before.json",

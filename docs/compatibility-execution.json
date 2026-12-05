@@ -2067,6 +2067,17 @@
       "native_C_suites": 15,
       "note": "Receipts retain exact executed-stage hashes. New opt-in vector code has syntax evidence only; requalify current source after the window."
     },
+    "R38_current_regressions": {
+      "Python": 545,
+      "actual_reports": [
+        "var/R38-qualify_ipc.json",
+        "var/R38-qualify_elf_tls.json",
+        "var/R38-qualify_retained_xml.json",
+        "var/R38-qualify_threaded_compiler_tls.json"
+      ],
+      "host_log": "var/R40-check.log",
+      "native_C_suites": 15
+    },
     "SDL_GLES_first_requirement": {
       "QNX": false,
       "actual_execution": true,
@@ -4717,6 +4728,7 @@
     "current_resource_coordination": {
       "active_emulator_or_bridge_processes": 0,
       "continuation_automation": "resume-syncscan-after-aetherion-qualification",
+      "continuation_automation_deleted": true,
       "deferred": [
         "resource-intensive builds",
         "emulator runs",
@@ -4734,8 +4746,9 @@
         "Git synchronization"
       ],
       "reason": "Owner-authorized Aetherion shared-Mac qualification window",
+      "resumed_at_UTC": "2026-12-05T18:56:15Z",
       "scheduled_continuation_UTC": "2026-12-05T18:56:59Z",
-      "status": "temporary-heavyweight-deferral-lightweight-engineering-permitted"
+      "status": "closed-owner-window-elapsed"
     },
     "current_runtime_compiler_TLS_requalification": {
       "CXX_thread_local_destructors": false,
@@ -7332,6 +7345,127 @@
         "emulation/compat/runtime.c": "7842379aea7b0a561ad757d7d8f4da96e018211c25806d1c222a5baec9dce8a5",
         "tools/qualify_large_modules.py": "d99974915097120caa25a2f607b4849f734ee170364229326324ed325a530327",
         "tools/qualify_module_table.py": "9b84ae16aab63248237fa0746a475556d3253b9ef1eb34b5f81dd27e505d2f1f"
+      }
+    },
+    "pipe_filesystem_integration": {
+      "QNX": false,
+      "disk_sha256": "a06463aa938f3fa08c160d10b9331ebb5fa079bc708f17de3c251979c8894e46",
+      "kind": "actual-ARM-FIFO-littlefs-descriptor-integration",
+      "owned_sparse_disk_bytes": 67108864,
+      "physical_media_modified": false,
+      "program_sha256": "e66619705c325db0badad19db175ef7483048aed71b5ed7d42593cb893edf095",
+      "records": {
+        "cold_boot_0": {
+          "exit_code": 0,
+          "filesystem_after_sha256": "aae093788385c06c42844b7fb188e2f5649503465da86fc3ff67d2477176c085",
+          "filesystem_before_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_PIPE_FILESYSTEM_DISTINCT_FDS_REUSE_REAL_STORAGE_COLD_BOOT_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [],
+            "first_failure": null,
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_ARM_PIPE_FILESYSTEM_DISTINCT_FDS_REUSE_REAL_STORAGE_COLD_BOOT_PASS",
+              "SS_COMPAT_PROCESS_EXIT"
+            ],
+            "trace_bytes": 386
+          }
+        },
+        "cold_boot_1": {
+          "exit_code": 0,
+          "filesystem_after_sha256": "d8a360b159b380c4a64b862babe9562dc0a69f73d581f42d781f02ba536e34a8",
+          "filesystem_before_sha256": "aae093788385c06c42844b7fb188e2f5649503465da86fc3ff67d2477176c085",
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_PIPE_FILESYSTEM_DISTINCT_FDS_REUSE_REAL_STORAGE_COLD_BOOT_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [],
+            "first_failure": null,
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_ARM_PIPE_FILESYSTEM_DISTINCT_FDS_REUSE_REAL_STORAGE_COLD_BOOT_PASS",
+              "SS_COMPAT_PROCESS_EXIT"
+            ],
+            "trace_bytes": 386
+          }
+        },
+        "format": {
+          "exit_code": 0,
+          "filesystem_after_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+          "filesystem_before_sha256": "bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8",
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_OWN_BLANK_VOLUME_FORMATTED\nSS_FS_EXPLICIT_FORMAT_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [],
+            "first_failure": null,
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_FS_OWN_BLANK_VOLUME_FORMATTED",
+              "SS_FS_EXPLICIT_FORMAT_PASS",
+              "SS_COMPAT_PROCESS_EXIT"
+            ],
+            "trace_bytes": 376
+          }
+        }
+      },
+      "runtime_sha256": "bcbdf7fbc2b3ff95df8b07219b7969be3ad20f7926d6ae7ef31104fd04626dce",
+      "source_sha256": {
+        "emulation/compat/filesystem.c": "8fa85b49e7c848bfb7e842c3049cbffb85f24938ace6aacb65d46878944c473a",
+        "emulation/compat/pipe_fs_probe.c": "3c024d4b6dbc9443262b3f161af02359c6819e2e2fc9471d9955ff23142422d5",
+        "emulation/compat/pipes.c": "fc2b1de6fdd66c58299b36c21ddcd98a0cb93faa2804c1c327678bfd6da5e380",
+        "tools/build_compat_fs.py": "4647c5a7293377e3da51f741b69670633dd9306bd46416e0c247370c14c88664",
+        "tools/qualify_pipe_filesystem.py": "fea99623f9141bf90431304fcf863f7dafddbf3767b566e0fb37eb54b53b3b47"
+      }
+    },
+    "pipe_readiness": {
+      "QNX": false,
+      "SIGPIPE_delivery": false,
+      "before": {
+        "header_sha256": "d317d41f7047085f8cf4d77ef278adbcacd6ca42aa81b7d89b8010708c4f9c67",
+        "kind": "actual-ARM-pipe-first-import-failure",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nselectSS_COMPAT_REJECT:unsupported import\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "program_sha256": "ce6a2f834f6d94044f06f7de2eb8a95c34fdafb8a118b047bc38647259479deb",
+        "source_sha256": "fbd9d4c7cdf29de2e1a3e0684b9ac94ec18030d075ed9acaa34b907ab33fba75"
+      },
+      "factory": false,
+      "kind": "actual-ARM-pipe-and-select-execution",
+      "native_QNX_fd_and_flag_ABI": false,
+      "outputs": [
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_REAL_PIPE_FIFO_BLOCKING_SELECT_EOF_ATOMICITY_GENERATION_TIMEOUT_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_REAL_PIPE_FIFO_BLOCKING_SELECT_EOF_ATOMICITY_GENERATION_TIMEOUT_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_REAL_PIPE_FIFO_BLOCKING_SELECT_EOF_ATOMICITY_GENERATION_TIMEOUT_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      ],
+      "program_sha256": "ce6a2f834f6d94044f06f7de2eb8a95c34fdafb8a118b047bc38647259479deb",
+      "resource_manager_protocol": false,
+      "runtime_sha256": "4764d4f434019443c4d08758cdac4b56c718ae1d7c17220d1808cb7c47db32b9",
+      "same_original_failing_caller": true,
+      "source_sha256": {
+        "emulation/compat/pipe_probe.c": "fbd9d4c7cdf29de2e1a3e0684b9ac94ec18030d075ed9acaa34b907ab33fba75",
+        "emulation/compat/pipes.c": "fc2b1de6fdd66c58299b36c21ddcd98a0cb93faa2804c1c327678bfd6da5e380",
+        "emulation/compat/pipes_api.h": "d317d41f7047085f8cf4d77ef278adbcacd6ca42aa81b7d89b8010708c4f9c67",
+        "emulation/compat/runtime.c": "8ba8286d5892917b78f9594fe97c3e04a7be5db0ea214bc7ca6923565258c38b",
+        "tools/qualify_pipes.py": "d941683fed35433957c456d54d1672145901fe7033c7a8c94018e46fb65b413a"
       }
     },
     "post_loader_console_engine_refusals": {
@@ -12953,6 +13087,33 @@
         "emulation/compat/usb_input.c": "a8a6604a8e00a1bf176346d292e4ccb91d83b7d44d31b11f250ce433bf1c6781",
         "tools/qualify_compat_execution.py": "40d13beb4e6f3f2a4c785fdb975f3cbaf023fdb584b36823755291fcddf255bd",
         "tools/syncscan/boot_trace.py": "32a60fe414596694d5ee65eabb17c0d8eadf194123e64422bcb920f94de55a2e"
+      }
+    },
+    "vector_IPC_execution": {
+      "QNX": false,
+      "before": {
+        "kind": "actual-ARM-vector-IPC-first-import-failure",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nMsgSendv_rSS_COMPAT_REJECT:unsupported import\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "program_sha256": "74e2ca859eebe4bcddd35f40756b3c8f35ef7a5879657a9f4406838069ed3aac",
+        "source_sha256": "8362be2abf35924866c86de4017599d8e641de047fda8eb035124b2963a03c5d"
+      },
+      "factory": false,
+      "kind": "actual-ARM-local-scatter-gather-IPC",
+      "outputs": [
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_IPC_VECTOR_GATHER_SCATTER_SHORT_REPLY_SNAPSHOT_BOUNDS_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_IPC_VECTOR_GATHER_SCATTER_SHORT_REPLY_SNAPSHOT_BOUNDS_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_IPC_VECTOR_GATHER_SCATTER_SHORT_REPLY_SNAPSHOT_BOUNDS_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      ],
+      "program_sha256": "74e2ca859eebe4bcddd35f40756b3c8f35ef7a5879657a9f4406838069ed3aac",
+      "reference_IOV_layout_only": true,
+      "runtime_sha256": "8c1ed6b2eeb829a96fdd8471898fc0c8e6fc5d1bb1307765cd2af20a0f62617f",
+      "same_original_failing_caller": true,
+      "source_sha256": {
+        "emulation/compat/ipc.c": "be76d98da5166575f581ba6731693fd11b39a5781d2d6a8fad11e0a1e2080cc4",
+        "emulation/compat/ipc_vector_probe.c": "8362be2abf35924866c86de4017599d8e641de047fda8eb035124b2963a03c5d",
+        "emulation/compat/ipc_vectors.c": "a4b53d338446944df153f55e7e16a194307ba32e6239d6ca85615252a05b464e",
+        "emulation/compat/runtime.c": "49fb611c0a0bea5f68848c3bfe083caa8874ccb8caeef195c513e3f405becbde",
+        "tools/qualify_ipc_vectors.py": "c05d6b351a8375025c8d0b0911c8f507c655dca2f623da02b2cc9d40fa8a259a"
       }
     },
     "vector_IPC_syntax_only": {

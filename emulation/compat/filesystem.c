@@ -58,6 +58,9 @@ int ss_fs_format_owned(void){
 #endif
 }
 static struct fs_handle *fs_handle(int fd){if(fd<3||fd>=3+FS_HANDLES||!fs_handles[fd-3].used)return 0;return fs_handles+fd-3;}
+#ifdef SS_COMPAT_PIPES
+static int fs_descriptor_mode(int fd){struct fs_handle *h=fs_handle(fd);return !h?-1:h->directory?-2:h->flags&3;}
+#endif
 static int fs_path(int dir,const char *name,char out[FS_PATH]){
  const char *p=name;size_t used=0;struct fs_handle *h;if(!p||!*p)return fs_error(EINVAL);
  out[0]='/';out[1]=0;used=1;
@@ -75,7 +78,11 @@ static int fs_open_at(int directory,const char *name,int flags,unsigned mode){
  if(flags&~(O_WRONLY|O_RDWR|O_CREAT|O_EXCL|O_DIRECTORY|O_NOFOLLOW|O_APPEND|O_NONBLOCK|O_TRUNC))return fs_error(EINVAL);
  if((flags&3)==3)return fs_error(EINVAL);if((flags&O_CREAT)&&mode!=0600)return fs_error(EACCES);
  if(fs_mount()||fs_path(directory,name,path))return -1;
- for(i=0;i<FS_HANDLES;i++)if(!fs_handles[i].used){h=fs_handles+i;break;}if(!h)return fs_error(24);
+ for(i=0;i<FS_HANDLES;i++)if(!fs_handles[i].used
+#ifdef SS_COMPAT_PIPES
+ &&!ss_pipe_descriptor((int)i+3)
+#endif
+ ){h=fs_handles+i;break;}if(!h)return fs_error(24);
  result=lfs_stat(&filesystem,path,&info);
  if(flags&O_DIRECTORY){if(result<0)return fs_result(result);if(info.type!=LFS_TYPE_DIR)return fs_error(ENOTDIR);if(flags&(O_WRONLY|O_RDWR|O_CREAT|O_TRUNC|O_APPEND))return fs_error(EISDIR);
   memset(h,0,sizeof(*h));h->directory=1;h->used=1;strcpy(h->path,path);return (int)i+3;}
@@ -90,14 +97,22 @@ static int fs_open_at(int directory,const char *name,int flags,unsigned mode){
 }
 int open(const char *name,int flags,...){unsigned mode=0;if(flags&O_CREAT){va_list a;va_start(a,flags);mode=va_arg(a,unsigned);va_end(a);}return fs_open_at(-2,name,flags,mode);}
 int openat(int dir,const char *name,int flags,...){unsigned mode=0;if(flags&O_CREAT){va_list a;va_start(a,flags);mode=va_arg(a,unsigned);va_end(a);}return fs_open_at(dir,name,flags,mode);}
-ssize_t read(int fd,void *out,size_t n){struct fs_handle *h=fs_handle(fd);if(!h||(h->flags&3)==O_WRONLY)return fs_error(EBADF);if(h->directory)return fs_error(EISDIR);if(!out||n>FS_FILE_LIMIT)return fs_error(EINVAL);return fs_result(lfs_file_read(&filesystem,&h->file,out,n));}
+ssize_t read(int fd,void *out,size_t n){struct fs_handle *h;
+#ifdef SS_COMPAT_PIPES
+ if(ss_pipe_descriptor(fd))return ss_pipe_read(fd,out,n);
+#endif
+ h=fs_handle(fd);if(!h||(h->flags&3)==O_WRONLY)return fs_error(EBADF);if(h->directory)return fs_error(EISDIR);if(!out||n>FS_FILE_LIMIT)return fs_error(EINVAL);return fs_result(lfs_file_read(&filesystem,&h->file,out,n));}
 static ptrdiff_t fs_write(int fd,const void *in,size_t n){
  struct fs_handle *h=fs_handle(fd);lfs_soff_t pos,size;uint64_t end;if(!h||(h->flags&3)==O_RDONLY)return fs_error(EBADF);if(h->directory)return fs_error(EISDIR);if(!in||n>FS_FILE_LIMIT)return fs_error(EINVAL);
  pos=lfs_file_tell(&filesystem,&h->file);size=lfs_file_size(&filesystem,&h->file);if(pos<0||size<0)return fs_error(EIO);end=(uint64_t)((h->flags&O_APPEND)?size:pos)+n;
  if(end>FS_FILE_LIMIT)return fs_error(ENOSPC);if(fs_room(end>(unsigned)size?(size_t)(end-size):0))return -1;
  return fs_result(lfs_file_write(&filesystem,&h->file,in,n));}
 int fsync(int fd){struct fs_handle *h=fs_handle(fd);int result;if(!h)return fs_error(EBADF);if(!h->directory)return fs_result(lfs_file_sync(&filesystem,&h->file));result=lfs_fs_mkconsistent(&filesystem);if(result<0)return fs_result(result);return fs_result(fs_device_sync(&fs_config));}
-int close(int fd){struct fs_handle *h=fs_handle(fd);int result=0;if(!h)return fs_error(EBADF);if(!h->directory)result=lfs_file_close(&filesystem,&h->file);memset(h,0,sizeof(*h));return fs_result(result);}
+int close(int fd){struct fs_handle *h;int result=0;
+#ifdef SS_COMPAT_PIPES
+ if(ss_pipe_descriptor(fd))return ss_pipe_close(fd);
+#endif
+ h=fs_handle(fd);if(!h)return fs_error(EBADF);if(!h->directory)result=lfs_file_close(&filesystem,&h->file);memset(h,0,sizeof(*h));return fs_result(result);}
 off_t lseek(int fd,off_t offset,int whence){struct fs_handle *h=fs_handle(fd);if(!h||h->directory)return fs_error(EBADF);if(whence!=SEEK_SET||offset<0||offset>FS_FILE_LIMIT)return fs_error(EINVAL);return fs_result(lfs_file_seek(&filesystem,&h->file,(lfs_soff_t)offset,LFS_SEEK_SET));}
 uid_t getuid(void){return 1;} /* Assigned private single-account namespace. */
 static void fs_stat_result(struct stat *out,int directory,off_t size){memset(out,0,sizeof(*out));out->st_mode=(directory?S_IFDIR|0700:S_IFREG|0600);out->st_uid=getuid();out->st_nlink=1;out->st_size=size;}
@@ -107,7 +122,11 @@ int mkdirat(int dir,const char *name,unsigned mode){char path[FS_PATH];if(mode!=
 int unlinkat(int dir,const char *name,int flags){char path[FS_PATH];struct lfs_info info;int result;if(flags)return fs_error(EINVAL);if(fs_mount()||fs_path(dir,name,path))return -1;
  result=lfs_stat(&filesystem,path,&info);if(result<0)return fs_result(result);if(info.type!=LFS_TYPE_REG)return fs_error(EISDIR);return fs_result(lfs_remove(&filesystem,path));}
 int renameat(int dir,const char *old,int next,const char *name){char a[FS_PATH],b[FS_PATH];if(fs_mount()||fs_path(dir,old,a)||fs_path(next,name,b)||fs_room(0))return -1;return fs_result(lfs_rename(&filesystem,a,b));}
-int fcntl(int fd,int command,...){struct fs_handle *h=fs_handle(fd);va_list a;int result=0;if(!h)return fs_error(EBADF);if(command==F_GETFL)return h->flags;
+int fcntl(int fd,int command,...){struct fs_handle *h;va_list a;int result=0;
+#ifdef SS_COMPAT_PIPES
+ if(ss_pipe_descriptor(fd)){int value=0;if(command==SS_F_SETFL||command==SS_F_SETFD){va_start(a,command);value=va_arg(a,int);va_end(a);}return ss_pipe_fcntl(fd,command,value);}
+#endif
+ h=fs_handle(fd);if(!h)return fs_error(EBADF);if(command==F_GETFL)return h->flags;
  va_start(a,command);if(command==F_SETFL){int flags=va_arg(a,int);if((flags&~O_NONBLOCK)!=(h->flags&~O_NONBLOCK))result=fs_error(EINVAL);else h->flags=flags;}
  else if(command==F_SETLK){struct flock *lock=va_arg(a,struct flock *);unsigned i;if(!lock||lock->l_type!=F_WRLCK||lock->l_whence!=SEEK_SET||lock->l_start||lock->l_len)result=fs_error(EINVAL);
   else {for(i=0;i<FS_HANDLES;i++)if(fs_handles+i!=h&&fs_handles[i].used&&fs_handles[i].locked&&!strcmp(fs_handles[i].path,h->path)){result=fs_error(EAGAIN);break;}if(!result)h->locked=1;}}

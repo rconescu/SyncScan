@@ -12,7 +12,8 @@ TREE='8e94c5f4c8b275b028ed76d13deed68103a5dc1e0318b14dca9680e22783408a'
 def source(ex):
  return verified_source(ex.t.root/'sources'/('littlefs-'+COMMIT[:12]),repository='littlefs-project/littlefs',commit=COMMIT,archive_sha256=ARCHIVE,tree_sha256=TREE,select=lambda p:str(p) in {'lfs.c','lfs.h','lfs_util.c','lfs_util.h','LICENSE.md','DESIGN.md','SPEC.md'})
 
-def build(ex,*,formatter=False,cut_after=None,deployment=False,usb_package=False,display=False,hub=False,gles=False,dma=False):
+def build(ex,*,formatter=False,cut_after=None,deployment=False,usb_package=False,display=False,hub=False,gles=False,dma=False,pipes=False):
+ if pipes and (formatter or deployment or usb_package or display or gles or cut_after):raise ValueError('Pipe/filesystem qualification is separate from formatter/deployment/graphics profiles')
  if gles and (not deployment or not usb_package or formatter):raise ValueError('Graphics installed runtime requires actual USB deployment, never formatting')
  if dma and not gles:raise ValueError('Shared graphics transfer requires GLES runtime')
  if usb_package and (not deployment or formatter):raise ValueError('USB package mode requires real deployment, never formatting')
@@ -39,6 +40,9 @@ def build(ex,*,formatter=False,cut_after=None,deployment=False,usb_package=False
   from build_compat_fat import build as fat_build
   objects+=usb_build(ex,True,hub)+fat_build(ex,hub)
  runtime=ex.folder/('fs-hub-display-runtime.elf' if hub and display else 'fs-hub-runtime.elf' if hub else 'fs-installed-display-runtime.elf' if display else 'fs-usb-deploy-cut-'+str(cut_after)+'.elf' if usb_package and cut_after else 'fs-usb-deploy-runtime.elf' if usb_package else 'fs-formatter-runtime.elf' if formatter else 'fs-deploy-cut-'+str(cut_after)+'.elf' if deployment and cut_after else 'fs-deploy-runtime.elf' if deployment else 'fs-cut-'+str(cut_after)+'-runtime.elf' if cut_after else 'fs-runtime.elf')
+ if pipes:
+  for name in ['pipes.c','pipes_api.h','threads.c','threads.S']:shutil.copyfile(ROOT/'emulation/compat'/name,ex.folder/name)
+  flags+=['-DSS_COMPAT_THREADS','-DSS_COMPAT_PIPES'];objects.append(ex.folder/'threads.S');runtime=ex.folder/'fs-pipes-runtime.elf'
  if gles:
   from syncscan.gles_transport import generate
   generate(ex.folder)
