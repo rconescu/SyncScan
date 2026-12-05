@@ -363,7 +363,7 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "R09",
+    "active_task": "R12",
     "status": "continuing-independent-implementation",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
@@ -376,7 +376,10 @@
       "Existing SSPK070 C verifier authenticates actual573520-byte production ELF; filesystem boot after raw payload is zeroed; update/recovery generations1/2/3, three update interruptions",
       "Actual native AppKit window displays ARM production pixels and consumes mouse input; corrected long QMP socket and shutdown cleanup",
       "Actual own main+two dependent ARM DSOs: code/data relocation including ABS32, dependency-first constructors, reverse destructors; seven negatives and unchanged console/shared production engine regressions",
-      "Actual read-only FAT32 USB MSC/SCSI loads the573784-byte SSPK container through1133 real READ10 commands, authenticates/installs573520-byte application, then cold-boots it from persistent storage; updates/recovery/interruptions and six refusals pass"
+      "Actual read-only FAT32 USB MSC/SCSI loads the573784-byte SSPK container through1133 real READ10 commands, authenticates/installs573520-byte application, then cold-boots it from persistent storage; updates/recovery/interruptions and six refusals pass",
+      "CUA actual native window: authenticated USB-installed filesystem copy boots with raw staging zeroed, renders800x480 and consumes real mouse events through USB/Screen/SDL; owned process reaped and snapshot/source hashes unchanged",
+      "Real Screen composition, positioned/clipped buffers, hide/show/destroy underlay restoration; identical original failing client now passes",
+      "Actual targeted USB events queued per Screen context; same original cross-context leak client now passes through native pixel/input bridge"
     ],
     "still_false": [
       "genuine QNX boot",
@@ -389,12 +392,12 @@
       "Actual FMods installer execution",
       "Simultaneous root-port HID and MSC operation in compatibility runtime"
     ],
-    "next_source_task": "R09: native graphical/input acceptance of the actual USB-installed application from snapshot-protected media",
+    "next_source_task": "R12: high-speed hub/concurrent same-controller USB MSC and HID, reusing QEMU/TinyUSB",
     "independent_work_remaining": [
-      "USB MSC delivery and production file-service integration",
-      "Multiple DSO loading and required runtime services",
-      "Screen window/compositor, EGL/software rendering and compatible Qt services",
-      "Required OMAP peripheral behavior from new actual guest failures"
+      "Concurrent USB HID+MSC and live virtual insertion/removal qualification",
+      "Required runtime threads/TLS/IPC/timing services",
+      "EGL/OpenGL ES software rendering and compatible Qt services",
+      "Factory execution basis and exact normal-radio runtime dependencies"
     ],
     "host_regression": {
       "python": 536,
@@ -451,6 +454,7 @@
       "macOS_host": "passed",
       "ARM_Linux": "passed",
       "QNX": false
-    }
+    },
+    "implementation_before_installed_native_window": "4d5d3c5"
   }
 }

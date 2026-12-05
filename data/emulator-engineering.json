@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "R09",
+  "active": "R12",
   "tasks": [
     {
       "id": "F01",
@@ -121,14 +121,46 @@
     },
     {
       "id": "R09",
-      "state": "active",
+      "state": "done",
       "next": "Native pixel/input acceptance of USB-installed persistent production application using owned snapshot media, separate from consumer Simulator",
       "dependencies": [
         "R05",
         "R06",
         "R08"
       ],
-      "acceptance": "Existing production ELF starts from authenticated filesystem, real pixels and mouse input through native window, source disk unchanged after exit; no QNX/Ford claim"
+      "acceptance": "Existing production ELF starts from authenticated filesystem, real pixels and mouse input through native window, source disk unchanged after exit; no QNX/Ford claim",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R10",
+      "state": "done",
+      "next": "Run own Screen multiwindow client to expose unsupported non-fullscreen size/position; implement actual bounded software composition",
+      "dependencies": [
+        "R02",
+        "R09"
+      ],
+      "acceptance": "Same client renders overlapping guest buffers with clipping and visibility restoration; invalid sizes/properties refused, no reconstructed factory output",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R11",
+      "state": "done",
+      "next": "Route actual USB press/release to topmost visible window context instead of first polling context; bounded context queues and pointer capture",
+      "dependencies": [
+        "R10"
+      ],
+      "acceptance": "Exact same failing ARM client now receives its own actual USB events, other context sees no leaked targeted press, actual native pixels update",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R12",
+      "state": "active",
+      "next": "Enable functional high-speed virtual hub and real concurrent USB storage plus touchscreen, reusing existing QEMU hub and TinyUSB hub classes",
+      "dependencies": [
+        "R08",
+        "R11"
+      ],
+      "acceptance": "Actual same-controller HID and MSC enumerate behind the hub; SCSI package data and real touch are consumed without corruption, disconnect fails safely"
     }
   ],
   "history": [
@@ -174,6 +206,14 @@
     },
     {
       "resolved": "Actual MSC data went to a process virtual address rather than physical DMA address; bounce sector restores correct FAT and authenticated package reads",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "resolved": "Fullscreen-only Screen geometry; actual clipping and composition now preserve/restore underlays",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "resolved": "Actual USB event leaked to first polling context; targeted context queue now delivers real events",
       "evidence": "docs/compatibility-execution.json"
     }
   ],

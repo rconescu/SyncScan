@@ -91,6 +91,26 @@ interval16 traversal beyond four allocated heads. The supported1/2/4/8ms lists
 now repeat over1024frames. Other interrupt intervals are refused. This is not
 a physical APIM USB driver or a qualified homebrew installer.
 
+The next graphics iteration supports positioned1..800 by1..480 opaque software
+windows, actual clipping/composition in creation order, and immediate underlay
+restoration when an overlay hides or closes. No alpha/GPU/foreign Screen-server
+semantics is inferred. An unchanged own ARM client that failed on the preserved
+fullscreen-only service now passes pixel read-back and geometry refusals.
+Actual USB input exposed first-poller cross-context leakage; bounded64-entry
+context queues now route to the topmost visible window, with press/release
+capture. The exact failing client now consumes its own USB events and updates
+actual CGImage output. Reproduce with `qualify_compat_compositor.py --before`,
+`qualify_compat_compositor.py`, and `qualify_compat_routing.py`; the routing
+first-failure receipt is historical and must not be recreated against the fix.
+
+`qualify_compat_install.py --usb --prepare-window` prepares a bounded120-second
+build of the same production graphical source through actual USB installation.
+`launch_compat_window.py --bundle --installed` creates a signed disposable native
+window booting its authenticated filesystem copy with the raw slot zeroed.
+Actual CUA pixels, touch, Quit/reaping and unchanged snapshot/source disk hashes
+passed. This remains an internal engineering tool, separate from the installed
+consumer Simulator and all genuine QNX/Ford acceptance gates.
+
 The retained zlib1.2.3 original hashes and
 [component review](../data/compatibility-component-review.json) restrict execution
 to its permitted memory APIs. Lazy unsupported-function traps and null undefined

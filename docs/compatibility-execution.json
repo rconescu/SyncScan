@@ -5,6 +5,287 @@
   "kind": "internal-ARM-compatibility-execution-receipts",
   "physical_qualification": false,
   "reports": {
+    "DSOs_after_routing": {
+      "QNX": false,
+      "after": {
+        "exit_code": 0,
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nLEAF_INIT\nMIDDLE_INIT\nMAIN_INIT\nSS_DSO_REAL_CODE_AND_DATA_PASS\nMAIN_FINI\nMIDDLE_FINI\nLEAF_FINI\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "trace": {
+          "QNX_or_Ford_boot_proven": false,
+          "deduplicated_events": [],
+          "first_failure": null,
+          "first_unsupported_access": null,
+          "stages_observed": [
+            "SS_COMPAT_BOOT",
+            "SS_COMPAT_MMU_ON",
+            "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+            "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+            "SS_COMPAT_ELF_LINKED",
+            "SS_COMPAT_MODULES_LINKED",
+            "SS_DSO_REAL_CODE_AND_DATA_PASS",
+            "SS_COMPAT_PROCESS_EXIT"
+          ],
+          "trace_bytes": 416
+        }
+      },
+      "before": {
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nss_middle_getSS_COMPAT_REJECT:unsupported import\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "trace": {
+          "QNX_or_Ford_boot_proven": false,
+          "deduplicated_events": [
+            {
+              "count": 1,
+              "event": "SS_COMPAT_REJECT:unsupported import"
+            }
+          ],
+          "first_failure": "SS_COMPAT_REJECT:unsupported import",
+          "first_unsupported_access": null,
+          "stages_observed": [
+            "SS_COMPAT_BOOT",
+            "SS_COMPAT_MMU_ON",
+            "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+            "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+            "SS_COMPAT_FAILURE"
+          ],
+          "trace_bytes": 276
+        }
+      },
+      "factory": false,
+      "interfaces": [
+        "bounded three-object dependency graph",
+        "actual code and data symbol resolution",
+        "ARM ABS32, GLOB_DAT, JUMP_SLOT and RELATIVE",
+        "dependency-first initialization and reverse finalization",
+        "exact own-source admission, unknown dependencies/symbols observable"
+      ],
+      "kind": "actual-own-dependent-ARM-shared-library-execution",
+      "negative_controls": {
+        "dependency-cycle": {
+          "exit_code": 80,
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_REJECT:dependency cycle unsupported\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [
+              {
+                "count": 1,
+                "event": "SS_COMPAT_REJECT:dependency cycle unsupported"
+              }
+            ],
+            "first_failure": "SS_COMPAT_REJECT:dependency cycle unsupported",
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 273
+          }
+        },
+        "missing-leaf": {
+          "exit_code": 80,
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nlibssleaf.so.1SS_COMPAT_REJECT:missing module dependency\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [
+              {
+                "count": 1,
+                "event": "SS_COMPAT_REJECT:missing module dependency"
+              }
+            ],
+            "first_failure": "SS_COMPAT_REJECT:missing module dependency",
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 284
+          }
+        },
+        "missing-middle": {
+          "exit_code": 80,
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nlibssmiddle.so.1SS_COMPAT_REJECT:missing module dependency\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [
+              {
+                "count": 1,
+                "event": "SS_COMPAT_REJECT:missing module dependency"
+              }
+            ],
+            "first_failure": "SS_COMPAT_REJECT:missing module dependency",
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 286
+          }
+        },
+        "missing-symbol": {
+          "exit_code": 80,
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nss_leaf_getSS_COMPAT_REJECT:unsupported import\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [
+              {
+                "count": 1,
+                "event": "SS_COMPAT_REJECT:unsupported import"
+              }
+            ],
+            "first_failure": "SS_COMPAT_REJECT:unsupported import",
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 295
+          }
+        },
+        "unaligned-relocation": {
+          "exit_code": 80,
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_REJECT:relocation target\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [
+              {
+                "count": 1,
+                "event": "SS_COMPAT_REJECT:relocation target"
+              }
+            ],
+            "first_failure": "SS_COMPAT_REJECT:relocation target",
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 304
+          }
+        },
+        "wrong-class": {
+          "exit_code": 80,
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_REJECT:ELF identity\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [
+              {
+                "count": 1,
+                "event": "SS_COMPAT_REJECT:ELF identity"
+              }
+            ],
+            "first_failure": "SS_COMPAT_REJECT:ELF identity",
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 257
+          }
+        },
+        "wrong-soname": {
+          "exit_code": 80,
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_REJECT:dependency soname mismatch\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [
+              {
+                "count": 1,
+                "event": "SS_COMPAT_REJECT:dependency soname mismatch"
+              }
+            ],
+            "first_failure": "SS_COMPAT_REJECT:dependency soname mismatch",
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 271
+          }
+        }
+      },
+      "objects": {
+        "libssleaf.so.1": {
+          "bytes": 3208,
+          "sha256": "b695bbcb6c2aec0271d47e6d395a6d4eb8949e3720543a8ad8c8cac4d3bc482d"
+        },
+        "libssmiddle.so.1": {
+          "bytes": 3152,
+          "sha256": "d49eb0e3f0f3f53723c238782772ab254db717e3b28ec9ead9272c8599bb578d"
+        },
+        "module-client.elf": {
+          "bytes": 4292,
+          "sha256": "9f833fea10751ad903c0a1907e63e3856d3f59f7ba9b6a5a2aa60464acd0279f"
+        }
+      },
+      "original_libc": false,
+      "physical": false,
+      "repeated": {
+        "exit_code": 0,
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nLEAF_INIT\nMIDDLE_INIT\nMAIN_INIT\nSS_DSO_REAL_CODE_AND_DATA_PASS\nMAIN_FINI\nMIDDLE_FINI\nLEAF_FINI\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "trace": {
+          "QNX_or_Ford_boot_proven": false,
+          "deduplicated_events": [],
+          "first_failure": null,
+          "first_unsupported_access": null,
+          "stages_observed": [
+            "SS_COMPAT_BOOT",
+            "SS_COMPAT_MMU_ON",
+            "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+            "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+            "SS_COMPAT_ELF_LINKED",
+            "SS_COMPAT_MODULES_LINKED",
+            "SS_DSO_REAL_CODE_AND_DATA_PASS",
+            "SS_COMPAT_PROCESS_EXIT"
+          ],
+          "trace_bytes": 416
+        }
+      },
+      "runtime_sha256": "e024c33901f8af16390fec8a94f05c1de8ac366d0d872866f41dcc300e81ba80",
+      "source_sha256": {
+        "emulation/compat/dso_client.c": "c1870e7ee0be484eb33d9ebf110483891d1ab5ef57ab32df46803785e13f34b2",
+        "emulation/compat/dso_leaf.c": "8ff4bf8d8761dced2f47f2eaa38b395486c0bae1753ad262ac125af937360c25",
+        "emulation/compat/dso_middle.c": "7d250d6029d7d71ed690174c0d838f5cc74387c661cd20618cdcc3ee1d0eddff",
+        "emulation/compat/modules.c": "125f771e7ad88e123dd582f00252db258be032080632862592e0e01018688575",
+        "emulation/compat/runtime.c": "52ae3c77219dc4a55bf7ee31c0192db9c19ffb13a3be51516c1b198282ef8eb0",
+        "emulation/compat/runtime.ld": "dffc4293568f0e5cac7021fc414065610fa8f08ccf9f261cdf38096312471516",
+        "emulation/compat/start.S": "81fab36cbd8560a559396fc8ae4bbbadb5812d2cc3f8659057bd25fc574be905",
+        "platforms/qnx/startup.S": "7d2dd8311f99867e65ddcda8a9269b9586cb8bd777103a4b7088d5715298171b",
+        "platforms/qnx/startup.c": "707fe41d52a9b9ef2f9df61f64778b7fe1361ea282ae2416394aecadd59f0509",
+        "tools/qualify_compat_modules.py": "0090e66f319e0b486acf747af7c50f93dbe485756284e6da92edc17cd3a7ef94",
+        "tools/qualify_runtime_services.py": "815d3f0bd20f0bb9eb3c684a79f41fbc53397b9e12dc88e120efed8a1b225a08"
+      },
+      "verified_lifecycle": [
+        "LEAF_INIT",
+        "MIDDLE_INIT",
+        "MAIN_INIT",
+        "SS_DSO_REAL_CODE_AND_DATA_PASS",
+        "MAIN_FINI",
+        "MIDDLE_FINI",
+        "LEAF_FINI",
+        "SS_COMPAT_PROCESS_EXIT"
+      ]
+    },
     "Screen_context": {
       "QNX": false,
       "Screen_server_protocol": false,
@@ -175,6 +456,109 @@
       "factory": false,
       "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_USB_EHCI_INITIALIZED cmd=00080031 status=00000004 port=00001003 config=00000001\nSS_USB_FIRST_HCD_POLL\nSS_USB_FIRST_HOST_TASK\nSS_USB_FIRST_HOST_TASK_RETURNED\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_ACTUAL_MSC_READY\nSS_USB_READ lba=0 first=BD151000 signature=FFFF\nSS_USB_FAT_MOUNT_FAILED result=13\nSS_INSTALL_REFUSED\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
       "resolved": "Identity-mapped512-byte aligned bounce buffer; actual SCSI content, FAT metadata and SSPK authentication now agree"
+    },
+    "USB_installed_native_window": {
+      "FMods": false,
+      "QNX": false,
+      "USB_install_then_filesystem_boot_then_native_pixels_and_touch": true,
+      "actual_USB_install": {
+        "exit_code": 0,
+        "filesystem_after_sha256": "8ea9fca00620131f09c6421cc8437320e8848b451dc73fe3d51ed2615e5c4233",
+        "filesystem_before_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_USB_EHCI_INITIALIZED cmd=00080031 status=00000004 port=00001003 config=00000001\nSS_USB_FIRST_HCD_POLL\nSS_USB_FIRST_HOST_TASK\nSS_USB_FIRST_HOST_TASK_RETURNED\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_ACTUAL_MSC_READY\nSS_USB_READ lba=0 first=00000000 signature=55AA\nSS_USB_READ lba=63 first=EBFE904D signature=55AA\nSS_USB_READ lba=1119 first=53594E43 signature=0000\nSS_USB_REAL_FAT_PACKAGE_BYTES=573792 SCSI_READ10=1133\nSS_INSTALL_AUTHENTICATED_GENERATION=1 CATEGORY=1 SECTORS=2257\nSS_INSTALL_COMMITTED\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "trace": {
+          "QNX_or_Ford_boot_proven": false,
+          "deduplicated_events": [],
+          "first_failure": null,
+          "first_unsupported_access": null,
+          "stages_observed": [
+            "SS_COMPAT_BOOT",
+            "SS_COMPAT_MMU_ON",
+            "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+            "SS_COMPAT_EMMC_BOOT",
+            "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+            "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+            "SS_COMPAT_ELF_LINKED",
+            "SS_USB_EHCI_INITIALIZED",
+            "SS_USB_FIRST_HCD_POLL",
+            "SS_USB_FIRST_HOST_TASK",
+            "SS_USB_FIRST_HOST_TASK_RETURNED",
+            "SS_USB_POLL",
+            "SS_USB_ACTUAL_MSC_READY",
+            "SS_USB_READ",
+            "SS_USB_REAL_FAT_PACKAGE_BYTES=573792",
+            "SS_INSTALL_AUTHENTICATED_GENERATION=1",
+            "SS_INSTALL_COMMITTED",
+            "SS_COMPAT_PROCESS_EXIT"
+          ],
+          "trace_bytes": 927
+        }
+      },
+      "application_sha256": "38ce14256f65fa898c1a02bb8b815ac97f3b8ec9d06bc30a325d8cb8fda5d1db",
+      "consumer_Simulator_mode": false,
+      "factory": false,
+      "guest_output": "RFB updates exit=0 reason=1 SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_VERIFIED_INSTALLED_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_NATIVE_GRAPHICS_ENGINE simulated=0 modules=0 fresh_park=0 apim_only=1\nSS_USB_EHCI_INITIALIZED cmd=00080031 status=00008004 port=00001003 config=00000001\nSS_USB_FIRST_HCD_POLL\nSS_USB_FIRST_HOST_TASK\nSS_USB_FIRST_HOST_TASK_RETURNED\nSS_USB_ACTUAL_TABLET_ENUMERATED\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_NATIVE_GRAPHICS_ACTION action=204 result=1 menu=4 simulated=0\nSS_NATIVE_GRAPHICS_ACTION action=204 result=1 menu=4 simulated=0\n",
+      "kind": "actual-native-USB-installed-production-application-acceptance",
+      "media_sha256": "6eb30ae670a720273877cfe908ae13f0f1c238d56e338719db7de7f04084d406",
+      "method": "CUA graphical interaction with signed disposable native AppKit window",
+      "observed": [
+        "Actual800x480 production frontend and shared engine",
+        "Unknown motion/APIM-only/no modules remain locked",
+        "Actual guest button interaction changed notice to Completed",
+        "Native Quit reaped owned emulator"
+      ],
+      "raw_program_slot_zeroed": true,
+      "runtime_sha256": "f2aa68deb04e2d8b6307fba14339c23e7b8558e48a405989e344d24015d0d9e3",
+      "source_and_snapshot_base_unchanged": true,
+      "source_sha256": {
+        "emulation/compat/compiler_support.c": "082719c72b156d30ff7558fe1dae4d12757545a1bd89f51edf9ece91efc5fb17",
+        "emulation/compat/deployment.c": "6bc8dd4c518037012d27daa05cab78fe63a55a229c9b871d3bfb54014677b38f",
+        "emulation/compat/dso_client.c": "c1870e7ee0be484eb33d9ebf110483891d1ab5ef57ab32df46803785e13f34b2",
+        "emulation/compat/dso_leaf.c": "8ff4bf8d8761dced2f47f2eaa38b395486c0bae1753ad262ac125af937360c25",
+        "emulation/compat/dso_middle.c": "7d250d6029d7d71ed690174c0d838f5cc74387c661cd20618cdcc3ee1d0eddff",
+        "emulation/compat/fat_image_writer.c": "f2a25cd0c5b32a96f888054d8befeaa4a0ce85ba695cdc9220823bb43c38b22a",
+        "emulation/compat/filesystem.c": "6e59df3caafd39b68b52c3882c1a81a7f48d587e1d59c7a57f6f6a30f5cacc0d",
+        "emulation/compat/fs_api.h": "cc2df79707ba875325cd1d964a88c4f6eb61eaa6c6f750835d04f9b973766f2a",
+        "emulation/compat/fs_atomic_probe.c": "a47bdeba61a3cc82f9e3452fc5a52b54d7b3bc811c4cceacb2b44ba6c4642888",
+        "emulation/compat/fs_format_probe.c": "e46042cf5f593f23f026b405451dff95dda96ae5b8a4fc2e6429c3388fd01f6d",
+        "emulation/compat/fs_probe.c": "f446c252019bc2a3a9b597457f2f7f4fff115970205a6c9574167033adb97dfe",
+        "emulation/compat/include/errno.h": "d4068472c044418bdc78585daa5f536f9455bc5639e55bf266c036646c373d88",
+        "emulation/compat/include/fcntl.h": "d094795e96c26e2e5cb2532fb31d3d6c0e2198d0aa34188ac5be1a45da861ea8",
+        "emulation/compat/include/stdio.h": "7798d4956551716ff2f4340a3f9cc826b37920fd4cbe07463e73155fadbc2ffb",
+        "emulation/compat/include/sys/stat.h": "a5afb14599eecba12a9d3c9ca39bf317b9217b0697fd23b03d2c60f891fb0156",
+        "emulation/compat/include/sys/types.h": "e9530c81b36116bf2c6570fef99222c7dbcf50c3edc9d832f96661c975d1e10c",
+        "emulation/compat/include/time.h": "fbfcee1230f523fb9fe75333d53f1c49d1058bf55366a186c9d2fc49836c9fa5",
+        "emulation/compat/include/unistd.h": "1fa2b6ab6db81a3ffb9bd4e4805b81b313938dfddf810eddab4784f1407df4ca",
+        "emulation/compat/install_probe.c": "1d3b094986815c988d2846554fa5655e78054e9bcb47dc05ab02e856836b6a09",
+        "emulation/compat/modules.c": "125f771e7ad88e123dd582f00252db258be032080632862592e0e01018688575",
+        "emulation/compat/runtime.c": "52ae3c77219dc4a55bf7ee31c0192db9c19ffb13a3be51516c1b198282ef8eb0",
+        "emulation/compat/runtime.ld": "dffc4293568f0e5cac7021fc414065610fa8f08ccf9f261cdf38096312471516",
+        "emulation/compat/screen_probe.c": "ffb9bd1c27e9cdb382688de509bbd8b63865deb010280ad7a2cffec3b965df82",
+        "emulation/compat/screen_window_probe.c": "4b18d6ff4258c287a353b17a54f0890c0b69f6cedbc4de36b3c2536f42aecb17",
+        "emulation/compat/sdl_config.h": "18c80285f0f610d03b434fb530e73a2c6fde47599331e4f3a9b33cc1bc5e88f4",
+        "emulation/compat/sdl_platform.c": "dbdfc5e203091f366cc3e2b86df30a4b5303fd441c2ea64c343e044d58384410",
+        "emulation/compat/sdl_probe.c": "3625e474f3fbcf1fc640bf4d790083679e07b2a648a0568500d653f88fdd8637",
+        "emulation/compat/services.c": "dc555dfe6771a2dde34c1baa78e8c3b0893b1b4d735d4b1cef2755017c60003b",
+        "emulation/compat/services.h": "0b7c373df67e627887b7a85e9f1b6309bac0eacdd53597d81e62b725c2bc0c78",
+        "emulation/compat/start.S": "81fab36cbd8560a559396fc8ae4bbbadb5812d2cc3f8659057bd25fc574be905",
+        "emulation/compat/tusb_config.h": "b264391a34dae12f5a6c96df0a98a3b2efd0459430ee82169be5eec9250d780b",
+        "emulation/compat/unavailable_fs.c": "b041b049e336d8fd78d461e34ac00e929b14fd96b4337afa3e139c768c141734",
+        "emulation/compat/usb_input.c": "3d881391518c4cf2d6a1a60de375ef6f905afe5677d74f1c278770e937f420b6",
+        "emulation/compat/usb_storage.c": "19e1dfd4f97306f369f8e9f744edaed7e69b976b61d4f690d56d4eb7c9f60582",
+        "manager/Sources/RadioBridgeProbe/main.swift": "5b289494b6d468e9445560713d65bc2d4afd987ece4a9f7c99dc02e0fffe3fb8",
+        "manager/Sources/RadioEmulation/EmulatorProcess.swift": "3f087314cd982091e0de7252709c2d3fb93d5507846966a2c847ca226e9b9be5",
+        "manager/Sources/RadioEmulation/GuestControl.swift": "434e328578afd689d27a00d132bc21fa69854ece55975f2d270e555eff4b2905",
+        "manager/Sources/RadioEmulation/GuestDisplay.swift": "9d64a48e937b4840419872bcadb32262c0a270958d2298e5d452460d464cc458",
+        "manager/Sources/RadioEmulation/GuestFramebuffer.swift": "ad6feb8b8f1418c33385d51f92d7683b500e896ffdb797b62085615bfb21730a",
+        "manager/Sources/RadioEmulation/RadioSession.swift": "cdfc9d579ea4a5fc532afbed480e1c9939738f821c8480e2e7308179da6c5785",
+        "manager/Sources/RadioEmulation/UnixChannel.swift": "014318495424c57b633f16de7ac285a203a5395d9711c966044213e580e8d57d",
+        "tools/build_compat_fat.py": "425aae80b211e61f38030fb23d1f8923ab1d40b985f043d27d9266eb7dfa2b2e",
+        "tools/build_compat_fs.py": "0a5ee998ffc82851003e131fe46367a85521391559c3a8206600d34d750e14c3",
+        "tools/build_compat_usb.py": "a2b23b730a938cb94122080d7cdd12ff6ac6f763768d60e0cc459a1860a32f17",
+        "tools/launch_compat_window.py": "5ba88a1b7a156c5aab992ae2cc9b29efdfbac4fd064d9fbe9125c074efc0c936",
+        "tools/qualify_compat_fs.py": "d3a234736171a170930af6f5d8e7a7a7a3b5d571eb82ba2438e4a88a7f0ac02a",
+        "tools/qualify_compat_install.py": "5418536a9f30155e74279f378b28fc6d28bd44ceb3bc48807537f7c3f2885a6e"
+      }
     },
     "USB_installed_production": {
       "FMods": false,
@@ -2273,11 +2657,12 @@
         "Black800x480 guest region, no mock fallback",
         "Retry returns truthful operating-environment unavailable error",
         "Restart and virtual USB remain disabled without a running environment",
-        "Native menu Quit closed application, no owned emulator remained"
+        "Native menu Quit closed application, no owned emulator remained",
+        "Rebuilt installed version retested after owned-media guards; no mock fallback"
       ],
       "source_sha256": {
         "manager/Package.swift": "86ae75b95547267fc4c3fb92dae1fa162568a7f266b125d1256ffa88cd1c8bc7",
-        "manager/Sources/RadioEmulation/EmulatorProcess.swift": "6216ca490f9065146526e3f9e06da16d2024a81df202d58fa3e7857e300db9ff",
+        "manager/Sources/RadioEmulation/EmulatorProcess.swift": "3f087314cd982091e0de7252709c2d3fb93d5507846966a2c847ca226e9b9be5",
         "manager/Sources/RadioEmulation/GuestControl.swift": "434e328578afd689d27a00d132bc21fa69854ece55975f2d270e555eff4b2905",
         "manager/Sources/RadioEmulation/GuestDisplay.swift": "9d64a48e937b4840419872bcadb32262c0a270958d2298e5d452460d464cc458",
         "manager/Sources/RadioEmulation/GuestFramebuffer.swift": "ad6feb8b8f1418c33385d51f92d7683b500e896ffdb797b62085615bfb21730a",
@@ -3450,6 +3835,111 @@
         "trace_bytes": 327
       }
     },
+    "production_after_composition_and_routing": {
+      "QNX": false,
+      "actual_SDL_software_renderer": true,
+      "actual_production_frontend_and_shared_engine": true,
+      "binary_sha256": "6b6c730878da74dff96adb5104a520f9100ef0815f44b3c49a825984d5bf7607",
+      "emulator_sha256": "2ab332241cac695ded2917eefebca29b0845970c2bc6e387c148d53f3a6ffd39",
+      "factory_SYNC": false,
+      "kind": "actual-SDL-ARM-QNX-ELF-independent-runtime-execution",
+      "native_bridge": {
+        "QNX": false,
+        "actual_SDL_guest_pixels": true,
+        "factory_SYNC": false,
+        "height": 480,
+        "native_CGImage": true,
+        "owned_process_stopped": true,
+        "production_SyncScan": true,
+        "touch_consumed": true,
+        "width": 800
+      },
+      "runtime_sha256": "5c6b2db61ad22532fca7bc036e5a774b96bd5329f8ec5de1fc2cbc7496ca1bac",
+      "source_sha256": {
+        "apps/syncscan/native/main.c": "4e1c92706213fd8ea4dba9380f15e725a8e144844ffdaf22103a8008faa4b7be",
+        "core/src/application.c": "c3adb844719ec1a38ec4757a4ccf69c8daacf85f99e4362f125e78c3e2c5291e",
+        "core/src/assurance.c": "d7801b73d45ca3fa950a6faefd91b18d27c9ecf9525ad0de47110cca15a0eb1a",
+        "core/src/diagnostics.c": "8d2861c0028e9902848dee2b748b30cca3aa67850a0d4455bf6f1df5087db5fb",
+        "core/src/obdlink.c": "72523a8fa78a73dc86783b454c1edef314ed785c97b311ca16d0d0537187b307",
+        "core/src/offline.c": "ca9579f1254ea55164d3e8549867c6f3b0167debe76e74bd593ed165c0b0ef6e",
+        "core/src/protocol.c": "d7ff8f3747e160af5fccd49254bb1d772b895e2b512f290c5bbde2850b7d0845",
+        "core/src/runtime.c": "2b735c4280657697e3dd79ffe414c05e0e31dfc78fb71fe52e790293f87f41e3",
+        "core/src/safety.c": "c49d0542d9c5ba86154158aa15fd3544f018f27e3c91c43982e552c3f78194b2",
+        "core/src/security.c": "e8be380f65f7712f343675d53ab4b326e4ed38557669f2e766c178bc60369d8c",
+        "core/src/transport.c": "d8f85d61756e59b95161308a835f79f2dd3e83831884f7e5f165b0158fa2e4f4",
+        "data/application.json": "53c62f1c2b3224cc169d83e257b0d8406156b1743e109a45b77f56df08e8e192",
+        "data/knowledge.json": "4a5d8090640296f7967077243eb8a35fda8064661f8d1767bc0fcc8b3559a954",
+        "emulation/compat/compiler_support.c": "082719c72b156d30ff7558fe1dae4d12757545a1bd89f51edf9ece91efc5fb17",
+        "emulation/compat/deployment.c": "6bc8dd4c518037012d27daa05cab78fe63a55a229c9b871d3bfb54014677b38f",
+        "emulation/compat/dso_client.c": "c1870e7ee0be484eb33d9ebf110483891d1ab5ef57ab32df46803785e13f34b2",
+        "emulation/compat/dso_leaf.c": "8ff4bf8d8761dced2f47f2eaa38b395486c0bae1753ad262ac125af937360c25",
+        "emulation/compat/dso_middle.c": "7d250d6029d7d71ed690174c0d838f5cc74387c661cd20618cdcc3ee1d0eddff",
+        "emulation/compat/fat_image_writer.c": "f2a25cd0c5b32a96f888054d8befeaa4a0ce85ba695cdc9220823bb43c38b22a",
+        "emulation/compat/filesystem.c": "6e59df3caafd39b68b52c3882c1a81a7f48d587e1d59c7a57f6f6a30f5cacc0d",
+        "emulation/compat/fs_api.h": "cc2df79707ba875325cd1d964a88c4f6eb61eaa6c6f750835d04f9b973766f2a",
+        "emulation/compat/fs_atomic_probe.c": "a47bdeba61a3cc82f9e3452fc5a52b54d7b3bc811c4cceacb2b44ba6c4642888",
+        "emulation/compat/fs_format_probe.c": "e46042cf5f593f23f026b405451dff95dda96ae5b8a4fc2e6429c3388fd01f6d",
+        "emulation/compat/fs_probe.c": "f446c252019bc2a3a9b597457f2f7f4fff115970205a6c9574167033adb97dfe",
+        "emulation/compat/include/errno.h": "d4068472c044418bdc78585daa5f536f9455bc5639e55bf266c036646c373d88",
+        "emulation/compat/include/fcntl.h": "d094795e96c26e2e5cb2532fb31d3d6c0e2198d0aa34188ac5be1a45da861ea8",
+        "emulation/compat/include/stdio.h": "7798d4956551716ff2f4340a3f9cc826b37920fd4cbe07463e73155fadbc2ffb",
+        "emulation/compat/include/sys/stat.h": "a5afb14599eecba12a9d3c9ca39bf317b9217b0697fd23b03d2c60f891fb0156",
+        "emulation/compat/include/sys/types.h": "e9530c81b36116bf2c6570fef99222c7dbcf50c3edc9d832f96661c975d1e10c",
+        "emulation/compat/include/time.h": "fbfcee1230f523fb9fe75333d53f1c49d1058bf55366a186c9d2fc49836c9fa5",
+        "emulation/compat/include/unistd.h": "1fa2b6ab6db81a3ffb9bd4e4805b81b313938dfddf810eddab4784f1407df4ca",
+        "emulation/compat/install_probe.c": "1d3b094986815c988d2846554fa5655e78054e9bcb47dc05ab02e856836b6a09",
+        "emulation/compat/modules.c": "125f771e7ad88e123dd582f00252db258be032080632862592e0e01018688575",
+        "emulation/compat/runtime.c": "52ae3c77219dc4a55bf7ee31c0192db9c19ffb13a3be51516c1b198282ef8eb0",
+        "emulation/compat/runtime.ld": "dffc4293568f0e5cac7021fc414065610fa8f08ccf9f261cdf38096312471516",
+        "emulation/compat/screen_compositor_probe.c": "e14cbf823bfb46d5b58d6e9927a13307180693aa64f3b3b92249bfd1e77b26b8",
+        "emulation/compat/screen_probe.c": "ffb9bd1c27e9cdb382688de509bbd8b63865deb010280ad7a2cffec3b965df82",
+        "emulation/compat/screen_routing_probe.c": "79242739030704dfb02cefe29572a047c2e9c7640f10fc0f10473fa8412397c9",
+        "emulation/compat/screen_window_probe.c": "4b18d6ff4258c287a353b17a54f0890c0b69f6cedbc4de36b3c2536f42aecb17",
+        "emulation/compat/sdl_config.h": "18c80285f0f610d03b434fb530e73a2c6fde47599331e4f3a9b33cc1bc5e88f4",
+        "emulation/compat/sdl_platform.c": "dbdfc5e203091f366cc3e2b86df30a4b5303fd441c2ea64c343e044d58384410",
+        "emulation/compat/sdl_probe.c": "3625e474f3fbcf1fc640bf4d790083679e07b2a648a0568500d653f88fdd8637",
+        "emulation/compat/services.c": "95e4713805e9af1ab448614d327eb92beac691cb4934773591e8097bddb45eeb",
+        "emulation/compat/services.h": "0b7c373df67e627887b7a85e9f1b6309bac0eacdd53597d81e62b725c2bc0c78",
+        "emulation/compat/start.S": "81fab36cbd8560a559396fc8ae4bbbadb5812d2cc3f8659057bd25fc574be905",
+        "emulation/compat/tusb_config.h": "b264391a34dae12f5a6c96df0a98a3b2efd0459430ee82169be5eec9250d780b",
+        "emulation/compat/unavailable_fs.c": "b041b049e336d8fd78d461e34ac00e929b14fd96b4337afa3e139c768c141734",
+        "emulation/compat/usb_input.c": "3d881391518c4cf2d6a1a60de375ef6f905afe5677d74f1c278770e937f420b6",
+        "emulation/compat/usb_storage.c": "19e1dfd4f97306f369f8e9f744edaed7e69b976b61d4f690d56d4eb7c9f60582",
+        "manager/Sources/RadioBridgeProbe/main.swift": "679510085dc7b0d155b23341d437ecd251b8ad88be170393cf733e93cc4152b5",
+        "manager/Sources/RadioEmulation/EmulatorProcess.swift": "3f087314cd982091e0de7252709c2d3fb93d5507846966a2c847ca226e9b9be5",
+        "manager/Sources/RadioEmulation/GuestControl.swift": "434e328578afd689d27a00d132bc21fa69854ece55975f2d270e555eff4b2905",
+        "manager/Sources/RadioEmulation/GuestDisplay.swift": "9d64a48e937b4840419872bcadb32262c0a270958d2298e5d452460d464cc458",
+        "manager/Sources/RadioEmulation/GuestFramebuffer.swift": "ad6feb8b8f1418c33385d51f92d7683b500e896ffdb797b62085615bfb21730a",
+        "manager/Sources/RadioEmulation/RadioSession.swift": "cdfc9d579ea4a5fc532afbed480e1c9939738f821c8480e2e7308179da6c5785",
+        "manager/Sources/RadioEmulation/UnixChannel.swift": "014318495424c57b633f16de7ac285a203a5395d9711c966044213e580e8d57d",
+        "platforms/native/journal.c": "2198eec69dd11cfef0755253790ae8759cf818a6aed6649a827e45f72fb18f58",
+        "platforms/qnx/startup.S": "7d2dd8311f99867e65ddcda8a9269b9586cb8bd777103a4b7088d5715298171b",
+        "platforms/qnx/startup.c": "707fe41d52a9b9ef2f9df61f64778b7fe1361ea282ae2416394aecadd59f0509",
+        "platforms/simulation/virtual_vehicle.c": "64015f611af855b9fb21efd42a1050e90de6ec8c9495d99c005738f8ac53880b",
+        "tools/build_compat_sdl.py": "5e3f24abaf0eda4a78d2fadfb3d575ca7f2b2f474a9a4708bdf31ae81b77a3d0",
+        "tools/build_compat_usb.py": "a2b23b730a938cb94122080d7cdd12ff6ac6f763768d60e0cc459a1860a32f17",
+        "tools/generate_catalog.py": "73d1b67bd89974650aeef5b78025bdc11aebc2ada58a0517e0f405e5d0bf46e4",
+        "tools/qualify_compat_sdl.py": "346cbadc713982db588fc8d931cc3b8f8a8dde07699397ab7fe3af99dd00baad",
+        "tools/qualify_runtime_services.py": "815d3f0bd20f0bb9eb3c684a79f41fbc53397b9e12dc88e120efed8a1b225a08"
+      },
+      "touch_input_consumed": true,
+      "trace": {
+        "QNX_or_Ford_boot_proven": false,
+        "deduplicated_events": [],
+        "first_failure": null,
+        "first_unsupported_access": null,
+        "stages_observed": [
+          "SS_COMPAT_BOOT",
+          "SS_COMPAT_MMU_ON",
+          "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+          "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+          "SS_COMPAT_ELF_LINKED",
+          "SS_NATIVE_GRAPHICS_ENGINE",
+          "SS_COMPAT_PROCESS_EXIT"
+        ],
+        "trace_bytes": 327
+      }
+    },
     "production_graphics_and_input": {
       "QNX": false,
       "actual_SDL_software_renderer": true,
@@ -4123,6 +4613,132 @@
         "emulation/compat/usb_input.c": "a8a6604a8e00a1bf176346d292e4ccb91d83b7d44d31b11f250ce433bf1c6781",
         "tools/qualify_compat_execution.py": "40d13beb4e6f3f2a4c785fdb975f3cbaf023fdb584b36823755291fcddf255bd",
         "tools/syncscan/boot_trace.py": "32a60fe414596694d5ee65eabb17c0d8eadf194123e64422bcb920f94de55a2e"
+      }
+    },
+    "window_compositor": {
+      "QNX": false,
+      "client_sha256": "8bf1971ebf1c7c48b634928414d980772fb7c378dc7e2ac4d94c8120842ce068",
+      "factory": false,
+      "initial_unsupported_geometry": false,
+      "kind": "actual-own-Screen-window-composition",
+      "native_display_acceptance": false,
+      "original_failing_client_unchanged": true,
+      "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_SCREEN_ACTUAL_SOFTWARE_COMPOSITION_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+      "runtime_sha256": "1d97879e48d9585cc8c41fd51120c6c33aebc6cc0f05f897797950f1ffb20ad5",
+      "source_sha256": {
+        "emulation/compat/runtime.c": "52ae3c77219dc4a55bf7ee31c0192db9c19ffb13a3be51516c1b198282ef8eb0",
+        "emulation/compat/runtime.ld": "dffc4293568f0e5cac7021fc414065610fa8f08ccf9f261cdf38096312471516",
+        "emulation/compat/screen_compositor_probe.c": "e14cbf823bfb46d5b58d6e9927a13307180693aa64f3b3b92249bfd1e77b26b8",
+        "emulation/compat/services.c": "382199cec87aea6065f5fc3237de519f548f8100755b28c387f9f07baec83766",
+        "emulation/compat/services.h": "0b7c373df67e627887b7a85e9f1b6309bac0eacdd53597d81e62b725c2bc0c78",
+        "emulation/compat/start.S": "81fab36cbd8560a559396fc8ae4bbbadb5812d2cc3f8659057bd25fc574be905",
+        "tools/qualify_compat_compositor.py": "f5e9e05f16d9aa5b249f0fc3b06a66835a6e0c824c75749adf47602d81b35c96"
+      },
+      "trace": {
+        "QNX_or_Ford_boot_proven": false,
+        "deduplicated_events": [],
+        "first_failure": null,
+        "first_unsupported_access": null,
+        "stages_observed": [
+          "SS_COMPAT_BOOT",
+          "SS_COMPAT_MMU_ON",
+          "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+          "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+          "SS_COMPAT_ELF_LINKED",
+          "SS_SCREEN_ACTUAL_SOFTWARE_COMPOSITION_PASS",
+          "SS_COMPAT_PROCESS_EXIT"
+        ],
+        "trace_bytes": 297
+      }
+    },
+    "window_compositor_before": {
+      "QNX": false,
+      "baseline_services_commit": "4d5d3c5",
+      "client_sha256": "8bf1971ebf1c7c48b634928414d980772fb7c378dc7e2ac4d94c8120842ce068",
+      "factory": false,
+      "initial_unsupported_geometry": true,
+      "kind": "actual-own-Screen-window-composition",
+      "native_display_acceptance": false,
+      "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPOSITOR_STEP_FAILED\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+      "runtime_sha256": "66f9cbbfdbbecdb6c8f7b4b108270759c9a23e2288bdf70d78f983d68572231a",
+      "source_sha256": {
+        "emulation/compat/runtime.c": "52ae3c77219dc4a55bf7ee31c0192db9c19ffb13a3be51516c1b198282ef8eb0",
+        "emulation/compat/runtime.ld": "dffc4293568f0e5cac7021fc414065610fa8f08ccf9f261cdf38096312471516",
+        "emulation/compat/screen_compositor_probe.c": "e14cbf823bfb46d5b58d6e9927a13307180693aa64f3b3b92249bfd1e77b26b8",
+        "emulation/compat/services.c": "dc555dfe6771a2dde34c1baa78e8c3b0893b1b4d735d4b1cef2755017c60003b",
+        "emulation/compat/services.h": "0b7c373df67e627887b7a85e9f1b6309bac0eacdd53597d81e62b725c2bc0c78",
+        "emulation/compat/start.S": "81fab36cbd8560a559396fc8ae4bbbadb5812d2cc3f8659057bd25fc574be905",
+        "tools/qualify_compat_compositor.py": "f5e9e05f16d9aa5b249f0fc3b06a66835a6e0c824c75749adf47602d81b35c96"
+      },
+      "trace": {
+        "QNX_or_Ford_boot_proven": false,
+        "deduplicated_events": [],
+        "first_failure": null,
+        "first_unsupported_access": null,
+        "stages_observed": [
+          "SS_COMPAT_BOOT",
+          "SS_COMPAT_MMU_ON",
+          "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+          "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+          "SS_COMPAT_ELF_LINKED",
+          "SS_COMPOSITOR_STEP_FAILED",
+          "SS_COMPAT_FAILURE"
+        ],
+        "trace_bytes": 275
+      }
+    },
+    "window_routing": {
+      "QNX": false,
+      "client_sha256": "a2b400dc83fe8a8d24c0b394cc2c81a5e6a57aadc9c62c758479c8623638bfbe",
+      "factory": false,
+      "first_failure": false,
+      "kind": "actual-USB-Screen-window-event-routing",
+      "native_bridge": {
+        "QNX": false,
+        "RFB_pointer_consumed_by_Screen_client": true,
+        "actual_guest_USB_HID_enumeration": true,
+        "cross_context_routing": true,
+        "factory_SYNC": false,
+        "native_CGImage": true,
+        "owned_process_stopped": true,
+        "physical_USB": false,
+        "press_and_release": true
+      },
+      "output": "Actual DISPC frame 800x480: [0, 0, 0, 0] last=[0, 0, 0, 0]\nActual DISPC frame 800x480: [0, 0, 255, 0] last=[1, 0, 0, 0]\nActual DISPC frame 800x480: [0, 0, 255, 0] last=[119, 0, 0, 0]\n",
+      "runtime_sha256": "d31447617299b2ac9bda31376a2aa03eecde4bfc40a546135d1a65e027992595",
+      "source_sha256": {
+        "emulation/compat/runtime.c": "52ae3c77219dc4a55bf7ee31c0192db9c19ffb13a3be51516c1b198282ef8eb0",
+        "emulation/compat/runtime.ld": "dffc4293568f0e5cac7021fc414065610fa8f08ccf9f261cdf38096312471516",
+        "emulation/compat/screen_routing_probe.c": "79242739030704dfb02cefe29572a047c2e9c7640f10fc0f10473fa8412397c9",
+        "emulation/compat/services.c": "95e4713805e9af1ab448614d327eb92beac691cb4934773591e8097bddb45eeb",
+        "emulation/compat/services.h": "0b7c373df67e627887b7a85e9f1b6309bac0eacdd53597d81e62b725c2bc0c78",
+        "emulation/compat/start.S": "81fab36cbd8560a559396fc8ae4bbbadb5812d2cc3f8659057bd25fc574be905",
+        "emulation/compat/usb_input.c": "3d881391518c4cf2d6a1a60de375ef6f905afe5677d74f1c278770e937f420b6",
+        "manager/Sources/RadioBridgeProbe/main.swift": "679510085dc7b0d155b23341d437ecd251b8ad88be170393cf733e93cc4152b5",
+        "tools/build_compat_usb.py": "a2b23b730a938cb94122080d7cdd12ff6ac6f763768d60e0cc459a1860a32f17",
+        "tools/qualify_compat_routing.py": "7a2d653ad7e6ae28642c96c7014e660722428adb44b5c06e5d4dd7f35b1ca92c"
+      }
+    },
+    "window_routing_before": {
+      "QNX": false,
+      "client_sha256": "a2b400dc83fe8a8d24c0b394cc2c81a5e6a57aadc9c62c758479c8623638bfbe",
+      "factory": false,
+      "first_failure": true,
+      "kind": "actual-USB-Screen-window-event-routing",
+      "native_bridge": null,
+      "output": "Actual DISPC frame 800x480: [0, 0, 0, 0] last=[0, 0, 0, 0]\nActual DISPC frame 800x480: [0, 0, 255, 0] last=[1, 0, 0, 0]\nRadio bridge failed: timedOut RFB updates exit=0 reason=1 SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_SCREEN_CONTEXT_ROUTE_READY\nSS_USB_EHCI_INITIALIZED cmd=00080031 status=0000c004 port=00001003 config=00000001\nSS_USB_FIRST_HCD_POLL\nSS_USB_FIRST_HOST_TASK\nSS_USB_FIRST_HOST_TASK_RETURNED\nSS_USB_ACTUAL_TABLET_ENUMERATED\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_SCREEN_CROSS_CONTEXT_INPUT_LEAK\n\nSS_COMPAT_FAILURE\nqemu-system-arm: terminating on signal 15 from pid 10379 (<unknown process>)\n\n",
+      "runtime_sha256": "0f86f8543684b9dcc1886e472e15215acfc3ff77682dd35baa1fd63db0c577c7",
+      "source_sha256": {
+        "emulation/compat/runtime.c": "52ae3c77219dc4a55bf7ee31c0192db9c19ffb13a3be51516c1b198282ef8eb0",
+        "emulation/compat/runtime.ld": "dffc4293568f0e5cac7021fc414065610fa8f08ccf9f261cdf38096312471516",
+        "emulation/compat/screen_routing_probe.c": "79242739030704dfb02cefe29572a047c2e9c7640f10fc0f10473fa8412397c9",
+        "emulation/compat/services.c": "382199cec87aea6065f5fc3237de519f548f8100755b28c387f9f07baec83766",
+        "emulation/compat/services.h": "0b7c373df67e627887b7a85e9f1b6309bac0eacdd53597d81e62b725c2bc0c78",
+        "emulation/compat/start.S": "81fab36cbd8560a559396fc8ae4bbbadb5812d2cc3f8659057bd25fc574be905",
+        "emulation/compat/usb_input.c": "3d881391518c4cf2d6a1a60de375ef6f905afe5677d74f1c278770e937f420b6",
+        "manager/Sources/RadioBridgeProbe/main.swift": "679510085dc7b0d155b23341d437ecd251b8ad88be170393cf733e93cc4152b5",
+        "tools/build_compat_usb.py": "a2b23b730a938cb94122080d7cdd12ff6ac6f763768d60e0cc459a1860a32f17",
+        "tools/qualify_compat_routing.py": "7a2d653ad7e6ae28642c96c7014e660722428adb44b5c06e5d4dd7f35b1ca92c"
       }
     }
   }

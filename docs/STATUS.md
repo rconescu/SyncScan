@@ -89,6 +89,18 @@ installer. Actual FMods and simultaneous HID+MSC remain unqualified. NextR09
 joins native pixel/input acceptance with the installed persistent application;
 the ordinary consumer Simulator remains blank until genuine SYNC can execute.
 
+R09--R11 subsequently passed actual execution: CUA showed the USB-installed
+filesystem copy of the production frontend, received real touch and closed its
+owned guest without changing either baseline disk. The preserved failing Screen
+geometry client now passes positioned/clipped composition and underlay recovery.
+Another actual failure showed first-poller cross-context input leakage; the
+same unchanged client now receives its targeted USB events through bounded
+context queues and updates actual native pixels. The production SDL frontend
+and dependent DSO lifecycle still pass after these changes. The installed
+Simulator was rebuilt/retested at0.8.0(27), retaining its truthful blank/error
+gate. New active workR12 addresses concurrent HID+MSC behind a high-speed hub;
+required timing/thread/IPC/EGL services also remain independently actionable.
+
 ---
 
 # Previous functional OMAP5 reference checkpoint

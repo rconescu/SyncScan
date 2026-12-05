@@ -13,9 +13,10 @@ from syncscan.packages import digest_file
 from syncscan.integrity import atomic_json
 from syncscan.boot_trace import summarize
 
-def qualify(usb=False):
+def qualify(usb=False,prepare_window=False):
+ if prepare_window and not usb:raise ValueError('Installed native window preparation requires actual USB delivery')
  ex,_=experiment();folder=Path(tempfile.mkdtemp(prefix='install-session-',dir=ex.t.root/'build'))
- app=ex.t.root/'build/sdl-compat/syncscan-graphics.elf';receipt=json.loads((app.parent/'production-build.json').read_text())
+ app=ex.t.root/'build/sdl-compat'/('syncscan-graphics-window.elf' if prepare_window else 'syncscan-graphics.elf');receipt=json.loads((app.parent/('production-window-build.json' if prepare_window else 'production-build.json')).read_text())
  if digest_file(app)!=receipt['binary_sha256'] or not receipt['production_source'] or receipt['simulated_vehicle']:raise ValueError('Actual own production ELF missing')
  if any(digest_file(ROOT/p)!=h for p,h in receipt['source_sha256'].items()):raise ValueError('Production ELF source binding is stale')
  raw=app.read_bytes();identity=bytes.fromhex(digest_file(app));key=secrets.token_bytes(32);vehicle=secrets.token_bytes(32);hardware=secrets.token_bytes(32)
@@ -65,14 +66,14 @@ def qualify(usb=False):
  bad=bytearray(first);bad[300]^=1;variants['corrupt-content']=bytes(bad)
  variants['wrong-vehicle']=create_bundle({'SyncScan.elf':raw},key=key,vehicle=secrets.token_bytes(32),hardware=hardware)
  variants['code-not-allowlisted']=create_bundle({'SyncScan.elf':raw+b'x'},key=key,vehicle=vehicle,hardware=hardware)
- for name,bundle in variants.items():
+ for name,bundle in ([] if prepare_window else variants.items()):
   deliver(disk,bundle);row=install(disk,'install-refuse-'+name,39)
   reasons={'bad-authentication':'offline package authentication failed','corrupt-content':'offline payload hash mismatch','wrong-vehicle':'vehicle or hardware identity mismatch','code-not-allowlisted':'SS_INSTALL_CODE_ALLOWLIST_REFUSED'}
   if reasons[name] not in row['output']:raise ValueError('Wrong refusal path: '+name)
   if row['filesystem_before_sha256']!=row['filesystem_after_sha256']:raise ValueError('Rejected candidate changed persistent state')
   rejects[name]=row
  deliver(disk,first)
- if usb:
+ if usb and not prepare_window:
   absent=execute_media(ex,client,usb_runtime,disk,'install-no-USB',39)
   if 'SS_USB_MSC_ENUMERATION_TIMEOUT' not in absent['output'] or absent['filesystem_before_sha256']!=absent['filesystem_after_sha256']:raise ValueError('Missing USB was not safely refused')
   rejects['missing-USB']=absent
@@ -83,6 +84,12 @@ def qualify(usb=False):
   rejects['corrupt-FAT']=damaged;broken.unlink()
  installed=install(disk,'install-initial')
  if usb and 'SS_USB_REAL_FAT_PACKAGE_BYTES='+str(len(first)) not in installed['output']:raise ValueError('No actual USB package-read receipt')
+ if prepare_window:
+  native_runtime=build(ex,deployment=True,usb_package=True,display=True)
+  with disk.open('r+b') as f:f.write(struct.pack('<IIIQ',0x4c455353,52,1,int(time.time())).ljust(512,b'\0'));f.write(bytes(len(raw)))
+  shutil.copyfile(native_runtime,folder/'display.elf');shutil.copyfile(ex.folder/'deployment-trust.h',folder/'private-lab-trust.h')
+  report={'kind':'own-USB-installed-native-window-preparation','graphical_acceptance':False,'USB_install':installed,'application_sha256':identity.hex(),'application_bytes':len(raw),'runtime_sha256':digest_file(native_runtime),'media_sha256':digest_file(disk),'raw_program_slot_zeroed':True,'QNX':False,'factory':False,'FMods':False,'physical':False,'private_session':str(folder),'source_sha256':{str(p.relative_to(ROOT)):digest_file(p) for p in [*sorted((ROOT/'emulation/compat').rglob('*')),ROOT/'tools/build_compat_fs.py',ROOT/'tools/build_compat_fat.py',ROOT/'tools/build_compat_usb.py',ROOT/'tools/qualify_compat_fs.py',Path(__file__)] if p.is_file()}}
+  atomic_json(ex.t.root/'installed-window-preparation.json',report);return report
  executed=boot(disk,'install-launch-production');frozen=clone('immutable-initial');frozen_hash=digest_file(frozen)
  import hashlib
  second=create_bundle({'SyncScan.elf':raw},key=key,vehicle=vehicle,hardware=hardware,generation=2,base_digest=hashlib.sha256(first).digest())
@@ -102,4 +109,4 @@ def qualify(usb=False):
  atomic_json(ex.t.root/('USB-installation-qualification.json' if usb else 'installation-qualification.json'),report);return report
 if __name__=='__main__':
  import sys
- print(json.dumps(qualify('--usb' in sys.argv),indent=2))
+ print(json.dumps(qualify('--usb' in sys.argv,'--prepare-window' in sys.argv),indent=2))

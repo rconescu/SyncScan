@@ -11,8 +11,9 @@ TREE='8e94c5f4c8b275b028ed76d13deed68103a5dc1e0318b14dca9680e22783408a'
 def source(ex):
  return verified_source(ex.t.root/'sources'/('littlefs-'+COMMIT[:12]),repository='littlefs-project/littlefs',commit=COMMIT,archive_sha256=ARCHIVE,tree_sha256=TREE,select=lambda p:str(p) in {'lfs.c','lfs.h','lfs_util.c','lfs_util.h','LICENSE.md','DESIGN.md','SPEC.md'})
 
-def build(ex,*,formatter=False,cut_after=None,deployment=False,usb_package=False):
+def build(ex,*,formatter=False,cut_after=None,deployment=False,usb_package=False,display=False):
  if usb_package and (not deployment or formatter):raise ValueError('USB package mode requires real deployment, never formatting')
+ if display and (not usb_package or cut_after):raise ValueError('Native display requires installed USB/HID runtime, not a fault variant')
  if cut_after is not None and (type(cut_after) is not int or not 1<=cut_after<=16384):raise ValueError('Owned fault-injection bound')
  tree=source(ex);inc=ex.folder/'fs-include';shutil.copytree(ROOT/'emulation/compat/include',inc,dirs_exist_ok=True)
  (inc/'inttypes.h').write_text('#include <stdint.h>\n#define PRIu32 "u"\n#define PRIx32 "x"\n')
@@ -33,10 +34,11 @@ def build(ex,*,formatter=False,cut_after=None,deployment=False,usb_package=False
   from build_compat_usb import build as usb_build
   from build_compat_fat import build as fat_build
   objects+=usb_build(ex,True)+fat_build(ex)
- runtime=ex.folder/('fs-usb-deploy-cut-'+str(cut_after)+'.elf' if usb_package and cut_after else 'fs-usb-deploy-runtime.elf' if usb_package else 'fs-formatter-runtime.elf' if formatter else 'fs-deploy-cut-'+str(cut_after)+'.elf' if deployment and cut_after else 'fs-deploy-runtime.elf' if deployment else 'fs-cut-'+str(cut_after)+'-runtime.elf' if cut_after else 'fs-runtime.elf')
+ runtime=ex.folder/('fs-installed-display-runtime.elf' if display else 'fs-usb-deploy-cut-'+str(cut_after)+'.elf' if usb_package and cut_after else 'fs-usb-deploy-runtime.elf' if usb_package else 'fs-formatter-runtime.elf' if formatter else 'fs-deploy-cut-'+str(cut_after)+'.elf' if deployment and cut_after else 'fs-deploy-runtime.elf' if deployment else 'fs-cut-'+str(cut_after)+'-runtime.elf' if cut_after else 'fs-runtime.elf')
  ex.t.command([*flags,'-static','-Wl,--build-id=none','-Wl,-T,runtime.ld','start.S','runtime.c',*objects,
  '-DSS_COMPAT_SERVICES','-DSS_COMPAT_EMMC','-DSS_COMPAT_FS',*(['-DSS_COMPAT_FS_FORMAT'] if formatter else []),
  *(['-DSS_COMPAT_FS_DEPLOY','-I',ROOT/'core/include',ROOT/'core/src/offline.c'] if deployment else []),
  *(['-DSS_COMPAT_USB','-DSS_COMPAT_USB_PACKAGE'] if usb_package else []),
+ *(['-DSS_COMPAT_DISPLAY_HALT'] if display else []),
  *(['-DSS_COMPAT_FS_CUT_AFTER='+str(int(cut_after))] if cut_after else []),'-o',runtime],ex.folder,'fs-runtime-build',seconds=30)
  return runtime
