@@ -24,7 +24,7 @@ class RuntimeExperiment:
         self.link_folder = self.prefix.parent/'build/runtime-link'
         allow = ' '.join('(subpath '+json.dumps(str(p))+')' for p in (self.prefix,self.link_folder))
         self.t.profile.write_text(self.t.profile.read_text().replace('(allow file-read* ', '(allow file-read* '+allow+' ',1))
-        for name in ('runtime.c','start.S','runtime.ld','services.c','services.h','screen_probe.c','screen_window_probe.c'):
+        for name in ('runtime.c','start.S','runtime.ld','services.c','services.h','pthread_keys.c','screen_probe.c','screen_window_probe.c'):
             shutil.copyfile(ROOT/'emulation/compat'/name,self.folder/name)
         shutil.copyfile(ROOT/'core/include/syncscan/safety.h',self.folder/'safety.h')
         includes=self.folder/'include';shutil.copytree(ROOT/'platforms/qnx/analysis-include',includes,dirs_exist_ok=True)

@@ -16,11 +16,14 @@ the original EGL caller regressions pass after the changes; required check passe
 resources and signature verify; fresh desktop CUA acceptance is blocked by Mac
 lock. Manager remains unchanged. **QNX, Qt, Ford screens and FMods are unexecuted.**
 
-NextR14 has a concrete execution receipt: an own linked caller stops at
-pthread_getspecific, also imported by the observed QtCore. Main-context key state
-and actual destructor callbacks are independently implementable; real thread
-creation and the proprietary QNX TLS layout remain separate, unsupported work.
-This checkpoint does not claim independent work exhausted or emulator completion.
+R14 now executes the identical frozen ARM caller three times with actual128 key
+values, generation-safe deletion/reuse, direct error returns and real destructor
+callbacks capped at four passes. Normal process exit correctly skips thread key
+destructors; pthread_create still refuses. This supports the existing single
+context only, not scheduling, cross-thread isolation or proprietary QNX TLS.
+Production GLES/input, EGL queries, dependent DSOs, zlib and required check pass.
+NextR15 observes compiler-generated TLS and evaluates reuse of existing pinned
+GNU runtime sources. Independent work remains; the emulator is not complete.
 
 # Current virtual installation —0.8.0(27), continued engineering
 

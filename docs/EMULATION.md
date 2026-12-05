@@ -614,6 +614,12 @@ its actual restart and replacement-preservation tests are separate from disk med
 times: API selection, strings, current state, context/surface attributes, proper
 invalidated-handle errors, release and actual pbuffer pixels. Stock Mesa retains
 resource lifetime ownership; no duplicate registry manufactures success. The
-initial fixture expectation of a still-valid destroyed handle was corrected
+initial fixture expectation of the previous numeric value from a destroyed current object was corrected
 against EGL1.4 sections3.2/3.7.4. All observed EGL entrypoint names in the retained
 Qt4/Qt5 platform plugins are covered, which is expressly not Qt execution.
+
+`qualify_posix_keys.py --after` executes the identical original failing ARM
+caller three times through the independent runtime. Main-context values,128-key
+capacity, stale-handle errors and actual destructor calls are tested. Separate
+normal-exit and unsupported-thread-creation executables preserve the boundary:
+this is neither a scheduler nor QNX thread-control-block compatibility.

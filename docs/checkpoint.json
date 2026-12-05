@@ -325,7 +325,7 @@
     "Full OMAP boot/clock/reset/DMA/multiblock/graphics/audio/CIP-VIP remains incomplete. Add behavior against concrete guest accesses and public documentation; do not implement blanket register success.",
     "Physical native startup/SDL/touch/factory priority/homebrew and independent recovery remain unqualified. No deployable native qualification package is enabled."
   ],
-  "next_task": "R14: integrate independently authored POSIX key storage for the one actual execution context; frozen caller fails pthread_getspecific. Qualify actual values/destructor callbacks, reject unsupported pthread_create. G06 query/state/pbuffer and production regressions pass. Independent work remains; no QNX/Qt/Ford/FMods execution.",
+  "next_task": "R15: observe actual compiler-generated TLS and reuse pinned GCC emutls where appropriate; R14 frozen caller and destructor/error controls pass. Independent implementation remains; no QNX/Qt/Ford/FMods execution.",
   "owner_actions": [
     "Keep returned USB unchanged. No repeat full Ford scan, vehicle modification, QNX registration, vendor correspondence, purchase or physical installation is requested."
   ],
@@ -363,7 +363,7 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "R14",
+    "active_task": "R15",
     "status": "continuing-independent-implementation",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
@@ -394,7 +394,7 @@
       "Snapshot-resistant hardware anti-rollback",
       "Actual FMods installer execution"
     ],
-    "next_source_task": "R14: integrate independently authored POSIX key storage for the one actual execution context; frozen caller fails pthread_getspecific. Qualify actual values/destructor callbacks, reject unsupported pthread_create. G06 query/state/pbuffer and production regressions pass. Independent work remains; no QNX/Qt/Ford/FMods execution.",
+    "next_source_task": "R15: observe actual compiler-generated TLS and reuse pinned GCC emutls where appropriate; R14 frozen caller and destructor/error controls pass. Independent implementation remains; no QNX/Qt/Ford/FMods execution.",
     "independent_work_remaining": [
       "EGL/context/window lifecycle and broader guest GLES dispatch",
       "Existing SDL QNX GL backend integration",
@@ -569,6 +569,19 @@
       "Manager_binary_unchanged": true,
       "desktop_CUA_acceptance": "blocked: Mac locked and automatic unlock failed; no fresh visual acceptance claimed",
       "genuine_factory_environment_available": false
+    },
+    "R14": {
+      "receipt": "docs/compatibility-execution.json",
+      "program_sha256": "2a6d53ecadccb132c747b7c69cbf1a0511e8b6c8f82dc17140b39ce2bd2cc2fc",
+      "main_context_only": true,
+      "thread_creation": false,
+      "regressions": [
+        "actual EGL queries",
+        "actual production GLES/input",
+        "actual dependent DSOs",
+        "actual zlib",
+        "536 Python /15 native C suites"
+      ]
     }
   }
 }

@@ -1109,6 +1109,52 @@
       "source_tree_sha256": "80fcdd30679e129a056a10bff7169185cec927a0ac9132adae20fe765804b93c",
       "source_url": "https://archive.mesa3d.org/mesa-24.3.4.tar.xz"
     },
+    "POSIX_keys_main_context": {
+      "QNX": false,
+      "QNX_TLS_layout_implemented": false,
+      "Qt_executed": false,
+      "before": {
+        "QNX": false,
+        "Qt_executed": false,
+        "kind": "actual-ARM-POSIX-key-first-import-failure",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\npthread_getspecificSS_COMPAT_REJECT:unsupported import\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "program_sha256": "2a6d53ecadccb132c747b7c69cbf1a0511e8b6c8f82dc17140b39ce2bd2cc2fc",
+        "source_sha256": "57d1b6b7ada2abaca21f79d548960a15843b53ee4d3fafd3e97545bc050f5a19"
+      },
+      "cross_thread_isolation_demonstrated": false,
+      "kind": "actual-ARM-POSIX-keys-main-context-only",
+      "outputs": [
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_POSIX_KEYS_CAPACITY_STALE_DELETE_VALUE_PASS\nSS_POSIX_KEYS_ACTUAL_DESTRUCTOR_LIMIT_PASS iterations=4\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_POSIX_KEYS_CAPACITY_STALE_DELETE_VALUE_PASS\nSS_POSIX_KEYS_ACTUAL_DESTRUCTOR_LIMIT_PASS iterations=4\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_POSIX_KEYS_CAPACITY_STALE_DELETE_VALUE_PASS\nSS_POSIX_KEYS_ACTUAL_DESTRUCTOR_LIMIT_PASS iterations=4\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      ],
+      "program_sha256": "2a6d53ecadccb132c747b7c69cbf1a0511e8b6c8f82dc17140b39ce2bd2cc2fc",
+      "reference_limits": {
+        "destructor_passes": 4,
+        "keys": 128
+      },
+      "runtime_sha256": "5e19731334aee1a09e7fa82f2e40e6a9218b888f4f1c4198eff49dd2225453d9",
+      "same_original_failing_caller": true,
+      "source_sha256": {
+        "emulation/compat/pthread_keys.c": "73de6b41189fb3afb9f1734bd5a3821a1557ec52298a98817e431ee6a31eef50",
+        "emulation/compat/pthread_keys_probe.c": "57d1b6b7ada2abaca21f79d548960a15843b53ee4d3fafd3e97545bc050f5a19",
+        "emulation/compat/runtime.c": "a2ed07b61e619af4bed43e47283cd3dab5fa03f642dfc6ecf9c8543a4a0dbbc9",
+        "emulation/compat/services.c": "2b8adeebd2718f0f84d1a9fffa32271a97ff5d545b17d3256bb97fc7b994b114",
+        "tools/qualify_posix_keys.py": "7c044d2b7125fdc6e1c5da1df0d7a40090950e2116c7ee763896b5eed898ba30",
+        "tools/qualify_runtime_services.py": "c428f26c93ad26153a1d1117eb4a559d0f6e61ab073b857ea9fa0d162c1d7d65"
+      },
+      "thread_creation_implemented": false,
+      "variants": {
+        "CREATE_UNSUPPORTED": {
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\npthread_createSS_COMPAT_REJECT:unsupported import\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "program_sha256": "9ee76ba8cb98c0b80877e7d2fea97adecadbc1c619fce43d5b03dd7dc14edb9a"
+        },
+        "NORMAL_EXIT": {
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_POSIX_KEYS_PROCESS_EXIT_NO_THREAD_DESTRUCTOR_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "program_sha256": "06149e5feb89305523e6c8a6a06fd40f0178b139740f0a53fc813cb865ded51f"
+        }
+      }
+    },
     "Qt_EGL_static_entrypoint_coverage": {
       "claim": "Name coverage only; not Qt initialization, full API conformance or factory execution",
       "objects": [

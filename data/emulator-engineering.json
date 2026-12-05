@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "R14",
+  "active": "R15",
   "tasks": [
     {
       "id": "F01",
@@ -239,13 +239,24 @@
     },
     {
       "id": "R14",
-      "state": "active",
-      "next": "Frozen own POSIX-key caller actually stops at pthread_getspecific, which retained QtCore imports. Integrate real bounded main-context key storage/destructors; keep thread creation and QNX TLS layout unsupported.",
+      "state": "done",
+      "next": "Same frozen ARM caller now passes actual key values, stale/capacity checks and four destructor passes; normal exit and unsupported pthread_create controls pass.",
       "dependencies": [
         "G06"
       ],
       "acceptance": "Same caller performs actual set/get/delete/capacity/stale-handle behavior and callback execution; no cross-thread or QNX claim",
-      "before_evidence": "private pthread-keys-before.json; source emulation/compat/pthread_keys_probe.c"
+      "before_evidence": "private pthread-keys-before.json; source emulation/compat/pthread_keys_probe.c",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R15",
+      "state": "active",
+      "next": "Compile actual __thread caller to observe target helper requirements; reuse verified existing GCC emutls implementation in explicitly single-context build if appropriate, without proprietary sysroot or QNX TLS claims.",
+      "dependencies": [
+        "R14"
+      ],
+      "acceptance": "Actual initialized/zero/aligned compiler TLS values and bounded allocation failure; preserve unsupported thread creation",
+      "evidence": "Pending actual compiler and guest execution"
     }
   ],
   "history": [
