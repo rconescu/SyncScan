@@ -1,30 +1,29 @@
 # Current graphics execution —0.8.0(27), continued engineering
 
-Actual own ARM instructions now submit shader and draw commands through the
-emulated OMAP-addressed UART to isolated Mesa softpipe. Returned checked pixel rows
-are posted through the independent Screen/DISPC path into the native CGImage
-bridge. Real USB press/release changes guest state and causes an actual repaint.
-Three ASAN/UBSAN-instrumented **host-bridge** repetitions pass, followed by an
-actual unknown guest command that terminates explicitly instead of receiving a
-fake success. Graphics resources are destroyed and the owned emulator is reaped.
-Mesa and QEMU themselves were not sanitizer-instrumented in this test.
+The **unchanged** own linked ARM EGL caller that stopped at an unsupported import
+now passes three actual execution runs: standard EGL display/config/context/window
+surface calls reach Mesa's real EGL core and CPU GLES renderer; returned pixels
+travel through guest Screen/DISPC into the native CGImage bridge. Actual USB
+press/release causes a green repaint. Invalid/stale surfaces return real EGL
+errors, graphics lifetimes end with zero live contexts/surfaces, and owned QEMU
+processes are reaped. The host UART bridge is ASAN/UBSAN instrumented in this test;
+QEMU and renderer dependencies are not.
 
-The pinned upstream Mesa source remains immutable. One derived MIT frontend file
-selects Mesa's existing GLES implementation: actual GL_VERSION reports OpenGL ES3.1.
-Host shader/pixel/context/error checks pass for both that profile and the retained
-desktop OpenGL path. This reuses the existing shader compiler/renderer; it does
-not implement or certify a complete guest GLES/EGL ABI. The offscreen host test
-measured0.230seconds and461,455,360-byte peak RSS; these are not APIM measurements.
-The initial source build took154seconds with two jobs; managed data is about412MB.
-No firmware, SDK, full source tree or toolchain was duplicated. The package-cache
-quota is unchanged, and the physical USB was not used as guest storage.
+Thirteen unchanged upstream MIT Mesa EGL core files provide API validation,
+opaque handles, thread binding and deferred destruction. A narrow own offscreen
+backend reuses the existing OSMesa GLES implementation. A separate serialized host
+caller passes with core/backend/caller ASAN/UBSAN instrumentation: invalid handles,
+allocation budgets, actual pixels and pending-resource release. One observed pixel
+failure was corrected by flushing actual rendering before readback; pbuffer swap
+alone did not imply completion. This is a bounded independent platform adapter,
+not general EGL conformance, multithreaded qualification or QNX.
 
-**Genuine QNX, Qt execution, Ford startup/screens and FMods remain false.** The
-consumer Simulator retains its minimal blank/error gate. The next concrete task
-is an actual linked EGL lifecycle caller and the existing SDL QNX GL backend;
-it remains independently actionable. The Mac lock still prevents fresh CUA visual
-acceptance. Source-bound receipts and the exact queue are linked below; no repeat
-vehicle scan, vendor contact or paid tool is requested.
+**Genuine QNX, Qt execution, Ford startup/screens and FMods remain false.**
+The consumer Simulator retains its minimal blank/error gate; the engineering
+caller is not a consumer mode or factory UI. The next task is the existing SDL
+QNX EGL/GLES renderer and its actual required calls. The Mac is locked, blocking
+fresh desktop graphical acceptance; headless native pixel/input receipts do not
+replace it. Manager, returned USB and original private archive remain preserved.
 
 # Current runtime progress —0.8.0(27), no new release
 

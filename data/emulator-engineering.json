@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "G03",
+  "active": "G04",
   "tasks": [
     {
       "id": "F01",
@@ -198,12 +198,22 @@
     },
     {
       "id": "G03",
-      "state": "active",
-      "next": "Execute an own linked EGL caller to expose the next actual import; implement bounded real config/context/window-surface lifecycle against the existing Mesa bridge, then advance the existing SDL QNX GL backend",
+      "state": "done",
+      "next": "Same original ARM EGL caller now reaches real Mesa context/surface creation, guest pixels, actual USB touch repaint and complete cleanup in three sanitized-host-bridge repetitions",
       "dependencies": [
         "G02"
       ],
-      "acceptance": "Actual host-backed context/presentation through documented API subset; invalid handles/configs fail; no generic EGL/Qt/Ford success inferred"
+      "acceptance": "Actual host-backed context/presentation through documented API subset; invalid handles/configs fail; no generic EGL/Qt/Ford success inferred",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "G04",
+      "state": "active",
+      "next": "Build existing upstream SDL QNX EGL/GLES2 renderer, execute it in the compatibility lab, implement the first actually required missing GLES binding",
+      "dependencies": [
+        "G03"
+      ],
+      "acceptance": "Actual SDL source and production frontend use real Mesa graphics and guest input; no factory/QNX claim"
     }
   ],
   "history": [
@@ -269,6 +279,10 @@
     },
     {
       "resolved": "Concurrent HID interrupts exposed stale inactive EHCI QH overlay before a new storage qTD retired; require actual qTD completion; three install/reset/cold-boot/touch repetitions and unplug refusal passed",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "resolved": "Original eglSwapInterval import refusal; real standard EGL subset now executes unchanged ARM caller; host readback required real glFinish rather than assuming pbuffer swap flushed rendering",
       "evidence": "docs/compatibility-execution.json"
     }
   ],

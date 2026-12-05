@@ -5,6 +5,67 @@
   "kind": "internal-ARM-compatibility-execution-receipts",
   "physical_qualification": false,
   "reports": {
+    "ARM_standard_EGL": {
+      "EGL_library_sha256": "86300cbce62461103efcac3eab7d42970e30bfc1060bef5745a7f03f0de41f19",
+      "QNX": false,
+      "Qt": false,
+      "factory_SYNC": false,
+      "host_bridge_ASAN_UBSAN": true,
+      "host_bridge_sha256": "0037a141e22cd95c73afd0854380be19e781542968740e22129d72ac6ecddda3",
+      "kind": "actual-own-ARM-standard-EGL-Mesa-Screen-USB-execution",
+      "original_failing_program_unchanged": true,
+      "program_sha256": "91a1e31ee10e34a8affc28991387e7608d3f0d6afd25f8787d002852e5fcfd7e",
+      "repetitions": [
+        {
+          "QNX": false,
+          "Qt": false,
+          "actual_ARM_standard_EGL_calls": true,
+          "actual_Mesa_EGL_core": true,
+          "actual_USB_touch_repaint": true,
+          "actual_guest_DISPC_native_CGImage": true,
+          "factory_SYNC": false,
+          "live_contexts_and_surfaces": 0,
+          "owned_emulator_reaped": true
+        },
+        {
+          "QNX": false,
+          "Qt": false,
+          "actual_ARM_standard_EGL_calls": true,
+          "actual_Mesa_EGL_core": true,
+          "actual_USB_touch_repaint": true,
+          "actual_guest_DISPC_native_CGImage": true,
+          "factory_SYNC": false,
+          "live_contexts_and_surfaces": 0,
+          "owned_emulator_reaped": true
+        },
+        {
+          "QNX": false,
+          "Qt": false,
+          "actual_ARM_standard_EGL_calls": true,
+          "actual_Mesa_EGL_core": true,
+          "actual_USB_touch_repaint": true,
+          "actual_guest_DISPC_native_CGImage": true,
+          "factory_SYNC": false,
+          "live_contexts_and_surfaces": 0,
+          "owned_emulator_reaped": true
+        }
+      ],
+      "runtime_sha256": "a4993caa1c88e233d3c1aadabbc0bdfbd67c3061a832d4f9a18c89efdb60f65e",
+      "source_sha256": {
+        "emulation/compat/egl.c": "7afe86acd0fa959f15af217f30c08d388ee706845a956dd71f80cb9609133b00",
+        "emulation/compat/egl_probe.c": "d0fceda3010c23f49432ba8f8bc7d0d2e1e70394bc6196997f9f68135043b4c9",
+        "emulation/compat/graphics.c": "555193f097ca9939655554b7b20df5c2f57b60ae30e7d2a2ad4635aa7aa93602",
+        "emulation/compat/runtime.c": "4ade11a4f6909528200bd88b831ebc0d6c45f0619f6cf4b6dddaaf3a5e03e5a0",
+        "emulation/compat/services.c": "2b8adeebd2718f0f84d1a9fffa32271a97ff5d545b17d3256bb97fc7b994b114",
+        "emulation/graphics/bridge_host.c": "84f31a9add94a83b8a537d78c20c0eee20c577945e2a56aa40848f7f34c274a4",
+        "emulation/graphics/bridge_protocol.h": "03fbc0d0f19a82072e05d72183441f7283551d5b09c7ef2e9d7d393534de92d7",
+        "emulation/graphics/egl_bridge_host.c": "355a786e8342084cee8906666d17472177917fad53065eb7638c47bb1d230345",
+        "emulation/graphics/egl_osmesa_driver.c": "34507db72839612871b7f1f11254b47792d0e313b5bdf6ee40282d971ed87d51",
+        "manager/Sources/RadioBridgeProbe/main.swift": "449f660d847100dc0c3123198c5b5f4da48123c796e7466fcdececfece6ab757",
+        "manager/Sources/RadioEmulation/EmulatorProcess.swift": "1ecb324fff296325938f6963c9e5311558619f4a901536a40f4958bffbbb065b",
+        "tools/qualify_compat_egl.py": "703f0f8a2406933afa52f1d707424b1e4613af5673cb8c8bd245f348b89adf4f"
+      }
+    },
     "DSOs_after_routing": {
       "QNX": false,
       "after": {
@@ -567,6 +628,31 @@
         "SS_COMPAT_PROCESS_EXIT"
       ]
     },
+    "Mesa_EGL_host_sanitized": {
+      "ARM_guest_EGL": false,
+      "ASAN_UBSAN_core_and_driver": true,
+      "QNX": false,
+      "Qt_executed": false,
+      "actual_GLES_pixels": true,
+      "allocation_budgets_and_deferred_deletion": true,
+      "driver": "own OSMesa/GLES backing; stock Mesa API validation/handles/thread bindings/lifetimes",
+      "factory_SYNC": false,
+      "invalid_handles_refused": true,
+      "kind": "actual-Mesa-EGL-core-offscreen-CPU-execution",
+      "library_sha256": "93029484347ed359ad7c7c50fd8477568a0898d748fd93010e0e4e2b2de53dfa",
+      "live_pending_counts_1_1_then_released_0_0": true,
+      "output": "SS_MESA_EGL_CORE_HANDLES_PIXELS_BUDGETS_DEFERRED_DELETE_PASS version=1.4\n",
+      "program_sha256": "0655e9153c945ecbe0be7a2f0bd8f953b82c348d7951816980dd385f3d6cd252",
+      "serialized_host_caller": true,
+      "source_sha256": {
+        "emulation/graphics/egl_backend_probe.c": "8e02039eaaac1afbf45bbf415ec500f30acd0b0bbbb3ad0cb464bad3b2faa6bf",
+        "emulation/graphics/egl_offscreen.h": "1e7b901b87ffc5b89fbe629cd8739eabdff29acddd22e9069c04e1e503eb3c5a",
+        "emulation/graphics/egl_osmesa_driver.c": "e1fc43e7fad33fb53f829eff2f1b5bda48a59dfd7d22eee1f51126507ab1ab68",
+        "tools/build_egl_backend.py": "4ba7df3f0cfc674a9fe7f8579bb68ec1aea74f77d42d98b8cf755bf321f6b250",
+        "tools/qualify_egl_backend.py": "a44df36c26f4c9fb29cae299363b3b47f5048fb47df17e50547baeccacca132b"
+      },
+      "upstream_EGL_core_unmodified": true
+    },
     "Mesa_desktop_regression": {
       "EGL": false,
       "ESSL_100_shader_compile_and_link": true,
@@ -740,6 +826,13 @@
       "source_sha256": "e641ae27191d387599219694560d221b7feaa91c900bcec46bf444218ed66025",
       "source_tree_sha256": "80fcdd30679e129a056a10bff7169185cec927a0ac9132adae20fe765804b93c",
       "source_url": "https://archive.mesa3d.org/mesa-24.3.4.tar.xz"
+    },
+    "SDL_GLES_first_requirement": {
+      "QNX": false,
+      "actual_execution": true,
+      "actual_output": "Actual DISPC frame 800x480: [0, 0, 0, 0] last=[0, 0, 0, 0]\nRadio bridge failed: timedOut RFB updates exit=0 reason=1 SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_EGL_UNSUPPORTED_PROC:glActiveTexture\nLock not held\nSS_COMPAT_FAILURE\nqemu-system-arm: terminating on signal 15 from pid 29289 (<unknown process>)\nSS_HOST_EGL_RESOURCES contexts=0 surfaces=0\nSS_HOST_GL_BRIDGE_REAPED requests=16 code=0\n\n",
+      "factory_SYNC": false,
+      "first_missing": "glActiveTexture returned no compatibility binding"
     },
     "Screen_context": {
       "QNX": false,

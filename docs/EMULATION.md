@@ -562,3 +562,23 @@ complete guest EGL/GLES implementation, QNX, Qt or genuine factory HMI. No added
 consumer simulation mode exposes this internal harness. The shader test and real
 production SDL software execution are separate source-bound receipts. Nothing
 claims this engineering caller is the SyncScan application or factory software.
+
+### Standard EGL compatibility execution
+
+`tools/build_egl_backend.py` builds the thirteen unchanged Mesa24.3.4 EGL core
+sources against the already verified CPU renderer, plus our narrow surfaceless
+backend. It does not acquire another SDK or source tree. Upstream MIT/per-file
+notices remain with the pinned source; our adapter claims neither EGL conformance
+nor a QNX implementation. Public interface reference:
+[Khronos EGL1.4](https://registry.khronos.org/EGL/specs/eglspec.1.4.pdf).
+
+`tools/qualify_compat_egl.py` preserves the original failing ARM caller before
+`--after --sanitize` runs it with real Mesa config/context/surface validation,
+bounded opaque-ID UART transport, actual guest Screen presentation and USB input.
+A separate `tools/qualify_egl_backend.py` tests real deferred deletion and resource
+limits. Host backend/core sanitization and host-bridge sanitization are separate
+receipts; neither means QEMU/Mesa dependencies or guest code were instrumented.
+The internal `--sdl` path advances the existing SDL QNX GL backend. These tools
+are never consumer Simulator modes, Ford screen reconstructions or permission to
+execute proprietary applications. Current genuine QNX/Qt/Ford/FMods gates remain
+false. Independent graphics/loader/IPC work remains actionable.

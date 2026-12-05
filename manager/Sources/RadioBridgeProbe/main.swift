@@ -53,8 +53,10 @@ if args.count==3 && args[1]=="--send-pointer" {
         framebuffer.close();exit(0)
     } catch { fputs("Pointer bridge failed: \(error)\n",stderr);exit(1) }
 }
-let sdl = args.count == 4 && args[3] == "--sdl-software"
-let guestGraphics = args.count == 4 && args[3] == "--guest-graphics"
+let sdlGLES = args.count == 4 && args[3] == "--sdl-gles"
+let sdl = args.count == 4 && (args[3] == "--sdl-software" || sdlGLES)
+let guestEGL = args.count == 4 && args[3] == "--guest-egl"
+let guestGraphics = args.count == 4 && (args[3] == "--guest-graphics" || guestEGL)
 let hubCold = args.count == 4 && args[3] == "--hub-cold-boot"
 let productionInput = args.count == 4 && (args[3] == "--production-input" || hubCold)
 let production = args.count == 4 && (args[3] == "--production-software" || productionInput)
@@ -78,7 +80,7 @@ do {
         if omap && observedFrames<3 {fputs("Actual DISPC frame \(p.width)x\(p.height): \(Array(p.bytes.prefix(4))) last=\(Array(p.bytes.suffix(4)))\n",stderr);observedFrames+=1}
         if guestGraphics {
             let center=(240*800+400)*4
-            if p.width==800 && p.height==480 && Array(p.bytes.prefix(3))==[255,0,0] && Array(p.bytes[center..<center+3])==(graphicsTouched ? [0,255,0] : [0,0,255]) {found=p;ready.signal()}
+            if p.width==800 && p.height==480 && Array(p.bytes.prefix(3))==(guestEGL ? (graphicsTouched ? [0,255,0] : [0,0,255]) : [255,0,0]) && Array(p.bytes[center..<center+3])==(graphicsTouched ? [0,255,0] : [0,0,255]) {found=p;ready.signal()}
             return
         }
         if hubInstall && hubProduction {
@@ -117,10 +119,15 @@ do {
         try child.touch(x:400,y:240,down:true);Thread.sleep(forTimeInterval:0.15);try child.touch(x:400,y:240,down:false)
         guard ready.wait(timeout:.now()+15) == .success else{throw GuestChannelError.timedOut}
         let cleanup=Date().addingTimeInterval(3)
-        while !child.diagnostic.contains("SS_GUEST_MESA_LIFECYCLE_PASS") && Date()<cleanup{Thread.sleep(forTimeInterval:0.02)}
-        guard child.diagnostic.contains("SS_GUEST_MESA_ACTUAL_SHADER_PIXELS"),child.diagnostic.contains("SS_GUEST_MESA_ACTUAL_TOUCH_REPAINT"),child.diagnostic.contains("SS_GUEST_MESA_LIFECYCLE_PASS") else{throw GuestChannelError.invalid}
+        while !child.diagnostic.contains(guestEGL ? "SS_EGL_ACTUAL_LIFECYCLE_PASS" : "SS_GUEST_MESA_LIFECYCLE_PASS") && Date()<cleanup{Thread.sleep(forTimeInterval:0.02)}
+        let required = guestEGL ? ["SS_EGL_ACTUAL_CONTEXT_SURFACE_PRESENTED", "SS_EGL_ACTUAL_TOUCH_REPAINT", "SS_EGL_ACTUAL_LIFECYCLE_PASS"] : ["SS_GUEST_MESA_ACTUAL_SHADER_PIXELS", "SS_GUEST_MESA_ACTUAL_TOUCH_REPAINT", "SS_GUEST_MESA_LIFECYCLE_PASS"]
+        guard required.allSatisfy({child.diagnostic.contains($0)}) else{throw GuestChannelError.invalid}
         child.stopAndWait();fputs(child.diagnostic+"\n",stderr)
         guard child.diagnostic.contains("SS_HOST_GL_BRIDGE_REAPED"),!child.running else{throw GuestChannelError.timedOut}
+        if guestEGL {
+            guard child.diagnostic.contains("SS_HOST_EGL_RESOURCES contexts=0 surfaces=0") else{throw GuestChannelError.invalid}
+            print("{\"actual_ARM_standard_EGL_calls\":true,\"actual_Mesa_EGL_core\":true,\"actual_guest_DISPC_native_CGImage\":true,\"actual_USB_touch_repaint\":true,\"live_contexts_and_surfaces\":0,\"owned_emulator_reaped\":true,\"QNX\":false,\"Qt\":false,\"factory_SYNC\":false}");exit(0)
+        }
         print("{\"actual_ARM_shader_commands\":true,\"actual_host_Mesa_rendering\":true,\"actual_guest_DISPC_and_native_CGImage\":true,\"actual_USB_touch_repaint\":true,\"graphics_context_destroyed\":true,\"owned_emulator_reaped\":true,\"QNX\":false,\"factory_SYNC\":false,\"EGL\":false}");exit(0)
     }
     if sdl || production {

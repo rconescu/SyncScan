@@ -28,12 +28,18 @@ static int exact(int fd,void *data,unsigned size,int writing){unsigned char *p=d
 static int words(const unsigned char *request,unsigned size,unsigned count){(void)request;return size==count*4;}
 static unsigned get(const unsigned char *p,unsigned index){unsigned n;memcpy(&n,p+index*4,4);return n;}
 static void put(unsigned char *p,unsigned n){memcpy(p,&n,4);}
+#ifdef SS_HAVE_EGL_ADAPTER
+#include "egl_bridge_host.c"
+#endif
 static int process(unsigned operation,const unsigned char *p,unsigned n,unsigned char *out,unsigned *size){
  GLint result;unsigned a,b;*size=0;
- if(operation!=SS_GL_INIT&&!context)return -1;
+#ifdef SS_HAVE_EGL_ADAPTER
+ if(operation>=SS_EGL_DISPLAY)return process_egl(operation,p,n,out,size);
+#endif
+ if(operation!=SS_GL_INIT&&!OSMesaGetCurrentContext())return -1;
  switch(operation){
  case SS_GL_INIT:{const int attributes[]={OSMESA_FORMAT,OSMESA_RGBA,OSMESA_PROFILE,0x5353,OSMESA_CONTEXT_MAJOR_VERSION,2,OSMESA_CONTEXT_MINOR_VERSION,0,0};
-  if(!words(p,n,2)||get(p,0)!=800||get(p,1)!=480||context)return -1;
+  if(!words(p,n,2)||get(p,0)!=800||get(p,1)!=480||context||OSMesaGetCurrentContext())return -1;
   framebuffer=calloc(800*480,4);if(!framebuffer)return -1;
   context=OSMesaCreateContextAttribs(attributes,NULL);if(!context||!OSMesaMakeCurrent(context,framebuffer,GL_UNSIGNED_BYTE,800,480))return -1;if(!strstr((const char *)glGetString(GL_VERSION),"OpenGL ES"))return -1;OSMesaPixelStore(OSMESA_Y_UP,0);glViewport(0,0,800,480);
   fprintf(stderr,"SS_HOST_MESA_CONTEXT renderer=%s version=%s\n",glGetString(GL_RENDERER),glGetString(GL_VERSION));put(out,1);*size=4;return 0;}
@@ -46,20 +52,22 @@ static int process(unsigned operation,const unsigned char *p,unsigned n,unsigned
  case SS_GL_LINK:if(!words(p,n,1))return -1;glLinkProgram(get(p,0));return 0;
  case SS_GL_PROGRAM_QUERY:if(!words(p,n,2)||get(p,1)!=GL_LINK_STATUS)return -1;glGetProgramiv(get(p,0),get(p,1),&result);put(out,(unsigned)result);*size=4;return 0;
  case SS_GL_USE:if(!words(p,n,1))return -1;glUseProgram(get(p,0));return 0;
- case SS_GL_CLEAR:{float color[4];if(n!=sizeof(color))return -1;memcpy(color,p,n);glClearColor(color[0],color[1],color[2],color[3]);glClear(GL_COLOR_BUFFER_BIT);return 0;}
+ case SS_GL_CLEAR_COLOR:{float color[4];if(n!=16)return -1;memcpy(color,p,16);glClearColor(color[0],color[1],color[2],color[3]);return 0;}
+ case SS_GL_CLEAR_MASK:if(!words(p,n,1))return -1;glClear(get(p,0));return 0;
+ case SS_GL_CLEAR:{float color[4];if(n!=sizeof(color)&&n!=sizeof(color)+4)return -1;memcpy(color,p,sizeof(color));glClearColor(color[0],color[1],color[2],color[3]);glClear(n==sizeof(color)?GL_COLOR_BUFFER_BIT:get(p,4));return 0;}
  case SS_GL_DRAW_ARRAY:{GLuint buffer;float color[4];if(n<28)return -1;a=get(p,0);b=get(p,1);if(a>15||b<3||b>1024||n!=28+b*8)return -1;memcpy(color,p+12,16);
   glUniform4fv((GLint)get(p,2),1,color);glGenBuffers(1,&buffer);glBindBuffer(GL_ARRAY_BUFFER,buffer);glBufferData(GL_ARRAY_BUFFER,b*8,p+28,GL_STREAM_DRAW);glVertexAttribPointer(a,2,GL_FLOAT,GL_FALSE,0,NULL);glEnableVertexAttribArray(a);glDrawArrays(GL_TRIANGLES,0,(GLsizei)b);glFinish();glDisableVertexAttribArray(a);glBindBuffer(GL_ARRAY_BUFFER,0);glDeleteBuffers(1,&buffer);return 0;}
  case SS_GL_LOCATION:{char name[257];if(n<12||get(p,1)>1||get(p,2)>256||get(p,2)!=n-12)return -1;a=get(p,2);memcpy(name,p+12,a);name[a]=0;
   result=get(p,1)?glGetUniformLocation(get(p,0),name):glGetAttribLocation(get(p,0),name);put(out,(unsigned)result);*size=4;return 0;}
  case SS_GL_ERROR:if(n)return -1;put(out,glGetError());*size=4;return 0;
- case SS_GL_ROW:{unsigned y,x=0,used=0;const unsigned char *row;if(!words(p,n,1)||(y=get(p,0))>=480)return -1;glFinish();row=framebuffer+y*800*4;
+ case SS_GL_ROW:{unsigned y,x=0,used=0;const unsigned char *row;if(!words(p,n,1)||(y=get(p,0))>=480||!framebuffer)return -1;glFinish();row=framebuffer+y*800*4;
   while(x<800){unsigned pixel=((unsigned)row[x*4]<<16)|((unsigned)row[x*4+1]<<8)|row[x*4+2],count=1;
    while(x+count<800&&row[(x+count)*4]==row[x*4]&&row[(x+count)*4+1]==row[x*4+1]&&row[(x+count)*4+2]==row[x*4+2])count++;
    put(out+used,count);put(out+used+4,pixel);used+=8;x+=count;}
   *size=used;return 0;}
  case SS_GL_DELETE_SHADER:if(!words(p,n,1))return -1;glDeleteShader(get(p,0));return 0;
  case SS_GL_DELETE_PROGRAM:if(!words(p,n,1))return -1;glDeleteProgram(get(p,0));return 0;
- case SS_GL_DESTROY:if(n)return -1;OSMesaDestroyContext(context);context=NULL;free(framebuffer);framebuffer=NULL;fprintf(stderr,"SS_HOST_MESA_CONTEXT_DESTROYED\n");return 0;
+ case SS_GL_DESTROY:if(n||!context)return -1;OSMesaDestroyContext(context);context=NULL;free(framebuffer);framebuffer=NULL;fprintf(stderr,"SS_HOST_MESA_CONTEXT_DESTROYED\n");return 0;
  case SS_GL_ENABLE:if(!words(p,n,1))return -1;glEnable(get(p,0));return 0;
  case SS_GL_VERSION:{const char *version=(const char *)glGetString(GL_VERSION);if(n||!version||strlen(version)>255)return -1;*size=(unsigned)strlen(version)+1;memcpy(out,version,*size);return 0;}
  default:return -1;
@@ -86,6 +94,9 @@ int main(int argc,char **argv){
  close(input[1]);close(output[0]);if(code||stopping)kill(pid,SIGTERM);
  for(unsigned i=0;i<100;i++){if(waitpid(pid,&status,WNOHANG)==pid){guest_pid=0;break;}struct timespec t={0,10000000};nanosleep(&t,NULL);}
  if(guest_pid){kill(pid,SIGKILL);while(waitpid(pid,&status,0)<0&&errno==EINTR){}guest_pid=0;}
+#ifdef SS_HAVE_EGL_ADAPTER
+ if(cleanup_egl()&&!code)code=73;
+#endif
  if(context)OSMesaDestroyContext(context);free(framebuffer);free(arguments);
  fprintf(stderr,"SS_HOST_GL_BRIDGE_REAPED requests=%u code=%d\n",requests,code);
  return code?code:WIFEXITED(status)?WEXITSTATUS(status):stopping?0:72;

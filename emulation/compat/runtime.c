@@ -120,6 +120,9 @@ unsigned __umodsi3(unsigned a,unsigned b){uint64_t r;ss_udivrem(a,b,&r);return (
 #endif
 #ifdef SS_COMPAT_GRAPHICS
 #include "graphics.c"
+#ifdef SS_COMPAT_EGL
+#include "egl.c"
+#endif
 #endif
 #ifdef SS_COMPAT_ZLIB_API
 static u32 import_traps[32][4] __attribute__((aligned(4)));static unsigned trap_count;
@@ -129,6 +132,9 @@ static uintptr_t symbol(const char *s,int function,int weak){
 #define BIND(x) if(!strcmp(s,#x))return (uintptr_t)x
 #ifdef SS_COMPAT_GRAPHICS
  BIND(ss_gl_call);BIND(ss_gl_present);
+#ifdef SS_COMPAT_EGL
+ BIND(eglGetDisplay);BIND(eglInitialize);BIND(eglGetConfigs);BIND(eglChooseConfig);BIND(eglGetConfigAttrib);BIND(eglCreateContext);BIND(eglCreateWindowSurface);BIND(eglMakeCurrent);BIND(eglGetProcAddress);BIND(eglSwapInterval);BIND(eglSwapBuffers);BIND(eglGetError);BIND(eglDestroyContext);BIND(eglDestroySurface);BIND(eglTerminate);
+#endif
 #endif
  #ifdef SS_COMPAT_SERVICES
  BIND(screen_create_context);BIND(screen_destroy_context);BIND(screen_create_window);BIND(screen_destroy_window);BIND(screen_set_window_property_iv);BIND(screen_get_window_property_iv);BIND(screen_create_window_buffers);BIND(screen_get_window_property_pv);BIND(screen_get_buffer_property_pv);BIND(screen_get_buffer_property_iv);BIND(screen_post_window);BIND(screen_flush_context);BIND(delay);BIND(__get_errno_ptr);

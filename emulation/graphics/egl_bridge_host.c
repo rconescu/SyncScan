@@ -1,0 +1,72 @@
+/* Own bounded object-ID transport to real stock Mesa EGL. No host pointers are
+ * accepted from or returned to guest data. Guest native windows are backed by
+ * actual isolated pbuffers; Mesa owns validation and object lifetimes. */
+#include <EGL/egl.h>
+#include "egl_offscreen.h"
+struct remote_egl_object {unsigned id,type;void *object;};
+static struct remote_egl_object egl_objects[16];
+static EGLDisplay egl_display;
+static unsigned egl_next_id=2,egl_initialized;
+enum {REMOTE_CONFIG=1,REMOTE_CONTEXT,REMOTE_SURFACE};
+static void *egl_object(unsigned id,unsigned type){if(!id)return NULL;for(unsigned i=0;i<16;i++)if(egl_objects[i].id==id&&egl_objects[i].type==type)return egl_objects[i].object;return (void *)(uintptr_t)1;}
+static unsigned egl_identifier(void *object,unsigned type){
+ if(!object)return 0;
+ for(unsigned i=0;i<16;i++)if(egl_objects[i].object==object&&egl_objects[i].type==type&&egl_objects[i].id)return egl_objects[i].id;
+ for(unsigned i=0;i<16;i++)if(!egl_objects[i].id){if(egl_next_id==0xffffffffu)return 0;egl_objects[i]=(struct remote_egl_object){egl_next_id++,type,object};return egl_objects[i].id;}
+ return 0;
+}
+static void egl_forget(unsigned id){for(unsigned i=0;i<16;i++)if(egl_objects[i].id==id)egl_objects[i]=(struct remote_egl_object){0};}
+static EGLDisplay egl_display_for(unsigned id){return id==1&&egl_display?egl_display:(EGLDisplay)(uintptr_t)(id?1:0);}
+static unsigned egl_row(const uint32_t *row,unsigned width,unsigned char *out){unsigned x=0,used=0;while(x<width){unsigned count=1;while(x+count<width&&row[x+count]==row[x])count++;put(out+used,count);put(out+used+4,row[x]);used+=8;x+=count;}return used;}
+static int egl_attributes(const unsigned char *p,unsigned words_count,EGLint *out,int virtual_window){
+ if(words_count>65)return -1;
+ if(!words_count){out[0]=EGL_NONE;return 0;}
+ for(unsigned i=0;i<words_count;i++)out[i]=(EGLint)get(p,i);
+ for(unsigned i=0;i<words_count;i+=2){if(out[i]==EGL_NONE)return i==words_count-1?0:-1;if(i+1>=words_count)return -1;if(virtual_window&&out[i]==EGL_SURFACE_TYPE&&(out[i+1]&EGL_WINDOW_BIT))out[i+1]=(out[i+1]&~EGL_WINDOW_BIT)|EGL_PBUFFER_BIT;}
+ return -1;
+}
+static int process_egl(unsigned op,const unsigned char *p,unsigned n,unsigned char *out,unsigned *size){
+ EGLint value=0,count=0,attributes[65];EGLBoolean result;unsigned id;*size=4;
+ switch(op){
+ case SS_EGL_DISPLAY:
+  if(!words(p,n,1)||get(p,0))return -1;
+  egl_display=eglGetDisplay(EGL_DEFAULT_DISPLAY);put(out,egl_display?1:0);return 0;
+ case SS_EGL_INITIALIZE:{EGLint major=0,minor=0;if(!words(p,n,1))return -1;result=eglInitialize(egl_display_for(get(p,0)),&major,&minor);if(result)egl_initialized=1;put(out,result);put(out+4,(unsigned)major);put(out+8,(unsigned)minor);*size=12;return 0;}
+ case SS_EGL_CONFIGS:{EGLConfig configs[4];unsigned capacity;if(!words(p,n,2)||(capacity=get(p,1))>4)return -1;
+  result=eglGetConfigs(egl_display_for(get(p,0)),capacity?configs:NULL,(EGLint)capacity,&count);put(out,result);put(out+4,(unsigned)count);*size=8;
+  if(result&&capacity){for(unsigned i=0;i<(unsigned)count&&i<capacity;i++){id=egl_identifier(configs[i],REMOTE_CONFIG);if(!id)return -1;put(out+*size,id);*size+=4;}}return 0;}
+ case SS_EGL_CHOOSE:{EGLConfig configs[4];unsigned capacity,attrs;if(n<12||(capacity=get(p,1))>4||(attrs=get(p,2))>65||n!=12+attrs*4||egl_attributes(p+12,attrs,attributes,1))return -1;
+  result=eglChooseConfig(egl_display_for(get(p,0)),attrs?attributes:NULL,capacity?configs:NULL,(EGLint)capacity,&count);put(out,result);put(out+4,(unsigned)count);*size=8;
+  if(result&&capacity){for(unsigned i=0;i<(unsigned)count&&i<capacity;i++){id=egl_identifier(configs[i],REMOTE_CONFIG);if(!id)return -1;put(out+*size,id);*size+=4;}}return 0;}
+ case SS_EGL_CONFIG_ATTRIBUTE:
+  if(!words(p,n,3))return -1;result=eglGetConfigAttrib(egl_display_for(get(p,0)),egl_object(get(p,1),REMOTE_CONFIG),(EGLint)get(p,2),&value);
+  /* A real guest Screen window uses this pbuffer through actual row delivery. */
+  if(result&&get(p,2)==EGL_SURFACE_TYPE&&(value&EGL_PBUFFER_BIT))value|=EGL_WINDOW_BIT;
+  if(result&&get(p,2)==EGL_MAX_SWAP_INTERVAL)value=1; /* Guest monotonic virtual-vblank cap. */
+  put(out,result);put(out+4,(unsigned)value);*size=8;return 0;
+ case SS_EGL_CONTEXT:{EGLContext context;unsigned attrs;if(n<16||(attrs=get(p,3))>65||n!=16+attrs*4||egl_attributes(p+16,attrs,attributes,0))return -1;
+  context=eglCreateContext(egl_display_for(get(p,0)),egl_object(get(p,1),REMOTE_CONFIG),egl_object(get(p,2),REMOTE_CONTEXT),attrs?attributes:NULL);id=egl_identifier(context,REMOTE_CONTEXT);
+  if(context&&!id){eglDestroyContext(egl_display_for(get(p,0)),context);ss_egl_adapter_error(EGL_BAD_ALLOC);}put(out,id);return 0;}
+ case SS_EGL_WINDOW_SURFACE:{EGLSurface surface;if(!words(p,n,4)||get(p,2)<1||get(p,2)>800||get(p,3)<1||get(p,3)>480)return -1;
+  const EGLint dimensions[]={EGL_WIDTH,(EGLint)get(p,2),EGL_HEIGHT,(EGLint)get(p,3),EGL_NONE};surface=eglCreatePbufferSurface(egl_display_for(get(p,0)),egl_object(get(p,1),REMOTE_CONFIG),dimensions);id=egl_identifier(surface,REMOTE_SURFACE);
+  if(surface&&!id){eglDestroySurface(egl_display_for(get(p,0)),surface);ss_egl_adapter_error(EGL_BAD_ALLOC);}put(out,id);return 0;}
+ case SS_EGL_CURRENT:if(!words(p,n,4))return -1;put(out,eglMakeCurrent(egl_display_for(get(p,0)),egl_object(get(p,1),REMOTE_SURFACE),egl_object(get(p,2),REMOTE_SURFACE),egl_object(get(p,3),REMOTE_CONTEXT)));return 0;
+ case SS_EGL_INTERVAL:if(!words(p,n,2))return -1;put(out,eglSwapInterval(egl_display_for(get(p,0)),(EGLint)get(p,1)));return 0;
+ case SS_EGL_SWAP:if(!words(p,n,2))return -1;put(out,eglSwapBuffers(egl_display_for(get(p,0)),egl_object(get(p,1),REMOTE_SURFACE)));return 0;
+ case SS_EGL_ERROR:if(n)return -1;put(out,(unsigned)eglGetError());return 0;
+ case SS_EGL_DESTROY_CONTEXT:if(!words(p,n,2))return -1;result=eglDestroyContext(egl_display_for(get(p,0)),egl_object(get(p,1),REMOTE_CONTEXT));if(result)egl_forget(get(p,1));put(out,result);return 0;
+ case SS_EGL_DESTROY_SURFACE:if(!words(p,n,2))return -1;result=eglDestroySurface(egl_display_for(get(p,0)),egl_object(get(p,1),REMOTE_SURFACE));if(result)egl_forget(get(p,1));put(out,result);return 0;
+ case SS_EGL_TERMINATE:if(!words(p,n,1))return -1;result=eglTerminate(egl_display_for(get(p,0)));if(result){memset(egl_objects,0,sizeof(egl_objects));egl_initialized=0;}put(out,result);return 0;
+ case SS_EGL_PROC:{char name[257];if(n>256||!n)return -1;memcpy(name,p,n);name[n]=0;put(out,eglGetProcAddress(name)!=NULL);return 0;}
+ case SS_EGL_ROW:{uint32_t row[800];unsigned width;if(!words(p,n,3)||!ss_egl_copy_row(egl_display_for(get(p,0)),egl_object(get(p,1),REMOTE_SURFACE),get(p,2),row,800,&width))return -1;*size=egl_row(row,width,out);return 0;}
+ case SS_EGL_SET_ERROR:if(!words(p,n,1)||get(p,0)<EGL_NOT_INITIALIZED||get(p,0)>EGL_CONTEXT_LOST)return -1;ss_egl_adapter_error((EGLint)get(p,0));put(out,0);return 0;
+ default:return -1;
+ }
+}
+static int cleanup_egl(void){unsigned contexts=0,surfaces=0;if(!egl_display)return 0;
+ if(!ss_egl_resource_counts(egl_display,&contexts,&surfaces))return -1;
+ if(contexts||surfaces)eglMakeCurrent(egl_display,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT);
+ if(egl_initialized)eglTerminate(egl_display);
+ if(!ss_egl_resource_counts(egl_display,&contexts,&surfaces))return -1;
+ fprintf(stderr,"SS_HOST_EGL_RESOURCES contexts=%u surfaces=%u\n",contexts,surfaces);return contexts||surfaces?-1:0;
+}

@@ -325,7 +325,7 @@
     "Full OMAP boot/clock/reset/DMA/multiblock/graphics/audio/CIP-VIP remains incomplete. Add behavior against concrete guest accesses and public documentation; do not implement blanket register success.",
     "Physical native startup/SDL/touch/factory priority/homebrew and independent recovery remain unqualified. No deployable native qualification package is enabled."
   ],
-  "next_task": "Run own linked EGL caller, implement real host-backed config/context/surface lifecycle, then integrate existing SDL QNX GL path; factory/QNX gates remain false",
+  "next_task": "Execute the existing SDL QNX EGL/GLES2 renderer in the independent runtime; implement actual required bindings from observed failures. Genuine QNX/Ford execution remains false; do not stop or declare all paths exhausted.",
   "owner_actions": [
     "Keep returned USB unchanged. No repeat full Ford scan, vehicle modification, QNX registration, vendor correspondence, purchase or physical installation is requested."
   ],
@@ -363,7 +363,7 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "G03",
+    "active_task": "G04",
     "status": "continuing-independent-implementation",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
@@ -394,12 +394,12 @@
       "Snapshot-resistant hardware anti-rollback",
       "Actual FMods installer execution"
     ],
-    "next_source_task": "Run own linked EGL caller, implement real host-backed config/context/surface lifecycle, then integrate existing SDL QNX GL path; factory/QNX gates remain false",
+    "next_source_task": "Unchanged explicit-renderer SDL GLES caller fails at glActiveTexture: implement bounded actual Mesa GLES bindings, then rerun that ELF. G04 remains active.",
     "independent_work_remaining": [
-      "Observed Qt monotonic clock dependency and bounded sleep",
-      "Required threads/TLS/IPC and larger dynamic-linking services",
-      "EGL/OpenGL ES software rendering and compatible Qt services",
-      "Factory execution basis and exact normal-radio runtime dependencies"
+      "EGL/context/window lifecycle and broader guest GLES dispatch",
+      "Existing SDL QNX GL backend integration",
+      "Threads/TLS/IPC and larger dynamic linking needed by Qt",
+      "Lawful factory execution basis and exact missing normal-radio files"
     ],
     "host_regression": {
       "python": 536,
@@ -407,7 +407,8 @@
       "swift": 36,
       "failures": 0,
       "repeated_unrelated_Linux_endurance": false,
-      "sanitizer_C": 15
+      "sanitizer_C": 15,
+      "host_graphics_bridge_ASAN_UBSAN": "three actual guest-render/input/lifecycle repetitions and unsupported-opcode refusal; Mesa/QEMU not instrumented"
     },
     "preservation": {
       "returned_USB_and_private_original_hashes_match": true,
@@ -465,11 +466,15 @@
       "factory_SYNC": false
     },
     "installed_current": {
+      "installed_source_resources_and_signature_verified": true,
       "version": "0.8.0(27)",
-      "Simulator_binary_sha256": "34a4134a471242a52b4d32c9c7a12851486fcec3d025afc9edf02d9a8a8c2b68",
-      "signature_and_source_receipt_verified": true,
-      "fresh_CUA_acceptance": "blocked: Mac locked; supported automatic unlock failed; earlier native acceptance remains bound to its source",
-      "engineering_native_bridge": "actual CGImage/pixels/input in headless guest bridge; not fresh CUA visual acceptance"
+      "binary_sha256": "1fa5dceb8ffd47d6aecc418b243c0021ec7e461dd75829ba0f16feb93d47996b",
+      "fresh_CUA_acceptance": "blocked: Mac locked",
+      "returned_USB_and_archive_hashes_match": true,
+      "returned_files": 11,
+      "private_token_count": 4,
+      "source_files_checked": 407,
+      "private_matches": 0
     },
     "graphics_resource_measurements": {
       "host_GLES_test_seconds": 0.230326,
@@ -477,6 +482,20 @@
       "initial_source_build_seconds": 154.027861,
       "guest_RAM_bytes": 268435456,
       "physical_APIM_measurement": false
+    },
+    "implementation_before_EGL": "2280107",
+    "ARM_standard_EGL": {
+      "evidence": "docs/compatibility-execution.json",
+      "three_actual_USB_touch_pixel_cleanup_runs": true,
+      "unchanged_original_caller": true,
+      "factory_QNX_Qt": false
+    },
+    "EGL_regression": {
+      "Python": 536,
+      "native_C_suites": 15,
+      "Swift": 36,
+      "check": "var/EGL-check.log",
+      "Swift_log": "var/EGL-swift.log"
     }
   }
 }

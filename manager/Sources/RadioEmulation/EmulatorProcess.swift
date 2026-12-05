@@ -87,7 +87,8 @@ public final class EmulatorProcess {
             reads += [engineering.appendingPathComponent("omap5-lab/build/qemu/qemu-system-arm").path,
                       "/Library/Developer/CommandLineTools/usr/lib/clang",
                       engineering.appendingPathComponent("software-graphics/build/softpipe/src/gallium/targets/osmesa").path,
-                      engineering.appendingPathComponent("software-graphics/build/softpipe/src/mapi/shared-glapi").path]
+                      engineering.appendingPathComponent("software-graphics/build/softpipe/src/mapi/shared-glapi").path,
+                      engineering.appendingPathComponent("software-graphics/build/egl-core").path]
         }
         let profile="(version 1)(deny default)(allow process* sysctl-read mach-lookup)(allow file-read-metadata)(allow file-read* (literal \"/\") "+reads.map{"(subpath "+quoted($0)+")"}.joined(separator:" ")+")(allow file-write* (literal \"/dev/null\") (subpath "+quoted(root.path)+") (subpath "+quoted(channels.path)+"))(allow network* (local unix-socket))"
         let sandbox=root.appendingPathComponent("guest.sb");try profile.write(to:sandbox,atomically:true,encoding:.utf8)

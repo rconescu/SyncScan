@@ -14,13 +14,15 @@ int ss_gl_call(unsigned operation,const void *request,unsigned bytes,void *respo
  if(graphics_receive(&message,sizeof(message),end)||message.magic!=SS_GL_MAGIC||message.sequence!=graphics_sequence||message.operation!=operation||message.bytes>capacity||graphics_receive(response,message.bytes,end)||ss_gl_checksum(response,message.bytes)!=message.checksum){text("SS_GRAPHICS_PROTOCOL_FAILURE\n");return service_fail(5);}
  *size=message.bytes;return 0;
 }
-int ss_gl_present(screen_window_t window){
- void *buffers[2],*memory;int dimensions[2],stride;unsigned row[1600],y;
- if(screen_get_window_property_iv(window,SCREEN_PROPERTY_SIZE,dimensions)||dimensions[0]!=800||dimensions[1]!=480||screen_get_window_property_pv(window,SCREEN_PROPERTY_RENDER_BUFFERS,buffers)||screen_get_buffer_property_pv(buffers[0],SCREEN_PROPERTY_POINTER,&memory)||screen_get_buffer_property_iv(buffers[0],SCREEN_PROPERTY_STRIDE,&stride)||stride!=3200)return service_fail(22);
- for(y=0;y<480;y++){unsigned size,x=0,i;u32 *pixels=(u32 *)((unsigned char *)memory+y*stride);
-  if(ss_gl_call(SS_GL_ROW,&y,4,row,sizeof(row),&size)||!size||size%8)return -1;
-  for(i=0;i<size/4;i+=2){unsigned count=row[i],pixel=row[i+1];if(!count||count>800-x||pixel&0xff000000)return service_fail(5);while(count--)pixels[x++]=pixel;}
-  if(x!=800)return service_fail(5);
+static int graphics_present(screen_window_t window,unsigned operation,unsigned display,unsigned surface){
+ struct ss_window *w=window_for(window);unsigned row[1600],y,index;screen_buffer_t buffer;
+ if(!w||!w->buffers||(!(w->usage&38))||(operation==SS_GL_ROW&&(w->width!=800||w->height!=480)))return service_fail(22);
+ index=(unsigned)(w->front+1)%(unsigned)w->buffers;buffer=buffer_handle(w,index);
+ for(y=0;y<(unsigned)w->height;y++){unsigned size,x=0,i,args[3]={display,surface,y};u32 *pixels=(u32 *)w->pixels[index]+y*w->width;
+  if(ss_gl_call(operation,operation==SS_GL_ROW?(const void *)&y:(const void *)args,operation==SS_GL_ROW?4:12,row,sizeof(row),&size)||!size||size%8)return -1;
+  for(i=0;i<size/4;i+=2){unsigned count=row[i],pixel=row[i+1];if(!count||count>(unsigned)w->width-x||pixel&0xff000000)return service_fail(5);while(count--)pixels[x++]=pixel;}
+  if(x!=(unsigned)w->width)return service_fail(5);
  }
- return screen_post_window(window,buffers[0],0,0,0);
+ return screen_post_window(window,buffer,0,0,0);
 }
+int ss_gl_present(screen_window_t window){return graphics_present(window,SS_GL_ROW,0,0);}

@@ -134,7 +134,11 @@ int screen_set_window_property_iv(screen_window_t h,int property,const int *p){
   w->width=p[0];w->height=p[1];return 0;
  }
  if(property==SCREEN_PROPERTY_FORMAT){if(w->buffers)return service_fail(16);if(*p!=9)return service_fail(48);w->format=*p;return 0;}
- if(property==SCREEN_PROPERTY_USAGE){if(w->buffers)return service_fail(16);if(*p&~6)return service_fail(48);w->usage=*p;return 0;}
+ if(property==SCREEN_PROPERTY_USAGE){unsigned supported=6;if(w->buffers)return service_fail(16);
+#ifdef SS_COMPAT_GRAPHICS
+ supported|=32; /* Real host-renderer backing, not general CPU write access. */
+#endif
+ if(*p&~supported)return service_fail(48);w->usage=*p;return 0;}
  if(property==SCREEN_PROPERTY_POSITION){if(p[0]<-799||p[0]>799||p[1]<-479||p[1]>479)return service_fail(22);w->x=p[0];w->y=p[1];compose_windows();return 0;}
  if(property==SCREEN_PROPERTY_VISIBLE){if(*p!=0&&*p!=1)return service_fail(22);w->visible=*p;compose_windows();return 0;}
  return service_fail(48);
