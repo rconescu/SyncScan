@@ -1,4 +1,5 @@
 /* Independently authored reference boot, not a vendor BSP or QNX kernel. */
+.file "syncscan-compat-start.S"
 .syntax unified
 .arm
 .section .text.start,"ax"

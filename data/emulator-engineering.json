@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "R25",
+  "active": "R26",
   "tasks": [
     {
       "id": "F01",
@@ -354,13 +354,24 @@
     },
     {
       "id": "R25",
-      "state": "active",
-      "next": "Actual repeated runtime rebuilds have identical loadable bytes but different whole ELF hashes; temporary cc*.o FILE symbols from assembly inputs are the cause. Add explicit stable assembly file identities and qualify two independent complete rebuilds.",
+      "state": "done",
+      "next": "Explicit stable assembly FILE identities make independent whole runtime and process ELF rebuilds byte-identical; both rebuilt processes actually execute. Cooperative contexts/GNU TLS/production GLES regressions pass.",
       "dependencies": [
         "R24"
       ],
       "acceptance": "Runtime and own process executable whole SHA256 values repeat; actual instruction execution and existing tests remain correct.",
-      "before_evidence": "docs/compatibility-execution.json runtime_rebuild_nonloaded_difference"
+      "before_evidence": "docs/compatibility-execution.json runtime_rebuild_nonloaded_difference",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R26",
+      "state": "active",
+      "next": "Actual own ARM caller stops at pthread_mutex_unlock. Implement default opaque-pointer cooperative mutex operations with writable-memory validation; unknown attributes/static QNX layouts remain unsupported.",
+      "dependencies": [
+        "R25"
+      ],
+      "acceptance": "Same caller proves mutual exclusion while yielding inside critical sections, ownership/lifetime/resource/refusal behavior; no QNX data-layout or priority inheritance claim.",
+      "before_evidence": "private mutex-before.json"
     }
   ],
   "history": [

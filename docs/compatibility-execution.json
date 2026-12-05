@@ -7080,6 +7080,33 @@
         "trace_bytes": 286
       }
     },
+    "reproducible_owned_ARM": {
+      "QNX": false,
+      "complete_compiler_and_link_invocations_each": 2,
+      "factory_SYNC": false,
+      "kind": "actual-independent-reproducible-owned-ARM-ELF-builds",
+      "outputs": [
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nSS_REPRODUCIBLE_ARM_PROCESS_EXECUTED\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nSS_REPRODUCIBLE_ARM_PROCESS_EXECUTED\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      ],
+      "process_bytes": 3940,
+      "process_sha256": "d55884f7e03d8b460be1266a34a0f1aea96116d94fd2eb840d59721e1b41cca1",
+      "runtime_bytes": 44500,
+      "runtime_sha256": "0514bf12efbdf3f20e815a9e3b10e90e63ce78404f527288b3d9041ebd13289a",
+      "source_sha256": {
+        "emulation/compat/modules.c": "d4abf3067821d2425d53831735072fcd26b3cc2679c26e8db688375d40feb325",
+        "emulation/compat/pthread_keys.c": "4ca97c13c1df8e7e544cbe36095cc4b84ab06fdf062452f19f0d757b577d9d37",
+        "emulation/compat/runtime.c": "83dc5178b9ed80989ba3fb765640a008c98660e6c5fbce6c7a6c4af7003fb6be",
+        "emulation/compat/services.c": "460914e7f7deca67ee2084fc6b82720792496b0d6cb14ddcd1aab2ec78616bed",
+        "emulation/compat/start.S": "a726c55bb7d3352815e17c02a69876f39b2c8ab267eaa56762460e3000a8cd08",
+        "emulation/compat/threads.S": "001e3d14f11be098632bf6256ae3753588ebb2cfb191b46bd7832a54a717f2f7",
+        "emulation/compat/threads.c": "1ab2b51d3ad768b6385888a8d638122afbd36dbdc8fc2e4765311e9d46bf3236",
+        "platforms/qnx/startup.S": "9474d758a3b1bba4f66cd516bf365479554bb4d5b52188aa74c05f3b7cf95f0b",
+        "platforms/qnx/startup.c": "707fe41d52a9b9ef2f9df61f64778b7fe1361ea282ae2416394aecadd59f0509",
+        "tools/qualify_reproducible_arm.py": "e07f696c89bea0e8b06b557304987b50bec36bc0dcc8560e347a8ba992b1d2f7"
+      },
+      "whole_ELF_files_identical": true
+    },
     "retained_zlib": {
       "QNX_booted": false,
       "component": "zlib1.2.3, retained Ford distribution; not Ford HMI",

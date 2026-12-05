@@ -325,7 +325,7 @@
     "Full OMAP boot/clock/reset/DMA/multiblock/graphics/audio/CIP-VIP remains incomplete. Add behavior against concrete guest accesses and public documentation; do not implement blanket register success.",
     "Physical native startup/SDL/touch/factory priority/homebrew and independent recovery remain unqualified. No deployable native qualification package is enabled."
   ],
-  "next_task": "R25: fix actual nondeterministic cc*.o STT_FILE names in assembly build inputs; loaded bytes already identical but whole ELF hashes differ. Cooperative ARM contexts and GNU emutls isolation now execute. Further independent runtime work remains; no QNX/Qt/Ford/FMods execution.",
+  "next_task": "R26: frozen own ARM caller fails pthread_mutex_unlock; implement bounded default cooperative mutex APIs, memory checks and actual contention. R25 independent runtime/process builds now byte-identical and execute. Other independent runtime work remains; QNX/Qt/Ford unexecuted.",
   "owner_actions": [
     "Keep returned USB unchanged. No repeat full Ford scan, vehicle modification, QNX registration, vendor correspondence, purchase or physical installation is requested."
   ],
@@ -363,7 +363,7 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "R25",
+    "active_task": "R26",
     "status": "continuing-independent-implementation",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
@@ -394,7 +394,7 @@
       "Snapshot-resistant hardware anti-rollback",
       "Actual FMods installer execution"
     ],
-    "next_source_task": "R25: fix actual nondeterministic cc*.o STT_FILE names in assembly build inputs; loaded bytes already identical but whole ELF hashes differ. Cooperative ARM contexts and GNU emutls isolation now execute. Further independent runtime work remains; no QNX/Qt/Ford/FMods execution.",
+    "next_source_task": "R26: frozen own ARM caller fails pthread_mutex_unlock; implement bounded default cooperative mutex APIs, memory checks and actual contention. R25 independent runtime/process builds now byte-identical and execute. Other independent runtime work remains; QNX/Qt/Ford unexecuted.",
     "independent_work_remaining": [
       "EGL/context/window lifecycle and broader guest GLES dispatch",
       "Existing SDL QNX GL backend integration",
@@ -663,6 +663,14 @@
       "legacy_impossible_contiguous_allocation_refused": true,
       "graphics_CXX_loader_threading_enabled": false,
       "regressions": "537 Python tests /15native C suites; actual production GLES/input and previous single-context/runtime clients"
+    },
+    "R25": {
+      "receipt": "docs/compatibility-execution.json",
+      "runtime_sha256": "0514bf12efbdf3f20e815a9e3b10e90e63ce78404f527288b3d9041ebd13289a",
+      "process_sha256": "d55884f7e03d8b460be1266a34a0f1aea96116d94fd2eb840d59721e1b41cca1",
+      "independent_whole_ELF_rebuilds_identical": true,
+      "actual_rebuilt_processes_executed": true,
+      "regression": "537Python/15C suites; actual production GLES/input, cooperative contexts and threaded GNU TLS"
     }
   }
 }

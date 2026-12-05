@@ -1,4 +1,5 @@
 /* Independent AAPCS32 cooperative context transfer. No kernel/SDK source. */
+.file "syncscan-cooperative-context.S"
 .syntax unified
 .arm
 .fpu neon

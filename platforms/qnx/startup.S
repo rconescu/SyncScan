@@ -5,6 +5,7 @@
 #ifndef SYNCSCAN_QNX_STARTUP_RESEARCH
 #error QNX startup has not been qualified for deployment
 #endif
+.file "syncscan-qnx-process-entry.S"
 .syntax unified
 .arm
 .text

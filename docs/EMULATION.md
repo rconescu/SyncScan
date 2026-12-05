@@ -703,3 +703,10 @@ allocation fixture remains a refusal control because total free space does not
 imply one contiguous extent. Aggregate allocation-context statistics are checked
 for bounds, canaries, coalescing and corrupted owned metadata. They inspect no
 payload data and are not physical APIM memory measurements.
+
+`qualify_reproducible_arm.py` performs two independent full compiler/link
+invocations for both runtime and console executable, compares whole ELF bytes,
+and executes both results. Explicit assembly .file identities remove actual
+random cc*.o FILE-symbol names; the previous differences were outside loadable
+segments. This qualifies these owned research recipes, not every future build,
+a QNX runtime or factory execution.

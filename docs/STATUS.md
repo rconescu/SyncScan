@@ -83,10 +83,19 @@ was inspected, not executed: it contains Qt5.2.1 and Windows pthread artifacts,
 not the retained ARM/QNX Qt5.6.3 prerequisites.269,684,736 allocated bytes of new
 irrelevant research staging were reclaimed; firmware remains unchanged.
 
-NextR25 fixes observed non-reproducible whole ELF hashes: cc*.o assembly FILE
-symbols vary while loaded bytes match. Independent implementation remains;
-QNX/Qt/Ford/FMods execution and factory screens are still absent. No emulator
-completion or fresh desktop visual acceptance is claimed. Manager/media preserved.
+R25 fixes the actual rebuild identity defect: explicit assembly FILE identities
+remove random cc*.o names. Two independent complete runtime builds are identical
+44,500-byte ELFs; two independent process builds are identical3,940-byte ELFs.
+Both rebuilt processes execute their real constructor and exit normally. Context,
+threaded GNU TLS and actual production GLES/input regressions pass after the
+metadata fix; required check passes537Python/15native C suites.
+
+NextR26 has an actual pthread_mutex_unlock import failure. Default cooperative
+mutex operations and memory validation remain independently implementable;
+QNX object layout, attributes/priority inheritance and static initialization are
+separate unsupported requirements. Genuine QNX/Qt/Ford/FMods execution and
+factory screens remain absent. Independent work remains; no emulator completion
+or fresh desktop visual acceptance is claimed. Manager/media remain preserved.
 
 # Current EGL platform progress —0.8.0(27), continued engineering
 
