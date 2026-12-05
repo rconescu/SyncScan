@@ -6,7 +6,7 @@ static unsigned graphics_sequence,graphics_uart_initialized;
 static int graphics_receive(void *out,unsigned bytes,uint64_t end){unsigned char *p=out;
  while(bytes--){while(!(*(volatile u32 *)0x48020014&1)){if(ss_compat_milliseconds()>end)return -1;__asm__ volatile("yield");}
   if(*(volatile u32 *)0x48020014&0x1e)return -1;*p++=(unsigned char)*(volatile u32 *)0x48020000;}return 0;}
-int ss_gl_call(unsigned operation,const void *request,unsigned bytes,void *response,unsigned capacity,unsigned *size){
+static int graphics_call(unsigned operation,const void *request,unsigned bytes,void *response,unsigned capacity,unsigned *size){
  struct ss_gl_message message;unsigned i;uint64_t end=ss_compat_milliseconds()+3000;
  if(bytes>SS_GL_MAX_PAYLOAD||capacity>SS_GL_MAX_PAYLOAD||(bytes&&!request)||(capacity&&!response)||!size)return service_fail(22);
  if(!graphics_uart_initialized){
@@ -19,6 +19,15 @@ int ss_gl_call(unsigned operation,const void *request,unsigned bytes,void *respo
  for(i=0;i<sizeof(message);i++)uart_byte(((unsigned char *)&message)[i]);for(i=0;i<bytes;i++)uart_byte(((const unsigned char *)request)[i]);
  if(graphics_receive(&message,sizeof(message),end)||message.magic!=SS_GL_MAGIC||message.sequence!=graphics_sequence||message.operation!=operation||message.bytes>capacity||graphics_receive(response,message.bytes,end)||ss_gl_checksum(response,message.bytes)!=message.checksum){text("SS_GRAPHICS_PROTOCOL_FAILURE\n");return service_fail(5);}
  *size=message.bytes;return 0;
+}
+/* Keep each request/reply indivisible under the cooperative scheduler. Actual
+ * host threads supply renderer TLS; these tags contain no host thread handles. */
+int ss_gl_call(unsigned operation,const void *request,unsigned bytes,void *response,unsigned capacity,unsigned *size){
+#ifdef SS_COMPAT_THREAD_GRAPHICS
+ static unsigned executing;unsigned self=pthread_self();
+ if(executing!=self){unsigned actual=0,n=0;if(graphics_call(SS_GL_EXECUTION_CONTEXT,&self,4,&actual,4,&n)||n!=4||actual!=self)return service_fail(5);executing=self;}
+#endif
+ return graphics_call(operation,request,bytes,response,capacity,size);
 }
 static int graphics_unpack(struct ss_window *w,unsigned index,unsigned y,const unsigned *row,unsigned size){unsigned x=0,i;u32 *pixels=(u32 *)w->pixels[index]+y*w->width;
  if(!size||size%8)return service_fail(5);for(i=0;i<size/4;i+=2){unsigned count=row[i],pixel=row[i+1];if(!count||count>(unsigned)w->width-x||pixel&0xff000000)return service_fail(5);while(count--)pixels[x++]=pixel;}return x==(unsigned)w->width?0:service_fail(5);

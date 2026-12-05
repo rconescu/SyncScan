@@ -37,6 +37,17 @@ static int dl_plan(unsigned index,unsigned *state,unsigned *plan,unsigned *count
  }
  if(*count==MODULE_LIMIT-1){dl_failure("Library initialization limit reached");return 0;}plan[(*count)++]=index;state[index]=2;return 1;
 }
+#ifdef SS_COMPAT_THREAD_DL_INIT
+/* Serialize publication of each dependency group's constructors while allowing
+ * genuine cooperative progress. The same owner may re-enter lookup; dl_plan
+ * still refuses an actual in-progress dependency cycle. */
+static unsigned dl_initializer_owner,dl_initializer_depth;
+static void dl_initializer_enter(void){unsigned self=pthread_self(),turns=0;
+ while(dl_initializer_owner&&dl_initializer_owner!=self){if(!ss_thread_live(dl_initializer_owner))fail("unfinished loader initializer context");if(++turns>65536)fail("loader initializer wait budget");sched_yield();}
+ if(dl_initializer_depth==64)fail("loader initializer reentry budget");dl_initializer_owner=self;dl_initializer_depth++;
+}
+static void dl_initializer_leave(void){if(dl_initializer_owner!=pthread_self()||!dl_initializer_depth)fail("loader initializer ownership");if(!--dl_initializer_depth)dl_initializer_owner=0;}
+#endif
 static int dl_initialize(unsigned index){unsigned state[MODULE_LIMIT]={0},plan[MODULE_LIMIT],count=0,i;
  if(!dl_plan(index,state,plan,&count))return 0;
  if(count>MODULE_LIMIT-1-completed_count){dl_failure("Library initialization limit reached");return 0;}
@@ -65,7 +76,16 @@ void *dlopen(const char *name,int mode){unsigned i=0,n;struct dl_reference *ref;
  }
  if(!modules[i].initialized){
 #ifdef SS_COMPAT_DLOPEN_INIT
-  if(!dl_initialize(i))return 0;
+  {int ready;
+#ifdef SS_COMPAT_THREAD_DL_INIT
+   dl_initializer_enter();
+#endif
+   ready=dl_initialize(i);
+#ifdef SS_COMPAT_THREAD_DL_INIT
+   dl_initializer_leave();
+#endif
+   if(!ready)return 0;}
+
 #else
   return dl_failure("Library is not initialized");
 #endif

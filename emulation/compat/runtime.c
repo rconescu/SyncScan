@@ -4,7 +4,7 @@
  * No proprietary libc/kernel code, IPC, filesystem or security-success stubs.
  */
 #ifdef SS_COMPAT_THREADS
-#if !defined(SS_COMPAT_SERVICES) || (defined(SS_COMPAT_CXX) && !defined(SS_COMPAT_THREAD_CXX)) || (defined(SS_COMPAT_DLOPEN) && !defined(SS_COMPAT_THREAD_DL)) || defined(SS_COMPAT_GRAPHICS)
+#if !defined(SS_COMPAT_SERVICES) || (defined(SS_COMPAT_CXX) && !defined(SS_COMPAT_THREAD_CXX)) || (defined(SS_COMPAT_DLOPEN) && !defined(SS_COMPAT_THREAD_DL)) || (defined(SS_COMPAT_GRAPHICS) && !defined(SS_COMPAT_THREAD_GRAPHICS))
 #error Cooperative console contexts are not qualified with C++/dlerror/graphics threading
 #endif
 #endif
@@ -14,7 +14,19 @@
 #if defined(SS_COMPAT_THREAD_MUTEX) && !defined(SS_COMPAT_THREADS)
 #error Cooperative mutex operations require the actual context scheduler
 #endif
-#if defined(SS_COMPAT_THREAD_DL) && (!defined(SS_COMPAT_THREADS) || !defined(SS_COMPAT_DLOPEN) || defined(SS_COMPAT_DLOPEN_INIT))
+#if defined(SS_COMPAT_THREAD_SLEEP) && !defined(SS_COMPAT_THREADS)
+#error Cooperative sleep requires actual context scheduling
+#endif
+#if defined(SS_COMPAT_THREAD_EVENTS) && !defined(SS_COMPAT_THREADS)
+#error Cooperative Screen waits require actual context scheduling
+#endif
+#if defined(SS_COMPAT_THREAD_GRAPHICS) && (!defined(SS_COMPAT_THREADS) || !defined(SS_COMPAT_GRAPHICS) || !defined(SS_COMPAT_EGL))
+#error Cooperative graphics qualification requires actual contexts and EGL
+#endif
+#if defined(SS_COMPAT_THREAD_DL_INIT) && (!defined(SS_COMPAT_THREAD_DL) || !defined(SS_COMPAT_DLOPEN_INIT))
+#error Concurrent initialization requires the resident threaded lookup and initializer subsets
+#endif
+#if defined(SS_COMPAT_THREAD_DL) && (!defined(SS_COMPAT_THREADS) || !defined(SS_COMPAT_DLOPEN) || (defined(SS_COMPAT_DLOPEN_INIT) && !defined(SS_COMPAT_THREAD_DL_INIT)))
 #error Concurrent resident lookup requires threads and excludes unqualified constructor threading
 #endif
 #if defined(SS_COMPAT_THREAD_ONCE) && !defined(SS_COMPAT_THREADS)
@@ -241,6 +253,10 @@ static uintptr_t symbol(const char *s,int function,int weak){
 #ifdef SS_COMPAT_EGL
  BIND(eglBindAPI); BIND(eglQueryAPI); BIND(eglQueryString); BIND(eglQuerySurface); BIND(eglQueryContext); BIND(eglGetCurrentContext); BIND(eglGetCurrentDisplay); BIND(eglGetCurrentSurface); BIND(eglReleaseThread); BIND(eglCreatePbufferSurface);
  BIND(eglGetDisplay);BIND(eglInitialize);BIND(eglGetConfigs);BIND(eglChooseConfig);BIND(eglGetConfigAttrib);BIND(eglCreateContext);BIND(eglCreateWindowSurface);BIND(eglMakeCurrent);BIND(eglGetProcAddress);BIND(eglSwapInterval);BIND(eglSwapBuffers);BIND(eglGetError);BIND(eglDestroyContext);BIND(eglDestroySurface);BIND(eglTerminate);
+#ifdef SS_COMPAT_GLES
+ BIND(glClearColor);BIND(glClear);BIND(glGetError);
+ if(function){__eglMustCastToProperFunctionPointerType entry=gles_lookup(s);if(entry)return (uintptr_t)entry;}
+#endif
 #endif
 #endif
  #ifdef SS_COMPAT_SERVICES

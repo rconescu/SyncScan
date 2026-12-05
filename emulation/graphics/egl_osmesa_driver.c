@@ -16,6 +16,12 @@
 #include "egldevice.h"
 #include "egllog.h"
 #include "egl_offscreen.h"
+#ifndef SS_EGL_CONTEXT_LIMIT
+#define SS_EGL_CONTEXT_LIMIT 2u
+#endif
+#if SS_EGL_CONTEXT_LIMIT < 2 || SS_EGL_CONTEXT_LIMIT > 4
+#error Bounded offscreen context profile must be between two and four
+#endif
 struct own_display {unsigned references,contexts,surfaces;};
 struct own_context {_EGLContext base;OSMesaContext mesa;};
 struct own_surface {_EGLSurface base;unsigned char *pixels;};
@@ -41,7 +47,7 @@ static EGLBoolean terminate(_EGLDisplay *display){_eglReleaseDisplayResources(di
 static _EGLContext *create_context(_EGLDisplay *display,_EGLConfig *config,_EGLContext *share,const EGLint *attributes){
  struct own_display *d=display->DriverData;struct own_context *c;
  const int mesa_attributes[]={OSMESA_FORMAT,OSMESA_RGBA,OSMESA_PROFILE,0x5353,OSMESA_CONTEXT_MAJOR_VERSION,2,OSMESA_CONTEXT_MINOR_VERSION,0,OSMESA_DEPTH_BITS,16,0};
- if(d->contexts>=2){_eglError(EGL_BAD_ALLOC,"offscreen context budget");return NULL;}
+ if(d->contexts>=SS_EGL_CONTEXT_LIMIT){_eglError(EGL_BAD_ALLOC,"offscreen context budget");return NULL;}
  c=calloc(1,sizeof(*c));if(!c){_eglError(EGL_BAD_ALLOC,"offscreen context allocation");return NULL;}
  if(!_eglInitContext(&c->base,display,config,share,attributes)){free(c);return NULL;}
  if(c->base.ClientAPI!=EGL_OPENGL_ES_API||c->base.ClientMajorVersion!=2){free(c);_eglError(EGL_BAD_MATCH,"only GLES2 context requests supported");return NULL;}

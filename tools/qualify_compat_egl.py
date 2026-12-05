@@ -24,7 +24,7 @@ def before():
  atomic_json(ex.t.root/'egl-before.json',result);return result
 if __name__=='__main__' and '--after' not in sys.argv:print(json.dumps(before(),indent=2))
 
-def prepare_after(sanitize=False,sdl=False,production=False,dma=False,query=False):
+def prepare_after(sanitize=False,sdl=False,production=False,dma=False,query=False,execution_threads=False):
  import subprocess,tempfile
  from build_compat_usb import build as usb_build
  from syncscan.qnx_toolchain import Toolchain
@@ -38,15 +38,16 @@ def prepare_after(sanitize=False,sdl=False,production=False,dma=False,query=Fals
   candidate=ex.t.root/'build/sdl-gles'/('syncscan-graphics.elf' if production else 'sdl-client.elf');stamp=json.loads((candidate.parent/('production-build.json' if production else 'build.json')).read_text())
   if digest_file(candidate)!=stamp['binary_sha256']:raise ValueError('Own SDL caller changed')
   program=ex.folder/'sdl-egl-client.elf';shutil.copyfile(candidate,program);before_result={'program_sha256':digest_file(program)}
- graphics=Toolchain(Path.home()/'Library/Caches/SyncScanEngineering/software-graphics');receipt=json.loads((graphics.root/'build-receipt.json').read_text());egl_receipt=json.loads((graphics.root/'EGL-build.json').read_text());egl=graphics.root/'build/egl-core/libSyncScanEGL.dylib'
+ graphics=Toolchain(Path.home()/'Library/Caches/SyncScanEngineering/software-graphics');receipt=json.loads((graphics.root/'build-receipt.json').read_text());egl_receipt=json.loads((graphics.root/('EGL-threaded-build.json' if execution_threads else 'EGL-build.json')).read_text());egl=graphics.root/'build/egl-core'/('libSyncScanEGL-threaded.dylib' if execution_threads else 'libSyncScanEGL.dylib')
  if digest_file(egl)!=egl_receipt['library_sha256'] or any(digest_file(graphics.root/name)!=sha for name,sha in receipt['libraries'].items()):raise ValueError('Reviewed graphics dependency changed')
  if egl_receipt['ASAN_UBSAN_core_and_driver']:raise ValueError('Use noninstrumented EGL library for this bridge; instrument host caller separately')
  host=graphics.root/'build/bridge';host.mkdir(exist_ok=True)
  from syncscan.gles_transport import generate
  generate(host);generate(ex.folder)
  for name in ['bridge_host.c','bridge_protocol.h','egl_bridge_host.c','egl_offscreen.h','gles_bridge_host.c']:shutil.copyfile(ROOT/'emulation/graphics'/name,host/name)
+ if execution_threads:shutil.copyfile(ROOT/'emulation/graphics/execution_threads.c',host/'execution_threads.c')
  library=next(graphics.root/p for p in receipt['libraries'] if 'OSMesa' in p);glapi=next(graphics.root/p for p in receipt['libraries'] if 'glapi' in p);wrapper=host/'syncscan-graphics-bridge'
- graphics.command([graphics.env['CC'],'-O2','-std=c11','-Wall','-Wextra',*(['-fsanitize=address,undefined','-fno-omit-frame-pointer'] if sanitize else []),'-I',graphics.root/'sources/mesa-24.3.4/include','-DSS_HAVE_EGL_ADAPTER','-DSS_HAVE_GLES_ADAPTER','-DSS_QEMU_PATH="'+str(ex.qemu)+'"',host/'bridge_host.c',egl,library,glapi,'-Wl,-rpath,'+str(egl.parent),'-Wl,-rpath,'+str(library.parent),'-Wl,-rpath,'+str(glapi.parent),'-o',wrapper],host,'EGL-bridge-build',seconds=30)
+ graphics.command([graphics.env['CC'],'-O2','-std=c11','-Wall','-Wextra',*(['-fsanitize=address,undefined','-fno-omit-frame-pointer'] if sanitize else []),'-I',graphics.root/'sources/mesa-24.3.4/include','-DSS_HAVE_EGL_ADAPTER','-DSS_HAVE_GLES_ADAPTER',*(['-DSS_HAVE_EXECUTION_THREADS'] if execution_threads else []),'-DSS_QEMU_PATH="'+str(ex.qemu)+'"',host/'bridge_host.c',egl,library,glapi,'-Wl,-rpath,'+str(egl.parent),'-Wl,-rpath,'+str(library.parent),'-Wl,-rpath,'+str(glapi.parent),'-o',wrapper],host,'EGL-bridge-build',seconds=30)
  for name in ['graphics.c','graphics_api.h','egl.c','gles.c']:shutil.copyfile(ROOT/'emulation/compat'/name,ex.folder/name)
  shutil.copyfile(ROOT/'emulation/graphics/bridge_protocol.h',ex.folder/'bridge_protocol.h');objects=[] if query else usb_build(ex)
  (ex.folder/'egl-program.S').write_text('.section .rodata.program,"a"\n.balign 4\n.global ss_program_start,ss_program_end\nss_program_start:\n.incbin "'+program.name+'"\nss_program_end:\n')

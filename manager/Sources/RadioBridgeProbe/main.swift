@@ -228,7 +228,8 @@ do {
         }
         child.stop();for _ in 0..<60 {if !child.running{break};Thread.sleep(forTimeInterval:0.05)}
         guard !child.running else{throw GuestChannelError.timedOut}
-        print("{\"actual_guest_USB_HID_enumeration\":true,\"RFB_pointer_consumed_by_Screen_client\":true,\"press_and_release\":true,\"native_CGImage\":true,\"cross_context_routing\":\(windowRouting),\"owned_process_stopped\":true,\"physical_USB\":false,\"QNX\":false,\"factory_SYNC\":false}")
+        let blockingWorker = child.diagnostic.contains("SS_SCREEN_WORKER_BLOCKING_USB_PRESS_RELEASE_AND_PEER_PROGRESS_PASS")
+        print("{\"actual_guest_USB_HID_enumeration\":true,\"RFB_pointer_consumed_by_Screen_client\":true,\"press_and_release\":true,\"native_CGImage\":true,\"cross_context_routing\":\(windowRouting),\"cooperative_blocking_Screen_worker\":\(blockingWorker),\"owned_process_stopped\":true,\"physical_USB\":false,\"QNX\":false,\"factory_SYNC\":false}")
         exit(0)
     }
     if omap {

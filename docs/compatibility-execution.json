@@ -1108,6 +1108,81 @@
         "SS_COMPAT_PROCESS_EXIT"
       ]
     },
+    "EGL_actual_host_thread_isolation": {
+      "Mesa_instrumented": false,
+      "QNX": false,
+      "Qt": false,
+      "before": {
+        "QNX": false,
+        "fixture_correction": "Original expected a pending error to survive successful EGL query calls. Khronos documents last-call error. Read error before those calls; original source/ELF and its still-failing42 result retained privately, not mislabeled fixed.",
+        "kind": "actual-ARM-EGL-single-host-thread-context-error-ownership-failure",
+        "original_candidate": {
+          "QNX": false,
+          "kind": "actual-ARM-EGL-single-host-thread-context-error-ownership-failure",
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_GRAPHICS_UART_FIFO_ENABLED\nSS_ARM_EGL_CONTEXT_WRONG_RESULTS:51:4\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\nSS_HOST_EGL_RESOURCES contexts=0 surfaces=0\nSS_HOST_GL_BRIDGE_REAPED requests=54 code=0\n",
+          "program_sha256": "1d5ad208bd4bf6403d00e30f2d9488a8eef29f6e6d773600814f760a1544112c",
+          "runtime_sha256": "7406961261ac6d0cf57b07828d45e47c6871839ef0ac2b17638fd869962a1d91",
+          "source_sha256": "3e47d1d9edd7334e9ab6a0c0f52579e4765936fa8d4772b83db77a034faf73cb",
+          "wrapper_sha256": "6b847fa5addc994655aff7d117a8f0496cfaa069d26a0f7d13fce6d2f6a80ee2"
+        },
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_GRAPHICS_UART_FIFO_ENABLED\nSS_ARM_EGL_CONTEXT_WRONG_RESULTS:51:4\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\nSS_HOST_EGL_RESOURCES contexts=0 surfaces=0\nSS_HOST_GL_BRIDGE_REAPED requests=54 code=0\n",
+        "program_sha256": "af1dfdd0451f261ad7f1ee0ef97c7fba3f976e63161f37c4add9c5c50d86e8c1",
+        "runtime_sha256": "7406961261ac6d0cf57b07828d45e47c6871839ef0ac2b17638fd869962a1d91",
+        "source_sha256": "a466bad51fae514e7c31b9dd22d0011575fe4d44d9ea7dc8e67f1adce6e03f05",
+        "wrapper_sha256": "339037ffd6828acaa2797930975f4935d28976c0b4f88f1c6b05b8d71bed3d93"
+      },
+      "default_offscreen_context_limit_unchanged": 2,
+      "edge_cases": {
+        "SS_EGL_BAD_TAG": {
+          "exit_status": 70,
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_GRAPHICS_UART_FIFO_ENABLED\nSS_HOST_GL_UNSUPPORTED operation=128 bytes=4\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\nSS_HOST_EXECUTION_THREADS_JOINED count=1\nSS_HOST_GL_BRIDGE_REAPED requests=2 code=70\n",
+          "program_sha256": "f65b4d5eb699d76b3f47e04a2e7d36b65706d8c735dabcc04e399d478b473a17"
+        },
+        "SS_EGL_BAD_TAG_LENGTH": {
+          "exit_status": 70,
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_GRAPHICS_UART_FIFO_ENABLED\nSS_HOST_GL_UNSUPPORTED operation=128 bytes=0\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\nSS_HOST_EXECUTION_THREADS_JOINED count=1\nSS_HOST_GL_BRIDGE_REAPED requests=2 code=70\n",
+          "program_sha256": "de823628f50d9b95401b6565196f961879c4753f9a3e28be7497d784b2a762cf"
+        },
+        "SS_EGL_THREADED_LEGACY": {
+          "exit_status": 70,
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_GRAPHICS_UART_FIFO_ENABLED\nSS_HOST_GL_UNSUPPORTED operation=1 bytes=8\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\nSS_HOST_EXECUTION_THREADS_JOINED count=1\nSS_HOST_GL_BRIDGE_REAPED requests=2 code=70\n",
+          "program_sha256": "4d8b42835775bfb5c674bdedd63ba00042c9fed86c90c532f04ff59b8777c4d8"
+        },
+        "budget": {
+          "exit_status": 0,
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_GRAPHICS_UART_FIFO_ENABLED\nSS_HOST_EGL_CONTEXT_STATE id=8 op=266 result=0 value=12291\nSS_ARM_EGL_FOUR_CONTEXT_LIMIT_REFUSAL_AND_REUSE_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\nSS_HOST_EGL_BEFORE_POOL_CLEANUP contexts=0 surfaces=0\nSS_HOST_EXECUTION_THREADS_JOINED count=1\nSS_HOST_EGL_RESOURCES contexts=0 surfaces=0\nSS_HOST_GL_BRIDGE_REAPED requests=18 code=0\n",
+          "program_sha256": "a3e47a6c9a457a360576fba902775c99d5295a2f5bae44f649dd2a6c2e17f545"
+        }
+      },
+      "execution_boundaries": "2x2 real offscreen red/blue pixel readback, actual Mesa thread-local current/error and ownership. Separate USB-wait/native800x480 and production GLES/native input profiles pass; combined threaded-EGL/USB/native presentation is the next test, not inferred.",
+      "factory_SYNC": false,
+      "host_bridge_ASAN_UBSAN": true,
+      "kind": "actual-ARM-cooperative-contexts-real-host-Mesa-EGL-threads",
+      "offscreen_reference_context_limit": 4,
+      "outputs": [
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_GRAPHICS_UART_FIFO_ENABLED\nSS_HOST_EGL_CONTEXT_STATE id=9 op=280 result=0 value=0\nSS_HOST_EGL_CONTEXT_STATE id=9 op=281 result=0 value=0\nSS_HOST_EGL_CONTEXT_STATE id=9 op=266 result=0 value=12288\nSS_HOST_EGL_CONTEXT_STATE id=9 op=266 result=0 value=12290\nSS_HOST_EGL_CONTEXT_STATE id=10 op=280 result=0 value=0\nSS_HOST_EGL_CONTEXT_STATE id=10 op=281 result=0 value=0\nSS_HOST_EGL_CONTEXT_STATE id=10 op=266 result=0 value=12288\nSS_HOST_EGL_CONTEXT_STATE id=10 op=266 result=0 value=12290\nSS_HOST_EGL_CONTEXT_STATE id=9 op=280 result=0 value=5\nSS_HOST_EGL_CONTEXT_STATE id=9 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=10 op=280 result=0 value=7\nSS_HOST_EGL_CONTEXT_STATE id=10 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=9 op=280 result=0 value=5\nSS_HOST_EGL_CONTEXT_STATE id=9 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=10 op=280 result=0 value=7\nSS_HOST_EGL_CONTEXT_STATE id=10 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=9 op=280 result=0 value=5\nSS_HOST_EGL_CONTEXT_STATE id=9 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=10 op=280 result=0 value=7\nSS_HOST_EGL_CONTEXT_STATE id=10 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=9 op=280 result=0 value=5\nSS_HOST_EGL_CONTEXT_STATE id=9 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=10 op=280 result=0 value=7\nSS_HOST_EGL_CONTEXT_STATE id=10 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=8 op=266 result=0 value=12292\nSS_HOST_EGL_CONTEXT_STATE id=8 op=280 result=0 value=3\nSS_HOST_EGL_CONTEXT_STATE id=8 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=17 op=280 result=0 value=0\nSS_HOST_EGL_CONTEXT_STATE id=17 op=281 result=0 value=0\nSS_HOST_EGL_CONTEXT_STATE id=17 op=266 result=0 value=12288\nSS_HOST_EGL_CONTEXT_STATE id=17 op=276 result=0 value=12448\nSS_ARM_EGL_REAL_THREAD_CURRENT_ERRORS_OWNERSHIP_AND_COLORED_PIXELS_PASS\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n\nSS_COMPAT_PROCESS_EXIT\nSS_HOST_EGL_BEFORE_POOL_CLEANUP contexts=0 surfaces=0\nSS_HOST_EXECUTION_THREADS_JOINED count=3\nSS_HOST_EGL_RESOURCES contexts=0 surfaces=0\nSS_HOST_GL_BRIDGE_REAPED requests=130 code=0\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_GRAPHICS_UART_FIFO_ENABLED\nSS_HOST_EGL_CONTEXT_STATE id=9 op=280 result=0 value=0\nSS_HOST_EGL_CONTEXT_STATE id=9 op=281 result=0 value=0\nSS_HOST_EGL_CONTEXT_STATE id=9 op=266 result=0 value=12288\nSS_HOST_EGL_CONTEXT_STATE id=9 op=266 result=0 value=12290\nSS_HOST_EGL_CONTEXT_STATE id=10 op=280 result=0 value=0\nSS_HOST_EGL_CONTEXT_STATE id=10 op=281 result=0 value=0\nSS_HOST_EGL_CONTEXT_STATE id=10 op=266 result=0 value=12288\nSS_HOST_EGL_CONTEXT_STATE id=10 op=266 result=0 value=12290\nSS_HOST_EGL_CONTEXT_STATE id=9 op=280 result=0 value=5\nSS_HOST_EGL_CONTEXT_STATE id=9 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=10 op=280 result=0 value=7\nSS_HOST_EGL_CONTEXT_STATE id=10 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=9 op=280 result=0 value=5\nSS_HOST_EGL_CONTEXT_STATE id=9 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=10 op=280 result=0 value=7\nSS_HOST_EGL_CONTEXT_STATE id=10 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=9 op=280 result=0 value=5\nSS_HOST_EGL_CONTEXT_STATE id=9 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=10 op=280 result=0 value=7\nSS_HOST_EGL_CONTEXT_STATE id=10 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=9 op=280 result=0 value=5\nSS_HOST_EGL_CONTEXT_STATE id=9 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=10 op=280 result=0 value=7\nSS_HOST_EGL_CONTEXT_STATE id=10 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=8 op=266 result=0 value=12292\nSS_HOST_EGL_CONTEXT_STATE id=8 op=280 result=0 value=3\nSS_HOST_EGL_CONTEXT_STATE id=8 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=17 op=280 result=0 value=0\nSS_HOST_EGL_CONTEXT_STATE id=17 op=281 result=0 value=0\nSS_HOST_EGL_CONTEXT_STATE id=17 op=266 result=0 value=12288\nSS_HOST_EGL_CONTEXT_STATE id=17 op=276 result=0 value=12448\nSS_ARM_EGL_REAL_THREAD_CURRENT_ERRORS_OWNERSHIP_AND_COLORED_PIXELS_PASS\n\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\nSS_COMPAT_PROCESS_EXIT\nSS_HOST_EGL_BEFORE_POOL_CLEANUP contexts=0 surfaces=0\nSS_HOST_EXECUTION_THREADS_JOINED count=3\nSS_HOST_EGL_RESOURCES contexts=0 surfaces=0\nSS_HOST_GL_BRIDGE_REAPED requests=130 code=0\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_GRAPHICS_UART_FIFO_ENABLED\nSS_HOST_EGL_CONTEXT_STATE id=9 op=280 result=0 value=0\nSS_HOST_EGL_CONTEXT_STATE id=9 op=281 result=0 value=0\nSS_HOST_EGL_CONTEXT_STATE id=9 op=266 result=0 value=12288\nSS_HOST_EGL_CONTEXT_STATE id=9 op=266 result=0 value=12290\nSS_HOST_EGL_CONTEXT_STATE id=10 op=280 result=0 value=0\nSS_HOST_EGL_CONTEXT_STATE id=10 op=281 result=0 value=0\nSS_HOST_EGL_CONTEXT_STATE id=10 op=266 result=0 value=12288\nSS_HOST_EGL_CONTEXT_STATE id=10 op=266 result=0 value=12290\nSS_HOST_EGL_CONTEXT_STATE id=9 op=280 result=0 value=5\nSS_HOST_EGL_CONTEXT_STATE id=9 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=10 op=280 result=0 value=7\nSS_HOST_EGL_CONTEXT_STATE id=10 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=9 op=280 result=0 value=5\nSS_HOST_EGL_CONTEXT_STATE id=9 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=10 op=280 result=0 value=7\nSS_HOST_EGL_CONTEXT_STATE id=10 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=9 op=280 result=0 value=5\nSS_HOST_EGL_CONTEXT_STATE id=9 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=10 op=280 result=0 value=7\nSS_HOST_EGL_CONTEXT_STATE id=10 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=9 op=280 result=0 value=5\nSS_HOST_EGL_CONTEXT_STATE id=9 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=10 op=280 result=0 value=7\nSS_HOST_EGL_CONTEXT_STATE id=10 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=8 op=266 result=0 value=12292\nSS_HOST_EGL_CONTEXT_STATE id=8 op=280 result=0 value=3\nSS_HOST_EGL_CONTEXT_STATE id=8 op=281 result=0 value=1\nSS_HOST_EGL_CONTEXT_STATE id=17 op=280 result=0 value=0\nSS_HOST_EGL_CONTEXT_STATE id=17 op=281 result=0 value=0\nSS_HOST_EGL_CONTEXT_STATE id=17 op=266 result=0 value=12288\nSS_HOST_EGL_CONTEXT_STATE id=17 op=276 result=0 value=12448\nSS_ARM_EGL_REAL_THREAD_CURRENT_ERRORS_OWNERSHIP_AND_COLORED_PIXELS_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\nSS_HOST_EGL_BEFORE_POOL_CLEANUP contexts=0 surfaces=0\nSS_HOST_EXECUTION_THREADS_JOINED count=3\nSS_HOST_EGL_RESOURCES contexts=0 surfaces=0\nSS_HOST_GL_BRIDGE_REAPED requests=130 code=0\n"
+      ],
+      "preemption": false,
+      "program_sha256": "af1dfdd0451f261ad7f1ee0ef97c7fba3f976e63161f37c4add9c5c50d86e8c1",
+      "runtime_sha256": "66bf0df78cba1ce7344c244316baa4eb476bf48f6d2b8475b4d1e3bf8943d921",
+      "same_corrected_frozen_failing_caller": true,
+      "source_sha256": {
+        "emulation/compat/egl.c": "9f913ae4dc982d705c3b4fe5efe13590b5fd3608ac6c63f3fa76c879674f82be",
+        "emulation/compat/egl_thread_edges.c": "167c9642a95de1681b69cde00c5a1bb7ad20cbb94dc540024825ed110838d56d",
+        "emulation/compat/egl_thread_probe.c": "a466bad51fae514e7c31b9dd22d0011575fe4d44d9ea7dc8e67f1adce6e03f05",
+        "emulation/compat/graphics.c": "b71d190373bf8baeec02219f401bdfced0bc824dfeb99255e168ee8839f209e6",
+        "emulation/compat/runtime.c": "40dfe9dc9095ee95c2b54214299baba5cfce9bee5000c3d7181c76efd57d12c4",
+        "emulation/compat/threads.c": "06b4821b115ab3d7842bcfabc5f010b99b85d45f157fd1c78b69cd87b7739941",
+        "emulation/graphics/bridge_host.c": "9caedc25fd8ecb3c49950dd3710b44442719a2c35cc0701e6bff65f13bf84b69",
+        "emulation/graphics/bridge_protocol.h": "febbf1e6379c8ca2b83be983b630e67b8bff78dd0ed442e0d3990c92951ef467",
+        "emulation/graphics/execution_threads.c": "ac1d28be062c205dcd9a6577fedc25b816dcb85a8fce04b6be1783482a590bef",
+        "tools/qualify_compat_egl.py": "f907bff6f4c51295aec724b69313559d2a9b0906b3db1cfdfa6f8a19061aba27",
+        "tools/qualify_egl_threads.py": "d51be8f9d1968c664a3d48bafda560c4d965cb5cd87952421d5e39d1e2bcce1e"
+      },
+      "wrapper_sha256": "47c256797e90a09742e9e4592e600d878cc5d725fa5a7ea0cfa0a8e3156bf2fe"
+    },
     "EGL_current_query_pbuffer": {
       "QNX": false,
       "Qt_executed": false,
@@ -1140,6 +1215,14 @@
         "tools/qualify_egl_queries.py": "8a2762272be49277f2cf6a9951ae91e84f19b90f35b82523b9a0892a20789628",
         "tools/syncscan/gles_transport.py": "f4fb6c9e2aff1ede291da0fac005d8bbc6b6c6d166fa8cb2ddb667097684c60b"
       }
+    },
+    "EGL_direct_import_first_failure": {
+      "QNX": false,
+      "exit_status": 80,
+      "kind": "actual-ARM-EGL-first-direct-GLES-import-failure",
+      "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nglReadPixelsSS_COMPAT_REJECT:unsupported import\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\nSS_HOST_GL_BRIDGE_REAPED requests=0 code=0\n",
+      "program_sha256": "1d5ad208bd4bf6403d00e30f2d9488a8eef29f6e6d773600814f760a1544112c",
+      "runtime_sha256": "05dc188bf21d2ac5c46a82cc6c2ad076203dc7676e6cff59e74f46585c0a7186"
     },
     "EGL_post_query_production_regression": {
       "EGL_library_sha256": "86300cbce62461103efcac3eab7d42970e30bfc1060bef5745a7f03f0de41f19",
@@ -1889,12 +1972,146 @@
         }
       ]
     },
+    "R32_preservation": {
+      "applications_reinstalled": false,
+      "fresh_desktop_acceptance": "blocked-Mac-locked",
+      "installed_apps": {
+        "SYNC 3 Simulator": {
+          "binary_sha256": "16631fd02b18d0797ac784d0ebcc25213724f3c84da67b84f892211fcd1cb967",
+          "build": "27",
+          "signature_verified": true,
+          "version": "0.8.0"
+        },
+        "SyncScan Manager": {
+          "binary_sha256": "e420c91ae11434c1987569a4454859b09be0cbc876787c85dcb00fd5cfc3758d",
+          "build": "27",
+          "signature_verified": true,
+          "version": "0.8.0"
+        }
+      },
+      "original_returned_USB_and_archival_files_verified": 11,
+      "physical_USB_written": false,
+      "private_identifier_tokens_checked": 4,
+      "source_identifier_matches": 0,
+      "vehicle_operations": false
+    },
+    "R32_resource_inventory": {
+      "free_host_bytes": 76613521408,
+      "leftover_private_graphics_RAM_files": 0,
+      "managed_storage": {
+        "omap5_lab": {
+          "allocated_block_estimate_bytes": 843735040,
+          "files": 20772,
+          "unique_apparent_bytes": 5619452066
+        },
+        "package_cache": {
+          "allocated_block_estimate_bytes": 3839254528,
+          "files": 620,
+          "unique_apparent_bytes": 3838003015
+        },
+        "software_graphics": {
+          "allocated_block_estimate_bytes": 442208256,
+          "files": 11766,
+          "unique_apparent_bytes": 414632900
+        }
+      },
+      "new_firmware_or_navigation_downloads": false,
+      "new_proprietary_runtime_execution": false,
+      "owned_QEMU_or_graphics_processes": 0,
+      "package_cache_quota_bytes": 8589934592,
+      "physical_USB_written": false,
+      "retained_SYNC_application_objects": [
+        {
+          "application_part_numbers": [
+            "NU5T-14G381-AD"
+          ],
+          "bytes": 912091858,
+          "sha256": "e80fdbd52eb199be57e2a8155d5244c23831852f32e650dd288d291806d753de"
+        }
+      ]
+    },
     "SDL_GLES_first_requirement": {
       "QNX": false,
       "actual_execution": true,
       "actual_output": "Actual DISPC frame 800x480: [0, 0, 0, 0] last=[0, 0, 0, 0]\nRadio bridge failed: timedOut RFB updates exit=0 reason=1 SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_EGL_UNSUPPORTED_PROC:glActiveTexture\nLock not held\nSS_COMPAT_FAILURE\nqemu-system-arm: terminating on signal 15 from pid 29289 (<unknown process>)\nSS_HOST_EGL_RESOURCES contexts=0 surfaces=0\nSS_HOST_GL_BRIDGE_REAPED requests=16 code=0\n\n",
       "factory_SYNC": false,
       "first_missing": "glActiveTexture returned no compatibility binding"
+    },
+    "Screen_blocking_actual_USB_input": {
+      "QNX": false,
+      "Qt": false,
+      "actual_Screen_wait_and_peer_progress": true,
+      "actual_guest_HID_press_release": true,
+      "before": {
+        "QNX": false,
+        "kind": "actual-ARM-USB-Screen-worker-first-blocking-wait-failure",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_SCREEN_CONTEXT_ROUTE_READY\nSS_USB_EHCI_INITIALIZED cmd=00080031 status=00008000 port=00001000 config=00000001\nSS_USB_FIRST_HCD_POLL\nSS_USB_FIRST_HOST_TASK\nSS_USB_FIRST_HOST_TASK_RETURNED\nSS_SCREEN_BLOCKING_WORKER_MISSING_SERVICE\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "program_sha256": "39723353cbef5a672aafff59e395b133113bed9bc27bbf9f594763eb13548cc8",
+        "runtime_sha256": "b9b5f27a6b44d332d9bbb2077270026229249a113c9fcc0720f7f22fabac714d",
+        "source_sha256": "32b69feb11fa5c533aa52e2b1f43e0303a969211facb1475d5a8dd06d26d235d"
+      },
+      "factory_SYNC": false,
+      "fresh_desktop_CUA_acceptance": false,
+      "kind": "actual-ARM-blocking-Screen-wait-USB-touch-native-pixels",
+      "native_CGImage_verified_by_harness": true,
+      "outputs": [
+        {
+          "native_bridge": {
+            "QNX": false,
+            "RFB_pointer_consumed_by_Screen_client": true,
+            "actual_guest_USB_HID_enumeration": true,
+            "cooperative_blocking_Screen_worker": true,
+            "cross_context_routing": true,
+            "factory_SYNC": false,
+            "native_CGImage": true,
+            "owned_process_stopped": true,
+            "physical_USB": false,
+            "press_and_release": true
+          },
+          "output": "Actual DISPC frame 800x480: [0, 0, 0, 0] last=[1, 0, 0, 0]\nActual DISPC frame 800x480: [0, 0, 255, 0] last=[1, 0, 0, 0]\nActual DISPC frame 800x480: [0, 0, 255, 0] last=[119, 0, 0, 0]\n"
+        },
+        {
+          "native_bridge": {
+            "QNX": false,
+            "RFB_pointer_consumed_by_Screen_client": true,
+            "actual_guest_USB_HID_enumeration": true,
+            "cooperative_blocking_Screen_worker": true,
+            "cross_context_routing": true,
+            "factory_SYNC": false,
+            "native_CGImage": true,
+            "owned_process_stopped": true,
+            "physical_USB": false,
+            "press_and_release": true
+          },
+          "output": "Actual DISPC frame 800x480: [0, 0, 0, 0] last=[0, 0, 0, 0]\nActual DISPC frame 800x480: [0, 0, 255, 0] last=[1, 0, 0, 0]\nActual DISPC frame 800x480: [0, 0, 255, 0] last=[119, 0, 0, 0]\n"
+        },
+        {
+          "native_bridge": {
+            "QNX": false,
+            "RFB_pointer_consumed_by_Screen_client": true,
+            "actual_guest_USB_HID_enumeration": true,
+            "cooperative_blocking_Screen_worker": true,
+            "cross_context_routing": true,
+            "factory_SYNC": false,
+            "native_CGImage": true,
+            "owned_process_stopped": true,
+            "physical_USB": false,
+            "press_and_release": true
+          },
+          "output": "Actual DISPC frame 800x480: [0, 0, 0, 0] last=[0, 0, 0, 0]\nActual DISPC frame 800x480: [0, 0, 255, 0] last=[1, 0, 0, 0]\nActual DISPC frame 800x480: [0, 0, 255, 0] last=[119, 0, 0, 0]\n"
+        }
+      ],
+      "runtime_sha256": "ee2eca8f214ea045bdc6f403209dbd2a23483c38a8380e173e80a99e6a8cbf4e",
+      "same_original_failing_caller": true,
+      "source_sha256": {
+        "emulation/compat/runtime.c": "40dfe9dc9095ee95c2b54214299baba5cfce9bee5000c3d7181c76efd57d12c4",
+        "emulation/compat/screen_thread_touch_probe.c": "32b69feb11fa5c533aa52e2b1f43e0303a969211facb1475d5a8dd06d26d235d",
+        "emulation/compat/services.c": "b5d58d0fcec51238280c0f2ebe7c2c81e6f5eeef63a8bfbbb6f99dbefe899aca",
+        "emulation/compat/threads.c": "06b4821b115ab3d7842bcfabc5f010b99b85d45f157fd1c78b69cd87b7739941",
+        "manager/Sources/RadioBridgeProbe/main.swift": "28f01e7a062f9b93ed1a5a6c4e8422d27ca1edfb8ffbd316b0be2ee486500d87",
+        "tools/build_compat_usb.py": "8d9a46299e8fbe58d98ad8cc7f1e2c6ae63586a37c69a6a5a60138dd43f0d1b1",
+        "tools/qualify_screen_wait_usb.py": "7ab8d88c5bb6adf2ce4a7542fbe69083e1d0009239dbe7c87510835332003d67"
+      }
     },
     "Screen_context": {
       "QNX": false,
@@ -1968,6 +2185,36 @@
         "emulation/compat/unavailable_fs.c": "b041b049e336d8fd78d461e34ac00e929b14fd96b4337afa3e139c768c141734",
         "emulation/compat/usb_input.c": "a8a6604a8e00a1bf176346d292e4ccb91d83b7d44d31b11f250ce433bf1c6781",
         "tools/qualify_runtime_services.py": "16ac1fcbedebcd3c9751a2f9738e01f94b089c4187a533b22eb5bf8fc170115f"
+      }
+    },
+    "Screen_cooperative_timed_wait": {
+      "QNX": false,
+      "Qt": false,
+      "USB_input_in_this_test": false,
+      "before": {
+        "QNX": false,
+        "kind": "actual-ARM-Screen-cooperative-wait-and-object-lifetime-failure",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_SCREEN_WAIT_FIRST_REFUSAL_OR_MISSING:0\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "program_sha256": "d70283fcc6bd617ee7b4b97ad6dfee84f44e1efa8f0ab674c5a5a1a91c02f4a9",
+        "source_sha256": "51f4a1fe4ddff42a870b0c6f8c95a4c9480fe7f9c6916f611bbedc440fcd2d62"
+      },
+      "busy_event_context_destruction_refused": true,
+      "factory_SYNC": false,
+      "kind": "actual-ARM-Screen-timed-cooperative-wait",
+      "outputs": [
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_SCREEN_ACTUAL_TIMED_WAIT_COOPERATIVE_PROGRESS_LIFETIME_PASS:1065\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_SCREEN_ACTUAL_TIMED_WAIT_COOPERATIVE_PROGRESS_LIFETIME_PASS:652\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_SCREEN_ACTUAL_TIMED_WAIT_COOPERATIVE_PROGRESS_LIFETIME_PASS:351\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      ],
+      "real_architectural_deadline": true,
+      "runtime_sha256": "5c5e89ed1591e348ff5716dbb17dd8393c26298f8608058215d56e53adc17458",
+      "same_original_failing_caller": true,
+      "source_sha256": {
+        "emulation/compat/runtime.c": "aafb256bc880a06497b63dbed6221797ec975b15585d4d664d8fb26430bf6061",
+        "emulation/compat/screen_wait_probe.c": "51f4a1fe4ddff42a870b0c6f8c95a4c9480fe7f9c6916f611bbedc440fcd2d62",
+        "emulation/compat/services.c": "c521daae9583b0995d479d6f4b6b5e7a698a9110af28e3d5ce56c9b77b43b3a6",
+        "emulation/compat/threads.c": "f98e8f7c6dba15c5677e0e5033c780aa6179ed53c07b949b0febd0fcacf35fbb",
+        "tools/qualify_screen_wait.py": "69c02c1a2ecc7dcec4e9ba39505cfce6a959cbf588164a415b44af7c6fcbfac1"
       }
     },
     "Screen_display": {
@@ -4016,6 +4263,59 @@
         "tools/qualify_conditions.py": "e593e40d24ed536b586d9cd53ed8cf85ca69e297cb53c134d86f639ed13ba9c7"
       }
     },
+    "cooperative_on_demand_DSO_initialization": {
+      "QNX": false,
+      "Qt": false,
+      "abandoned_initializer": {
+        "exit_status": 80,
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nTHREAD_LEAF_INIT_BEGIN\nSS_COMPAT_REJECT:unfinished loader initializer context\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "sha256": "e822b14f2d7ba949044ece4f290d3e0c9ff190d39f2bf8bd31bf1ec2aadc689b"
+      },
+      "before": {
+        "QNX": false,
+        "kind": "actual-ARM-concurrent-on-demand-initializer-refusal",
+        "objects": {
+          "dl-concurrent-client.elf": {
+            "bytes": 4816,
+            "sha256": "348004196da6c405c95c83a9853f733b73e14702b5b9c982d76c13133fa8f4c6"
+          },
+          "dl-concurrent-leaf.so.1": {
+            "bytes": 3216,
+            "sha256": "9d43c801f67df560912933f03dc5f6390cf3399b4a0989a9032a69f0b2d88c36"
+          },
+          "dl-concurrent-middle.so.1": {
+            "bytes": 3712,
+            "sha256": "9be4c75ea8e39cf8b0189b1b266f52a053970b41b5bc191cdcb47d0086217191"
+          }
+        },
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nTHREAD_LEAF_INIT_BEGIN\nSS_CONCURRENT_INIT_OPEN_FAILED:Library initialization is already in progress\nTHREAD_LEAF_INIT_COMPLETE\nTHREAD_MIDDLE_INIT_BEGIN\nTHREAD_MIDDLE_INIT_COMPLETE\nSS_CONCURRENT_INIT_WRONG_RESULTS:0:1\nTHREAD_MIDDLE_FINI\nTHREAD_LEAF_FINI\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "runtime_sha256": "30a32a980f3d92c117c6810d2495f271d7f0c09d448f5c61e2d5187dbaca6c67"
+      },
+      "factory_SYNC": false,
+      "kind": "actual-ARM-on-demand-DSO-concurrent-initialization",
+      "memory_unmapping": false,
+      "new_ELF_file_loading": false,
+      "on_demand_group_serialization_actual_yields": true,
+      "outputs": [
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nTHREAD_LEAF_INIT_BEGIN\nTHREAD_LEAF_INIT_COMPLETE\nTHREAD_MIDDLE_INIT_BEGIN\nTHREAD_MIDDLE_INIT_COMPLETE\nSS_ARM_CONCURRENT_DLOPEN_REAL_CONSTRUCTORS_ONCE_AND_CALLS_PASS\nTHREAD_MIDDLE_FINI\nTHREAD_LEAF_FINI\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nTHREAD_LEAF_INIT_BEGIN\nTHREAD_LEAF_INIT_COMPLETE\nTHREAD_MIDDLE_INIT_BEGIN\nTHREAD_MIDDLE_INIT_COMPLETE\nSS_ARM_CONCURRENT_DLOPEN_REAL_CONSTRUCTORS_ONCE_AND_CALLS_PASS\nTHREAD_MIDDLE_FINI\nTHREAD_LEAF_FINI\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nTHREAD_LEAF_INIT_BEGIN\nTHREAD_LEAF_INIT_COMPLETE\nTHREAD_MIDDLE_INIT_BEGIN\nTHREAD_MIDDLE_INIT_COMPLETE\nSS_ARM_CONCURRENT_DLOPEN_REAL_CONSTRUCTORS_ONCE_AND_CALLS_PASS\nTHREAD_MIDDLE_FINI\nTHREAD_LEAF_FINI\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      ],
+      "preemption": false,
+      "runtime_sha256": "5e4a8d998027ad8008662d60c63a8ea21fe32448dfc8257124bd4b634d1e64a9",
+      "same_context_reentrant_lookup": true,
+      "same_original_failing_objects": true,
+      "source_sha256": {
+        "emulation/compat/dl.c": "123804600e63f60c597cd1283c95b9775ad82acbceb70d062f4885add29e7e06",
+        "emulation/compat/dlopen_init_thread_leaf.c": "91b9d2d37ff4338ffb2c852e7e3bf74ad29cb5feba9da987d64546219ac4dede",
+        "emulation/compat/dlopen_init_thread_middle.c": "c12a2d6a4d90e6e6cf412b2ef6c16254126d103e4e33c880a9cf5f15f1b5ce3d",
+        "emulation/compat/dlopen_init_thread_probe.c": "13b2701da7d5275fcb70d717f098002a73642a046618b1a9ae182c1bd8906438",
+        "emulation/compat/modules.c": "8fbae2221f64bbc536c807b34a84490e33440a845393550be5ad78e0d3eb6deb",
+        "emulation/compat/runtime.c": "40dfe9dc9095ee95c2b54214299baba5cfce9bee5000c3d7181c76efd57d12c4",
+        "emulation/compat/threads.c": "06b4821b115ab3d7842bcfabc5f010b99b85d45f157fd1c78b69cd87b7739941",
+        "tools/qualify_dlopen_init_threads.py": "9878aa0bdbe3e594b53a9b85243677aff56a0bbaaa47792194207ab6c8d6bc5e"
+      }
+    },
     "cooperative_once": {
       "QNX": false,
       "QNX_object_layout": false,
@@ -4060,6 +4360,37 @@
         "emulation/compat/runtime.c": "9167af92bf114830dc3674b4fd3bbe17c044c5f6cf765fb10e26f8c67af80dd9",
         "emulation/compat/threads.c": "f98e8f7c6dba15c5677e0e5033c780aa6179ed53c07b949b0febd0fcacf35fbb",
         "tools/qualify_once.py": "06f16d62bccbdba1f640e0165f8c2b6cfd37029845143b497eada58ded9be7d5"
+      }
+    },
+    "cooperative_real_sleep": {
+      "QNX": false,
+      "Qt": false,
+      "actual_elapsed_time_and_peer_progress": true,
+      "before": {
+        "QNX": false,
+        "kind": "actual-ARM-counter-wait-peer-starvation",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_SLEEP_OBSERVED_ELAPSED_NS:3919008\nSS_ARM_SLEEP_STARVED_PEER:0:0\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "program_sha256": "a6ec002bfe564d7425668a1e3ff399213722b0273aca5f717554bf300d3e716a",
+        "source_sha256": "8ff976a45d677101c2fa920f50cf381e8a7aa98ee9bb86a781b8ccc679466e09"
+      },
+      "cancellation_signals_preemption": false,
+      "factory_SYNC": false,
+      "fixture_correction": "Original candidate checked elapsed minimum before reporting starvation and failed2. Preserve that source/log. Corrected caller reports actual elapsed first and prioritizes starvation; identical corrected ELF fails42 before and passes after. Default minimum-duration defect independently reproduced and fixed by a separate32-sample caller.",
+      "kind": "actual-ARM-cooperative-counter-based-sleep",
+      "one_second_reference_duration_limit": true,
+      "outputs": [
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_SLEEP_OBSERVED_ELAPSED_NS:4205008\nSS_ARM_REAL_SLEEP_DELAY_PEER_PROGRESS_ERRNO_AND_LIMITS_PASS:3273:875\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_SLEEP_OBSERVED_ELAPSED_NS:4198000\nSS_ARM_REAL_SLEEP_DELAY_PEER_PROGRESS_ERRNO_AND_LIMITS_PASS:3229:892\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_SLEEP_OBSERVED_ELAPSED_NS:11967008\nSS_ARM_REAL_SLEEP_DELAY_PEER_PROGRESS_ERRNO_AND_LIMITS_PASS:1058:111\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      ],
+      "runtime_sha256": "b076e5b0cf47b4e457943a5b4ef0c9af25240b78d7cacfc57a1402dc5dba30cd",
+      "same_original_failing_caller": true,
+      "source_sha256": {
+        "emulation/compat/runtime.c": "40dfe9dc9095ee95c2b54214299baba5cfce9bee5000c3d7181c76efd57d12c4",
+        "emulation/compat/services.c": "b5d58d0fcec51238280c0f2ebe7c2c81e6f5eeef63a8bfbbb6f99dbefe899aca",
+        "emulation/compat/thread_sleep_probe.c": "8ff976a45d677101c2fa920f50cf381e8a7aa98ee9bb86a781b8ccc679466e09",
+        "emulation/compat/threads.c": "06b4821b115ab3d7842bcfabc5f010b99b85d45f157fd1c78b69cd87b7739941",
+        "tools/qualify_thread_sleep.py": "7f61edd704705c554704f30ede28f91e00297541f246d183a6fa5d410c8e7a9b"
       }
     },
     "cooperative_resident_lookup": {
@@ -4107,6 +4438,118 @@
         "tools/qualify_dlopen_threads.py": "9181ab1dcba7113ff7c6e281a816a258061651a40939da2a34088cbf48d4b179"
       },
       "thread_local_error_and_context_reuse": true
+    },
+    "current_runtime_compiler_TLS_requalification": {
+      "CXX_thread_local_destructors": false,
+      "GNU_emutls_source_unchanged": true,
+      "QNX": false,
+      "QNX_native_TLS_layout": false,
+      "additional_compiler_TLS_variables_per_worker": 80,
+      "before": {
+        "QNX": false,
+        "corrected_client_source_sha256": "6a4baa9d68a0d1f30ef4b51bd4b6712d3edda18c697b1ae64ea2f90cd26c918d",
+        "kind": "actual-ARM-GNU-single-context-helper-isolation-failure",
+        "legacy_client_sha256": "cc5579eb55bacf6feb3bc908a89b31b2b0d18d543bf58b70b4c74ed961ed3c1c",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nSS_COMPILER_TLS_CROSS_CONTEXT_MISMATCH\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "previous_experiment_record_sha256": "7b8e0434e6314ccae685f26f7f8c9a9d8a6851d4073a5d26b320f12a92855d4d",
+        "previous_runtime_sha256": "0514bf12efbdf3f20e815a9e3b10e90e63ce78404f527288b3d9041ebd13289a",
+        "program_sha256": "2f113a32c4949f1e622ae8644891b898f7b7509672eedeff853b108276cf0514",
+        "provenance": {
+          "QNX_sysroot": false,
+          "license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+          "single_context_configuration": true,
+          "source_archive_sha256": "130014580b52f292df5958461ccea39d7aa9d3f9e02a7f13a309e9ada6302518",
+          "source_url": "https://codeload.github.com/bigunclemax/gcc/tar.gz/a07570b654eb6e70adaf5af813b73799d94c9df8",
+          "unchanged_reused_file_sha256": {
+            "COPYING.RUNTIME": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74",
+            "COPYING3": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+            "libgcc/emutls.c": "a7891f3e5cbb73418226f73cef852d3c7417a8a25e9340cfa59a468da268f821",
+            "libgcc/gthr-single.h": "987159482593ee6a3aa5f29618113536a3b4eb1e08f8a2f32f451850f7f9397a"
+          }
+        },
+        "reason": "Actual semantic runtime change; original caller/helper/experiment preserved. New frozen whole-runtime pair, no relaxed comparison.",
+        "runtime_file": "frozen-runtime-c3d63b7c3c160e3e.elf",
+        "runtime_sha256": "c3d63b7c3c160e3ed5a6e0a25e368f58617b75f6818d2fd76ae26288e526e822",
+        "runtime_source_sha256": {
+          "emulation/compat/modules.c": "8fbae2221f64bbc536c807b34a84490e33440a845393550be5ad78e0d3eb6deb",
+          "emulation/compat/pthread_keys.c": "4ca97c13c1df8e7e544cbe36095cc4b84ab06fdf062452f19f0d757b577d9d37",
+          "emulation/compat/runtime.c": "40dfe9dc9095ee95c2b54214299baba5cfce9bee5000c3d7181c76efd57d12c4",
+          "emulation/compat/runtime.ld": "dffc4293568f0e5cac7021fc414065610fa8f08ccf9f261cdf38096312471516",
+          "emulation/compat/services.c": "b5d58d0fcec51238280c0f2ebe7c2c81e6f5eeef63a8bfbbb6f99dbefe899aca",
+          "emulation/compat/start.S": "a726c55bb7d3352815e17c02a69876f39b2c8ab267eaa56762460e3000a8cd08",
+          "emulation/compat/threads.S": "001e3d14f11be098632bf6256ae3753588ebb2cfb191b46bd7832a54a717f2f7",
+          "emulation/compat/threads.c": "06b4821b115ab3d7842bcfabc5f010b99b85d45f157fd1c78b69cd87b7739941"
+        },
+        "single_helper_sha256": "6839539ca91ecb5064f4cd1facd6b2c73ffea6c84a3ae2e0f18354608133e731",
+        "source_sha256": "b1cb211e9ee445567b9d2e5d8f21719b0d7ab58cf1be14bb1d0a58c8457507dd"
+      },
+      "current_runtime_source_identity": "matches-frozen-build",
+      "independent_adapter_sha256": "9fb7f16251788e6dfe9d5650e44f92ac1e9e68055d0988a5f9981bf28b00d860",
+      "kind": "actual-ARM-GNU-emutls-cooperative-context-execution",
+      "legacy_contiguous_allocation_fixture": {
+        "corrected_check": "Actual per-context live allocation totals and largest free extent; not near-total contiguous capacity.",
+        "exit_status": 4,
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "sha256": "cc5579eb55bacf6feb3bc908a89b31b2b0d18d543bf58b70b4c74ed961ed3c1c"
+      },
+      "new_current_runtime_pair": true,
+      "outputs": [
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nSS_TLS_HEAP_LIVE:288 FREE:8388128 LARGEST:8257024 ROOT:288\nSS_GNU_TLS_ACTUAL_CONTEXT_ISOLATION_GROWTH_ALIGNMENT_RECLAIM_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nSS_TLS_HEAP_LIVE:288 FREE:8388128 LARGEST:8257024 ROOT:288\nSS_GNU_TLS_ACTUAL_CONTEXT_ISOLATION_GROWTH_ALIGNMENT_RECLAIM_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nSS_TLS_HEAP_LIVE:288 FREE:8388128 LARGEST:8257024 ROOT:288\nSS_GNU_TLS_ACTUAL_CONTEXT_ISOLATION_GROWTH_ALIGNMENT_RECLAIM_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      ],
+      "preemption": false,
+      "program_sha256": "2f113a32c4949f1e622ae8644891b898f7b7509672eedeff853b108276cf0514",
+      "provenance": {
+        "QNX_sysroot": false,
+        "license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+        "single_context_configuration": true,
+        "source_archive_sha256": "130014580b52f292df5958461ccea39d7aa9d3f9e02a7f13a309e9ada6302518",
+        "source_url": "https://codeload.github.com/bigunclemax/gcc/tar.gz/a07570b654eb6e70adaf5af813b73799d94c9df8",
+        "unchanged_reused_file_sha256": {
+          "COPYING.RUNTIME": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74",
+          "COPYING3": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+          "libgcc/emutls.c": "a7891f3e5cbb73418226f73cef852d3c7417a8a25e9340cfa59a468da268f821",
+          "libgcc/gthr-single.h": "987159482593ee6a3aa5f29618113536a3b4eb1e08f8a2f32f451850f7f9397a"
+        }
+      },
+      "runtime_sha256": "c3d63b7c3c160e3ed5a6e0a25e368f58617b75f6818d2fd76ae26288e526e822",
+      "same_OS_compatibility_runtime": true,
+      "same_original_failing_client": true,
+      "source_sha256": {
+        "emulation/compat/compiler_thread_tls_probe.c": "b1cb211e9ee445567b9d2e5d8f21719b0d7ab58cf1be14bb1d0a58c8457507dd",
+        "emulation/compat/gthr_cooperative.h": "9fb7f16251788e6dfe9d5650e44f92ac1e9e68055d0988a5f9981bf28b00d860",
+        "tools/qualify_threaded_compiler_tls.py": "2fa24e716454ad1d95789d626601cfc0222b596f7ac4b18f1998a81039b634b7"
+      },
+      "stress_yields_in_once_and_mutex": true,
+      "threaded_helper_sha256": "8791aa7ce644c5c6c3797ed749a0c75b76dfaeb13bdf79ec24db411f163ab093"
+    },
+    "default_delay_minimum": {
+      "QNX": false,
+      "before": {
+        "QNX": false,
+        "kind": "actual-ARM-default-delay-too-short",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_DELAY_OBSERVED_MIN_NS:574000\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "program_sha256": "14b95307ab25bd786a8fcf7b61dfe69fc9a9224aae700d7d966f8c8ddd93f10e",
+        "runtime_sha256": "75a11fb53994b7250687f6618c3e09827f52cd5d8c61161b4fa72fc99ac1cca8",
+        "source_sha256": "20ec01777f1e78f94049fa4d91b54769e83f1b141f7dd059eaf6d0834514d5db"
+      },
+      "kind": "actual-ARM-default-delay-architectural-minimum",
+      "outputs": [
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_DELAY_OBSERVED_MIN_NS:1000992\nSS_ARM_DEFAULT_DELAY_REAL_COUNTER_MINIMUM_32_CALLS_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_DELAY_OBSERVED_MIN_NS:1000992\nSS_ARM_DEFAULT_DELAY_REAL_COUNTER_MINIMUM_32_CALLS_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_DELAY_OBSERVED_MIN_NS:1000992\nSS_ARM_DEFAULT_DELAY_REAL_COUNTER_MINIMUM_32_CALLS_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      ],
+      "physical_APIM_performance": false,
+      "runtime_sha256": "0c82cb4b319ef87f7a969539829b2407b99c5ba4958fa1453463cadea452b30b",
+      "same_original_failing_caller": true,
+      "samples_per_run": 32,
+      "source_sha256": {
+        "emulation/compat/delay_precision_probe.c": "20ec01777f1e78f94049fa4d91b54769e83f1b141f7dd059eaf6d0834514d5db",
+        "emulation/compat/runtime.c": "40dfe9dc9095ee95c2b54214299baba5cfce9bee5000c3d7181c76efd57d12c4",
+        "emulation/compat/services.c": "b5d58d0fcec51238280c0f2ebe7c2c81e6f5eeef63a8bfbbb6f99dbefe899aca",
+        "tools/qualify_delay_precision.py": "1d110bea90a80957aa6044a896e55e1f1c2f868d369c56146555061a3b77c869"
+      }
     },
     "dependent_DSOs": {
       "QNX": false,
@@ -7359,6 +7802,153 @@
         "manager/Sources/RadioBridgeProbe/main.swift": "8e35c13359da26e10e63f3eb120645b9b9cbcc2d6331a105ed793ea1eef66a89",
         "manager/Sources/RadioEmulation/EmulatorProcess.swift": "e12ed960dc80047ba256c9a6f47408c9bb744dbfde9e4e5e343f9fb930e28ba3",
         "tools/qualify_compat_egl.py": "9d6c6d81160133e915981f5837241a5b39354c41bad3089735e37a99bf1ec075",
+        "tools/syncscan/gles_transport.py": "f4fb6c9e2aff1ede291da0fac005d8bbc6b6c6d166fa8cb2ddb667097684c60b"
+      }
+    },
+    "production_after_default_delay_fix": {
+      "EGL_library_sha256": "86300cbce62461103efcac3eab7d42970e30bfc1060bef5745a7f03f0de41f19",
+      "QNX": false,
+      "Qt": false,
+      "actual_SDL_build": {
+        "GLES_renderer": true,
+        "QNX": false,
+        "QNX_GL_backend_sha256": "e7a673e969f76e4c036c2a231352961b5f2392f19ebda89ab6f98c51fa26ed7a",
+        "binary_sha256": "341ba8d5008105bfb9870cce04a8e461b7c45150463bfce1802a28bb68068114",
+        "bytes": 619156,
+        "derived_GLES_renderer_sha256": "5bd1971116cc82b1c8c85f6e5b1304f736ab597d5c416ba34e7056e2cc2210c7",
+        "derived_upstream_backend_sha256": "f637722ffbfb53e5f8332f42784343c5113af8a750365ce4a085425e1f578c03",
+        "factory": false,
+        "internal_interactive_window": false,
+        "kind": "SDL-independent-compatibility-build",
+        "original_source_unchanged": true,
+        "physical_operations": false,
+        "production_source": true,
+        "simulated_vehicle": false,
+        "source": {
+          "bytes": 7630262,
+          "compatibility": {
+            "purpose": "native-touchscreen-frontend-build"
+          },
+          "dependencies": [],
+          "entitlement": "open-source",
+          "id": "sdl2-source-2.32.10",
+          "kind": "source",
+          "license": "Zlib",
+          "part_number": null,
+          "provenance": "Upstream GitHub release asset size/SHA256; runtime build is separately reviewed, never executes arbitrary downloaded installers.",
+          "provider": "sdl-source",
+          "redistribution": true,
+          "sha256": "5f5993c530f084535c65a6879e9b26ad441169b3e25d789d83287040a9ca5165",
+          "url": "https://www.libsdl.org/release/SDL2-2.32.10.tar.gz",
+          "version": "2.32.10"
+        },
+        "source_sha256": {
+          "apps/syncscan/native/main.c": "3fa0fc69cf67d76c7b73b952f96751846cdd2880bade61b3c5243ad03f4b679c",
+          "core/src/application.c": "c3adb844719ec1a38ec4757a4ccf69c8daacf85f99e4362f125e78c3e2c5291e",
+          "core/src/assurance.c": "d7801b73d45ca3fa950a6faefd91b18d27c9ecf9525ad0de47110cca15a0eb1a",
+          "core/src/diagnostics.c": "8d2861c0028e9902848dee2b748b30cca3aa67850a0d4455bf6f1df5087db5fb",
+          "core/src/obdlink.c": "72523a8fa78a73dc86783b454c1edef314ed785c97b311ca16d0d0537187b307",
+          "core/src/offline.c": "ca9579f1254ea55164d3e8549867c6f3b0167debe76e74bd593ed165c0b0ef6e",
+          "core/src/protocol.c": "d7ff8f3747e160af5fccd49254bb1d772b895e2b512f290c5bbde2850b7d0845",
+          "core/src/runtime.c": "2b735c4280657697e3dd79ffe414c05e0e31dfc78fb71fe52e790293f87f41e3",
+          "core/src/safety.c": "c49d0542d9c5ba86154158aa15fd3544f018f27e3c91c43982e552c3f78194b2",
+          "core/src/security.c": "e8be380f65f7712f343675d53ab4b326e4ed38557669f2e766c178bc60369d8c",
+          "core/src/transport.c": "d8f85d61756e59b95161308a835f79f2dd3e83831884f7e5f165b0158fa2e4f4",
+          "data/application.json": "53c62f1c2b3224cc169d83e257b0d8406156b1743e109a45b77f56df08e8e192",
+          "data/knowledge.json": "4a5d8090640296f7967077243eb8a35fda8064661f8d1767bc0fcc8b3559a954",
+          "emulation/compat/compiler_support.c": "082719c72b156d30ff7558fe1dae4d12757545a1bd89f51edf9ece91efc5fb17",
+          "emulation/compat/include/errno.h": "d4068472c044418bdc78585daa5f536f9455bc5639e55bf266c036646c373d88",
+          "emulation/compat/include/fcntl.h": "d094795e96c26e2e5cb2532fb31d3d6c0e2198d0aa34188ac5be1a45da861ea8",
+          "emulation/compat/include/stdio.h": "7798d4956551716ff2f4340a3f9cc826b37920fd4cbe07463e73155fadbc2ffb",
+          "emulation/compat/include/sys/stat.h": "a5afb14599eecba12a9d3c9ca39bf317b9217b0697fd23b03d2c60f891fb0156",
+          "emulation/compat/include/sys/types.h": "e9530c81b36116bf2c6570fef99222c7dbcf50c3edc9d832f96661c975d1e10c",
+          "emulation/compat/include/time.h": "fbfcee1230f523fb9fe75333d53f1c49d1058bf55366a186c9d2fc49836c9fa5",
+          "emulation/compat/include/unistd.h": "1fa2b6ab6db81a3ffb9bd4e4805b81b313938dfddf810eddab4784f1407df4ca",
+          "emulation/compat/sdl_config.h": "18c80285f0f610d03b434fb530e73a2c6fde47599331e4f3a9b33cc1bc5e88f4",
+          "emulation/compat/sdl_platform.c": "aa8ee059a397f118277e2930f7bc677b991f12018dee8feeb4c578b90a8e22b8",
+          "emulation/compat/services.h": "aef47353587ff8e27cdd498835f2ade43d657673fc48a9c419cef7089ba7bbbe",
+          "emulation/compat/unavailable_fs.c": "b041b049e336d8fd78d461e34ac00e929b14fd96b4337afa3e139c768c141734",
+          "platforms/native/journal.c": "2198eec69dd11cfef0755253790ae8759cf818a6aed6649a827e45f72fb18f58",
+          "platforms/qnx/startup.S": "7d2dd8311f99867e65ddcda8a9269b9586cb8bd777103a4b7088d5715298171b",
+          "platforms/qnx/startup.c": "707fe41d52a9b9ef2f9df61f64778b7fe1361ea282ae2416394aecadd59f0509",
+          "platforms/simulation/virtual_vehicle.c": "64015f611af855b9fb21efd42a1050e90de6ec8c9495d99c005738f8ac53880b",
+          "tools/build_compat_sdl.py": "aee0cbe3fedf13ac1edceec89546c53d4d51521d0e49ecd32315c25ea9aff4e8",
+          "tools/generate_catalog.py": "73d1b67bd89974650aeef5b78025bdc11aebc2ada58a0517e0f405e5d0bf46e4"
+        }
+      },
+      "factory_SYNC": false,
+      "host_bridge_ASAN_UBSAN": true,
+      "host_bridge_sha256": "339037ffd6828acaa2797930975f4935d28976c0b4f88f1c6b05b8d71bed3d93",
+      "kind": "actual-production-SyncScan-SDL-GLES-compatibility-execution",
+      "own_program_unchanged_during_execution": true,
+      "program_sha256": "341ba8d5008105bfb9870cce04a8e461b7c45150463bfce1802a28bb68068114",
+      "repetitions": [
+        {
+          "QNX": false,
+          "actual_Mesa_GLES_renderer": true,
+          "actual_SDL_guest_pixels": true,
+          "cold_boot_from_authenticated_COW_filesystem": false,
+          "factory_SYNC": false,
+          "first_frame_seconds": 2.897791028022766,
+          "height": 480,
+          "input_repaint_seconds": 0.5647150278091431,
+          "native_CGImage": true,
+          "owned_process_stopped": true,
+          "owned_shared_pixel_transfer": true,
+          "production_SyncScan": true,
+          "touch_consumed": true,
+          "width": 800
+        },
+        {
+          "QNX": false,
+          "actual_Mesa_GLES_renderer": true,
+          "actual_SDL_guest_pixels": true,
+          "cold_boot_from_authenticated_COW_filesystem": false,
+          "factory_SYNC": false,
+          "first_frame_seconds": 1.4766970872879028,
+          "height": 480,
+          "input_repaint_seconds": 0.38687992095947266,
+          "native_CGImage": true,
+          "owned_process_stopped": true,
+          "owned_shared_pixel_transfer": true,
+          "production_SyncScan": true,
+          "touch_consumed": true,
+          "width": 800
+        },
+        {
+          "QNX": false,
+          "actual_Mesa_GLES_renderer": true,
+          "actual_SDL_guest_pixels": true,
+          "cold_boot_from_authenticated_COW_filesystem": false,
+          "factory_SYNC": false,
+          "first_frame_seconds": 1.4333070516586304,
+          "height": 480,
+          "input_repaint_seconds": 0.3772820234298706,
+          "native_CGImage": true,
+          "owned_process_stopped": true,
+          "owned_shared_pixel_transfer": true,
+          "production_SyncScan": true,
+          "touch_consumed": true,
+          "width": 800
+        }
+      ],
+      "runtime_sha256": "b69391dafe21ccbdcfc159c3e912e238f9f19c46423cf47721a8c50797448ee5",
+      "source_sha256": {
+        "emulation/compat/egl.c": "9f913ae4dc982d705c3b4fe5efe13590b5fd3608ac6c63f3fa76c879674f82be",
+        "emulation/compat/egl_probe.c": "d0fceda3010c23f49432ba8f8bc7d0d2e1e70394bc6196997f9f68135043b4c9",
+        "emulation/compat/gles.c": "6128d2a79d84af0361a18564f7fab78fabf201f82deef17ebae2f33af0518f06",
+        "emulation/compat/graphics.c": "b71d190373bf8baeec02219f401bdfced0bc824dfeb99255e168ee8839f209e6",
+        "emulation/compat/pthread_keys.c": "4ca97c13c1df8e7e544cbe36095cc4b84ab06fdf062452f19f0d757b577d9d37",
+        "emulation/compat/runtime.c": "40dfe9dc9095ee95c2b54214299baba5cfce9bee5000c3d7181c76efd57d12c4",
+        "emulation/compat/services.c": "b5d58d0fcec51238280c0f2ebe7c2c81e6f5eeef63a8bfbbb6f99dbefe899aca",
+        "emulation/graphics/bridge_host.c": "9caedc25fd8ecb3c49950dd3710b44442719a2c35cc0701e6bff65f13bf84b69",
+        "emulation/graphics/bridge_protocol.h": "febbf1e6379c8ca2b83be983b630e67b8bff78dd0ed442e0d3990c92951ef467",
+        "emulation/graphics/egl_bridge_host.c": "747c6f76a493c9270d3f62c2fc7d416684c399abce68d8e876238d61fdae4667",
+        "emulation/graphics/egl_osmesa_driver.c": "cceea39d60968a55ab80e6743df8e4064b57b149af5152a7c221ec3cf8a215ea",
+        "emulation/graphics/gles_bridge_host.c": "4b58b9e215736d220237797f128d015e002d7b7f79f94c5e1a03002c955da71d",
+        "manager/Sources/RadioBridgeProbe/main.swift": "28f01e7a062f9b93ed1a5a6c4e8422d27ca1edfb8ffbd316b0be2ee486500d87",
+        "manager/Sources/RadioEmulation/EmulatorProcess.swift": "e12ed960dc80047ba256c9a6f47408c9bb744dbfde9e4e5e343f9fb930e28ba3",
+        "tools/qualify_compat_egl.py": "f907bff6f4c51295aec724b69313559d2a9b0906b3db1cfdfa6f8a19061aba27",
         "tools/syncscan/gles_transport.py": "f4fb6c9e2aff1ede291da0fac005d8bbc6b6c6d166fa8cb2ddb667097684c60b"
       }
     },

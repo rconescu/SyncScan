@@ -758,3 +758,51 @@ The retained Qt5Core binary imports these service names; interface-name coverage
 is not Qt execution. The next graphics task is actual per-context EGL state and
 context ownership through real renderer execution threads. The installed consumer
 Simulator remains gated, and no engineering mode was added to it.
+
+
+### Actual renderer contexts and blocking input (G07–G10/R31–R32)
+
+`qualify_egl_threads.py --after` routes each cooperative ARM context to an actual
+bounded host pthread. Stock Mesa supplies real current-context state, error state,
+context ownership and red/blue2x2 pbuffer readback. Generation changes release the
+old thread binding; all owned workers join before global renderer cleanup.
+The separate four-context reference library shares the existing Mesa objects and
+source tree; the default remains two. Real fifth-context refusal/reuse and invalid
+private context routing are exercised. Direct GLES ELF imports now resolve the
+same implemented functions previously reachable only through eglGetProcAddress.
+Original candidate source/ELF/error traces remain private: its erroneous sticky-error
+assumption is corrected against [Khronos last-call semantics](https://raw.githubusercontent.com/KhronosGroup/EGL-Registry/main/sdk/docs/man/eglGetError.xml),
+then the corrected caller is frozen and actually fails before/passes after routing.
+No original Qt or Ford instructions execute in this test.
+
+`qualify_screen_wait.py --after` implements real cooperative timed Screen waits,
+no-event timeout, peer progress and busy event/context lifetime protection.
+`qualify_screen_wait_usb.py --after` wakes an actual waiting ARM worker through
+real QEMU USB HID/Screen delivery while a peer runs; the existing native CGImage
+harness verifies800x480 guest pixels and consumed press/release. Only the harness
+receipt gains a worker-diagnostic field; no installed consumer control is added.
+Positive reference waits are capped at1s; UINT64_MAX waits for actual input and
+remains bounded by the enclosing lab process deadline. No generated event supplies
+success. Semantics: [Screen get event](https://www.qnx.com/developers/docs/6.6.0.update/com.qnx.doc.screen/topic/screen_get_event.html).
+The EGL offscreen-thread and USB/native profiles are distinct; G11 must qualify
+their combined path rather than infer it from separate successes.
+
+`qualify_thread_sleep.py --after` tests real elapsed delay/nanosleep, peer progress,
+per-context errno and existing1s limits. `qualify_delay_precision.py --after`
+separately reproduces the default coarse-millisecond premature return, then tests
+32 actual minimum durations per run against upward-rounded architectural ticks.
+`qualify_threaded_compiler_tls.py --refresh-runtime` preserves the original R24
+pair and creates a separately named, whole-hash-frozen current-runtime pair using
+the unchanged caller and original single-context GNU helper; it must actually fail.
+`--after --current-runtime` changes only the helper and requires real isolation/
+growth/cleanup success. This is explicit requalification after a semantic change,
+never permission to ignore a changed runtime hash.
+
+`qualify_dlopen_init_threads.py --after` serializes on-demand constructor groups
+for actual calls after process startup, with bounded yielded waiting, same-owner
+reentry and dead-owner refusal. Images are preapproved, parsed/relocated and
+resident; no new file loading/unmapping or startup-thread creation semantics are
+claimed. The actual three-object caller fails before serialization and passes
+afterward without changing its ELF bytes. No QNX/FMods/factory execution follows
+from this compatibility qualification. G11 integration and R33 attributes remain
+independently actionable; the project is not complete.

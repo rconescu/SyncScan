@@ -118,10 +118,43 @@ remain private; no timeout is misreported as a runtime defect fixed.
 Required check passes537Python/15native C suites. Existing compiler TLS,
 C++/mutex/context and actual production GLES/input regressions pass. Host C++ ASAN/UBSAN explicitly preprocesses the single-context branch before
 adapting its four ARM barriers; cooperative guards are qualified by ARM execution,
-not that host test. NextG07 is actual EGL thread-local state and ownership across
-ARM contexts, using real host rendering threads. Genuine QNX/Qt/Ford/FMods startup
-and factory screens remain absent. Independent work remains; no emulator completion
-or fresh desktop visual acceptance is claimed. Manager/media remain preserved.
+not that host test. G07 now uses actual host Mesa threads behind cooperative ARM contexts: current
+state/error isolation, context ownership, real red/blue pbuffer pixels and
+context-generation reuse pass. The default two-context renderer remains; a separate
+four-context library reuses the same Mesa objects and tests the fifth-context
+refusal and reuse. Malformed private context routing and unsupported legacy calls
+stop and join owned workers. Original error-order fixture/source/ELF are retained:
+Khronos last-call semantics require reading the error before successful queries.
+
+G08/G09 now execute blocking Screen waits. Real counter deadlines return NONE;
+busy objects cannot be destroyed/reused. Real virtual USB HID press/release wakes
+the intended worker while a peer progresses; the existing native800x480 harness
+verifies changed guest pixels and cleanup in three runs. This is headless native
+frame/input evidence, not desktop visual acceptance. G07's2x2 EGL readback and
+G09's USB/native presentation are separately qualified, not yet a combined profile.
+
+G10 adds actual cooperative sleep. R31 serializes contending on-demand DSO
+initialization after startup: same three ELFs now both open successfully, execute
+constructors once and finalize in actual reverse completion order. Same-owner
+reentry still refuses cycles; an exited initializer owner stops explicitly.
+
+R32 independently reproduces default delay(1) returning after574000ns. Upward-rounded
+architectural ticks fix the default as well as the cooperative path; the identical
+32-sample caller's minimum is1000992ns in each of three runs. Because runtime bytes
+changed semantically, compiler TLS is requalified with a NEW frozen runtime and
+unchanged caller/single helper: that helper fails42, the thread-aware helper passes.
+The original R24 pair is preserved, and whole-hash validation is not relaxed.
+Current required check passes537Python/15C suites;38Swift tests pass. Actual
+619156-byte production GLES/input runs remain passing with the host bridge under
+ASAN/UBSAN. Current instrumented first frames1.43–2.90s and touch repaint0.377–0.565s
+are reference-host observations, not APIM performance limits.
+
+NextG11 combines actual EGL threads, blocking USB input and native presentation;
+R33 covers actual thread attributes/stack sizing. Genuine QNX/Qt/Ford/FMods startup
+and factory screens remain absent. Independent work remains; this is a continuation
+checkpoint, not completion or exhaustion of lawful approaches. The Mac is still
+locked; no fresh desktop visual acceptance or new consumer mode is claimed.
+Manager and returned media remain preserved.
 
 # Current EGL platform progress —0.8.0(27), continued engineering
 

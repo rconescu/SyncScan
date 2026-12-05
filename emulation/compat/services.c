@@ -10,9 +10,17 @@ static int service_error;
 #endif
 int *__get_errno_ptr(void){return &service_error;}
 static int service_fail(int error){service_error=error;return -1;}
-struct ss_screen_context {unsigned generation;void *events;unsigned count,head,tail;};
+struct ss_screen_context {unsigned generation;void *events;unsigned count,head,tail;
+#ifdef SS_COMPAT_THREAD_EVENTS
+ unsigned waiting;
+#endif
+};
 static struct ss_screen_context screen_contexts[4];
-struct ss_event {unsigned generation;int *data;};
+struct ss_event {unsigned generation;int *data;
+#ifdef SS_COMPAT_THREAD_EVENTS
+ unsigned waiting;
+#endif
+};
 static struct ss_event screen_events[4];
 static struct ss_screen_context *pointer_context(int,int,int);
 #ifdef SS_COMPAT_USB
@@ -28,11 +36,18 @@ int screen_create_event(screen_event_t *out){
  unsigned i;if(!out)return service_fail(22);*out=0;
  for(i=0;i<4;i++)if(!screen_events[i].data){struct ss_event *e=&screen_events[i];
   if(e->generation>=0x7fffff)return service_fail(79);
+  #ifdef SS_COMPAT_THREAD_EVENTS
+  e->waiting=0;
+#endif
   e->data=calloc(16,sizeof(int));if(!e->data)return service_fail(12);e->generation++;
   *out=(void *)(uintptr_t)((e->generation<<8)|(81+i));return 0;
  }return service_fail(12);
 }
-int screen_destroy_event(screen_event_t h){struct ss_event *e=event_for(h);if(!e)return service_fail(22);free(e->data);e->data=0;return 0;}
+int screen_destroy_event(screen_event_t h){struct ss_event *e=event_for(h);if(!e)return service_fail(22);
+#ifdef SS_COMPAT_THREAD_EVENTS
+ if(e->waiting)return service_fail(16);
+#endif
+ free(e->data);e->data=0;return 0;}
 static struct ss_screen_context *screen_context(screen_context_t handle){
  uintptr_t value=(uintptr_t)handle;unsigned index=(value&255);
  if(!index||index>4)return 0;
@@ -48,6 +63,9 @@ int screen_create_context(screen_context_t *out,int flags){
   if(c->generation>=0x7fffff)return service_fail(79);
   c->events=calloc(64,32);if(!c->events)return service_fail(12);
   c->generation++;c->count=c->head=c->tail=0;
+#ifdef SS_COMPAT_THREAD_EVENTS
+  c->waiting=0;
+#endif
   *out=(void *)(uintptr_t)((c->generation<<8)|(i+1));return 0;
  }
  return service_fail(12);
@@ -55,9 +73,35 @@ int screen_create_context(screen_context_t *out,int flags){
 int screen_destroy_context(screen_context_t handle){
  struct ss_screen_context *c=screen_context(handle);
  if(!c)return service_fail(22);
- if(c->count)return service_fail(16);
+ if(c->count
+#ifdef SS_COMPAT_THREAD_EVENTS
+ ||c->waiting
+#endif
+ )return service_fail(16);
  free(c->events);c->events=0;return 0;
 }
+#ifdef SS_COMPAT_THREAD_EVENTS
+static uint64_t clock_nanoseconds(void);
+/* Timeout is nanoseconds, zero polls and UINT64_MAX waits for actual input.
+ * Positive reference waits are bounded to one second. Actual queue/USB polling
+ * continues across context yields; no fabricated event wakes a caller. */
+int screen_get_event(screen_context_t c,screen_event_t h,uint64_t timeout){
+ struct ss_screen_context *context=screen_context(c);struct ss_event *e=event_for(h);int result=0;uint64_t start;
+ if(!context||!e)return service_fail(22);if(e->waiting)return service_fail(16);
+ if(timeout>1000000000ULL&&timeout!=~(uint64_t)0)return service_fail(48);
+ start=clock_nanoseconds();e->waiting=pthread_self();context->waiting++;
+ for(;;){e->data[0]=SCREEN_EVENT_NONE;
+#ifdef SS_COMPAT_USB
+  {int x,y,b,r=ss_usb_next_pointer(&x,&y,&b);if(r<0){result=service_fail(5);break;}
+   if(r){struct ss_screen_context *target=pointer_context(x,y,b);if(target){unsigned next=(target->head+1)%64;int *row=(int *)target->events+target->head*8;
+    if(next==target->tail){result=service_fail(11);break;}row[0]=SCREEN_EVENT_POINTER;row[1]=x;row[2]=y;row[3]=b;target->head=next;}}}
+#endif
+  if(context->tail!=context->head){int *row=(int *)context->events+context->tail*8;memcpy(e->data,row,4*sizeof(int));context->tail=(context->tail+1)%64;break;}
+  if(!timeout||(timeout!=~(uint64_t)0&&clock_nanoseconds()-start>=timeout))break;sched_yield();
+ }
+ context->waiting--;e->waiting=0;return result;
+}
+#else
 int screen_get_event(screen_context_t c,screen_event_t h,uint64_t timeout){
  struct ss_screen_context *context=screen_context(c);struct ss_event *e=event_for(h);if(!context||!e)return service_fail(22);
  if(timeout)return service_fail(48); /* Blocking/threaded delivery not implemented. */
@@ -71,6 +115,7 @@ int screen_get_event(screen_context_t c,screen_event_t h,uint64_t timeout){
  if(context->tail!=context->head){int *row=(int *)context->events+context->tail*8;memcpy(e->data,row,4*sizeof(int));context->tail=(context->tail+1)%64;}
  return 0;
 }
+#endif
 int screen_get_event_property_iv(screen_event_t h,int property,int *out){
  struct ss_event *e=event_for(h);if(!e||!out)return service_fail(22);
  if(property==SCREEN_PROPERTY_TYPE){*out=e->data[0];return 0;}
@@ -189,9 +234,17 @@ static unsigned clock_frequency(void){unsigned f;__asm__ volatile("mrc p15,0,%0,
 static uint64_t clock_milliseconds(void){uint64_t rest,seconds=ss_udivrem(clock_ticks(),clock_frequency(),&rest);return seconds*1000+ss_udivrem(rest*1000,clock_frequency(),0);}
 uint64_t ss_compat_milliseconds(void){return clock_milliseconds();}
 unsigned delay(unsigned milliseconds){
- uint64_t start=clock_milliseconds();if(milliseconds>1000){service_error=22;return milliseconds;}
- while(clock_milliseconds()-start<milliseconds)__asm__ volatile("yield");
- return 0;
+ uint64_t start=clock_ticks(),ticks;if(milliseconds>1000){service_error=22;return milliseconds;}
+ /* Round UP from requested milliseconds to the actual architectural counter,
+  * so truncation of two whole-millisecond timestamps cannot return early. */
+ ticks=ss_udivrem((uint64_t)milliseconds*clock_frequency()+999,1000,0);
+ while(clock_ticks()-start<ticks){
+#ifdef SS_COMPAT_THREAD_SLEEP
+  sched_yield();
+#else
+  __asm__ volatile("yield");
+#endif
+ }return 0;
 }
 
 /* Real architectural time, not a fabricated time-of-day or scheduler. Public
@@ -220,10 +273,16 @@ int nanosleep(const struct ss_timespec *request,struct ss_timespec *remaining){
  __UINT32_TYPE__ seconds;__INT32_TYPE__ nanos;uint64_t duration,start;
  if(!request)return service_fail(14);seconds=request->tv_sec;nanos=request->tv_nsec;
  if(nanos<0||nanos>=1000000000)return service_fail(22);
- /* This single-thread reference has no cancellation or signal delivery. Long
-  * waits require a scheduler; explicitly refuse rather than pretending one. */
+ /* No cancellation or signal delivery. The explicit one-second reference
+  * budget remains, including the cooperative sleep profile. */
  if(seconds>1||(seconds==1&&nanos))return service_fail(48);
  duration=(uint64_t)seconds*1000000000u+(__UINT32_TYPE__)nanos;start=clock_nanoseconds();
- while(clock_nanoseconds()-start<duration)__asm__ volatile("yield");
+ while(clock_nanoseconds()-start<duration){
+#ifdef SS_COMPAT_THREAD_SLEEP
+  sched_yield();
+#else
+  __asm__ volatile("yield");
+#endif
+ }
  if(remaining){remaining->tv_sec=0;remaining->tv_nsec=0;}return 0;
 }

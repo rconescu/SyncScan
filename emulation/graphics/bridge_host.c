@@ -96,6 +96,11 @@ static int process(unsigned operation,const unsigned char *p,unsigned n,unsigned
  default:return -1;
  }
 }
+#ifdef SS_HAVE_EXECUTION_THREADS
+#include "execution_threads.c"
+#else
+#define execution_dispatch process
+#endif
 int main(int argc,char **argv){
  int input[2],output[2],status=80,code=0;struct sigaction action={0};char **arguments;unsigned requests=0;pid_t pid;
  if(argc<2||argc>96||map_graphics_ram()||pipe(input)||pipe(output))return 64;
@@ -120,7 +125,7 @@ int main(int argc,char **argv){
   header.magic=SS_GL_MAGIC;if(exact(output[0],((unsigned char *)&header)+4,sizeof(header)-4,0)){code=68;break;}
   if(header.bytes>SS_GL_MAX_PAYLOAD||header.sequence!=++sequence||++requests>20000||exact(output[0],payload,header.bytes,0)||ss_gl_checksum(payload,header.bytes)!=header.checksum){code=69;break;}
   memset(result,0,sizeof(result));
-  if(process(header.operation,payload,header.bytes,result,&length)){fprintf(stderr,"SS_HOST_GL_UNSUPPORTED operation=%u bytes=%u\n",header.operation,header.bytes);code=70;break;}
+  if(execution_dispatch(header.operation,payload,header.bytes,result,&length)){fprintf(stderr,"SS_HOST_GL_UNSUPPORTED operation=%u bytes=%u\n",header.operation,header.bytes);code=70;break;}
   header.bytes=length;header.checksum=ss_gl_checksum(result,length);if(exact(input[1],&header,sizeof(header),1)||exact(input[1],result,length,1)){code=71;break;}
  }
 stream_done:
@@ -128,6 +133,9 @@ stream_done:
  close(input[1]);close(output[0]);if(code||stopping)kill(pid,SIGTERM);
  for(unsigned i=0;i<100;i++){if(waitpid(pid,&status,WNOHANG)==pid){guest_pid=0;break;}struct timespec t={0,10000000};nanosleep(&t,NULL);}
  if(guest_pid){kill(pid,SIGKILL);while(waitpid(pid,&status,0)<0&&errno==EINTR){}guest_pid=0;}
+#ifdef SS_HAVE_EXECUTION_THREADS
+ if(execution_cleanup()&&!code)code=74;
+#endif
 #ifdef SS_HAVE_EGL_ADAPTER
  if(cleanup_egl()&&!code)code=73;
 #endif

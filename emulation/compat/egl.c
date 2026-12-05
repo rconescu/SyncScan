@@ -1,11 +1,20 @@
 /* Own ARM32 transport/platform binding to real host Mesa EGL core. No QNX
  * implementation, fabricated EGL object or host pointer is mapped into guest.
- * Bounded single-thread reference; genuine factory/Qt execution unqualified. */
+ * Bounded reference; cooperative thread routing is explicitly opt-in.
+ * Genuine factory/Qt execution remains unqualified. */
 #include <EGL/egl.h>
 #include <GLES2/gl2.h>
 static struct {unsigned id,display;screen_window_t window;int interval;uint64_t last;} egl_surfaces[4];
+#ifdef SS_COMPAT_THREAD_GRAPHICS
+static struct {unsigned id,bound,draw;EGLint error;} egl_threads[SS_THREAD_LIMIT];
+static unsigned egl_thread_slot(void){unsigned slot=ss_thread_slot(),id=pthread_self();if(egl_threads[slot].id!=id){memset(egl_threads+slot,0,sizeof(egl_threads[slot]));egl_threads[slot].id=id;}return slot;}
+#define egl_bound (egl_threads[egl_thread_slot()].bound)
+#define egl_draw (egl_threads[egl_thread_slot()].draw)
+#define egl_connection_error (egl_threads[egl_thread_slot()].error)
+#else
 static unsigned egl_bound,egl_draw;
 static EGLint egl_connection_error;
+#endif
 static unsigned egl_rpc(unsigned operation,const void *request,unsigned bytes,unsigned *out,unsigned capacity){unsigned got=0;
  if(ss_gl_call(operation,request,bytes,out,capacity*4,&got)||got%4){egl_connection_error=EGL_CONTEXT_LOST;return 0;}return got/4;}
 static unsigned egl_value(unsigned operation,const unsigned *request,unsigned count){unsigned out=0;return egl_rpc(operation,request,count*4,&out,1)==1?out:0;}

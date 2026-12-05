@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "G07",
+  "active": "G11",
   "tasks": [
     {
       "id": "F01",
@@ -416,13 +416,85 @@
     },
     {
       "id": "G07",
-      "state": "active",
-      "next": "G07: qualify independent ARM contexts against actual Mesa EGL thread-local current state, pending errors and context ownership; implement actual host execution contexts rather than swapping fabricated state.",
+      "state": "done",
+      "next": "Corrected frozen ARM caller now passes real Mesa thread-local current/error state, cross-thread context ownership, red/blue offscreen readback and context reuse; four-context limit/reuse and malformed routing refusals pass. Default two-context build preserved.",
       "dependencies": [
         "R30",
         "G06"
       ],
-      "acceptance": "Same real ARM contexts observe isolated current/error state and actual rendered colors, cross-context ownership violations fail, lifecycle/resources clean; no QNX/Qt/Ford claim."
+      "acceptance": "Same real ARM contexts observe isolated current/error state and actual rendered colors, cross-context ownership violations fail, lifecycle/resources clean; no QNX/Qt/Ford claim.",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "G08",
+      "state": "done",
+      "next": "Same frozen ARM caller now waits on real architectural time, allows peer progress and refuses destruction/reuse of an active event/context.",
+      "dependencies": [
+        "G07"
+      ],
+      "acceptance": "Real timed wait returns NONE, actual peer execution and lifetime refusals; no USB or factory claim for this profile.",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "G09",
+      "state": "done",
+      "next": "Same frozen own Screen caller now blocks its worker until real USB HID press/release; peer continues; existing native800x480 harness verifies actual changed pixels and clean owned-child shutdown three times.",
+      "dependencies": [
+        "G08"
+      ],
+      "acceptance": "Actual USB/controller/Screen worker wake and native pixels; not desktop CUA, QNX, Qt or factory execution.",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "G10",
+      "state": "done",
+      "next": "Same corrected frozen ARM caller now sleeps for actual requested duration while a peer advances; errno/remaining-time/one-second resource limits pass.",
+      "dependencies": [
+        "G09"
+      ],
+      "acceptance": "Actual counter-based cooperative delay/nanosleep; no cancellation, signals or preemption.",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R31",
+      "state": "done",
+      "next": "Same three ARM ELF objects now serialize contending on-demand constructor groups, allow same-owner recursive lookup to refuse cycles, execute each constructor once and finalize in actual completion order. Exited initializer owner refuses.",
+      "dependencies": [
+        "R30"
+      ],
+      "acceptance": "Threaded calls after process startup only; actual yielded waits and code/lifetimes, no new file loading or QNX claim.",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R32",
+      "state": "done",
+      "next": "Default delay(1) actually returned after574000ns. Same32-sample caller now passes three runs with minimum1000992ns; precise duration uses upward-rounded architectural ticks. New frozen current-runtime GNU TLS A/B pair fails with unchanged single-context helper then passes with thread-aware helper. Original pair preserved.",
+      "dependencies": [
+        "G10"
+      ],
+      "acceptance": "Actual minimum duration plus current-source isolated compiler-TLS experiment; no relaxed hash equality or physical performance claim.",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "G11",
+      "state": "queued",
+      "next": "G11: combine actual cooperative EGL rendering contexts with blocking real USB/Screen input and native800x480 presentation in one owned executable; existing G07/G09 profiles are separate. Capture the first real integration failure; no factory screen substitution.",
+      "dependencies": [
+        "G07",
+        "G09",
+        "R32"
+      ],
+      "acceptance": "Same actual executable renders guest-generated pixels through its own EGL thread, consumes real virtual USB input in a waiting peer, reaches native800x480 output and shuts down without leaked host/guest resources. No reconstructed factory UI."
+    },
+    {
+      "id": "R33",
+      "state": "queued",
+      "next": "Compile actual ARM caller using initialized pthread attributes and a non-NULL pthread_create attribute pointer. Capture current refusal, then implement only checked stack sizing/detachment/reference attributes required by observed QtCore imports. Keep unknown native layouts/scheduling unsupported.",
+      "dependencies": [
+        "R31",
+        "R32"
+      ],
+      "acceptance": "Actual bounded stacks/contexts, join/detach behavior, invalid/stale/oversized attributes refuse; no QNX layout or scheduler-policy equivalence inferred."
     }
   ],
   "history": [
@@ -495,5 +567,6 @@
       "evidence": "docs/compatibility-execution.json"
     }
   ],
-  "physical_operations_authorized": false
+  "physical_operations_authorized": false,
+  "continuation_note": "Bounded session checkpoint; independently achievable work remains. Neither simulator completion nor condition B exhaustion is claimed. No new Owner authority is required for G11/R33."
 }
