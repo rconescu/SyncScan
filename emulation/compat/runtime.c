@@ -38,6 +38,12 @@
 #if defined(SS_COMPAT_THREAD_ATTR) && !defined(SS_COMPAT_THREADS)
 #error Thread attributes require actual thread contexts
 #endif
+#if defined(SS_COMPAT_SCREEN_BLIT) && !defined(SS_COMPAT_SCREEN_FILL)
+#error Software blits require the qualified synchronous native fill/flush profile
+#endif
+#if (defined(SS_COMPAT_SCREEN_NATIVE_DIRTY) || defined(SS_COMPAT_WINDOW_TRANSPARENCY) || defined(SS_COMPAT_SCREEN_FILL)) && !defined(SS_COMPAT_WINDOW_PRESENT)
+#error Native window operations require the real presentation profile
+#endif
 #if defined(SS_COMPAT_WINDOW_RGBA) && !defined(SS_COMPAT_WINDOW_PRESENT)
 #error RGBA window compositor requires real presentation profile
 #endif
@@ -520,6 +526,9 @@ static uintptr_t symbol(const char *s,int function,int weak){
  #endif
  #ifdef SS_COMPAT_SCREEN_FILL
  BIND(screen_fill);BIND(screen_flush_blits);
+ #ifdef SS_COMPAT_SCREEN_BLIT
+ BIND(screen_blit);
+ #endif
  #endif
  BIND(screen_create_event);BIND(screen_destroy_event);BIND(screen_get_event);BIND(screen_get_event_property_iv);BIND(ss_compat_milliseconds);
 #endif

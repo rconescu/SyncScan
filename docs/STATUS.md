@@ -7,8 +7,8 @@ not QNX boot or a Ford screen. Apps and returned physical USB are unchanged.
 
 The required545Python/15C check and thirteen affected profiles pass, including
 a newly matched GNU TLS control pair. Detailed evidence and scope are in
-EMULATION.md and compatibility-execution.json. F14 partial repaint and F15 Qt
-USB input remain actionable; emulator-engineering.json gives the exact next step.
+EMULATION.md and compatibility-execution.json. F14 now also verifies three overlapping original Qt repaint frames per run.
+F15 Qt USB input remains actionable; emulator-engineering.json gives the exact next step.
 No Owner or vendor action is needed for that work. Product completion is false.
 
 # Current compiler runtime progress —0.8.0(27), continued engineering

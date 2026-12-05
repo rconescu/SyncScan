@@ -442,13 +442,44 @@ int screen_fill(screen_context_t handle,screen_buffer_t buffer,const int *attrib
  {int row,column;u32 *pixels=w->pixels[index];for(row=y;row<y+height;row++)for(column=x;column<x+width;column++)pixels[row*w->width+column]=color;}
  return 0;
 }
+#ifdef SS_COMPAT_SCREEN_BLIT
+/* Equal-format1:1 software copy only. Validate complete operation before any
+ * write. memmove plus row direction handles actual same-buffer overlap. No
+ * scaling, alpha/color conversion, protected buffers or GPU success is invented. */
+int screen_blit(screen_context_t handle,screen_buffer_t destination,screen_buffer_t source,const int *attributes){
+ struct ss_screen_context *c=screen_context(handle);unsigned di,si,n,seen=0;struct ss_window *d=buffer_for(destination,&di),*s=buffer_for(source,&si);int sx=0,sy=0,dx=0,dy=0,sw,sh,dw,dh;
+ if(!c||!d||!s)return service_fail(22);if(d->owner!=c||s->owner!=c)return service_fail(13);if(!(d->usage&8)||!(s->usage&8))return service_fail(13);if(d->format!=s->format)return service_fail(48);
+ sw=s->width;sh=s->height;dw=d->width;dh=d->height;
+ if(attributes){if((u32)attributes&3)return service_fail(14);
+  for(n=0;;n+=2){int key,value;if(n>32)return service_fail(22);if(!ss_user_readable((u32)(attributes+n),4))return service_fail(14);key=attributes[n];if(!key)break;
+   if(!ss_user_readable((u32)(attributes+n+1),4))return service_fail(14);value=attributes[n+1];if(key<1||key>8)return service_fail(48);if(seen&(1u<<key))return service_fail(22);seen|=1u<<key;
+   switch(key){case 1:sx=value;break;case 2:sy=value;break;case 3:sw=value;break;case 4:sh=value;break;case 5:dx=value;break;case 6:dy=value;break;case 7:dw=value;break;case 8:dh=value;break;}
+  }
+ }
+ if(sw!=dw||sh!=dh)return service_fail(48);
+ if(sx<0||sy<0||dx<0||dy<0||sw<0||sh<0||sx>s->width||sy>s->height||dx>d->width||dy>d->height||sw>s->width-sx||sh>s->height-sy||dw>d->width-dx||dh>d->height-dy)return service_fail(22);
+ {int row;u32 *src=s->pixels[si],*dst=d->pixels[di];if(src==dst&&dy>sy){for(row=sh;row>0;row--)memmove(dst+(dy+row-1)*d->width+dx,src+(sy+row-1)*s->width+sx,(size_t)sw*4);}
+  else for(row=0;row<sh;row++)memmove(dst+(dy+row)*d->width+dx,src+(sy+row)*s->width+sx,(size_t)sw*4);
+ }return 0;
+}
+#endif
 int screen_flush_blits(screen_context_t handle,int flags){if(!screen_context(handle))return service_fail(22);if(flags&~1)return service_fail(48);__asm__ volatile("dsb sy":::"memory");return 0;}
 #endif
 int screen_post_window(screen_window_t h,screen_buffer_t buffer,int count,const int *rects,int flags){
  struct ss_window *w=window_for(h),*owner;unsigned index,i;
  if(!w||flags||count<0||count>64||(count&&!rects))return service_fail(22);
+#ifdef SS_COMPAT_SCREEN_NATIVE_DIRTY
+ if(!count)return service_fail(48); /* Native discard/requeue semantics are not implemented; never post on discard. */
+#endif
  owner=buffer_for(buffer,&index);if(owner!=w)return service_fail(22);
- for(i=0;i<(unsigned)count;i++){const int *r=rects+i*4;if(r[0]<0||r[1]<0||r[2]<0||r[3]<0||r[0]>w->width-r[2]||r[1]>w->height-r[3])return service_fail(22);}
+ for(i=0;i<(unsigned)count;i++){const int *r=rects+i*4;
+#ifdef SS_COMPAT_SCREEN_NATIVE_DIRTY
+ if(((u32)r&3)||!ss_user_readable((u32)r,16))return service_fail(14);
+ if(r[0]<0||r[1]<0||r[2]<r[0]||r[3]<r[1]||r[2]>w->width||r[3]>w->height)return service_fail(22);
+#else
+ if(r[0]<0||r[1]<0||r[2]<0||r[3]<0||r[0]>w->width-r[2]||r[1]>w->height-r[3])return service_fail(22);
+#endif
+ }
 #ifdef SS_COMPAT_WINDOW_PRESENT
  if(w->swap_interval&&w->last_post_ns){uint64_t target=w->last_post_ns+16666667u;while(clock_nanoseconds()<target){
 #ifdef SS_COMPAT_THREADS

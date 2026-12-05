@@ -69,6 +69,20 @@ static void ss_qtgui_apis(void){
  if((*(volatile u32 *)0x58001040&0x21)!=0x21||*(volatile u32 *)0x58001080!=0x83000000)fail("Original Qt scanout not active");
  for(pixel=0;pixel<800u*480u;pixel++)if(scanout[pixel]!=0xff204080u){printf("SS_ORIGINAL_QT_SCANOUT_PIXEL_MISMATCH:%u VALUE:%08X\n",pixel,scanout[pixel]);fail("Original Qt backing pixels mismatch");}
  text("SS_ORIGINAL_QT_QPAINTER_BACKING_STORE_800X480_ACTUAL_SCANOUT_PIXELS_PASS\n");}
+#ifdef SS_COMPAT_QTGUI_UPDATES
+ {unsigned frame;
+ for(frame=0;frame<2;frame++){int dirty[4],x=frame?320:160,y=frame?192:96;unsigned pixel,value=frame?0xff4080a0u:0xff80a040u;volatile u32 *scanout=(volatile u32 *)0x83000000;
+ region_destroy(region);region_construct(region,x,y,320,192,0);dirty[0]=x;dirty[1]=y;dirty[2]=x+319;dirty[3]=y+191;
+ text("SS_ORIGINAL_QT_PARTIAL_REPAINT_ENTER\n");begin(store,region);device=paint_device(store);if(!device)fail("Qt partial repaint device");
+ painter_construct(painter,device);color_construct(color,value);fill_rectangle(painter,dirty,color);if(!painter_end(painter))fail("Qt partial painter end");painter_destroy(painter);end_paint(store);flush(store,region,window,point);
+ for(pixel=0;pixel<800u*480u;pixel++){unsigned px=pixel%800,py=pixel/800,expected=0xff204080u;
+  if(px>=160&&px<480&&py>=96&&py<288)expected=0xff80a040u;
+  if(frame&&px>=320&&px<640&&py>=192&&py<384)expected=0xff4080a0u;
+  if(scanout[pixel]!=expected){printf("SS_ORIGINAL_QT_PARTIAL_FRAME:%u PIXEL:%u VALUE:%08X EXPECTED:%08X\n",frame+2,pixel,scanout[pixel],expected);fail("Original Qt partial repaint preservation");}
+ }
+ }
+ text("SS_ORIGINAL_QT_THREE_DIRTY_REGION_UPDATES_ACTUAL_SCANOUT_PRESERVATION_PASS\n");}
+#endif
  region_destroy(region);backing_destroy(store);free(color);free(painter);free(region);free(store);}
 #endif
  window_destroy(window);free(window);text("SS_ORIGINAL_QWINDOW_CONSTRUCT_SHOW_DESTROY_PASS\n");}

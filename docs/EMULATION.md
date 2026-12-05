@@ -15,7 +15,11 @@ its caller. Thirteen affected profiles pass after strict GNU TLS pair renewal;
 the original stale-pair rejection and all earlier failures remain preserved.
 The required545Python/15C check passes. Private USB remains untouched.
 
-F14 partial repaint/buffer preservation is next, then F15 original Qt USB input.
+F14 now qualifies three overlapping original Qt repaint frames in three runs,
+with complete pixel preservation. Real1:1 software blits and native endpoint
+rectangle validation resolve the actual second-frame failure. Private legacy
+rectangle callers remain isolated. Current compositor/routing/GNU TLS and the
+required545Python/15C check pass. F15 original Qt USB input is next.
 The exact action/source/failure queue is data/emulator-engineering.json. Meaningful
 independent engineering remains; this checkpoint is not product completion.
 

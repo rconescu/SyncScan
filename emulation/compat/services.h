@@ -47,6 +47,7 @@ int screen_get_buffer_property_iv(screen_buffer_t,int,int *);
 int screen_post_window(screen_window_t,screen_buffer_t,int,const int *,int);
 int screen_flush_context(screen_context_t,int);
 int screen_fill(screen_context_t,screen_buffer_t,const int *);
+int screen_blit(screen_context_t,screen_buffer_t,screen_buffer_t,const int *);
 int screen_flush_blits(screen_context_t,int);
 unsigned delay(unsigned);
 int *__get_errno_ptr(void);

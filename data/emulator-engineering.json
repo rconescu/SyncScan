@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "F14",
+  "active": "F15",
   "tasks": [
     {
       "id": "F01",
@@ -1001,7 +1001,7 @@
       "implementation": "Original QWindow lifecycle/rendering/input integration",
       "failure_evidence": "Window constructor/show/destructor and QGuiApplication lifecycle pass three runs. F13 now verifies all384000 original Qt painter pixels through actual scanout. Native Qt USB input is still unqualified.",
       "acceptance": "Original QWindow platform creation, actual original rendering/window pixels and input handling; no recreated Ford screens.",
-      "next": "Continue F14 original multi-frame updates and F15 original Qt USB input.",
+      "next": "Reuse qualified TinyUSB/EHCI and internal native RFB harness in an isolated original-Qt --input profile. Capture actual Qt pointer-event getter failure before implementing window/source-position/wheel fields. Preserve real HID report details and legacy left-button API; verify original QGuiApplication mouse state changes and shutdown. Enable native endpoint validation for every Qt paint profile. Consumer Simulator remains unchanged.",
       "source_files": [
         "emulation/compat/qtgui_api.c",
         "tools/qualify_retained_qt_gui.py",
@@ -1171,31 +1171,31 @@
     },
     {
       "id": "F14",
-      "state": "active",
+      "state": "done",
       "dependencies": [
         "F13"
       ],
       "implementation": "Original Qt multi-frame partial repaint and buffer preservation",
-      "failure_evidence": "Only first original window frame has been executed; matching original QQnxRasterWindow source requires previous-to-current blits on later dirty-region posts. Do not claim unattempted update success.",
-      "acceptance": "Actual second/third original painter posts preserve pixels outside dirty rectangles and update intended pixels; original update failures/recovery remain observable; no reconstructed factory interface.",
-      "next": "Extend original backing-store harness in emulation/compat/qtgui_api.c for a second partial repaint, preserving first-frame profile. Capture actual next screen_blit/update failure, implement bounded same-owner software copying as required, retry original Qt. Then integrate original Qt QNX event handler with already qualified TinyUSB/RFB input. No consumer test mode or Owner action.",
+      "failure_evidence": "var/F14-original-update-first-attempt.json: real second paint calls unsupported screen_blit. Equal-format software copying resolves it.",
+      "acceptance": "Three actual runs each execute original Qt first frame plus two overlapping partial repaints. All384000 pixels verified after each post, including preservation outside dirty regions; original worker/window/app/module shutdown succeeds.",
+      "next": "Reuse qualified TinyUSB/EHCI and internal native RFB harness in an isolated original-Qt --input profile. Capture actual Qt pointer-event getter failure before implementing window/source-position/wheel fields. Preserve real HID report details and legacy left-button API; verify original QGuiApplication mouse state changes and shutdown. Enable native endpoint validation for every Qt paint profile. Consumer Simulator remains unchanged.",
       "source_files": [
         "emulation/compat/qtgui_api.c",
         "emulation/compat/services.c",
         "tools/qualify_retained_qt_gui.py"
       ],
-      "regression": "Pending actual second-frame attempt."
+      "regression": "var/F14-original-three-frame-updates.json; current compositor/routing/GNU TLS and545Python/15C pass."
     },
     {
       "id": "F15",
-      "state": "queued",
+      "state": "active",
       "dependencies": [
         "F13"
       ],
       "implementation": "Original QNX Qt event-handler input over actual USB HID",
       "failure_evidence": "Matching public handler requires event WINDOW52/source position41/wheel94; current independent event subset is TYPE/POSITION/BUTTONS. Qt mouse/input response has not been executed.",
       "acceptance": "Actual virtual tablet press/release -> TinyUSB -> valid window-bound Screen events -> original Qt event handling/state changes; blocked wait and owned shutdown; no fabricated input response.",
-      "next": "Reuse existing qualified USB/EHCI/RFB driver and pinned matching event-handler source; establish exact next caller failure before implementing missing fields.",
+      "next": "Reuse qualified TinyUSB/EHCI and internal native RFB harness in an isolated original-Qt --input profile. Capture actual Qt pointer-event getter failure before implementing window/source-position/wheel fields. Preserve real HID report details and legacy left-button API; verify original QGuiApplication mouse state changes and shutdown. Enable native endpoint validation for every Qt paint profile. Consumer Simulator remains unchanged.",
       "source_files": [
         "emulation/compat/services.c",
         "emulation/compat/usb_input.c",
@@ -1203,6 +1203,42 @@
         "tools/qualify_retained_qt_gui.py"
       ],
       "regression": "Pending actual Qt USB integration."
+    },
+    {
+      "id": "R60",
+      "state": "done",
+      "dependencies": [
+        "F13"
+      ],
+      "implementation": "Equal-format native software blits",
+      "failure_evidence": "var/F14-original-update-first-attempt.json and matching public QQnxRasterWindow::post/blitPreviousToCurrent source.",
+      "acceptance": "Actual rectangular copying, same-buffer vertical/horizontal overlap, owner/bounds/stale/unsupported-scaling/unknown-attribute refusal; three frozen-caller runs and original Qt updates.",
+      "next": "Reuse qualified TinyUSB/EHCI and internal native RFB harness in an isolated original-Qt --input profile. Capture actual Qt pointer-event getter failure before implementing window/source-position/wheel fields. Preserve real HID report details and legacy left-button API; verify original QGuiApplication mouse state changes and shutdown. Enable native endpoint validation for every Qt paint profile. Consumer Simulator remains unchanged.",
+      "source_files": [
+        "emulation/compat/services.c",
+        "emulation/compat/services.h",
+        "emulation/compat/screen_blit_probe.c",
+        "tools/qualify_screen_blit.py"
+      ],
+      "regression": "var/R60-R61-blit-after.json"
+    },
+    {
+      "id": "R61",
+      "state": "done",
+      "dependencies": [
+        "F13"
+      ],
+      "implementation": "Native endpoint dirty rectangles",
+      "failure_evidence": "var/F14-original-update-first-attempt.json and matching public QQnxRasterWindow::post/blitPreviousToCurrent source.",
+      "acceptance": "Public QNX x1/y1/x2/y2 form confirmed against original QQnxRasterWindow and public6.6 reference. Native profile checks bounded endpoint data. Unsupported count0 discard refuses instead of incorrectly posting; old internal width/height contract remains isolated.",
+      "next": "Reuse qualified TinyUSB/EHCI and internal native RFB harness in an isolated original-Qt --input profile. Capture actual Qt pointer-event getter failure before implementing window/source-position/wheel fields. Preserve real HID report details and legacy left-button API; verify original QGuiApplication mouse state changes and shutdown. Enable native endpoint validation for every Qt paint profile. Consumer Simulator remains unchanged.",
+      "source_files": [
+        "emulation/compat/services.c",
+        "emulation/compat/services.h",
+        "emulation/compat/screen_blit_probe.c",
+        "tools/qualify_screen_blit.py"
+      ],
+      "regression": "var/R60-R61-blit-after.json"
     }
   ],
   "history": [
@@ -1276,14 +1312,14 @@
     }
   ],
   "physical_operations_authorized": false,
-  "continuation_note": "Original Qt now completes GUI/window lifecycle and generates actual800x480 scanout via its original painter/backing store/QNX plugin. F14 updates and F15 input remain independently actionable. No genuine QNX, Ford HMI, factory screen, actual FMods, physical qualification or product completion.",
-  "tested_source_milestone": "ed91b371b9f3e8d00774dba049ff3c93c552f7ef",
+  "continuation_note": "Original unmodified Qt painter/backing-store/QNX plugin now execute three correctly preserved scanout frames per run. F15 actual USB-to-original-Qt input remains independently actionable. No genuine QNX boot, Ford HMI, factory screen, actual FMods, physical qualification or completed Simulator.",
+  "tested_source_milestone": "8debaaed3b624d0de64504a86ae303d4010e6564",
   "remote_CI": {
-    "id": 47574807138,
-    "head_sha": "ed91b371b9f3e8d00774dba049ff3c93c552f7ef",
+    "id": 47577667608,
+    "head_sha": "8debaaed3b624d0de64504a86ae303d4010e6564",
     "status": "completed",
     "conclusion": "success",
-    "url": "https://github.com/rconescu/SyncScan/actions/runs/47574807138"
+    "url": "https://github.com/rconescu/SyncScan/actions/runs/47577667608"
   },
   "resource_coordination": {
     "status": "closed-owner-window-elapsed",
