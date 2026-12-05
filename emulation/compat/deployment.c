@@ -31,9 +31,13 @@ static unsigned char *dep_current(ss_offline_result *result){unsigned char *raw;
 static int ss_compat_install(void){u32 sector[128],size,i;unsigned char *candidate,*current;unsigned char base[32]={0};u32 generation=0;ss_offline_result old,result;struct stat st;int app_present;
  if(fs_mount())return -1;
  if(fstatat(-2,"/activation",&st,0)==0){current=dep_current(&old);if(!current){text("SS_INSTALL_EXISTING_STATE_CORRUPT\n");return -1;}generation=old.generation;memcpy(base,old.package_sha256,32);free(current);}else if(*__get_errno_ptr()!=ENOENT)return -1;
+#ifdef SS_COMPAT_USB_PACKAGE
+ {extern int ss_usb_load_bundle(unsigned char *,unsigned,unsigned *);candidate=malloc(DEP_MAX+DEP_META);if(!candidate)return -1;if(ss_usb_load_bundle(candidate,DEP_MAX+DEP_META,&size)){free(candidate);return -1;}}
+#else
  mmc_sector(DEP_SLOT,sector,media_block_addressed);size=sector[0];if(sector[1]!=0x5353504b||size<DEP_META||size>DEP_MAX+DEP_META){text("SS_INSTALL_INPUT_BOUND_REFUSED\n");return -1;}
  candidate=malloc(size);if(!candidate)return -1;
  for(i=0;i<size;i+=512){unsigned n=size-i<512?size-i:512;mmc_sector(DEP_SLOT+1+i/512,sector,media_block_addressed);memcpy(candidate+i,sector,n);}
+#endif
  if(dep_verify(candidate,size,generation,base,&result)){free(candidate);return -1;}
  app_present=fstatat(-2,"/application",&st,0)==0;
  if(app_present){unsigned char hash[32],*bytes=malloc(deploy_app_bytes);if(!bytes){free(candidate);return -1;}i=dep_read_file("/application",bytes,deploy_app_bytes);ss_sha256_hash(bytes,deploy_app_bytes,hash);free(bytes);if(i||memcmp(hash,deploy_app_hash,32)){free(candidate);text("SS_INSTALL_EXISTING_OBJECT_CORRUPT\n");return -1;}}

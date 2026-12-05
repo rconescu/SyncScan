@@ -50,13 +50,16 @@ void tuh_hid_report_received_cb(uint8_t a,uint8_t i,const uint8_t *r,uint16_t n)
  }else ss_usb_evidence("SS_USB_INVALID_TABLET_REPORT_LENGTH\n");
  if(attached&&!overflow&&!tuh_hid_receive_report(a,i))ss_usb_evidence("SS_USB_REPORT_REQUEST_FAILED\n");
 }
-int ss_usb_next_pointer(int *x,int *y,int *buttons){
+int ss_usb_poll(void){
  if(!started){tusb_rhport_init_t init={.role=TUSB_ROLE_HOST,.speed=TUSB_SPEED_HIGH};started=1;if(!tusb_init(0,&init)){ss_usb_evidence("SS_USB_INITIALIZATION_FAILED\n");return -1;}}
  if(polling){static unsigned polls;
   if(!polls)ss_usb_evidence("SS_USB_FIRST_HCD_POLL\n");hcd_int_handler(0,false);
   if(!polls)ss_usb_evidence("SS_USB_FIRST_HOST_TASK\n");tuh_task_ext(0,false);
   if(!polls)ss_usb_evidence("SS_USB_FIRST_HOST_TASK_RETURNED\n");
   if(++polls==100||polls==500)registers("POLL");}
- if(overflow)return -1;if(head==tail)return 0;
+ return overflow?-1:0;
+}
+int ss_usb_next_pointer(int *x,int *y,int *buttons){
+ if(ss_usb_poll()<0)return -1;if(head==tail)return 0;
  *x=queue[tail].x;*y=queue[tail].y;*buttons=queue[tail].buttons;tail=(tail+1)%32;return 1;
 }

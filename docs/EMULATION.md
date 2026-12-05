@@ -56,6 +56,25 @@ unsupported dependency cycles fail before initialization. Run
 This is not a general-purpose dlopen implementation, complete QNX loader,
 thread/TLS runtime or authorization to execute proprietary DSO constructors.
 
+USB delivery now also runs through actual TinyUSB MSC/SCSI and a read-only
+[FatFs](https://github.com/zephyrproject-rtos/fatfs/tree/4f60a12c58c3de4246857ad87c40239ecd93349b)
+R0.16/patch2 profile. The five reviewed307,444-byte source/header/readme files
+retain ChaN's permissive copyright/disclaimer; no downloaded scripts execute.
+An isolated native host writer creates fresh O_EXCL regular64MiB MBR/FAT32
+images. Guest write APIs are compiled out and QEMU opens the USB image read-only.
+`tools/qualify_compat_install.py --usb` reads SYNCSCAN.SSP using1133 real SCSI
+READ10 requests, authenticates/installs the same actual production ELF, then
+boots its persistent copy. Update/recovery and three interrupted writes pass;
+missing media, corrupt FAT, authentication/content/identity/code/replay failures
+leave activation unchanged. Every source USB hash remains unchanged.
+
+The first actual FAT mount failed because a remapped process-stack address was
+used directly for controller DMA. A512-byte identity-mapped bounce buffer now
+returns the correct MBR/VBR/file bytes. This is a real address-translation fix,
+not fabricated transfer success. The current TinyUSB reference supports one
+root device at a time; USB storage and touchscreen are independently exercised,
+not yet concurrent. It is not FMods or physical installation qualification.
+
 SDL2.32.10's pinned source and QNX software backend are reused under SDL's zlib
 license. Derived private files retain the upstream notices and identify changes.
 The frontend uses its actual C renderer and engine, not recreated factory art.

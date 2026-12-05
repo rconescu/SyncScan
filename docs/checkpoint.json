@@ -363,7 +363,7 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "R08",
+    "active_task": "R09",
     "status": "continuing-independent-implementation",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
@@ -375,7 +375,8 @@
       "Pinned littlefs real eMMC filesystem, cold-boot files and six interrupted publication boundaries",
       "Existing SSPK070 C verifier authenticates actual573520-byte production ELF; filesystem boot after raw payload is zeroed; update/recovery generations1/2/3, three update interruptions",
       "Actual native AppKit window displays ARM production pixels and consumes mouse input; corrected long QMP socket and shutdown cleanup",
-      "Actual own main+two dependent ARM DSOs: code/data relocation including ABS32, dependency-first constructors, reverse destructors; seven negatives and unchanged console/shared production engine regressions"
+      "Actual own main+two dependent ARM DSOs: code/data relocation including ABS32, dependency-first constructors, reverse destructors; seven negatives and unchanged console/shared production engine regressions",
+      "Actual read-only FAT32 USB MSC/SCSI loads the573784-byte SSPK container through1133 real READ10 commands, authenticates/installs573520-byte application, then cold-boots it from persistent storage; updates/recovery/interruptions and six refusals pass"
     ],
     "still_false": [
       "genuine QNX boot",
@@ -383,11 +384,12 @@
       "factory SYNC screens",
       "actual FMods execution",
       "native physical APIM qualification",
-      "USB delivery or FMods installation in compatibility runtime",
       "Persistent preferences in non-simulated production frontend",
-      "Snapshot-resistant hardware anti-rollback"
+      "Snapshot-resistant hardware anti-rollback",
+      "Actual FMods installer execution",
+      "Simultaneous root-port HID and MSC operation in compatibility runtime"
     ],
-    "next_source_task": "R08: reviewed read-only FatFs over actual TinyUSB MSC to authenticate/install the production SSPK070 package",
+    "next_source_task": "R09: native graphical/input acceptance of the actual USB-installed application from snapshot-protected media",
     "independent_work_remaining": [
       "USB MSC delivery and production file-service integration",
       "Multiple DSO loading and required runtime services",
@@ -397,9 +399,10 @@
     "host_regression": {
       "python": 536,
       "native_C": 15,
-      "swift": 34,
+      "swift": 35,
       "failures": 0,
-      "repeated_unrelated_Linux_endurance": false
+      "repeated_unrelated_Linux_endurance": false,
+      "sanitizer_C": 15
     },
     "preservation": {
       "returned_USB_and_private_original_hashes_match": true,
@@ -420,6 +423,13 @@
         "license": "BSD-3-Clause",
         "selected_source_bytes": 365268,
         "download_or_build_scripts_executed": false
+      },
+      "FatFs": {
+        "commit": "4f60a12c58c3de4246857ad87c40239ecd93349b",
+        "license": "permissive ChaN copyright/disclaimer retained",
+        "selected_source_bytes": 307444,
+        "guest_write_API": false,
+        "host_writer_isolation": "fresh O_EXCL regular image in private sandbox; no device access"
       }
     },
     "privacy": {
@@ -432,6 +442,15 @@
     "Owner_action_required_now": null,
     "all_independent_work_exhausted": false,
     "implementation_before_persistence": "6fee72ec8e373e73b74a96a537c919b5006dfe10",
-    "implementation_before_dependent_DSO": "1f08eeef05fac307b463b01aa0f5134e8a5715f0"
+    "implementation_before_dependent_DSO": "1f08eeef05fac307b463b01aa0f5134e8a5715f0",
+    "implementation_before_USB": "d86f6032d57155199501025a05b054ad009d0ad0",
+    "remote_CI": {
+      "commit": "d86f6032d57155199501025a05b054ad009d0ad0",
+      "run": 47480333791,
+      "Linux_host": "passed",
+      "macOS_host": "passed",
+      "ARM_Linux": "passed",
+      "QNX": false
+    }
   }
 }

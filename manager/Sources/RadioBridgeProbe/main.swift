@@ -6,9 +6,10 @@ import RadioEmulation
 // consumer Simulator mode. It reuses the real pixel/input surface unchanged.
 final class EngineeringWindowDelegate:NSObject,NSApplicationDelegate {
     let child:EmulatorProcess
-    init(_ child:EmulatorProcess){self.child=child}
+    let root:URL
+    init(_ child:EmulatorProcess,_ root:URL){self.child=child;self.root=root}
     func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication)->Bool{true}
-    func applicationWillTerminate(_ notification:Notification){child.stopAndWait()}
+    func applicationWillTerminate(_ notification:Notification){child.stopAndWait();try? String(child.diagnostic.prefix(65536)).write(to:root.appendingPathComponent("native-window-execution.txt"),atomically:true,encoding:.utf8)}
 }
 var args=CommandLine.arguments
 if args.count==1 && Bundle.main.bundleIdentifier=="com.syncscan.compatibility-acceptance",
@@ -20,9 +21,10 @@ if args.count != 3 && args.count != 4 { exit(64) }
 if args.count==4 && args[3]=="--engineering-window" {
     do {
         let root=URL(fileURLWithPath:args[1]),qemu=URL(fileURLWithPath:args[2])
-        let child=EmulatorProcess(configuration:try EmulatorConfiguration(executable:qemu,kernel:root.appendingPathComponent("display.elf"),directory:root,machine:"syncscan-omap5-components"))
+        let media=Bundle.main.object(forInfoDictionaryKey:"SSOwnedInstalledMedia") as? Bool == true ? root.appendingPathComponent("owned-emmc.raw") : nil
+        let child=EmulatorProcess(configuration:try EmulatorConfiguration(executable:qemu,kernel:root.appendingPathComponent("display.elf"),directory:root,machine:"syncscan-omap5-components",ownedMedia:media))
         let application=NSApplication.shared;application.setActivationPolicy(.regular)
-        let delegate=EngineeringWindowDelegate(child);application.delegate=delegate
+        let delegate=EngineeringWindowDelegate(child,root);application.delegate=delegate
         let menu=NSMenu(),item=NSMenuItem(),appMenu=NSMenu();menu.addItem(item);item.submenu=appMenu
         let quit=NSMenuItem(title:"Quit Compatibility Lab",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q");quit.target=application;appMenu.addItem(quit);application.mainMenu=menu
         let window=NSWindow(contentRect:NSRect(x:0,y:0,width:800,height:480),styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)

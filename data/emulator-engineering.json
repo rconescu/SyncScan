@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "R08",
+  "active": "R09",
   "tasks": [
     {
       "id": "F01",
@@ -110,13 +110,25 @@
     },
     {
       "id": "R08",
-      "state": "active",
+      "state": "done",
       "next": "Actual compatibility-runtime USB mass-storage package delivery with reused TinyUSB MSC host",
       "dependencies": [
         "R05",
         "R06"
       ],
-      "acceptance": "Guest reads authenticated actual package over USB, not raw eMMC; insertion/removal/failure preserve activation"
+      "acceptance": "Actual FAT32 file,1133 SCSI READ10 commands and authenticated production installation/update/recovery; missing media/bad FAT/auth/content/identity/replay refusals preserve activation; source USB hashes unchanged",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R09",
+      "state": "active",
+      "next": "Native pixel/input acceptance of USB-installed persistent production application using owned snapshot media, separate from consumer Simulator",
+      "dependencies": [
+        "R05",
+        "R06",
+        "R08"
+      ],
+      "acceptance": "Existing production ELF starts from authenticated filesystem, real pixels and mouse input through native window, source disk unchanged after exit; no QNX/Ford claim"
     }
   ],
   "history": [
@@ -158,6 +170,10 @@
     },
     {
       "resolved": "Same client unsupported ss_middle_get now resolves real dependent DSO code/data; actual constructors/finalizers and seven malformed/missing dependency refusals run",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "resolved": "Actual MSC data went to a process virtual address rather than physical DMA address; bounce sector restores correct FAT and authenticated package reads",
       "evidence": "docs/compatibility-execution.json"
     }
   ],

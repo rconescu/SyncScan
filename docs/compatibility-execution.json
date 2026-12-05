@@ -169,6 +169,661 @@
         "tools/qualify_runtime_services.py": "16ac1fcbedebcd3c9751a2f9738e01f94b089c4187a533b22eb5bf8fc170115f"
       }
     },
+    "USB_first_DMA_failure": {
+      "QNX": false,
+      "cause": "Virtually mapped process-stack destination passed directly as a physical EHCI DMA address",
+      "factory": false,
+      "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_USB_EHCI_INITIALIZED cmd=00080031 status=00000004 port=00001003 config=00000001\nSS_USB_FIRST_HCD_POLL\nSS_USB_FIRST_HOST_TASK\nSS_USB_FIRST_HOST_TASK_RETURNED\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_ACTUAL_MSC_READY\nSS_USB_READ lba=0 first=BD151000 signature=FFFF\nSS_USB_FAT_MOUNT_FAILED result=13\nSS_INSTALL_REFUSED\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+      "resolved": "Identity-mapped512-byte aligned bounce buffer; actual SCSI content, FAT metadata and SSPK authentication now agree"
+    },
+    "USB_installed_production": {
+      "FMods": false,
+      "QNX": false,
+      "USB_images_read_only": [
+        {
+          "image_sha256": "f8e67474c057f6bea0a58f3966065f561d69a4a5b46aa1a801986872fd3b42b3",
+          "package_sha256": "8bdc7db92a3bfade5bc5dc05d1985196aedb9d1b7058244b54d00cdcd54961d7"
+        },
+        {
+          "image_sha256": "c0beb251c4f8901cd7a07db60517a40b3148bbc0af434e516c81f13514692627",
+          "package_sha256": "046345372b37ba2a2bd773b285d5505752c5bbcc3cf8296f0b0c0ba373625547"
+        },
+        {
+          "image_sha256": "58a7094108069394b008aa3805946f4e3496cec2038c1c45098edfdc0b48b562",
+          "package_sha256": "d724b0c7e7c68ca1cb148419e543e2ca6e3abc18c327a3495d588abb0b9e7ea4"
+        },
+        {
+          "image_sha256": "a6797d656820a9cae3ea6ba091eb3d6959014860bdc92c65ca6af5a778d37f54",
+          "package_sha256": "1a626728336b7427793164cc51b627422b808a77c8439ee2a7a84cdee42872ef"
+        },
+        {
+          "image_sha256": "0f8105efffadf81b4dd31b66ed6fecea863546eb273814bd21c398d4110b724b",
+          "package_sha256": "8c25456618ab8ea4bdcd4115d8c546aa741359b541ce46d5b0b87c369d4e0df8"
+        },
+        {
+          "image_sha256": "b0d5982262616bc64e73ed16a6fff658afa17446ea895f6fb6d2e32165847aac",
+          "package_sha256": "30366ea8bc230f5c9f8091864d100c528386f5ac11bfdaba80632e23fa6fc049"
+        },
+        {
+          "image_sha256": "b0d5982262616bc64e73ed16a6fff658afa17446ea895f6fb6d2e32165847aac",
+          "package_sha256": "30366ea8bc230f5c9f8091864d100c528386f5ac11bfdaba80632e23fa6fc049"
+        },
+        {
+          "image_sha256": "b0d5982262616bc64e73ed16a6fff658afa17446ea895f6fb6d2e32165847aac",
+          "package_sha256": "30366ea8bc230f5c9f8091864d100c528386f5ac11bfdaba80632e23fa6fc049"
+        },
+        {
+          "image_sha256": "b0d5982262616bc64e73ed16a6fff658afa17446ea895f6fb6d2e32165847aac",
+          "package_sha256": "30366ea8bc230f5c9f8091864d100c528386f5ac11bfdaba80632e23fa6fc049"
+        },
+        {
+          "image_sha256": "0f8105efffadf81b4dd31b66ed6fecea863546eb273814bd21c398d4110b724b",
+          "package_sha256": "8c25456618ab8ea4bdcd4115d8c546aa741359b541ce46d5b0b87c369d4e0df8"
+        },
+        {
+          "image_sha256": "6171de0092aa2083e638123d0a716753feecb1070a915a38866e74718332811b",
+          "package_sha256": "a90b5e6d9964c1c2f314dcdcd4865b3a53389a620f9b947a76dc5deb36af1450"
+        }
+      ],
+      "USB_installation": true,
+      "activation_record_bytes": 264,
+      "anti_snapshot_rollback": false,
+      "application_bytes": 573520,
+      "application_sha256": "6b6c730878da74dff96adb5104a520f9100ef0815f44b3c49a825984d5bf7607",
+      "delivery": "read-only FAT32 USB MSC/SCSI",
+      "factory": false,
+      "faults": [
+        {
+          "after_actual_sector_write": 1,
+          "boot": {
+            "filesystem_unchanged": true,
+            "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_VERIFIED_INSTALLED_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_NATIVE_GRAPHICS_ENGINE simulated=0 modules=0 fresh_park=0 apim_only=1\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "raw_program_slot_zeroed": true,
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_VERIFIED_INSTALLED_BOOT",
+                "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_NATIVE_GRAPHICS_ENGINE",
+                "SS_COMPAT_PROCESS_EXIT"
+              ],
+              "trace_bytes": 361
+            }
+          },
+          "interruption": {
+            "exit_code": 42,
+            "filesystem_after_sha256": "2861f4d0fe108550b5fad8f9c690cfcb6b00a5f306118de5f8c119b269433a96",
+            "filesystem_before_sha256": "dc2e209cc1b4733163c51c632df69d56556b2af070ba746c822167b8b8b21cf1",
+            "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_USB_EHCI_INITIALIZED cmd=00080031 status=00008004 port=00001003 config=00000001\nSS_USB_FIRST_HCD_POLL\nSS_USB_FIRST_HOST_TASK\nSS_USB_FIRST_HOST_TASK_RETURNED\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_ACTUAL_MSC_READY\nSS_USB_READ lba=0 first=00000000 signature=55AA\nSS_USB_READ lba=63 first=EBFE904D signature=55AA\nSS_USB_READ lba=1119 first=53594E43 signature=0000\nSS_USB_REAL_FAT_PACKAGE_BYTES=573784 SCSI_READ10=1133\nSS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+                "SS_COMPAT_EMMC_BOOT",
+                "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_USB_EHCI_INITIALIZED",
+                "SS_USB_FIRST_HCD_POLL",
+                "SS_USB_FIRST_HOST_TASK",
+                "SS_USB_FIRST_HOST_TASK_RETURNED",
+                "SS_USB_POLL",
+                "SS_USB_ACTUAL_MSC_READY",
+                "SS_USB_READ",
+                "SS_USB_REAL_FAT_PACKAGE_BYTES=573784",
+                "SS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE"
+              ],
+              "trace_bytes": 862
+            }
+          }
+        },
+        {
+          "after_actual_sector_write": 6,
+          "boot": {
+            "filesystem_unchanged": true,
+            "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_VERIFIED_INSTALLED_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_NATIVE_GRAPHICS_ENGINE simulated=0 modules=0 fresh_park=0 apim_only=1\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "raw_program_slot_zeroed": true,
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_VERIFIED_INSTALLED_BOOT",
+                "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_NATIVE_GRAPHICS_ENGINE",
+                "SS_COMPAT_PROCESS_EXIT"
+              ],
+              "trace_bytes": 361
+            }
+          },
+          "interruption": {
+            "exit_code": 42,
+            "filesystem_after_sha256": "66ab574257cb8adb7840a1e8f482790d0cdae5dc74ec6a9ebf116a7105a1441d",
+            "filesystem_before_sha256": "dc2e209cc1b4733163c51c632df69d56556b2af070ba746c822167b8b8b21cf1",
+            "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_USB_EHCI_INITIALIZED cmd=00080031 status=00008004 port=00001003 config=00000001\nSS_USB_FIRST_HCD_POLL\nSS_USB_FIRST_HOST_TASK\nSS_USB_FIRST_HOST_TASK_RETURNED\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_ACTUAL_MSC_READY\nSS_USB_READ lba=0 first=00000000 signature=55AA\nSS_USB_READ lba=63 first=EBFE904D signature=55AA\nSS_USB_READ lba=1119 first=53594E43 signature=0000\nSS_USB_REAL_FAT_PACKAGE_BYTES=573784 SCSI_READ10=1133\nSS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+                "SS_COMPAT_EMMC_BOOT",
+                "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_USB_EHCI_INITIALIZED",
+                "SS_USB_FIRST_HCD_POLL",
+                "SS_USB_FIRST_HOST_TASK",
+                "SS_USB_FIRST_HOST_TASK_RETURNED",
+                "SS_USB_POLL",
+                "SS_USB_ACTUAL_MSC_READY",
+                "SS_USB_READ",
+                "SS_USB_REAL_FAT_PACKAGE_BYTES=573784",
+                "SS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE"
+              ],
+              "trace_bytes": 862
+            }
+          }
+        },
+        {
+          "after_actual_sector_write": 12,
+          "boot": {
+            "filesystem_unchanged": true,
+            "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_VERIFIED_INSTALLED_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_NATIVE_GRAPHICS_ENGINE simulated=0 modules=0 fresh_park=0 apim_only=1\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "raw_program_slot_zeroed": true,
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_VERIFIED_INSTALLED_BOOT",
+                "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_NATIVE_GRAPHICS_ENGINE",
+                "SS_COMPAT_PROCESS_EXIT"
+              ],
+              "trace_bytes": 361
+            }
+          },
+          "interruption": {
+            "exit_code": 42,
+            "filesystem_after_sha256": "ab4a6d73a15e70589a585dff7f84280212afe79687bcf6a66515a051a9994cf7",
+            "filesystem_before_sha256": "dc2e209cc1b4733163c51c632df69d56556b2af070ba746c822167b8b8b21cf1",
+            "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_USB_EHCI_INITIALIZED cmd=00080031 status=00008004 port=00001003 config=00000001\nSS_USB_FIRST_HCD_POLL\nSS_USB_FIRST_HOST_TASK\nSS_USB_FIRST_HOST_TASK_RETURNED\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_ACTUAL_MSC_READY\nSS_USB_READ lba=0 first=00000000 signature=55AA\nSS_USB_READ lba=63 first=EBFE904D signature=55AA\nSS_USB_READ lba=1119 first=53594E43 signature=0000\nSS_USB_REAL_FAT_PACKAGE_BYTES=573784 SCSI_READ10=1133\nSS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+                "SS_COMPAT_EMMC_BOOT",
+                "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_USB_EHCI_INITIALIZED",
+                "SS_USB_FIRST_HCD_POLL",
+                "SS_USB_FIRST_HOST_TASK",
+                "SS_USB_FIRST_HOST_TASK_RETURNED",
+                "SS_USB_POLL",
+                "SS_USB_ACTUAL_MSC_READY",
+                "SS_USB_READ",
+                "SS_USB_REAL_FAT_PACKAGE_BYTES=573784",
+                "SS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE"
+              ],
+              "trace_bytes": 862
+            }
+          }
+        }
+      ],
+      "first": {
+        "exit_code": 0,
+        "filesystem_after_sha256": "dc2e209cc1b4733163c51c632df69d56556b2af070ba746c822167b8b8b21cf1",
+        "filesystem_before_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_USB_EHCI_INITIALIZED cmd=00080031 status=00008004 port=00001003 config=00000001\nSS_USB_FIRST_HCD_POLL\nSS_USB_FIRST_HOST_TASK\nSS_USB_FIRST_HOST_TASK_RETURNED\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_ACTUAL_MSC_READY\nSS_USB_READ lba=0 first=00000000 signature=55AA\nSS_USB_READ lba=63 first=EBFE904D signature=55AA\nSS_USB_READ lba=1119 first=53594E43 signature=0000\nSS_USB_REAL_FAT_PACKAGE_BYTES=573784 SCSI_READ10=1133\nSS_INSTALL_AUTHENTICATED_GENERATION=1 CATEGORY=1 SECTORS=2257\nSS_INSTALL_COMMITTED\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "trace": {
+          "QNX_or_Ford_boot_proven": false,
+          "deduplicated_events": [],
+          "first_failure": null,
+          "first_unsupported_access": null,
+          "stages_observed": [
+            "SS_COMPAT_BOOT",
+            "SS_COMPAT_MMU_ON",
+            "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+            "SS_COMPAT_EMMC_BOOT",
+            "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+            "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+            "SS_COMPAT_ELF_LINKED",
+            "SS_USB_EHCI_INITIALIZED",
+            "SS_USB_FIRST_HCD_POLL",
+            "SS_USB_FIRST_HOST_TASK",
+            "SS_USB_FIRST_HOST_TASK_RETURNED",
+            "SS_USB_POLL",
+            "SS_USB_ACTUAL_MSC_READY",
+            "SS_USB_READ",
+            "SS_USB_REAL_FAT_PACKAGE_BYTES=573784",
+            "SS_INSTALL_AUTHENTICATED_GENERATION=1",
+            "SS_INSTALL_COMMITTED",
+            "SS_COMPAT_PROCESS_EXIT"
+          ],
+          "trace_bytes": 927
+        }
+      },
+      "immutable_baseline_sha256": "b5c497a1f0497abd10f7111212d26a916061aa054cd7f4498aa839b054bb0132",
+      "kind": "actual-authenticated-persistent-production-ELF-installation",
+      "launch": {
+        "filesystem_unchanged": true,
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_VERIFIED_INSTALLED_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_NATIVE_GRAPHICS_ENGINE simulated=0 modules=0 fresh_park=0 apim_only=1\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "raw_program_slot_zeroed": true,
+        "trace": {
+          "QNX_or_Ford_boot_proven": false,
+          "deduplicated_events": [],
+          "first_failure": null,
+          "first_unsupported_access": null,
+          "stages_observed": [
+            "SS_COMPAT_BOOT",
+            "SS_COMPAT_MMU_ON",
+            "SS_COMPAT_VERIFIED_INSTALLED_BOOT",
+            "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+            "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+            "SS_COMPAT_ELF_LINKED",
+            "SS_NATIVE_GRAPHICS_ENGINE",
+            "SS_COMPAT_PROCESS_EXIT"
+          ],
+          "trace_bytes": 361
+        }
+      },
+      "objects": 1,
+      "physical": false,
+      "recovered_launch": {
+        "filesystem_unchanged": true,
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_VERIFIED_INSTALLED_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_NATIVE_GRAPHICS_ENGINE simulated=0 modules=0 fresh_park=0 apim_only=1\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "raw_program_slot_zeroed": true,
+        "trace": {
+          "QNX_or_Ford_boot_proven": false,
+          "deduplicated_events": [],
+          "first_failure": null,
+          "first_unsupported_access": null,
+          "stages_observed": [
+            "SS_COMPAT_BOOT",
+            "SS_COMPAT_MMU_ON",
+            "SS_COMPAT_VERIFIED_INSTALLED_BOOT",
+            "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+            "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+            "SS_COMPAT_ELF_LINKED",
+            "SS_NATIVE_GRAPHICS_ENGINE",
+            "SS_COMPAT_PROCESS_EXIT"
+          ],
+          "trace_bytes": 361
+        }
+      },
+      "recovery": {
+        "exit_code": 0,
+        "filesystem_after_sha256": "af4867622e3397a252f03bfca586c371bcfa64481caa1206a39d15a6b7c1de1e",
+        "filesystem_before_sha256": "ab4a6d73a15e70589a585dff7f84280212afe79687bcf6a66515a051a9994cf7",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_USB_EHCI_INITIALIZED cmd=00080031 status=00008004 port=00001003 config=00000001\nSS_USB_FIRST_HCD_POLL\nSS_USB_FIRST_HOST_TASK\nSS_USB_FIRST_HOST_TASK_RETURNED\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_ACTUAL_MSC_READY\nSS_USB_READ lba=0 first=00000000 signature=55AA\nSS_USB_READ lba=63 first=EBFE904D signature=55AA\nSS_USB_READ lba=1119 first=53594E43 signature=0000\nSS_USB_REAL_FAT_PACKAGE_BYTES=573784 SCSI_READ10=1133\nSS_INSTALL_AUTHENTICATED_GENERATION=3 CATEGORY=8 SECTORS=3\nSS_INSTALL_COMMITTED\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "trace": {
+          "QNX_or_Ford_boot_proven": false,
+          "deduplicated_events": [],
+          "first_failure": null,
+          "first_unsupported_access": null,
+          "stages_observed": [
+            "SS_COMPAT_BOOT",
+            "SS_COMPAT_MMU_ON",
+            "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+            "SS_COMPAT_EMMC_BOOT",
+            "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+            "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+            "SS_COMPAT_ELF_LINKED",
+            "SS_USB_EHCI_INITIALIZED",
+            "SS_USB_FIRST_HCD_POLL",
+            "SS_USB_FIRST_HOST_TASK",
+            "SS_USB_FIRST_HOST_TASK_RETURNED",
+            "SS_USB_POLL",
+            "SS_USB_ACTUAL_MSC_READY",
+            "SS_USB_READ",
+            "SS_USB_REAL_FAT_PACKAGE_BYTES=573784",
+            "SS_INSTALL_AUTHENTICATED_GENERATION=3",
+            "SS_INSTALL_COMMITTED",
+            "SS_COMPAT_PROCESS_EXIT"
+          ],
+          "trace_bytes": 924
+        }
+      },
+      "recovery_generation": 3,
+      "refusals": {
+        "bad-authentication": {
+          "exit_code": 39,
+          "filesystem_after_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+          "filesystem_before_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_USB_EHCI_INITIALIZED cmd=00080031 status=00008004 port=00001003 config=00000001\nSS_USB_FIRST_HCD_POLL\nSS_USB_FIRST_HOST_TASK\nSS_USB_FIRST_HOST_TASK_RETURNED\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_ACTUAL_MSC_READY\nSS_USB_READ lba=0 first=00000000 signature=55AA\nSS_USB_READ lba=63 first=EBFE904D signature=55AA\nSS_USB_READ lba=1119 first=53594E43 signature=0000\nSS_USB_REAL_FAT_PACKAGE_BYTES=573784 SCSI_READ10=1133\nSS_INSTALL_VERIFY_REFUSED:offline package authentication failed\nSS_INSTALL_REFUSED\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [],
+            "first_failure": null,
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_USB_EHCI_INITIALIZED",
+              "SS_USB_FIRST_HCD_POLL",
+              "SS_USB_FIRST_HOST_TASK",
+              "SS_USB_FIRST_HOST_TASK_RETURNED",
+              "SS_USB_POLL",
+              "SS_USB_ACTUAL_MSC_READY",
+              "SS_USB_READ",
+              "SS_USB_REAL_FAT_PACKAGE_BYTES=573784",
+              "SS_INSTALL_VERIFY_REFUSED:offline",
+              "SS_INSTALL_REFUSED",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 922
+          }
+        },
+        "code-not-allowlisted": {
+          "exit_code": 39,
+          "filesystem_after_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+          "filesystem_before_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_USB_EHCI_INITIALIZED cmd=00080031 status=00008004 port=00001003 config=00000001\nSS_USB_FIRST_HCD_POLL\nSS_USB_FIRST_HOST_TASK\nSS_USB_FIRST_HOST_TASK_RETURNED\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_ACTUAL_MSC_READY\nSS_USB_READ lba=0 first=00000000 signature=55AA\nSS_USB_READ lba=63 first=EBFE904D signature=55AA\nSS_USB_READ lba=1119 first=53594E43 signature=0000\nSS_USB_REAL_FAT_PACKAGE_BYTES=573785 SCSI_READ10=1133\nSS_INSTALL_CODE_ALLOWLIST_REFUSED\nSS_INSTALL_REFUSED\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [],
+            "first_failure": null,
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_USB_EHCI_INITIALIZED",
+              "SS_USB_FIRST_HCD_POLL",
+              "SS_USB_FIRST_HOST_TASK",
+              "SS_USB_FIRST_HOST_TASK_RETURNED",
+              "SS_USB_POLL",
+              "SS_USB_ACTUAL_MSC_READY",
+              "SS_USB_READ",
+              "SS_USB_REAL_FAT_PACKAGE_BYTES=573785",
+              "SS_INSTALL_CODE_ALLOWLIST_REFUSED",
+              "SS_INSTALL_REFUSED",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 892
+          }
+        },
+        "corrupt-FAT": {
+          "exit_code": 39,
+          "filesystem_after_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+          "filesystem_before_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_USB_EHCI_INITIALIZED cmd=00080031 status=00008004 port=00001003 config=00000001\nSS_USB_FIRST_HCD_POLL\nSS_USB_FIRST_HOST_TASK\nSS_USB_FIRST_HOST_TASK_RETURNED\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_ACTUAL_MSC_READY\nSS_USB_READ lba=0 first=00000000 signature=0000\nSS_USB_FAT_MOUNT_FAILED result=13\nSS_INSTALL_REFUSED\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [],
+            "first_failure": null,
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_USB_EHCI_INITIALIZED",
+              "SS_USB_FIRST_HCD_POLL",
+              "SS_USB_FIRST_HOST_TASK",
+              "SS_USB_FIRST_HOST_TASK_RETURNED",
+              "SS_USB_POLL",
+              "SS_USB_ACTUAL_MSC_READY",
+              "SS_USB_READ",
+              "SS_USB_FAT_MOUNT_FAILED",
+              "SS_INSTALL_REFUSED",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 738
+          }
+        },
+        "corrupt-content": {
+          "exit_code": 39,
+          "filesystem_after_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+          "filesystem_before_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_USB_EHCI_INITIALIZED cmd=00080031 status=00008004 port=00001003 config=00000001\nSS_USB_FIRST_HCD_POLL\nSS_USB_FIRST_HOST_TASK\nSS_USB_FIRST_HOST_TASK_RETURNED\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_ACTUAL_MSC_READY\nSS_USB_READ lba=0 first=00000000 signature=55AA\nSS_USB_READ lba=63 first=EBFE904D signature=55AA\nSS_USB_READ lba=1119 first=53594E43 signature=0000\nSS_USB_REAL_FAT_PACKAGE_BYTES=573784 SCSI_READ10=1133\nSS_INSTALL_VERIFY_REFUSED:offline payload hash mismatch\nSS_INSTALL_REFUSED\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [],
+            "first_failure": null,
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_USB_EHCI_INITIALIZED",
+              "SS_USB_FIRST_HCD_POLL",
+              "SS_USB_FIRST_HOST_TASK",
+              "SS_USB_FIRST_HOST_TASK_RETURNED",
+              "SS_USB_POLL",
+              "SS_USB_ACTUAL_MSC_READY",
+              "SS_USB_READ",
+              "SS_USB_REAL_FAT_PACKAGE_BYTES=573784",
+              "SS_INSTALL_VERIFY_REFUSED:offline",
+              "SS_INSTALL_REFUSED",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 914
+          }
+        },
+        "missing-USB": {
+          "exit_code": 39,
+          "filesystem_after_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+          "filesystem_before_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_USB_EHCI_INITIALIZED cmd=00080031 status=00000000 port=00001000 config=00000001\nSS_USB_FIRST_HCD_POLL\nSS_USB_FIRST_HOST_TASK\nSS_USB_FIRST_HOST_TASK_RETURNED\nSS_USB_POLL cmd=00080031 status=00008000 port=00001000 config=00000001\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001000 config=00000001\nSS_USB_MSC_ENUMERATION_TIMEOUT\nSS_INSTALL_REFUSED\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [],
+            "first_failure": null,
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_USB_EHCI_INITIALIZED",
+              "SS_USB_FIRST_HCD_POLL",
+              "SS_USB_FIRST_HOST_TASK",
+              "SS_USB_FIRST_HOST_TASK_RETURNED",
+              "SS_USB_POLL",
+              "SS_USB_MSC_ENUMERATION_TIMEOUT",
+              "SS_INSTALL_REFUSED",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 663
+          }
+        },
+        "wrong-vehicle": {
+          "exit_code": 39,
+          "filesystem_after_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+          "filesystem_before_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_USB_EHCI_INITIALIZED cmd=00080031 status=00008004 port=00001003 config=00000001\nSS_USB_FIRST_HCD_POLL\nSS_USB_FIRST_HOST_TASK\nSS_USB_FIRST_HOST_TASK_RETURNED\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_ACTUAL_MSC_READY\nSS_USB_READ lba=0 first=00000000 signature=55AA\nSS_USB_READ lba=63 first=EBFE904D signature=55AA\nSS_USB_READ lba=1119 first=53594E43 signature=0000\nSS_USB_REAL_FAT_PACKAGE_BYTES=573784 SCSI_READ10=1133\nSS_INSTALL_VERIFY_REFUSED:vehicle or hardware identity mismatch\nSS_INSTALL_REFUSED\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [],
+            "first_failure": null,
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_USB_EHCI_INITIALIZED",
+              "SS_USB_FIRST_HCD_POLL",
+              "SS_USB_FIRST_HOST_TASK",
+              "SS_USB_FIRST_HOST_TASK_RETURNED",
+              "SS_USB_POLL",
+              "SS_USB_ACTUAL_MSC_READY",
+              "SS_USB_READ",
+              "SS_USB_REAL_FAT_PACKAGE_BYTES=573784",
+              "SS_INSTALL_VERIFY_REFUSED:vehicle",
+              "SS_INSTALL_REFUSED",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 922
+          }
+        }
+      },
+      "replay": {
+        "exit_code": 39,
+        "filesystem_after_sha256": "ab4a6d73a15e70589a585dff7f84280212afe79687bcf6a66515a051a9994cf7",
+        "filesystem_before_sha256": "ab4a6d73a15e70589a585dff7f84280212afe79687bcf6a66515a051a9994cf7",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_USB_EHCI_INITIALIZED cmd=00080031 status=00008004 port=00001003 config=00000001\nSS_USB_FIRST_HCD_POLL\nSS_USB_FIRST_HOST_TASK\nSS_USB_FIRST_HOST_TASK_RETURNED\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_ACTUAL_MSC_READY\nSS_USB_READ lba=0 first=00000000 signature=55AA\nSS_USB_READ lba=63 first=EBFE904D signature=55AA\nSS_USB_READ lba=1119 first=53594E43 signature=0000\nSS_USB_REAL_FAT_PACKAGE_BYTES=573784 SCSI_READ10=1133\nSS_INSTALL_VERIFY_REFUSED:generation or baseline conflict\nSS_INSTALL_REFUSED\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "trace": {
+          "QNX_or_Ford_boot_proven": false,
+          "deduplicated_events": [],
+          "first_failure": null,
+          "first_unsupported_access": null,
+          "stages_observed": [
+            "SS_COMPAT_BOOT",
+            "SS_COMPAT_MMU_ON",
+            "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+            "SS_COMPAT_EMMC_BOOT",
+            "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+            "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+            "SS_COMPAT_ELF_LINKED",
+            "SS_USB_EHCI_INITIALIZED",
+            "SS_USB_FIRST_HCD_POLL",
+            "SS_USB_FIRST_HOST_TASK",
+            "SS_USB_FIRST_HOST_TASK_RETURNED",
+            "SS_USB_POLL",
+            "SS_USB_ACTUAL_MSC_READY",
+            "SS_USB_READ",
+            "SS_USB_REAL_FAT_PACKAGE_BYTES=573784",
+            "SS_INSTALL_VERIFY_REFUSED:generation",
+            "SS_INSTALL_REFUSED",
+            "SS_COMPAT_FAILURE"
+          ],
+          "trace_bytes": 916
+        }
+      },
+      "runtime_sha256": "c3f58c7e9c73ad2f5f5a5ee73446f2eb180b4a5574c29631dbe048d9d3e40b57",
+      "source_sha256": {
+        "core/include/syncscan/offline.h": "a70337443478b5504c068b00afe98f0b31ed602c9a2469e07734c7f20d6c9a43",
+        "core/src/offline.c": "ca9579f1254ea55164d3e8549867c6f3b0167debe76e74bd593ed165c0b0ef6e",
+        "emulation/compat/compiler_support.c": "082719c72b156d30ff7558fe1dae4d12757545a1bd89f51edf9ece91efc5fb17",
+        "emulation/compat/deployment.c": "6bc8dd4c518037012d27daa05cab78fe63a55a229c9b871d3bfb54014677b38f",
+        "emulation/compat/dso_client.c": "c1870e7ee0be484eb33d9ebf110483891d1ab5ef57ab32df46803785e13f34b2",
+        "emulation/compat/dso_leaf.c": "8ff4bf8d8761dced2f47f2eaa38b395486c0bae1753ad262ac125af937360c25",
+        "emulation/compat/dso_middle.c": "7d250d6029d7d71ed690174c0d838f5cc74387c661cd20618cdcc3ee1d0eddff",
+        "emulation/compat/fat_image_writer.c": "f2a25cd0c5b32a96f888054d8befeaa4a0ce85ba695cdc9220823bb43c38b22a",
+        "emulation/compat/filesystem.c": "6e59df3caafd39b68b52c3882c1a81a7f48d587e1d59c7a57f6f6a30f5cacc0d",
+        "emulation/compat/fs_api.h": "cc2df79707ba875325cd1d964a88c4f6eb61eaa6c6f750835d04f9b973766f2a",
+        "emulation/compat/fs_atomic_probe.c": "a47bdeba61a3cc82f9e3452fc5a52b54d7b3bc811c4cceacb2b44ba6c4642888",
+        "emulation/compat/fs_format_probe.c": "e46042cf5f593f23f026b405451dff95dda96ae5b8a4fc2e6429c3388fd01f6d",
+        "emulation/compat/fs_probe.c": "f446c252019bc2a3a9b597457f2f7f4fff115970205a6c9574167033adb97dfe",
+        "emulation/compat/include/errno.h": "d4068472c044418bdc78585daa5f536f9455bc5639e55bf266c036646c373d88",
+        "emulation/compat/include/fcntl.h": "d094795e96c26e2e5cb2532fb31d3d6c0e2198d0aa34188ac5be1a45da861ea8",
+        "emulation/compat/include/stdio.h": "7798d4956551716ff2f4340a3f9cc826b37920fd4cbe07463e73155fadbc2ffb",
+        "emulation/compat/include/sys/stat.h": "a5afb14599eecba12a9d3c9ca39bf317b9217b0697fd23b03d2c60f891fb0156",
+        "emulation/compat/include/sys/types.h": "e9530c81b36116bf2c6570fef99222c7dbcf50c3edc9d832f96661c975d1e10c",
+        "emulation/compat/include/time.h": "fbfcee1230f523fb9fe75333d53f1c49d1058bf55366a186c9d2fc49836c9fa5",
+        "emulation/compat/include/unistd.h": "1fa2b6ab6db81a3ffb9bd4e4805b81b313938dfddf810eddab4784f1407df4ca",
+        "emulation/compat/install_probe.c": "1d3b094986815c988d2846554fa5655e78054e9bcb47dc05ab02e856836b6a09",
+        "emulation/compat/modules.c": "125f771e7ad88e123dd582f00252db258be032080632862592e0e01018688575",
+        "emulation/compat/runtime.c": "52ae3c77219dc4a55bf7ee31c0192db9c19ffb13a3be51516c1b198282ef8eb0",
+        "emulation/compat/runtime.ld": "dffc4293568f0e5cac7021fc414065610fa8f08ccf9f261cdf38096312471516",
+        "emulation/compat/screen_probe.c": "ffb9bd1c27e9cdb382688de509bbd8b63865deb010280ad7a2cffec3b965df82",
+        "emulation/compat/screen_window_probe.c": "4b18d6ff4258c287a353b17a54f0890c0b69f6cedbc4de36b3c2536f42aecb17",
+        "emulation/compat/sdl_config.h": "18c80285f0f610d03b434fb530e73a2c6fde47599331e4f3a9b33cc1bc5e88f4",
+        "emulation/compat/sdl_platform.c": "dbdfc5e203091f366cc3e2b86df30a4b5303fd441c2ea64c343e044d58384410",
+        "emulation/compat/sdl_probe.c": "3625e474f3fbcf1fc640bf4d790083679e07b2a648a0568500d653f88fdd8637",
+        "emulation/compat/services.c": "dc555dfe6771a2dde34c1baa78e8c3b0893b1b4d735d4b1cef2755017c60003b",
+        "emulation/compat/services.h": "0b7c373df67e627887b7a85e9f1b6309bac0eacdd53597d81e62b725c2bc0c78",
+        "emulation/compat/start.S": "81fab36cbd8560a559396fc8ae4bbbadb5812d2cc3f8659057bd25fc574be905",
+        "emulation/compat/tusb_config.h": "b264391a34dae12f5a6c96df0a98a3b2efd0459430ee82169be5eec9250d780b",
+        "emulation/compat/unavailable_fs.c": "b041b049e336d8fd78d461e34ac00e929b14fd96b4337afa3e139c768c141734",
+        "emulation/compat/usb_input.c": "3d881391518c4cf2d6a1a60de375ef6f905afe5677d74f1c278770e937f420b6",
+        "emulation/compat/usb_storage.c": "19e1dfd4f97306f369f8e9f744edaed7e69b976b61d4f690d56d4eb7c9f60582",
+        "tools/build_compat_fat.py": "425aae80b211e61f38030fb23d1f8923ab1d40b985f043d27d9266eb7dfa2b2e",
+        "tools/build_compat_fs.py": "12a85916683a313917b91b52192880b815097acda81a350ad1a72eedcb3e1bb6",
+        "tools/build_compat_usb.py": "a2b23b730a938cb94122080d7cdd12ff6ac6f763768d60e0cc459a1860a32f17",
+        "tools/qualify_compat_fs.py": "d3a234736171a170930af6f5d8e7a7a7a3b5d571eb82ba2438e4a88a7f0ac02a",
+        "tools/qualify_compat_install.py": "f85e48f688d6914adc5a179cd42be6284674f4bc76fbf9761d412bbc4b750f71"
+      },
+      "update_same_exact_application_object": {
+        "exit_code": 0,
+        "filesystem_after_sha256": "ab4a6d73a15e70589a585dff7f84280212afe79687bcf6a66515a051a9994cf7",
+        "filesystem_before_sha256": "dc2e209cc1b4733163c51c632df69d56556b2af070ba746c822167b8b8b21cf1",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_USB_EHCI_INITIALIZED cmd=00080031 status=00008004 port=00001003 config=00000001\nSS_USB_FIRST_HCD_POLL\nSS_USB_FIRST_HOST_TASK\nSS_USB_FIRST_HOST_TASK_RETURNED\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_POLL cmd=00080031 status=0000c000 port=00001005 config=00000001\nSS_USB_ACTUAL_MSC_READY\nSS_USB_READ lba=0 first=00000000 signature=55AA\nSS_USB_READ lba=63 first=EBFE904D signature=55AA\nSS_USB_READ lba=1119 first=53594E43 signature=0000\nSS_USB_REAL_FAT_PACKAGE_BYTES=573784 SCSI_READ10=1133\nSS_INSTALL_AUTHENTICATED_GENERATION=2 CATEGORY=1 SECTORS=12\nSS_INSTALL_COMMITTED\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "trace": {
+          "QNX_or_Ford_boot_proven": false,
+          "deduplicated_events": [],
+          "first_failure": null,
+          "first_unsupported_access": null,
+          "stages_observed": [
+            "SS_COMPAT_BOOT",
+            "SS_COMPAT_MMU_ON",
+            "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+            "SS_COMPAT_EMMC_BOOT",
+            "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+            "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+            "SS_COMPAT_ELF_LINKED",
+            "SS_USB_EHCI_INITIALIZED",
+            "SS_USB_FIRST_HCD_POLL",
+            "SS_USB_FIRST_HOST_TASK",
+            "SS_USB_FIRST_HOST_TASK_RETURNED",
+            "SS_USB_POLL",
+            "SS_USB_ACTUAL_MSC_READY",
+            "SS_USB_READ",
+            "SS_USB_REAL_FAT_PACKAGE_BYTES=573784",
+            "SS_INSTALL_AUTHENTICATED_GENERATION=2",
+            "SS_INSTALL_COMMITTED",
+            "SS_COMPAT_PROCESS_EXIT"
+          ],
+          "trace_bytes": 925
+        }
+      }
+    },
     "atomic_persistence": {
       "APFS_copy_on_write": true,
       "FMods": false,
@@ -2632,6 +3287,167 @@
         "emulation/compat/usb_input.c": "a8a6604a8e00a1bf176346d292e4ccb91d83b7d44d31b11f250ce433bf1c6781",
         "tools/qualify_compat_execution.py": "40d13beb4e6f3f2a4c785fdb975f3cbaf023fdb584b36823755291fcddf255bd",
         "tools/syncscan/boot_trace.py": "32a60fe414596694d5ee65eabb17c0d8eadf194123e64422bcb920f94de55a2e"
+      }
+    },
+    "post_storage_HID": {
+      "QNX": false,
+      "USB_stack": "TinyUSB0.18.0 MIT, standard-EHCI adaptation",
+      "bridge": {
+        "QNX": false,
+        "RFB_pointer_consumed_by_Screen_client": true,
+        "actual_guest_USB_HID_enumeration": true,
+        "factory_SYNC": false,
+        "native_CGImage": true,
+        "owned_process_stopped": true,
+        "physical_USB": false,
+        "press_and_release": true
+      },
+      "client_sha256": "4230fb945ccda81f0d363586028444bfa323047d00960fc0a0032e5fe9dade04",
+      "factory_SYNC": false,
+      "kind": "actual-independent-Screen-USB-input",
+      "physical_USB": false,
+      "runtime_sha256": "78661e6aec329baeb81462dccdca89643f7cbba31f36d978dd9f20b2c0b8c9be",
+      "source_sha256": {
+        "emulation/compat/compiler_support.c": "082719c72b156d30ff7558fe1dae4d12757545a1bd89f51edf9ece91efc5fb17",
+        "emulation/compat/deployment.c": "6bc8dd4c518037012d27daa05cab78fe63a55a229c9b871d3bfb54014677b38f",
+        "emulation/compat/dso_client.c": "c1870e7ee0be484eb33d9ebf110483891d1ab5ef57ab32df46803785e13f34b2",
+        "emulation/compat/dso_leaf.c": "8ff4bf8d8761dced2f47f2eaa38b395486c0bae1753ad262ac125af937360c25",
+        "emulation/compat/dso_middle.c": "7d250d6029d7d71ed690174c0d838f5cc74387c661cd20618cdcc3ee1d0eddff",
+        "emulation/compat/fat_image_writer.c": "f2a25cd0c5b32a96f888054d8befeaa4a0ce85ba695cdc9220823bb43c38b22a",
+        "emulation/compat/filesystem.c": "6e59df3caafd39b68b52c3882c1a81a7f48d587e1d59c7a57f6f6a30f5cacc0d",
+        "emulation/compat/fs_api.h": "cc2df79707ba875325cd1d964a88c4f6eb61eaa6c6f750835d04f9b973766f2a",
+        "emulation/compat/fs_atomic_probe.c": "a47bdeba61a3cc82f9e3452fc5a52b54d7b3bc811c4cceacb2b44ba6c4642888",
+        "emulation/compat/fs_format_probe.c": "e46042cf5f593f23f026b405451dff95dda96ae5b8a4fc2e6429c3388fd01f6d",
+        "emulation/compat/fs_probe.c": "f446c252019bc2a3a9b597457f2f7f4fff115970205a6c9574167033adb97dfe",
+        "emulation/compat/install_probe.c": "1d3b094986815c988d2846554fa5655e78054e9bcb47dc05ab02e856836b6a09",
+        "emulation/compat/modules.c": "125f771e7ad88e123dd582f00252db258be032080632862592e0e01018688575",
+        "emulation/compat/runtime.c": "52ae3c77219dc4a55bf7ee31c0192db9c19ffb13a3be51516c1b198282ef8eb0",
+        "emulation/compat/runtime.ld": "dffc4293568f0e5cac7021fc414065610fa8f08ccf9f261cdf38096312471516",
+        "emulation/compat/screen_probe.c": "ffb9bd1c27e9cdb382688de509bbd8b63865deb010280ad7a2cffec3b965df82",
+        "emulation/compat/screen_window_probe.c": "4b18d6ff4258c287a353b17a54f0890c0b69f6cedbc4de36b3c2536f42aecb17",
+        "emulation/compat/sdl_config.h": "18c80285f0f610d03b434fb530e73a2c6fde47599331e4f3a9b33cc1bc5e88f4",
+        "emulation/compat/sdl_platform.c": "dbdfc5e203091f366cc3e2b86df30a4b5303fd441c2ea64c343e044d58384410",
+        "emulation/compat/sdl_probe.c": "3625e474f3fbcf1fc640bf4d790083679e07b2a648a0568500d653f88fdd8637",
+        "emulation/compat/services.c": "dc555dfe6771a2dde34c1baa78e8c3b0893b1b4d735d4b1cef2755017c60003b",
+        "emulation/compat/services.h": "0b7c373df67e627887b7a85e9f1b6309bac0eacdd53597d81e62b725c2bc0c78",
+        "emulation/compat/start.S": "81fab36cbd8560a559396fc8ae4bbbadb5812d2cc3f8659057bd25fc574be905",
+        "emulation/compat/tusb_config.h": "b264391a34dae12f5a6c96df0a98a3b2efd0459430ee82169be5eec9250d780b",
+        "emulation/compat/unavailable_fs.c": "b041b049e336d8fd78d461e34ac00e929b14fd96b4337afa3e139c768c141734",
+        "emulation/compat/usb_input.c": "3d881391518c4cf2d6a1a60de375ef6f905afe5677d74f1c278770e937f420b6",
+        "emulation/compat/usb_storage.c": "19e1dfd4f97306f369f8e9f744edaed7e69b976b61d4f690d56d4eb7c9f60582",
+        "manager/Sources/RadioBridgeProbe/main.swift": "5b289494b6d468e9445560713d65bc2d4afd987ece4a9f7c99dc02e0fffe3fb8",
+        "manager/Sources/RadioEmulation/EmulatorProcess.swift": "3f087314cd982091e0de7252709c2d3fb93d5507846966a2c847ca226e9b9be5",
+        "manager/Sources/RadioEmulation/GuestControl.swift": "434e328578afd689d27a00d132bc21fa69854ece55975f2d270e555eff4b2905",
+        "manager/Sources/RadioEmulation/GuestDisplay.swift": "9d64a48e937b4840419872bcadb32262c0a270958d2298e5d452460d464cc458",
+        "manager/Sources/RadioEmulation/GuestFramebuffer.swift": "ad6feb8b8f1418c33385d51f92d7683b500e896ffdb797b62085615bfb21730a",
+        "manager/Sources/RadioEmulation/RadioSession.swift": "cdfc9d579ea4a5fc532afbed480e1c9939738f821c8480e2e7308179da6c5785",
+        "manager/Sources/RadioEmulation/UnixChannel.swift": "014318495424c57b633f16de7ac285a203a5395d9711c966044213e580e8d57d",
+        "tools/build_compat_usb.py": "a2b23b730a938cb94122080d7cdd12ff6ac6f763768d60e0cc459a1860a32f17",
+        "tools/qualify_compat_usb.py": "ba2b7f6df977e06b7ba2b2d6d658f5adba359e7b92136c32903f56006e56a709",
+        "tools/qualify_runtime_services.py": "815d3f0bd20f0bb9eb3c684a79f41fbc53397b9e12dc88e120efed8a1b225a08"
+      }
+    },
+    "post_storage_native_graphics": {
+      "QNX": false,
+      "actual_SDL_software_renderer": true,
+      "actual_production_frontend_and_shared_engine": true,
+      "binary_sha256": "6b6c730878da74dff96adb5104a520f9100ef0815f44b3c49a825984d5bf7607",
+      "emulator_sha256": "2ab332241cac695ded2917eefebca29b0845970c2bc6e387c148d53f3a6ffd39",
+      "factory_SYNC": false,
+      "kind": "actual-SDL-ARM-QNX-ELF-independent-runtime-execution",
+      "native_bridge": {
+        "QNX": false,
+        "actual_SDL_guest_pixels": true,
+        "factory_SYNC": false,
+        "height": 480,
+        "native_CGImage": true,
+        "owned_process_stopped": true,
+        "production_SyncScan": true,
+        "touch_consumed": true,
+        "width": 800
+      },
+      "runtime_sha256": "03c1d7a750a845535542f9f0f67b2c7eff09877bcc0568f6f5659128dc192612",
+      "source_sha256": {
+        "apps/syncscan/native/main.c": "4e1c92706213fd8ea4dba9380f15e725a8e144844ffdaf22103a8008faa4b7be",
+        "core/src/application.c": "c3adb844719ec1a38ec4757a4ccf69c8daacf85f99e4362f125e78c3e2c5291e",
+        "core/src/assurance.c": "d7801b73d45ca3fa950a6faefd91b18d27c9ecf9525ad0de47110cca15a0eb1a",
+        "core/src/diagnostics.c": "8d2861c0028e9902848dee2b748b30cca3aa67850a0d4455bf6f1df5087db5fb",
+        "core/src/obdlink.c": "72523a8fa78a73dc86783b454c1edef314ed785c97b311ca16d0d0537187b307",
+        "core/src/offline.c": "ca9579f1254ea55164d3e8549867c6f3b0167debe76e74bd593ed165c0b0ef6e",
+        "core/src/protocol.c": "d7ff8f3747e160af5fccd49254bb1d772b895e2b512f290c5bbde2850b7d0845",
+        "core/src/runtime.c": "2b735c4280657697e3dd79ffe414c05e0e31dfc78fb71fe52e790293f87f41e3",
+        "core/src/safety.c": "c49d0542d9c5ba86154158aa15fd3544f018f27e3c91c43982e552c3f78194b2",
+        "core/src/security.c": "e8be380f65f7712f343675d53ab4b326e4ed38557669f2e766c178bc60369d8c",
+        "core/src/transport.c": "d8f85d61756e59b95161308a835f79f2dd3e83831884f7e5f165b0158fa2e4f4",
+        "data/application.json": "53c62f1c2b3224cc169d83e257b0d8406156b1743e109a45b77f56df08e8e192",
+        "data/knowledge.json": "4a5d8090640296f7967077243eb8a35fda8064661f8d1767bc0fcc8b3559a954",
+        "emulation/compat/compiler_support.c": "082719c72b156d30ff7558fe1dae4d12757545a1bd89f51edf9ece91efc5fb17",
+        "emulation/compat/deployment.c": "6bc8dd4c518037012d27daa05cab78fe63a55a229c9b871d3bfb54014677b38f",
+        "emulation/compat/dso_client.c": "c1870e7ee0be484eb33d9ebf110483891d1ab5ef57ab32df46803785e13f34b2",
+        "emulation/compat/dso_leaf.c": "8ff4bf8d8761dced2f47f2eaa38b395486c0bae1753ad262ac125af937360c25",
+        "emulation/compat/dso_middle.c": "7d250d6029d7d71ed690174c0d838f5cc74387c661cd20618cdcc3ee1d0eddff",
+        "emulation/compat/fat_image_writer.c": "f2a25cd0c5b32a96f888054d8befeaa4a0ce85ba695cdc9220823bb43c38b22a",
+        "emulation/compat/filesystem.c": "6e59df3caafd39b68b52c3882c1a81a7f48d587e1d59c7a57f6f6a30f5cacc0d",
+        "emulation/compat/fs_api.h": "cc2df79707ba875325cd1d964a88c4f6eb61eaa6c6f750835d04f9b973766f2a",
+        "emulation/compat/fs_atomic_probe.c": "a47bdeba61a3cc82f9e3452fc5a52b54d7b3bc811c4cceacb2b44ba6c4642888",
+        "emulation/compat/fs_format_probe.c": "e46042cf5f593f23f026b405451dff95dda96ae5b8a4fc2e6429c3388fd01f6d",
+        "emulation/compat/fs_probe.c": "f446c252019bc2a3a9b597457f2f7f4fff115970205a6c9574167033adb97dfe",
+        "emulation/compat/include/errno.h": "d4068472c044418bdc78585daa5f536f9455bc5639e55bf266c036646c373d88",
+        "emulation/compat/include/fcntl.h": "d094795e96c26e2e5cb2532fb31d3d6c0e2198d0aa34188ac5be1a45da861ea8",
+        "emulation/compat/include/stdio.h": "7798d4956551716ff2f4340a3f9cc826b37920fd4cbe07463e73155fadbc2ffb",
+        "emulation/compat/include/sys/stat.h": "a5afb14599eecba12a9d3c9ca39bf317b9217b0697fd23b03d2c60f891fb0156",
+        "emulation/compat/include/sys/types.h": "e9530c81b36116bf2c6570fef99222c7dbcf50c3edc9d832f96661c975d1e10c",
+        "emulation/compat/include/time.h": "fbfcee1230f523fb9fe75333d53f1c49d1058bf55366a186c9d2fc49836c9fa5",
+        "emulation/compat/include/unistd.h": "1fa2b6ab6db81a3ffb9bd4e4805b81b313938dfddf810eddab4784f1407df4ca",
+        "emulation/compat/install_probe.c": "1d3b094986815c988d2846554fa5655e78054e9bcb47dc05ab02e856836b6a09",
+        "emulation/compat/modules.c": "125f771e7ad88e123dd582f00252db258be032080632862592e0e01018688575",
+        "emulation/compat/runtime.c": "52ae3c77219dc4a55bf7ee31c0192db9c19ffb13a3be51516c1b198282ef8eb0",
+        "emulation/compat/runtime.ld": "dffc4293568f0e5cac7021fc414065610fa8f08ccf9f261cdf38096312471516",
+        "emulation/compat/screen_probe.c": "ffb9bd1c27e9cdb382688de509bbd8b63865deb010280ad7a2cffec3b965df82",
+        "emulation/compat/screen_window_probe.c": "4b18d6ff4258c287a353b17a54f0890c0b69f6cedbc4de36b3c2536f42aecb17",
+        "emulation/compat/sdl_config.h": "18c80285f0f610d03b434fb530e73a2c6fde47599331e4f3a9b33cc1bc5e88f4",
+        "emulation/compat/sdl_platform.c": "dbdfc5e203091f366cc3e2b86df30a4b5303fd441c2ea64c343e044d58384410",
+        "emulation/compat/sdl_probe.c": "3625e474f3fbcf1fc640bf4d790083679e07b2a648a0568500d653f88fdd8637",
+        "emulation/compat/services.c": "dc555dfe6771a2dde34c1baa78e8c3b0893b1b4d735d4b1cef2755017c60003b",
+        "emulation/compat/services.h": "0b7c373df67e627887b7a85e9f1b6309bac0eacdd53597d81e62b725c2bc0c78",
+        "emulation/compat/start.S": "81fab36cbd8560a559396fc8ae4bbbadb5812d2cc3f8659057bd25fc574be905",
+        "emulation/compat/tusb_config.h": "b264391a34dae12f5a6c96df0a98a3b2efd0459430ee82169be5eec9250d780b",
+        "emulation/compat/unavailable_fs.c": "b041b049e336d8fd78d461e34ac00e929b14fd96b4337afa3e139c768c141734",
+        "emulation/compat/usb_input.c": "3d881391518c4cf2d6a1a60de375ef6f905afe5677d74f1c278770e937f420b6",
+        "emulation/compat/usb_storage.c": "19e1dfd4f97306f369f8e9f744edaed7e69b976b61d4f690d56d4eb7c9f60582",
+        "manager/Sources/RadioBridgeProbe/main.swift": "5b289494b6d468e9445560713d65bc2d4afd987ece4a9f7c99dc02e0fffe3fb8",
+        "manager/Sources/RadioEmulation/EmulatorProcess.swift": "3f087314cd982091e0de7252709c2d3fb93d5507846966a2c847ca226e9b9be5",
+        "manager/Sources/RadioEmulation/GuestControl.swift": "434e328578afd689d27a00d132bc21fa69854ece55975f2d270e555eff4b2905",
+        "manager/Sources/RadioEmulation/GuestDisplay.swift": "9d64a48e937b4840419872bcadb32262c0a270958d2298e5d452460d464cc458",
+        "manager/Sources/RadioEmulation/GuestFramebuffer.swift": "ad6feb8b8f1418c33385d51f92d7683b500e896ffdb797b62085615bfb21730a",
+        "manager/Sources/RadioEmulation/RadioSession.swift": "cdfc9d579ea4a5fc532afbed480e1c9939738f821c8480e2e7308179da6c5785",
+        "manager/Sources/RadioEmulation/UnixChannel.swift": "014318495424c57b633f16de7ac285a203a5395d9711c966044213e580e8d57d",
+        "platforms/native/journal.c": "2198eec69dd11cfef0755253790ae8759cf818a6aed6649a827e45f72fb18f58",
+        "platforms/qnx/startup.S": "7d2dd8311f99867e65ddcda8a9269b9586cb8bd777103a4b7088d5715298171b",
+        "platforms/qnx/startup.c": "707fe41d52a9b9ef2f9df61f64778b7fe1361ea282ae2416394aecadd59f0509",
+        "platforms/simulation/virtual_vehicle.c": "64015f611af855b9fb21efd42a1050e90de6ec8c9495d99c005738f8ac53880b",
+        "tools/build_compat_sdl.py": "5e3f24abaf0eda4a78d2fadfb3d575ca7f2b2f474a9a4708bdf31ae81b77a3d0",
+        "tools/build_compat_usb.py": "a2b23b730a938cb94122080d7cdd12ff6ac6f763768d60e0cc459a1860a32f17",
+        "tools/generate_catalog.py": "73d1b67bd89974650aeef5b78025bdc11aebc2ada58a0517e0f405e5d0bf46e4",
+        "tools/qualify_compat_sdl.py": "346cbadc713982db588fc8d931cc3b8f8a8dde07699397ab7fe3af99dd00baad",
+        "tools/qualify_runtime_services.py": "815d3f0bd20f0bb9eb3c684a79f41fbc53397b9e12dc88e120efed8a1b225a08"
+      },
+      "touch_input_consumed": true,
+      "trace": {
+        "QNX_or_Ford_boot_proven": false,
+        "deduplicated_events": [],
+        "first_failure": null,
+        "first_unsupported_access": null,
+        "stages_observed": [
+          "SS_COMPAT_BOOT",
+          "SS_COMPAT_MMU_ON",
+          "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+          "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+          "SS_COMPAT_ELF_LINKED",
+          "SS_NATIVE_GRAPHICS_ENGINE",
+          "SS_COMPAT_PROCESS_EXIT"
+        ],
+        "trace_bytes": 327
       }
     },
     "production_graphics_and_input": {

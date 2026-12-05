@@ -79,6 +79,16 @@ Existing console, native entry and shared production engine/refusal controls
 still execute after the shared-parser refactor. Active work is nowR08: actual
 read-only FAT32/USB package delivery. Genuine QNX/Ford execution remains false.
 
+R08 also passed: actual MSC/SCSI reads the573,784-byte authenticated package
+from a real FAT32 image, installs the573,520-byte production ELF and boots its
+persistent copy. Update, recovery, three interruption points, missing USB and
+corrupt FAT refusals pass; every USB source image hash remains unchanged. A
+confirmed virtual/physical DMA alias defect was corrected with an identity-mapped
+bounce buffer. This uses reviewed TinyUSB and read-only FatFs, not a simulated
+installer. Actual FMods and simultaneous HID+MSC remain unqualified. NextR09
+joins native pixel/input acceptance with the installed persistent application;
+the ordinary consumer Simulator remains blank until genuine SYNC can execute.
+
 ---
 
 # Previous functional OMAP5 reference checkpoint

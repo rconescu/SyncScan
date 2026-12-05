@@ -10,9 +10,9 @@ COMMIT='86ad6e56c1700e85f1c5678607a762cfe3aa2f47'
 ARCHIVE='9f43fd2a745e2543a42ac79b99774c24155e6ef1e0d2ae3cb16ed4ffacf5c517'
 TREE='f2c0a263d39595f2e53a5f75029dc9c4f3258e9b513db426ca0bef3cc4fbbfa2'
 
-def build(ex):
+def build(ex,storage=False):
  source=verified_source(ex.t.root/'sources'/('tinyusb-'+COMMIT[:12]),repository='hathach/tinyusb',commit=COMMIT,archive_sha256=ARCHIVE,tree_sha256=TREE,select=lambda p:p.parts[0]=='src' or str(p)=='LICENSE')
- folder=ex.t.root/'build/usb-compat';folder.mkdir(exist_ok=True)
+ folder=ex.t.root/'build'/('usb-msc-compat' if storage else 'usb-compat');folder.mkdir(exist_ok=True)
  inc=folder/'include';shutil.copytree(ROOT/'platforms/qnx/analysis-include',inc,dirs_exist_ok=True)
  shutil.copyfile(ex.prefix.parent/'build/engine-link/platforms/qnx/analysis-include/stdint-gcc.h',inc/'stdint-gcc.h')
  (inc/'inttypes.h').write_text('#include <stdint.h>\n#define PRIu32 "u"\n#define PRIx32 "x"\n')
@@ -39,7 +39,8 @@ def build(ex):
  flags=[*ex.flags,'-I',inc,'-I',source/'src','-I',source/'src/portable/ehci',
  '-DSYNCSCAN_INERT_LINK_ANALYSIS=1','-DSS_QEMU_TABLET_DESCRIPTOR_FNV=0xb7b3e2b4u']
  flags[flags.index('-I'):flags.index('-I')]=['-I',inc]
- files=[source/'src'/p for p in ['tusb.c','common/tusb_fifo.c','host/usbh.c','class/hid/hid_host.c']]+[folder/'ehci.c',folder/'usb_input.c']
+ if storage:flags+=['-DCFG_TUH_MSC=1','-DCFG_TUH_MSC_MAXLUN=1']
+ files=[source/'src'/p for p in ['tusb.c','common/tusb_fifo.c','host/usbh.c','class/hid/hid_host.c']+(['class/msc/msc_host.c'] if storage else [])]+[folder/'ehci.c',folder/'usb_input.c']
  outputs=[]
  for i,p in enumerate(files):
   out=folder/('usb-'+str(i)+'.o');ex.t.command([*flags,'-c',p,'-o',out],folder,'usb-compile-'+str(i),seconds=30);outputs.append(out)

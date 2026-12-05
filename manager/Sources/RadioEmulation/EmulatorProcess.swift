@@ -24,8 +24,9 @@ struct GuestSocketDirectory {
 /// command line, physical disk or network endpoint is accepted from the UI.
 public struct EmulatorConfiguration {
     public let executable:URL, kernel:URL, directory:URL
+    public let ownedMedia:URL?
     public let machine:String
-    public init(executable:URL,kernel:URL,directory:URL,machine:String)throws {
+    public init(executable:URL,kernel:URL,directory:URL,machine:String,ownedMedia:URL? = nil)throws {
         guard ["virt-7.2","syncscan-omap5-components"].contains(machine),
               executable.path.hasPrefix("/opt/local/") || executable.path.hasPrefix("/opt/homebrew/") || executable.path.contains("/Library/Caches/SyncScanEngineering/"),
               !kernel.path.hasPrefix("/Volumes/"),!kernel.path.hasPrefix("/dev/"),
@@ -33,7 +34,10 @@ public struct EmulatorConfiguration {
               directory.standardizedFileURL==directory.resolvingSymlinksInPath(),
               kernel.path.hasPrefix(directory.path+"/") else { throw GuestChannelError.invalid }
         var info=stat();guard lstat(kernel.path,&info)==0,info.st_mode&S_IFMT==S_IFREG,info.st_size>0,info.st_size<=32*1024*1024 else{throw GuestChannelError.invalid}
-        self.executable=executable;self.kernel=kernel;self.directory=directory;self.machine=machine
+        if let media=ownedMedia {
+            guard machine=="syncscan-omap5-components",media==directory.appendingPathComponent("owned-emmc.raw"),media.standardizedFileURL==media.resolvingSymlinksInPath(),lstat(media.path,&info)==0,info.st_mode&S_IFMT==S_IFREG,info.st_uid==getuid(),info.st_nlink==1,info.st_size==64*1024*1024 else{throw GuestChannelError.invalid}
+        }
+        self.executable=executable;self.kernel=kernel;self.directory=directory;self.machine=machine;self.ownedMedia=ownedMedia
     }
 }
 
@@ -77,6 +81,7 @@ public final class EmulatorProcess {
         task.arguments=["-f",sandbox.path,configuration.executable.path,"-M",configuration.machine,"-cpu","cortex-a15","-m","256","-smp","1","-nodefaults","-net","none","-display","none","-serial",genericReference ? "null" : "stdio","-monitor","none","-vnc","unix:"+channels.appendingPathComponent("rfb.sock").path,"-qmp","unix:"+channels.appendingPathComponent("qmp.sock").path+",server=on,wait=off"]
         if genericReference { task.arguments! += ["-kernel",configuration.kernel.path] } else { task.arguments! += ["-L",root.path,"-device","loader,file="+configuration.kernel.path+",cpu-num=0","-device","usb-tablet,bus=usb-bus.0,usb_version=2"] }
         if genericReference { task.arguments! += ["-device","ramfb","-device","qemu-xhci,id=usb","-device","usb-tablet,bus=usb.0"] }
+        if let media=configuration.ownedMedia { task.arguments! += ["-drive","if=sd,index=0,file="+media.path+",format=raw,snapshot=on"] }
         task.environment=["PATH":"/usr/bin:/bin","TMPDIR":root.path]
         task.standardInput=FileHandle.nullDevice;task.standardOutput=FileHandle.nullDevice
         let errors=Pipe();errorPipe=errors;task.standardError=errors

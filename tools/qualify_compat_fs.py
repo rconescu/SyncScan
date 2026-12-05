@@ -28,7 +28,7 @@ def before():
 def region_hash(disk):
  with disk.open('rb') as f:f.seek(2*1024**2);return hashlib.sha256(f.read(4*1024**2)).hexdigest()
 
-def execute_media(ex,program,runtime,disk,label,expected=0):
+def execute_media(ex,program,runtime,disk,label,expected=0,usb=None):
  if ex.owned.get(program)!=digest_file(program) or disk.is_symlink() or not disk.resolve().is_relative_to(ex.t.root/'build') or disk.stat().st_size!=64*1024**2:raise ValueError('Only owned private test media and executable admitted')
  data=program.read_bytes()
  if len(data)>1048576:raise ValueError('Own executable media slot limit')
@@ -36,7 +36,12 @@ def execute_media(ex,program,runtime,disk,label,expected=0):
  before=region_hash(disk)
  args=[ex.qemu,'-M','syncscan-omap5-components','-m','256M','-smp','1','-accel','tcg,thread=single','-nodefaults','-nic','none','-display','none','-monitor','none','-serial','stdio','-d','int,unimp,guest_errors','-semihosting-config','enable=on,target=native',
  '-device','loader,file='+str(runtime)+',cpu-num=0','-drive','if=sd,index=0,file='+str(disk)+',format=raw,cache=writethrough']
+ if usb:
+  if usb.is_symlink() or not usb.resolve().is_relative_to(ex.t.root/'build') or usb.stat().st_size!=64*1024**2:raise ValueError('Only fresh owned USB image admitted')
+  usb_before=digest_file(usb)
+  args+=['-drive','if=none,id=referenceUSB,file='+str(usb)+',format=raw,readonly=on','-device','usb-storage,bus=usb-bus.0,drive=referenceUSB']
  output=ex.t.command(args,ex.folder,label,seconds=60,expected=expected)
+ if usb and digest_file(usb)!=usb_before:raise ValueError('Read-only USB was modified')
  return {'output':output,'trace':summarize(output.encode()),'filesystem_before_sha256':before,'filesystem_after_sha256':region_hash(disk),'exit_code':expected}
 
 def qualify():

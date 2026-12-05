@@ -31,6 +31,19 @@ final class RadioTests:XCTestCase {
         XCTAssertThrowsError(try EmulatorConfiguration(executable:URL(fileURLWithPath:"/usr/bin/true"),kernel:URL(fileURLWithPath:"/dev/disk0"),directory:URL(fileURLWithPath:"/tmp"),machine:"virt-7.2"))
         XCTAssertThrowsError(try UnixChannel(path:"/dev/disk0"))
     }
+    func testOwnedGuestMediaCannotSelectAnotherFileOrPhysicalDisk()throws {
+        let root=FileManager.default.temporaryDirectory.appendingPathComponent("radio-media-"+UUID().uuidString).resolvingSymlinksInPath()
+        try FileManager.default.createDirectory(at:root,withIntermediateDirectories:true)
+        defer{try? FileManager.default.removeItem(at:root)}
+        let kernel=root.appendingPathComponent("own.elf");try Data([1]).write(to:kernel)
+        let executable=URL(fileURLWithPath:"/opt/local/bin/qemu-system-arm"),media=root.appendingPathComponent("owned-emmc.raw")
+        XCTAssertThrowsError(try EmulatorConfiguration(executable:executable,kernel:kernel,directory:root,machine:"syncscan-omap5-components",ownedMedia:URL(fileURLWithPath:"/dev/disk0")))
+        FileManager.default.createFile(atPath:media.path,contents:nil)
+        let handle=try FileHandle(forWritingTo:media);try handle.truncate(atOffset:64*1024*1024);try handle.close()
+        XCTAssertNoThrow(try EmulatorConfiguration(executable:executable,kernel:kernel,directory:root,machine:"syncscan-omap5-components",ownedMedia:media))
+        let link=root.appendingPathComponent("other.raw");try FileManager.default.createSymbolicLink(at:link,withDestinationURL:media)
+        XCTAssertThrowsError(try EmulatorConfiguration(executable:executable,kernel:kernel,directory:root,machine:"syncscan-omap5-components",ownedMedia:link))
+    }
     func testUSBStagingFailurePreservesOriginalAndCleansOnlyItsCopy() throws {
         let root=FileManager.default.temporaryDirectory.appendingPathComponent("radio-stage-"+UUID().uuidString).resolvingSymlinksInPath()
         try FileManager.default.createDirectory(at:root,withIntermediateDirectories:true)
