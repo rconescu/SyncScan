@@ -651,3 +651,13 @@ execution. Three runs validate constructors/calls/destructors; nine malformed
 descriptors stop before constructors. The narrow default loader remains intact.
 The descriptor is internal owned-code engineering input, not a consumer mode or
 an FMods package mechanism.
+
+`qualify_cxx_lifecycle.py --after` executes the same frozen ARM C++ caller
+through opt-in SS_COMPAT_CXX. Independent ARM32 four-byte guard handling and
+__aeabi_atexit/__cxa_atexit/__cxa_finalize preserve actual callbacks and mixed
+C/C++ reverse exit ordering. Bounded registration, re-entrant finalization,
+capacity reuse and invalid/recursive guard behavior have actual guest tests.
+No exception unwinder, RTTI, thread-safe guards or QNX runtime is supplied.
+References are the [ARM CPPABI32](https://github.com/ARM-software/abi-aa/blob/main/cppabi32/cppabi32.rst)
+and [generic C++ destruction ABI](https://itanium-cxx-abi.github.io/cxx-abi/abi.html#dso-dtor-runtime-api);
+no implementation or target SDK headers were copied.

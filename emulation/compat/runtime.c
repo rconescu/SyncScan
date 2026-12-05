@@ -90,13 +90,17 @@ void free(void *p){Block *b,*other;if(!p)return;b=allocation(p);b->free=1;
 void *malloc(size_t n){return calloc(1,n);}
 void *realloc(void *p,size_t n){Block *b;void *q;if(!p)return malloc(n);if(!n){free(p);return 0;}b=allocation(p);q=malloc(n);if(!q)return 0;memcpy(q,p,n<b->size?n:b->size);free(p);return q;}
 void *memmove(void *out,const void *in,size_t n){unsigned char *d=out;const unsigned char *v=in;if((uintptr_t)d<(uintptr_t)v)return memcpy(out,in,n);while(n){n--;d[n]=v[n];}return out;}
+void abort(void) __attribute__((noreturn));
+#ifdef SS_COMPAT_CXX
+#include "cxx.c"
+#else
 static void (*finalizers[32])(void);static unsigned finalizer_count;
 int atexit(void(*f)(void)){if(!f||finalizer_count==32)return -1;finalizers[finalizer_count++]=f;return 0;}
 void exit(int code){while(finalizer_count)finalizers[--finalizer_count]();finish(code);}
+#endif
 void _exit(int code){finish(code);}
 /* No process signal delivery exists yet. Terminate abnormally and observably;
  * never run atexit callbacks or pretend that a SIGABRT handler was delivered. */
-void abort(void) __attribute__((noreturn));
 void abort(void){text("SS_COMPAT_ABORT_NO_SIGNAL_DELIVERY\n");finish(134);}
 #ifdef SS_COMPAT_MULTI
 static void module_initializers(void);
@@ -157,6 +161,9 @@ static void unsupported_called(const char *name){text(name);fail("unsupported im
 #endif
 static uintptr_t symbol(const char *s,int function,int weak){
 #define BIND(x) if(!strcmp(s,#x))return (uintptr_t)x
+#ifdef SS_COMPAT_CXX
+ BIND(__aeabi_atexit);BIND(__cxa_atexit);BIND(__cxa_finalize);BIND(__cxa_guard_acquire);BIND(__cxa_guard_release);BIND(__cxa_guard_abort);BIND(__cxa_pure_virtual);
+#endif
 #ifdef SS_COMPAT_GRAPHICS
  BIND(ss_gl_call);BIND(ss_gl_present);
 #ifdef SS_COMPAT_EGL

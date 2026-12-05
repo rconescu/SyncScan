@@ -5,6 +5,80 @@
   "kind": "internal-ARM-compatibility-execution-receipts",
   "physical_qualification": false,
   "reports": {
+    "ARM_CXX_lifecycle": {
+      "QNX": false,
+      "Qt": false,
+      "RTTI_implemented": false,
+      "before": {
+        "QNX": false,
+        "Qt": false,
+        "imports": [
+          "__aeabi_atexit",
+          "__cxa_atexit",
+          "__cxa_finalize",
+          "__cxa_guard_abort",
+          "__cxa_guard_acquire",
+          "__cxa_guard_release",
+          "_exit",
+          "_init_libc",
+          "atexit",
+          "exit",
+          "printf"
+        ],
+        "kind": "actual-ARM-CXX-lifecycle-first-import-failure",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\n__cxa_finalizeSS_COMPAT_REJECT:unsupported import\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "program_sha256": "c8e3160a9300a963eed0def65122fb35d6427f3ac5510f85e56098e26de3f110",
+        "source_sha256": "21d127376867cd074881d4e16bdeb58bfdacc223df1ab3306605bf71cdedaa9a"
+      },
+      "edge_cases": {
+        "SS_CXX_CAPACITY": {
+          "exit_status": 0,
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_CXX_CAPACITY_REAL_CALLBACKS_REUSE_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "sha256": "3589a1a672ef64bc0f7c63f6ca56cdcdba5406b63ba11bd569b86a064f76f65b"
+        },
+        "SS_CXX_INVALID_GUARD": {
+          "exit_status": 80,
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_REJECT:C++ guard state\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "sha256": "855bab49688deeff2ef908ed1d7c454948d6f37bdc3031d41cbffc211a91c6d6"
+        },
+        "SS_CXX_REENTRANT": {
+          "exit_status": 0,
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_CXX_REENTRANT_FINALIZE_ONCE_AND_C_ATEXIT_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "sha256": "e6e33af1329fed6d7fc5db11d50f426928d4bd38d306922bf5498e9fcc64f736"
+        }
+      },
+      "exceptions_implemented": false,
+      "kind": "actual-ARM-CXX-single-context-lifecycle",
+      "multithreaded_guard_implemented": false,
+      "negative_controls": {
+        "SS_CXX_PURE_VIRTUAL": {
+          "exit_status": 134,
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ABORT_NO_SIGNAL_DELIVERY\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "sha256": "f18b0314fa07d425618a69d62917d3bbc1089da57c9255752268c04ee7e844c4"
+        },
+        "SS_CXX_RECURSIVE": {
+          "exit_status": 80,
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_REJECT:recursive C++ static initialization\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "sha256": "44915daa5acc9a76a095fa363364b0b1b125a77dd50f04d3e352a04d79eb36af"
+        }
+      },
+      "outputs": [
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_CXX_CONSTRUCT_GUARD_DSO_FINALIZE_AND_EXIT_ORDER_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_CXX_CONSTRUCT_GUARD_DSO_FINALIZE_AND_EXIT_ORDER_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_CXX_CONSTRUCT_GUARD_DSO_FINALIZE_AND_EXIT_ORDER_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      ],
+      "program_sha256": "c8e3160a9300a963eed0def65122fb35d6427f3ac5510f85e56098e26de3f110",
+      "runtime_sha256": "5db9611192e7d0286c124a5d93aecbfcba536e2517cbfc02fb274eb72ece093a",
+      "same_original_failing_caller": true,
+      "source_sha256": {
+        "emulation/compat/cxx.c": "9d03a7e9973997b8a696ec48cc12b6d401c1e74102d6cb8bce49089c4a608d55",
+        "emulation/compat/cxx_lifecycle_edges.c": "523f30bf07eb3b66d6551cb06344776cfba986fe88704a0b59dfebaca763526f",
+        "emulation/compat/cxx_lifecycle_probe.cpp": "21d127376867cd074881d4e16bdeb58bfdacc223df1ab3306605bf71cdedaa9a",
+        "emulation/compat/runtime.c": "2ee78c79fed6b6e2e0d09d25a91402ded9cebb5ea6c703149cee0c598d2c8aef",
+        "tools/qualify_cxx_lifecycle.py": "cc67f58b61c18b2957dda5842ef92c6559291e3e791078141583d44c469df839",
+        "tools/qualify_runtime_services.py": "716c499d2f4db0b36aff5805dfe7997d4c6901da17a238476ae59414f5f254c2"
+      }
+    },
     "ARM_standard_EGL": {
       "EGL_library_sha256": "86300cbce62461103efcac3eab7d42970e30bfc1060bef5745a7f03f0de41f19",
       "QNX": false,

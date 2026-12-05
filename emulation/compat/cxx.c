@@ -1,0 +1,32 @@
+/* Independently implemented ARM C++ lifecycle subset for ONE context.
+ * ARM CPPABI32/RTABI32 and the generic C++ DSO destruction protocol describe
+ * these interfaces. No vendor CRT or SDK implementation is copied.
+ * https://github.com/ARM-software/abi-aa/blob/main/cppabi32/cppabi32.rst
+ * https://itanium-cxx-abi.github.io/cxx-abi/abi.html#dso-dtor-runtime-api
+ * No exception unwinder, RTTI, thread synchronization or QNX claim.
+ */
+static struct cxx_finalizer {void (*c)(void);void (*cpp)(void *);void *object,*dso;unsigned kind;} cxx_finalizers[32];
+static unsigned cxx_finalizer_count;
+static int cxx_register(void (*c)(void),void (*cpp)(void *),void *object,void *dso,unsigned kind){struct cxx_finalizer *r;
+ if(cxx_finalizer_count==32||(!c&&!cpp))return -1;r=cxx_finalizers+cxx_finalizer_count++;r->c=c;r->cpp=cpp;r->object=object;r->dso=dso;r->kind=kind;return 0;
+}
+int atexit(void (*callback)(void)){return cxx_register(callback,0,0,0,1);}
+int __cxa_atexit(void (*callback)(void *),void *object,void *dso){return cxx_register(0,callback,object,dso,2);}
+int __aeabi_atexit(void *object,void (*callback)(void *),void *dso){return __cxa_atexit(callback,object,dso);}
+static void cxx_invoke(unsigned i){struct cxx_finalizer r=cxx_finalizers[i];cxx_finalizers[i].kind=0;
+ while(cxx_finalizer_count&&!cxx_finalizers[cxx_finalizer_count-1].kind)cxx_finalizer_count--;
+ if(r.kind==1)r.c();else if(r.kind==2)r.cpp(r.object);
+}
+void __cxa_finalize(void *dso){unsigned budget=256,n;
+ for(;;){for(n=cxx_finalizer_count;n;n--)if(cxx_finalizers[n-1].kind&&(!dso||cxx_finalizers[n-1].dso==dso))break;
+  if(!n)return;if(!budget--)fail("C++ finalizer budget");cxx_invoke(n-1);
+ }
+}
+void exit(int code){__cxa_finalize(0);finish(code);}
+int __cxa_guard_acquire(unsigned *guard){if(!guard||((uintptr_t)guard&3))fail("C++ guard address");
+ if(*guard&1){__asm__ volatile("dmb sy":::"memory");return 0;}
+ if(*guard&2)fail("recursive C++ static initialization");*guard|=2;__asm__ volatile("dmb sy":::"memory");return 1;
+}
+void __cxa_guard_release(unsigned *guard){if(!guard||((uintptr_t)guard&3)||(*guard&3)!=2)fail("C++ guard state");__asm__ volatile("dmb sy":::"memory");*guard=(*guard&~2u)|1;}
+void __cxa_guard_abort(unsigned *guard){if(!guard||((uintptr_t)guard&3)||(*guard&3)!=2)fail("C++ guard state");__asm__ volatile("dmb sy":::"memory");*guard&=~2u;}
+void __cxa_pure_virtual(void){abort();}

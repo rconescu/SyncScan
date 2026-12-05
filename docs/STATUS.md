@@ -23,12 +23,19 @@ malformed descriptors refuse before constructors. Existing default/small and
 large loaders, compiler TLS and production GLES/input regressions pass. Required
 check passes536Python tests and15native C suites.
 
-NextR18 has an actual compiler-emitted ARM C++ lifecycle import failure, matching
-imports observed in both QtCore versions. Public Ford Qt disclosures were also
-examined: they name LGPL Qt5.2.1 while the retained Qt5Core reports5.6.3. That
-mismatch remains explicit. No proprietary Ford/Qt code has executed, no genuine
-QNX has booted and factory screens remain absent. Independent work remains;
-not emulator completion. Manager and returned media remain protected.
+R18 now executes the identical ARM C++ caller that rejected __cxa_finalize.
+Compiler-generated guards/constructors/destructors, DSO-scoped finalization and
+mixed C/C++ exit order pass three runs. Actual callback re-entry, capacity and
+reuse pass; recursive initialization, invalid guard release and pure virtual
+calls terminate explicitly. This opt-in single-context subset implements no
+exceptions, RTTI or multithreaded guards. Production GLES/input, eight-library
+loading, POSIX keys and compiler TLS regressions remain passing.
+
+NextR19 has an actual two-C++-DSO runtime-namespace failure before constructors.
+Public Ford Qt disclosures name LGPL Qt5.2.1 while retained Qt5Core reports5.6.3;
+that mismatch remains explicit. No proprietary Ford/Qt code has executed, no
+genuine QNX has booted and factory screens remain absent. Independent work
+remains; not emulator completion. Manager and returned media remain protected.
 
 # Current EGL platform progress —0.8.0(27), continued engineering
 

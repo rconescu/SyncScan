@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "R18",
+  "active": "R19",
   "tasks": [
     {
       "id": "F01",
@@ -281,13 +281,24 @@
     },
     {
       "id": "R18",
-      "state": "active",
-      "next": "Actual owned compiler-emitted C++ caller fails on ARM lifecycle imports also observed in QtCore. Implement guards, argument/destructor registration and DSO-scoped finalization; leave threads/exceptions/RTTI unsupported.",
+      "state": "done",
+      "next": "Same frozen compiler-emitted ARM C++ caller now performs actual guards, constructors, scoped finalization and mixed C/C++ exit ordering; reentry/capacity and abnormal refusals tested.",
       "dependencies": [
         "R17"
       ],
       "acceptance": "Same original caller initializes objects once, executes real callbacks, preserves mixed C/C++ exit order and rejects recursive initialization/pure virtual calls.",
-      "before_evidence": "private cxx-lifecycle-before.json"
+      "before_evidence": "private cxx-lifecycle-before.json",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R19",
+      "state": "active",
+      "next": "Actual two-C++-DSO caller stops at the named independent C++ runtime dependency. Bind that namespace only when the implemented C++ subset is enabled, then test actual compiler-generated DSO lifecycle.",
+      "dependencies": [
+        "R18"
+      ],
+      "acceptance": "Same own compiled shared libraries initialize in dependency order, finalize one DSO once, retain its dependency and shut down without duplicate destruction.",
+      "before_evidence": "private cxx-modules-before.json"
     }
   ],
   "history": [
