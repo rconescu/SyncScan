@@ -1,3 +1,30 @@
+# Current runtime progress —0.8.0(27), no new release
+
+The same own linked ARM32 client that failed on clock_gettime now reads real
+architectural-counter time and completes a bounded20ms sleep. Three actual guest
+runs verify normalized fields, monotonic advancement, resolution, canaries and
+invalid/unavailable-clock refusals. No wall clock, scheduler, signal delivery or
+Qt execution is fabricated. Static instruction/PLT analysis independently binds
+the retained Qt QElapsedTimer call to clock id2 and an8-byte ARM32 result.
+A separate unchanged caller reproduces unsupported errno95 before the patch and
+48 after it; overflow refusals also use the documented QNX value79. These are
+limited independent runtime services, not a QNX kernel or complete libc.
+
+Production SDL graphics/input and dependent-library regressions pass after the
+service change. The required check passed536Python tests and15native suites;
+36Swift tests passed for the preceding native launcher change. The latest installed
+Simulator source/resource hashes and signature verify. Fresh CUA acceptance of
+that rebuilt candidate is **blocked because the Mac is now locked**; earlier
+visual receipts are not relabelled as acceptance of this candidate. Manager and
+returned USB/archive were preserved; all11original files still match their hashes.
+
+The next independent graphics task is reusing Mesa's CPU renderer, not writing a
+new shader engine. Its official24.3.4 source checksum was verified, MIT/core and
+per-file notices retained, and its isolated softpipe/OSMesa build is in progress.
+No guest/factory graphics success is inferred from source acquisition or build.
+The consumer Simulator remains blank with its truthful environment-unavailable
+gate. QNX boot, factory software/screens and FMods execution remain false.
+
 # Current execution checkpoint —0.8.0(27), continued engineering
 
 The independent compatibility lab now runs simultaneous actual USB HID and MSC

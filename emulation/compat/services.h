@@ -33,4 +33,10 @@ int screen_post_window(screen_window_t,screen_buffer_t,int,const int *,int);
 int screen_flush_context(screen_context_t,int);
 unsigned delay(unsigned);
 int *__get_errno_ptr(void);
+/* Independently declared ARM32 timing subset. Retained Qt's QElapsedTimer
+ * uses id2 and two32-bit fields. No vendor header or full process ABI claim. */
+struct ss_timespec {__UINT32_TYPE__ tv_sec;__INT32_TYPE__ tv_nsec;};
+int clock_gettime(int,struct ss_timespec *);
+int clock_getres(int,struct ss_timespec *);
+int nanosleep(const struct ss_timespec *,struct ss_timespec *);
 #endif

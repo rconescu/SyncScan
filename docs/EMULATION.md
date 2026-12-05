@@ -514,3 +514,27 @@ unmount, QMP reset, real SDL pixels/input and a second process boot from each sa
 QCOW2 filesystem. The raw backing images never change. Explicit overlays replace
 QEMU's unsafe temporary snapshot no-flush setting; native QMP verifies this.
 All execution uses independently compiled code. QNX/Ford/FMods flags remain false.
+
+
+## Actual monotonic timing subset
+
+`python3 tools/qualify_compat_time.py --before` uses the pinned own pre-change
+runtime from commitffcddbd, followed by `python3 tools/qualify_compat_time.py`
+for the same frozen linked client. Actual ARM execution proves monotonic counter
+reads and bounded sleep with invalid/unavailable-clock refusals. The retained
+Qt timing call is statically resolved through its actual PLT relocation; Qt is
+not executed. Public [QNX6.5 timespec](https://www.qnx.com/developers/docs/6.5.0SP1.update/com.qnx.doc.neutrino_lib_ref/t/timespec.html),
+[clock_gettime](https://qnx.com/developers/docs/6.5.0SP1.update/com.qnx.doc.neutrino_lib_ref/c/clock_gettime.html)
+and [timing documentation](https://qnx.com/developers/docs/6.5.0SP1.update/com.qnx.doc.neutrino_prog/timing.html)
+guide the independently declared interface. The error regression uses QNX's
+ENOTSUP48 and EOVERFLOW79, rather than Linux numbers; see the official
+[error table](https://qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/e/errno.html).
+There is no scheduler, signal interruption, CPU-time clock or genuine QNX claim.
+
+The next renderer source is [Mesa24.3.4](https://docs.mesa3d.org/relnotes/24.3.4.html)
+with its published SHA256 and retained [per-file licenses](https://docs.mesa3d.org/license.html).
+`tools/build_software_graphics.py` requests only offscreen CPU softpipe, without
+LLVM/Vulkan/window-server drivers, network/wrap downloads, system installation or
+private data access. Existing free Python tooling is reused; missing PyYAML uses
+only reviewed MIT pure-Python source, without setup.py, pip or a C extension.
+A host renderer build alone does not establish guest GL, EGL, Qt or Ford execution.

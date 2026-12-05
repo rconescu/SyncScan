@@ -141,6 +141,7 @@ static uintptr_t symbol(const char *s,int function,int weak){
 #endif
 #endif
 #ifdef SS_COMPAT_SERVICES
+ BIND(clock_gettime);BIND(clock_getres);BIND(nanosleep);
  BIND(screen_create_event);BIND(screen_destroy_event);BIND(screen_get_event);BIND(screen_get_event_property_iv);BIND(ss_compat_milliseconds);
 #endif
  BIND(_exit);BIND(_init_libc);BIND(atexit);BIND(calloc);BIND(exit);BIND(free);BIND(memcmp);BIND(memcpy);BIND(memset);BIND(snprintf);BIND(strcmp);BIND(strcpy);BIND(strlen);BIND(strncmp);BIND(vsnprintf);BIND(write);BIND(__divdi3);BIND(__udivdi3);

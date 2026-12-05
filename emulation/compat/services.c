@@ -23,7 +23,7 @@ static struct ss_event *event_for(screen_event_t h){
 int screen_create_event(screen_event_t *out){
  unsigned i;if(!out)return service_fail(22);*out=0;
  for(i=0;i<4;i++)if(!screen_events[i].data){struct ss_event *e=&screen_events[i];
-  if(e->generation>=0x7fffff)return service_fail(75);
+  if(e->generation>=0x7fffff)return service_fail(79);
   e->data=calloc(16,sizeof(int));if(!e->data)return service_fail(12);e->generation++;
   *out=(void *)(uintptr_t)((e->generation<<8)|(81+i));return 0;
  }return service_fail(12);
@@ -37,11 +37,11 @@ static struct ss_screen_context *screen_context(screen_context_t handle){
 }
 int screen_create_context(screen_context_t *out,int flags){
  unsigned i;if(!out)return service_fail(22);*out=0;
- if(flags)return service_fail(95); /* Privileged/provider contexts unsupported. */
+ if(flags)return service_fail(48); /* Privileged/provider contexts unsupported. */
  if(*(volatile u32 *)0x58001014!=1)return service_fail(19);
  for(i=0;i<4;i++)if(!screen_contexts[i].events){
   struct ss_screen_context *c=&screen_contexts[i];
-  if(c->generation>=0x7fffff)return service_fail(75);
+  if(c->generation>=0x7fffff)return service_fail(79);
   c->events=calloc(64,32);if(!c->events)return service_fail(12);
   c->generation++;c->count=c->head=c->tail=0;
   *out=(void *)(uintptr_t)((c->generation<<8)|(i+1));return 0;
@@ -56,7 +56,7 @@ int screen_destroy_context(screen_context_t handle){
 }
 int screen_get_event(screen_context_t c,screen_event_t h,uint64_t timeout){
  struct ss_screen_context *context=screen_context(c);struct ss_event *e=event_for(h);if(!context||!e)return service_fail(22);
- if(timeout)return service_fail(95); /* Blocking/threaded delivery not implemented. */
+ if(timeout)return service_fail(48); /* Blocking/threaded delivery not implemented. */
  e->data[0]=SCREEN_EVENT_NONE;
 #ifdef SS_COMPAT_USB
  {int x,y,b,r=ss_usb_next_pointer(&x,&y,&b);if(r<0)return service_fail(5);
@@ -72,7 +72,7 @@ int screen_get_event_property_iv(screen_event_t h,int property,int *out){
  if(property==SCREEN_PROPERTY_TYPE){*out=e->data[0];return 0;}
  if(e->data[0]==SCREEN_EVENT_POINTER&&property==SCREEN_PROPERTY_POSITION){out[0]=e->data[1];out[1]=e->data[2];return 0;}
  if(e->data[0]==SCREEN_EVENT_POINTER&&property==SCREEN_PROPERTY_BUTTONS){*out=e->data[3];return 0;}
- return service_fail(95);
+ return service_fail(48);
 }
 /* Bounded software windows. No GPU/protected-buffer successes.
  * Numeric property facts from public QNX6.5/6.6 documentation; actual legacy
@@ -113,8 +113,8 @@ int screen_create_window(screen_window_t *out,screen_context_t context){
  struct ss_screen_context *c=screen_context(context);unsigned i;
  if(!out||!c)return service_fail(22);*out=0;
  for(i=0;i<4;i++)if(!windows[i].owner){
-  struct ss_window *w=&windows[i];if(w->generation>=0x7fffff)return service_fail(75);
-  if(window_order==0xffffffffu)return service_fail(75);
+  struct ss_window *w=&windows[i];if(w->generation>=0x7fffff)return service_fail(79);
+  if(window_order==0xffffffffu)return service_fail(79);
   w->generation++;w->order=++window_order;w->owner=c;w->width=800;w->height=480;w->x=w->y=0;w->format=9;w->usage=6;w->visible=1;w->buffers=0;w->front=-1;c->count++;
   *out=(void *)(uintptr_t)((w->generation<<8)|(i+17));return 0;
  }
@@ -133,11 +133,11 @@ int screen_set_window_property_iv(screen_window_t h,int property,const int *p){
   if(p[0]<1||p[1]<1||p[0]>800||p[1]>480)return service_fail(22);
   w->width=p[0];w->height=p[1];return 0;
  }
- if(property==SCREEN_PROPERTY_FORMAT){if(w->buffers)return service_fail(16);if(*p!=9)return service_fail(95);w->format=*p;return 0;}
- if(property==SCREEN_PROPERTY_USAGE){if(w->buffers)return service_fail(16);if(*p&~6)return service_fail(95);w->usage=*p;return 0;}
+ if(property==SCREEN_PROPERTY_FORMAT){if(w->buffers)return service_fail(16);if(*p!=9)return service_fail(48);w->format=*p;return 0;}
+ if(property==SCREEN_PROPERTY_USAGE){if(w->buffers)return service_fail(16);if(*p&~6)return service_fail(48);w->usage=*p;return 0;}
  if(property==SCREEN_PROPERTY_POSITION){if(p[0]<-799||p[0]>799||p[1]<-479||p[1]>479)return service_fail(22);w->x=p[0];w->y=p[1];compose_windows();return 0;}
  if(property==SCREEN_PROPERTY_VISIBLE){if(*p!=0&&*p!=1)return service_fail(22);w->visible=*p;compose_windows();return 0;}
- return service_fail(95);
+ return service_fail(48);
 }
 int screen_get_window_property_iv(screen_window_t h,int property,int *p){
  struct ss_window *w=window_for(h);if(!w||!p)return service_fail(22);
@@ -146,7 +146,7 @@ int screen_get_window_property_iv(screen_window_t h,int property,int *p){
  if(property==SCREEN_PROPERTY_USAGE){*p=w->usage;return 0;}
  if(property==SCREEN_PROPERTY_VISIBLE){*p=w->visible;return 0;}
  if(property==SCREEN_PROPERTY_POSITION){p[0]=w->x;p[1]=w->y;return 0;}
- return service_fail(95);
+ return service_fail(48);
 }
 int screen_create_window_buffers(screen_window_t h,int count){
  struct ss_window *w=window_for(h);int i;if(!w||w->buffers||count<1||count>2)return service_fail(22);
@@ -155,17 +155,17 @@ int screen_create_window_buffers(screen_window_t h,int count){
 }
 int screen_get_window_property_pv(screen_window_t h,int property,void **p){
  struct ss_window *w=window_for(h);int i;if(!w||!p||!w->buffers)return service_fail(22);
- if(property!=SCREEN_PROPERTY_RENDER_BUFFERS)return service_fail(95);
+ if(property!=SCREEN_PROPERTY_RENDER_BUFFERS)return service_fail(48);
  for(i=0;i<w->buffers;i++)p[i]=buffer_handle(w,(w->front+1+i)%w->buffers);return 0;
 }
 int screen_get_buffer_property_pv(screen_buffer_t h,int property,void **p){
  unsigned index;struct ss_window *w=buffer_for(h,&index);if(!w||!p)return service_fail(22);
- if(property!=SCREEN_PROPERTY_POINTER)return service_fail(95);
+ if(property!=SCREEN_PROPERTY_POINTER)return service_fail(48);
  if(!(w->usage&6))return service_fail(13);*p=w->pixels[index];return 0;
 }
 int screen_get_buffer_property_iv(screen_buffer_t h,int property,int *p){
  unsigned index;struct ss_window *w=buffer_for(h,&index);if(!w||!p)return service_fail(22);
- if(property!=SCREEN_PROPERTY_STRIDE)return service_fail(95);*p=w->width*4;return 0;
+ if(property!=SCREEN_PROPERTY_STRIDE)return service_fail(48);*p=w->width*4;return 0;
 }
 int screen_post_window(screen_window_t h,screen_buffer_t buffer,int count,const int *rects,int flags){
  struct ss_window *w=window_for(h),*owner;unsigned index,i;
@@ -184,4 +184,38 @@ unsigned delay(unsigned milliseconds){
  uint64_t start=clock_milliseconds();if(milliseconds>1000){service_error=22;return milliseconds;}
  while(clock_milliseconds()-start<milliseconds)__asm__ volatile("yield");
  return 0;
+}
+
+/* Real architectural time, not a fabricated time-of-day or scheduler. Public
+ * QNX6.5 timespec/clock APIs; specific ARM32 call shape observed statically in
+ * retained Qt QElapsedTimer::start (id2,8-byte output). */
+static int monotonic_clock(int id){
+ if(id==2)return 0;
+ if(id==0||id==1||id==-2||id==-3)return service_fail(48);
+ return service_fail(22);
+}
+static uint64_t clock_nanoseconds(void){
+ uint64_t rest,seconds=ss_udivrem(clock_ticks(),clock_frequency(),&rest);
+ return seconds*1000000000u+ss_udivrem(rest*1000000000u,clock_frequency(),0);
+}
+int clock_gettime(int id,struct ss_timespec *out){
+ uint64_t rest,seconds;if(monotonic_clock(id))return -1;if(!out)return service_fail(14);
+ seconds=ss_udivrem(clock_ticks(),clock_frequency(),&rest);
+ if(seconds>0xffffffffu)return service_fail(79);
+ out->tv_sec=(__UINT32_TYPE__)seconds;out->tv_nsec=(__INT32_TYPE__)ss_udivrem(rest*1000000000u,clock_frequency(),0);return 0;
+}
+int clock_getres(int id,struct ss_timespec *out){
+ unsigned frequency;if(monotonic_clock(id))return -1;if(!out)return 0;
+ frequency=clock_frequency();out->tv_sec=0;out->tv_nsec=(__INT32_TYPE__)ss_udivrem(1000000000ULL+frequency-1,frequency,0);return 0;
+}
+int nanosleep(const struct ss_timespec *request,struct ss_timespec *remaining){
+ __UINT32_TYPE__ seconds;__INT32_TYPE__ nanos;uint64_t duration,start;
+ if(!request)return service_fail(14);seconds=request->tv_sec;nanos=request->tv_nsec;
+ if(nanos<0||nanos>=1000000000)return service_fail(22);
+ /* This single-thread reference has no cancellation or signal delivery. Long
+  * waits require a scheduler; explicitly refuse rather than pretending one. */
+ if(seconds>1||(seconds==1&&nanos))return service_fail(48);
+ duration=(uint64_t)seconds*1000000000u+(__UINT32_TYPE__)nanos;start=clock_nanoseconds();
+ while(clock_nanoseconds()-start<duration)__asm__ volatile("yield");
+ if(remaining){remaining->tv_sec=0;remaining->tv_nsec=0;}return 0;
 }
