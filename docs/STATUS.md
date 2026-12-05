@@ -149,12 +149,28 @@ Current required check passes537Python/15C suites;38Swift tests pass. Actual
 ASAN/UBSAN. Current instrumented first frames1.43–2.90s and touch repaint0.377–0.565s
 are reference-host observations, not APIM performance limits.
 
-NextG11 combines actual EGL threads, blocking USB input and native presentation;
-R33 covers actual thread attributes/stack sizing. Genuine QNX/Qt/Ford/FMods startup
-and factory screens remain absent. Independent work remains; this is a continuation
-checkpoint, not completion or exhaustion of lawful approaches. The Mac is still
-locked; no fresh desktop visual acceptance or new consumer mode is claimed.
-Manager and returned media remain preserved.
+G11 now combines these paths in one unchanged9296-byte ARM executable: actual Mesa
+rendering thread, blocked real USB/Screen input worker, passive-context isolation,
+native800x480 pixels and natural application cleanup before owned VM shutdown.
+Three runs pass with the host bridge under ASAN/UBSAN; contexts/surfaces are zero
+before global cleanup. These are internal guest test pixels, never factory screens.
+
+G12's source guard correctly refused the old production receipt after startup.S
+changed. The actual production target is now rebuilt twice to identical619176-byte
+ELFs, SHA2562d762655e9543f66981017815c22d51e774ad8dd06ad270d6b0b5f418b6d0e01.
+Actual graphics/input, read-only FAT32 USB delivery, authenticated persistent boot,
+metadata update and generation3 recovery pass. Real interrupted writes1/6/12 boot
+a verified survivor; six authentication/content/identity/media/code refusal cases
+preserve activation. This is independent compatibility execution, not FMods/QNX
+or physical recovery. The old binary/receipts are preserved; no validation was weakened.
+
+Current required check passes537Python/15C suites and38Swift tests. NextR33 is
+actual thread attributes/stack sizing. Genuine QNX/Qt/Ford/FMods startup and factory
+screens remain absent. Independent work remains; this is a continuation checkpoint,
+not completion or exhaustion of lawful approaches. The Mac remains locked; no fresh
+desktop visual acceptance or consumer mode is claimed. Installed apps0.8.0(27),
+Manager/private records and all11returned USB/archive files remain preserved.
+No owned QEMU/bridge processes or temporary graphics RAM files remain after testing.
 
 # Current EGL platform progress —0.8.0(27), continued engineering
 

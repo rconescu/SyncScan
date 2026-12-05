@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "G11",
+  "active": "R33",
   "tasks": [
     {
       "id": "F01",
@@ -477,14 +477,15 @@
     },
     {
       "id": "G11",
-      "state": "queued",
-      "next": "G11: combine actual cooperative EGL rendering contexts with blocking real USB/Screen input and native800x480 presentation in one owned executable; existing G07/G09 profiles are separate. Capture the first real integration failure; no factory screen substitution.",
+      "state": "done",
+      "next": "One unchanged9296-byte own ARM executable now combines real Mesa rendering context, blocking actual USB input worker, passive-context isolation, native800x480 output and clean EGL/Screen/worker shutdown; three runs, host bridge ASAN/UBSAN.",
       "dependencies": [
         "G07",
         "G09",
         "R32"
       ],
-      "acceptance": "Same actual executable renders guest-generated pixels through its own EGL thread, consumes real virtual USB input in a waiting peer, reaches native800x480 output and shuts down without leaked host/guest resources. No reconstructed factory UI."
+      "acceptance": "Same actual executable renders guest-generated pixels through its own EGL thread, consumes real virtual USB input in a waiting peer, reaches native800x480 output and shuts down without leaked host/guest resources. No reconstructed factory UI.",
+      "evidence": "docs/compatibility-execution.json"
     },
     {
       "id": "R33",
@@ -495,6 +496,17 @@
         "R32"
       ],
       "acceptance": "Actual bounded stacks/contexts, join/detach behavior, invalid/stale/oversized attributes refuse; no QNX layout or scheduler-policy equivalence inferred."
+    },
+    {
+      "id": "G12",
+      "state": "done",
+      "next": "Stale startup source receipt correctly refused production installation. Rebuilt619176-byte actual target twice identically, requalified real graphics/input, authenticated USB FAT32 delivery, persistent boot/update/recovery and actual sector interruptions1/6/12; six refusal cases preserve activation.",
+      "dependencies": [
+        "G11",
+        "R32"
+      ],
+      "acceptance": "Exact current own production ELF/source/package hashes; actual guest execution and install/recovery, not FMods/QNX/physical recovery.",
+      "evidence": "docs/compatibility-execution.json"
     }
   ],
   "history": [
@@ -568,5 +580,5 @@
     }
   ],
   "physical_operations_authorized": false,
-  "continuation_note": "Bounded session checkpoint; independently achievable work remains. Neither simulator completion nor condition B exhaustion is claimed. No new Owner authority is required for G11/R33."
+  "continuation_note": "Session continuation checkpoint; R33 and further runtime/IPC/Qt/factory work remain independently actionable. No completion, exhaustion or autonomous background execution is claimed."
 }

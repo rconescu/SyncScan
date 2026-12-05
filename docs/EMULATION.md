@@ -806,3 +806,34 @@ claimed. The actual three-object caller fails before serialization and passes
 afterward without changing its ELF bytes. No QNX/FMods/factory execution follows
 from this compatibility qualification. G11 integration and R33 attributes remain
 independently actionable; the project is not complete.
+
+
+### Combined native path and current production package (G11–G12)
+
+`qualify_egl_usb_threads.py` now qualifies the previously separate graphics/input
+profiles in one actual ARM process: an EGL rendering context, an input context
+blocked in Screen, and a passive peer. Real Mesa pixels reach DISPC and the native
+800x480 CGImage harness; actual RFB/USB press/release changes guest-rendered pixels.
+The harness waits for normal application cleanup and PROCESS_EXIT before stopping
+the owned VM, then verifies zero pre-cleanup EGL resources and joined host workers.
+This test uses9296 bytes of independently authored integration code, NOT the
+production SyncScan executable, Qt, QNX or factory artwork. It is not exposed by the
+installed consumer Simulator. Three unchanged-binary sessions run with host-adapter
+ASAN/UBSAN; neither Mesa nor the ARM guest is sanitizer-instrumented.
+
+Separately, current production startup source changed only the ELF's file identity
+metadata. Its old source receipt correctly refused installation. Rebuild with
+`build_compat_sdl.py --production --gles`, requalify the standard/production EGL
+bridge, then use `qualify_compat_install.py --usb --gles`. The619176-byte actual
+SyncScan ELF now rebuilds identically and executes through current compatibility
+services before and after authenticated USB installation. Metadata-only update and
+generation3 recovery reuse the same immutable application object. Actual interrupted
+sector writes1/6/12 boot a verified surviving installation; bad authentication,
+corruption, wrong identity, nonallowlisted code, missing USB and bad FAT refuse.
+No original returned media is used. No physical/FMods/QNX recovery or snapshot-proof
+anti-rollback is claimed. Ordinary consumer applications remain unchanged0.8.0(27).
+
+R33 is the next concrete task: actual pthread attributes, permitted stack sizing
+and join/detach semantics required by the observed Qt imports. QNX-native TLS/TCB,
+IPC/resource-manager behavior and lawful factory startup are still separate gaps.
+Independent work is not exhausted; no genuine factory screen has been produced.

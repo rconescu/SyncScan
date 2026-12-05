@@ -226,10 +226,20 @@ do {
             if hubGLES {guard child.diagnostic.contains("SS_HOST_EGL_RESOURCES contexts=0 surfaces=0"),child.diagnostic.contains("SS_HOST_GL_BRIDGE_REAPED") else{throw GuestChannelError.invalid}}
             print("{\"actual_Mesa_GLES_renderer\":\(hubGLES),\"concurrent_actual_HID_MSC_package_install\":true,\"actual_guest_USB_unmount\":true,\"reset_booted_authenticated_production_ELF\":true,\"actual_production_pixels_and_touch\":true,\"native_CGImage\":true,\"owned_process_stopped\":true,\"QNX\":false,\"factory_SYNC\":false,\"FMods\":false}");exit(0)
         }
-        child.stop();for _ in 0..<60 {if !child.running{break};Thread.sleep(forTimeInterval:0.05)}
+        let threadedEGL = child.diagnostic.contains("SS_THREADED_EGL_USB_NATIVE_FRAME_PASS")
+        if threadedEGL {
+            let cleanDeadline = Date().addingTimeInterval(4)
+            while !child.diagnostic.contains("SS_COMPAT_PROCESS_EXIT") && Date()<cleanDeadline { Thread.sleep(forTimeInterval:0.01) }
+            guard child.diagnostic.contains("SS_THREADED_EGL_USB_NATIVE_CLEAN_LIFECYCLE_PASS:"),child.diagnostic.contains("SS_COMPAT_PROCESS_EXIT"),!child.diagnostic.contains("SS_COMPAT_FAILURE") else { throw GuestChannelError.invalid }
+        }
+        child.stopAndWait()
         guard !child.running else{throw GuestChannelError.timedOut}
-        let blockingWorker = child.diagnostic.contains("SS_SCREEN_WORKER_BLOCKING_USB_PRESS_RELEASE_AND_PEER_PROGRESS_PASS")
-        print("{\"actual_guest_USB_HID_enumeration\":true,\"RFB_pointer_consumed_by_Screen_client\":true,\"press_and_release\":true,\"native_CGImage\":true,\"cross_context_routing\":\(windowRouting),\"cooperative_blocking_Screen_worker\":\(blockingWorker),\"owned_process_stopped\":true,\"physical_USB\":false,\"QNX\":false,\"factory_SYNC\":false}")
+        if threadedEGL {
+            guard child.diagnostic.contains("SS_HOST_EXECUTION_THREADS_JOINED"),child.diagnostic.contains("SS_HOST_EGL_BEFORE_POOL_CLEANUP contexts=0 surfaces=0") else { throw GuestChannelError.invalid }
+            fputs(child.diagnostic+"\n",stderr)
+        }
+        let blockingWorker = child.diagnostic.contains("SS_SCREEN_WORKER_BLOCKING_USB_PRESS_RELEASE_AND_PEER_PROGRESS_PASS") || threadedEGL
+        print("{\"actual_guest_USB_HID_enumeration\":true,\"RFB_pointer_consumed_by_Screen_client\":true,\"press_and_release\":true,\"native_CGImage\":true,\"cross_context_routing\":\(windowRouting),\"cooperative_blocking_Screen_worker\":\(blockingWorker),\"threaded_EGL_blocking_USB_native_lifecycle\":\(threadedEGL),\"owned_process_stopped\":true,\"physical_USB\":false,\"QNX\":false,\"factory_SYNC\":false}")
         exit(0)
     }
     if omap {

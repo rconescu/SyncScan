@@ -321,12 +321,12 @@
     }
   ],
   "remaining_independent_work": [
-    "G11: combine actual cooperative EGL rendering contexts with blocking real USB/Screen input and native800x480 presentation in one owned executable; existing G07/G09 profiles are separate. Capture the first real integration failure; no factory screen substitution.",
-    "R33: actual pthread attribute/stack/detach behavior required by retained QtCore imports",
-    "QNX-native __tls/TCB ABI, signals, IPC and process/resource-manager behavior remain distinct from cooperative reference services",
-    "Lawful factory execution basis, exact missing normal-radio files and correct boot environment remain separate unresolved dependencies"
+    "Compile actual ARM caller using initialized pthread attributes and a non-NULL pthread_create attribute pointer. Capture current refusal, then implement only checked stack sizing/detachment/reference attributes required by observed QtCore imports. Keep unknown native layouts/scheduling unsupported.",
+    "QNX-native __tls/TCB ABI, process/IPC/resource-manager and signal behavior needed by observed Qt dependencies",
+    "Actual Qt startup, lawful factory execution basis and exact missing normal-radio runtime files",
+    "Genuine QNX boot and correct OMAP5/APIM boot peripherals remain separate from compatibility execution"
   ],
-  "next_task": "G11: combine actual cooperative EGL rendering contexts with blocking real USB/Screen input and native800x480 presentation in one owned executable; existing G07/G09 profiles are separate. Capture the first real integration failure; no factory screen substitution.",
+  "next_task": "Compile actual ARM caller using initialized pthread attributes and a non-NULL pthread_create attribute pointer. Capture current refusal, then implement only checked stack sizing/detachment/reference attributes required by observed QtCore imports. Keep unknown native layouts/scheduling unsupported.",
   "owner_actions": [
     "Keep returned USB unchanged. No repeat full Ford scan, vehicle modification, QNX registration, vendor correspondence, purchase or physical installation is requested."
   ],
@@ -364,7 +364,7 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "G11",
+    "active_task": "R33",
     "status": "continuation-checkpoint-independent-work-remains",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
@@ -395,12 +395,12 @@
       "Snapshot-resistant hardware anti-rollback",
       "Actual FMods installer execution"
     ],
-    "next_source_task": "G11: combine actual cooperative EGL rendering contexts with blocking real USB/Screen input and native800x480 presentation in one owned executable; existing G07/G09 profiles are separate. Capture the first real integration failure; no factory screen substitution.",
+    "next_source_task": "Compile actual ARM caller using initialized pthread attributes and a non-NULL pthread_create attribute pointer. Capture current refusal, then implement only checked stack sizing/detachment/reference attributes required by observed QtCore imports. Keep unknown native layouts/scheduling unsupported.",
     "independent_work_remaining": [
-      "G11: combine actual cooperative EGL rendering contexts with blocking real USB/Screen input and native800x480 presentation in one owned executable; existing G07/G09 profiles are separate. Capture the first real integration failure; no factory screen substitution.",
-      "R33: actual pthread attribute/stack/detach behavior required by retained QtCore imports",
-      "QNX-native __tls/TCB ABI, signals, IPC and process/resource-manager behavior remain distinct from cooperative reference services",
-      "Lawful factory execution basis, exact missing normal-radio files and correct boot environment remain separate unresolved dependencies"
+      "Compile actual ARM caller using initialized pthread attributes and a non-NULL pthread_create attribute pointer. Capture current refusal, then implement only checked stack sizing/detachment/reference attributes required by observed QtCore imports. Keep unknown native layouts/scheduling unsupported.",
+      "QNX-native __tls/TCB ABI, process/IPC/resource-manager and signal behavior needed by observed Qt dependencies",
+      "Actual Qt startup, lawful factory execution basis and exact missing normal-radio runtime files",
+      "Genuine QNX boot and correct OMAP5/APIM boot peripherals remain separate from compatibility execution"
     ],
     "host_regression": {
       "python": 537,
@@ -472,7 +472,7 @@
       "QNX": false
     },
     "implementation_before_installed_native_window": "4d5d3c5",
-    "last_actual_progress": "G07\u2013G10/R31\u2013R32: actual Mesa host-thread isolation and pixel readback; real blocking USB/Screen worker with native frames; precise cooperative waits; contending on-demand ELF initialization; default delay precision fixed. No QNX/Qt/Ford startup.",
+    "last_actual_progress": "G11: one actual threaded EGL/blocking USB/native800x480 executable and clean lifecycle, three runs. G12: current production ELF rebuilt reproducibly, actual graphics/USB install/update/recovery and sector interruption/refusal tests pass.",
     "installed_current": {
       "installed_source_resources_and_signature_verified": true,
       "version": "0.8.0(27)",
@@ -752,13 +752,13 @@
       "managed_storage": {
         "software_graphics": {
           "files": 11766,
-          "unique_apparent_bytes": 414632900,
-          "allocated_block_estimate_bytes": 442208256
+          "unique_apparent_bytes": 414634555,
+          "allocated_block_estimate_bytes": 442212352
         },
         "omap5_lab": {
-          "files": 20772,
-          "unique_apparent_bytes": 5619452066,
-          "allocated_block_estimate_bytes": 843735040
+          "files": 20802,
+          "unique_apparent_bytes": 5820454236,
+          "allocated_block_estimate_bytes": 852180992
         },
         "package_cache": {
           "files": 620,
@@ -767,44 +767,71 @@
         }
       },
       "package_cache_quota_bytes": 8589934592,
-      "free_host_bytes": 76613521408,
+      "free_host_bytes": 76691623936,
       "owned_QEMU_or_graphics_processes": 0,
       "leftover_private_graphics_RAM_files": 0,
       "physical_USB_written": false,
-      "new_firmware_or_navigation_downloads": false,
-      "new_proprietary_runtime_execution": false,
-      "retained_SYNC_application_objects": [
-        {
-          "application_part_numbers": [
-            "NU5T-14G381-AD"
-          ],
-          "sha256": "e80fdbd52eb199be57e2a8155d5244c23831852f32e650dd288d291806d753de",
-          "bytes": 912091858
-        }
-      ]
+      "firmware_navigation_or_SDK_downloads": false,
+      "empty_staging_cleanup": {
+        "empty_owned_install_staging_directories_removed": 3,
+        "recursive_delete": false,
+        "physical_USB_written": false
+      }
     },
     "latest_validation": {
-      "required_check": "var/R32-check.log,537Python/15C suites; no failures",
-      "Swift": "var/R31-Swift.log,12Radio+17shared+9model tests; no failures",
+      "required_check": "var/G11-check.log,537Python/15C suites, zero failures",
+      "Swift": "var/G12-final-Swift.log,12Radio+17shared+9model tests, zero failures",
       "actual_ARM": "Real ELF initialization/TLS/guards/conditions/once/render threads/waits/USB and production GLES; source-bound receipts in docs/compatibility-execution.json",
       "sanitizers": "Host bridge ASAN/UBSAN in actual EGL-thread and production guest sessions; C++ registry/guard host subset; Mesa/QEMU/guest not instrumented",
       "consumer_graphical_acceptance": "CUA tried again; Mac locked. No fresh visual acceptance. Installed apps unchanged, signatures verified."
     },
     "latest_production_reference_measurements": {
-      "ELF_bytes": 619156,
+      "ELF_bytes": 619176,
       "first_frame_seconds": [
-        2.897791028022766,
-        1.4766970872879028,
-        1.4333070516586304
+        1.179252028465271,
+        1.2096949815750122,
+        1.098328948020935
       ],
       "input_repaint_seconds": [
-        0.5647150278091431,
-        0.38687992095947266,
-        0.3772820234298706
+        0.5679099559783936,
+        0.3889889717102051,
+        0.3821169137954712
       ],
       "host_bridge_ASAN_UBSAN": true,
       "physical_APIM_measurement": false,
       "QNX": false
+    },
+    "G11": {
+      "receipt": "docs/compatibility-execution.json reports.combined_threaded_EGL_USB_native",
+      "native_threaded_EGL_blocking_USB_combination_demonstrated": true,
+      "actual_repetitions": 3,
+      "test_program_bytes": 9296,
+      "production_SyncScan_in_this_specific_test": false,
+      "QNX_Qt_factory": false
+    },
+    "G12": {
+      "receipt": "docs/compatibility-execution.json reports.current_source_production_install_recovery",
+      "application_bytes": 619176,
+      "application_sha256": "2d762655e9543f66981017815c22d51e774ad8dd06ad270d6b0b5f418b6d0e01",
+      "two_full_builds_identical": true,
+      "actual_USB_and_GLES_execution": true,
+      "metadata_update_generation": 2,
+      "recovery_generation": 3,
+      "actual_sector_interruption_points": [
+        1,
+        6,
+        12
+      ],
+      "refusals": [
+        "bad-authentication",
+        "corrupt-content",
+        "wrong-vehicle",
+        "code-not-allowlisted",
+        "missing-USB",
+        "corrupt-FAT"
+      ],
+      "original_source_binding_guard_preserved": true,
+      "QNX_FMods_physical": false
     }
   }
 }
