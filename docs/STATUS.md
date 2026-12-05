@@ -31,11 +31,20 @@ calls terminate explicitly. This opt-in single-context subset implements no
 exceptions, RTTI or multithreaded guards. Production GLES/input, eight-library
 loading, POSIX keys and compiler TLS regressions remain passing.
 
-NextR19 has an actual two-C++-DSO runtime-namespace failure before constructors.
-Public Ford Qt disclosures name LGPL Qt5.2.1 while retained Qt5Core reports5.6.3;
-that mismatch remains explicit. No proprietary Ford/Qt code has executed, no
-genuine QNX has booted and factory screens remain absent. Independent work
-remains; not emulator completion. Manager and returned media remain protected.
+R19 now executes two independently compiled C++ shared libraries with real
+compiler-generated constructors/destructors and own minimal DSO CRT identities.
+Three runs finalize only the middle DSO once, preserve its dependency, then exit
+with correct remaining destruction/finalization. The named runtime binding is
+accepted only when the implemented C++ subset is compiled; it is not libcpp.so.4.
+Host ASAN/UBSAN also validates registry/guard capacity/reentry/refusal edges, with
+only ARM barriers adapted to host fences and APIs prefixed. ARM/QEMU/Mesa were
+not instrumented by that host test. Required check passes536Python/15C suites.
+
+NextR20 has an actual resident-library dlclose import failure. Public Ford Qt
+disclosures name LGPL Qt5.2.1 while retained Qt5Core reports5.6.3; that mismatch
+remains explicit. No proprietary Ford/Qt code has executed, no genuine QNX has
+booted and factory screens remain absent. Independent work remains; not emulator
+completion. Manager and returned media remain protected.
 
 # Current EGL platform progress —0.8.0(27), continued engineering
 

@@ -325,7 +325,7 @@
     "Full OMAP boot/clock/reset/DMA/multiblock/graphics/audio/CIP-VIP remains incomplete. Add behavior against concrete guest accesses and public documentation; do not implement blanket register success.",
     "Physical native startup/SDL/touch/factory priority/homebrew and independent recovery remain unqualified. No deployable native qualification package is enabled."
   ],
-  "next_task": "R19: actual owned C++ DSOs fail named runtime dependency. R18 compiler guard/destructor execution passes with bounds/reentry controls; integrate actual DSO lifecycle next. Independent implementation remains; no QNX/Qt/Ford/FMods execution.",
+  "next_task": "R20: frozen ARM caller fails actual dlclose import. Implement bounded resident-library dlopen/dlsym/dlerror/refcounts without new-file loading; actual C++ DSO lifecycle and host sanitizer controls pass. Further runtime work remains; QNX/Qt/Ford unexecuted.",
   "owner_actions": [
     "Keep returned USB unchanged. No repeat full Ford scan, vehicle modification, QNX registration, vendor correspondence, purchase or physical installation is requested."
   ],
@@ -363,7 +363,7 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "R19",
+    "active_task": "R20",
     "status": "continuing-independent-implementation",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
@@ -394,7 +394,7 @@
       "Snapshot-resistant hardware anti-rollback",
       "Actual FMods installer execution"
     ],
-    "next_source_task": "R19: actual owned C++ DSOs fail named runtime dependency. R18 compiler guard/destructor execution passes with bounds/reentry controls; integrate actual DSO lifecycle next. Independent implementation remains; no QNX/Qt/Ford/FMods execution.",
+    "next_source_task": "R20: frozen ARM caller fails actual dlclose import. Implement bounded resident-library dlopen/dlsym/dlerror/refcounts without new-file loading; actual C++ DSO lifecycle and host sanitizer controls pass. Further runtime work remains; QNX/Qt/Ford unexecuted.",
     "independent_work_remaining": [
       "EGL/context/window lifecycle and broader guest GLES dispatch",
       "Existing SDL QNX GL backend integration",
@@ -620,6 +620,13 @@
       "single_context": true,
       "actual_compiler_generated_lifecycle": true,
       "exceptions_and_RTTI": false
+    },
+    "R19": {
+      "receipt": "docs/compatibility-execution.json",
+      "actual_compiler_CXX_DSO_lifecycle": true,
+      "DSO_scoped_finalization_and_no_duplicate_destruction": true,
+      "host_registry_ASAN_UBSAN": true,
+      "ARM_sanitizer_instrumentation": false
     }
   }
 }

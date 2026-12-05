@@ -5,6 +5,47 @@
   "kind": "internal-ARM-compatibility-execution-receipts",
   "physical_qualification": false,
   "reports": {
+    "ARM_CXX_dependent_libraries": {
+      "QNX": false,
+      "Qt": false,
+      "actual_CXX_DSO_constructors_and_destructors": true,
+      "before": {
+        "QNX": false,
+        "Qt": false,
+        "kind": "actual-own-CXX-DSO-runtime-dependency-failure",
+        "objects": {
+          "cxx-dso-client.elf": {
+            "bytes": 4140,
+            "sha256": "da28d97e746f54984a9f2fbdc03ed6a3005e08c8dedc6dfe4a8169a402f59647"
+          },
+          "cxx-leaf.so.1": {
+            "bytes": 3916,
+            "sha256": "ca77df08bd04634ea97b3ab40a98d217585e2cae4b191f83a77efdd4b1d0a9bc"
+          },
+          "cxx-middle.so.1": {
+            "bytes": 4308,
+            "sha256": "ca2a972aea480a07822da1e5dae705672a02414d961e838288d462e42b1b72fc"
+          }
+        },
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nlibsyncscan-cxx.so.1SS_COMPAT_REJECT:missing module dependency\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      },
+      "dlopen_implemented": false,
+      "exceptions_implemented": false,
+      "kind": "actual-own-ARM-CXX-dependent-library-lifecycle",
+      "outputs": [
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nCXX_LEAF_CTOR\nCXX_MIDDLE_CTOR\nCXX_MIDDLE_DTOR\nSS_REAL_CXX_DSOS_SCOPED_DESTRUCTION_PASS\nCXX_LEAF_DTOR\nCXX_MIDDLE_FINI\nCXX_LEAF_FINI\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nCXX_LEAF_CTOR\nCXX_MIDDLE_CTOR\nCXX_MIDDLE_DTOR\nSS_REAL_CXX_DSOS_SCOPED_DESTRUCTION_PASS\nCXX_LEAF_DTOR\nCXX_MIDDLE_FINI\nCXX_LEAF_FINI\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nCXX_LEAF_CTOR\nCXX_MIDDLE_CTOR\nCXX_MIDDLE_DTOR\nSS_REAL_CXX_DSOS_SCOPED_DESTRUCTION_PASS\nCXX_LEAF_DTOR\nCXX_MIDDLE_FINI\nCXX_LEAF_FINI\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      ],
+      "runtime_sha256": "ef145eff000a8cd1cedcb2046a041006949fa66a75ceca1d2991940b6f154e66",
+      "same_original_failing_objects": true,
+      "source_sha256": {
+        "emulation/compat/cxx.c": "9d03a7e9973997b8a696ec48cc12b6d401c1e74102d6cb8bce49089c4a608d55",
+        "emulation/compat/modules.c": "de83716668530ca66a6731377a4c181d0405cbc47d522a93d001638b2a03d254",
+        "emulation/compat/runtime.c": "2ee78c79fed6b6e2e0d09d25a91402ded9cebb5ea6c703149cee0c598d2c8aef",
+        "tools/qualify_cxx_modules.py": "3a3e9cb5551574533d70d7181e54de705bbbcc76ac81fa75612b5d0c004e0b69"
+      }
+    },
     "ARM_CXX_lifecycle": {
       "QNX": false,
       "Qt": false,
@@ -204,6 +245,33 @@
         "tools/qualify_compat_egl.py": "300207d97d0c2da993f7a6e851b4a4f288981c0b8fda60c1886bd9730d0b7a7d",
         "tools/syncscan/gles_transport.py": "f4fb6c9e2aff1ede291da0fac005d8bbc6b6c6d166fa8cb2ddb667097684c60b"
       }
+    },
+    "CXX_registry_host_sanitizers": {
+      "ARM_instrumented": false,
+      "QNX": false,
+      "adaptation": "Exactly four ARM DMB operations replaced with host sequentially consistent atomic fences; public APIs prefixed, no host runtime interposition.",
+      "canonical_source_sha256": "9d03a7e9973997b8a696ec48cc12b6d401c1e74102d6cb8bce49089c4a608d55",
+      "controls": {
+        "SS_CXX_CAPACITY": {
+          "exit_status": 0,
+          "output": "SS_CXX_CAPACITY_REAL_CALLBACKS_REUSE_PASS\n",
+          "program_sha256": "38debc773eb400c2769f99fcecfdf60bad5d8646c4ffda384dbc1f81f2cfc2d4"
+        },
+        "SS_CXX_INVALID_GUARD": {
+          "exit_status": 80,
+          "output": "SS_HOST_CXX_REFUSAL:C++ guard state\n",
+          "program_sha256": "991200dddc49251691b0d767227310c33e251ff17adf02dcfd9429cd35ccbafa"
+        },
+        "SS_CXX_REENTRANT": {
+          "exit_status": 0,
+          "output": "SS_CXX_REENTRANT_FINALIZE_ONCE_AND_C_ATEXIT_PASS\n",
+          "program_sha256": "0c0add2757a0508d371547992372b59c65a61b37e52bb1fa225992f8f0935456"
+        }
+      },
+      "derived_source_sha256": "67131ec3c0466318c0a86dbf36383b57b55cbd6fa54f21825101a295539b9c25",
+      "factory_SYNC": false,
+      "kind": "actual-host-CXX-registry-guard-ASAN-UBSAN",
+      "source_sha256": "b1976e44c025048c5e5a78c40513204c89309ecd84a89b37fdefaf81dce8c48b"
     },
     "DSOs_after_routing": {
       "QNX": false,

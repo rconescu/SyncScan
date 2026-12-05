@@ -31,7 +31,13 @@ static void module_visit(unsigned i){struct module *m=modules+i;unsigned j;if(m-
  for(j=0;j<m->needed_count;j++){const char *name=module_string(m,m->needed[j]);int n=module_index(name);
   if(n<0){/* These names describe independently implemented export bindings,
             * not an assertion that the original libraries were loaded. */
-   if(strcmp(name,"libc.so.3")&&strcmp(name,"libscreen.so.1")) {text(name);fail("missing module dependency");}
+   if(strcmp(name,"libc.so.3")&&strcmp(name,"libscreen.so.1")
+#ifdef SS_COMPAT_CXX
+      /* Exact independently implemented binding namespace. Not libcpp.so.4,
+       * an exception unwinder or a claim of a loaded proprietary C++ library. */
+      &&strcmp(name,"libsyncscan-cxx.so.1")
+#endif
+     ) {text(name);fail("missing module dependency");}
   }else module_visit((unsigned)n);
  }
  m->visited=2;if(i)order[order_count++]=i;

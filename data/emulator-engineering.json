@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "R19",
+  "active": "R20",
   "tasks": [
     {
       "id": "F01",
@@ -292,13 +292,24 @@
     },
     {
       "id": "R19",
-      "state": "active",
-      "next": "Actual two-C++-DSO caller stops at the named independent C++ runtime dependency. Bind that namespace only when the implemented C++ subset is enabled, then test actual compiler-generated DSO lifecycle.",
+      "state": "done",
+      "next": "Same actual two-C++-DSO objects now initialize, call, finalize the middle object once, preserve its dependency and shut down without duplicate destruction. Host registry/guard ASAN/UBSAN edges also pass.",
       "dependencies": [
         "R18"
       ],
       "acceptance": "Same own compiled shared libraries initialize in dependency order, finalize one DSO once, retain its dependency and shut down without duplicate destruction.",
-      "before_evidence": "private cxx-modules-before.json"
+      "before_evidence": "private cxx-modules-before.json",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R20",
+      "state": "active",
+      "next": "Frozen ARM caller actually fails dlclose import. Implement actual lookup/reference/error behavior for already-initialized startup libraries; refuse new files and unsupported modes.",
+      "dependencies": [
+        "R19"
+      ],
+      "acceptance": "Same caller invokes real code/data via dlsym, validates dependency scope, handles reference limits/stale handles and preserves constructor lifetime.",
+      "before_evidence": "private dlopen-before.json"
     }
   ],
   "history": [

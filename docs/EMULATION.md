@@ -661,3 +661,12 @@ No exception unwinder, RTTI, thread-safe guards or QNX runtime is supplied.
 References are the [ARM CPPABI32](https://github.com/ARM-software/abi-aa/blob/main/cppabi32/cppabi32.rst)
 and [generic C++ destruction ABI](https://itanium-cxx-abi.github.io/cxx-abi/abi.html#dso-dtor-runtime-api);
 no implementation or target SDK headers were copied.
+
+`qualify_cxx_modules.py --after` executes actual own compiler-built C++ DSOs
+with independently authored hidden DSO identities and finalization hooks.
+Scoped finalization, real dependency calls and no duplicate destruction pass in
+three ARM runs. The libsyncscan-cxx.so.1 name denotes the implemented binding
+subset only, never a supplied proprietary C++ runtime. `qualify_cxx_sanitizers.py`
+checks the registry/guard C logic under host ASAN/UBSAN with exactly four ARM DMB
+operations adapted to atomic host fences and symbols prefixed. Those host checks
+do not instrument ARM guest code, QEMU, Mesa or Qt.
