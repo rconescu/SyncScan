@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "G05",
+  "active": "G06",
   "tasks": [
     {
       "id": "F01",
@@ -218,13 +218,23 @@
     },
     {
       "id": "G05",
-      "state": "active",
-      "next": "Install current authenticated GLES production ELF via actual FAT32/USB MSC alongside HID, then reset and cold-boot it from littlefs with the shared pixel adapter; advance same-package update/recovery",
+      "state": "done",
+      "next": "Three actual USB installs/reset/GL-touch cycles, three cold boots, authenticated update/recovery and three sector-cut recoveries pass; corrupt/auth/identity/code/media/replay refusals preserve data",
       "dependencies": [
         "G04",
         "R12"
       ],
-      "acceptance": "Actual installed production ELF produces real GLES pixels and consumes USB input; verified source images unchanged; separately distinguish generic compatibility from QNX/Ford/FMods"
+      "acceptance": "Actual installed production ELF produces real GLES pixels and consumes USB input; verified source images unchanged; separately distinguish generic compatibility from QNX/Ford/FMods",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "G06",
+      "state": "active",
+      "next": "Execute own linked caller of EGL current/query/bind/release APIs observed in retained Qt4/Qt5 QNX platform plugins. Implement real Mesa-backed state and retained-handle semantics, then repeat same caller. No proprietary execution inferred.",
+      "dependencies": [
+        "G05"
+      ],
+      "acceptance": "Actual documented lifecycle/query behavior, correct retired/current handle identity, real errors; first actual missing import preserved"
     }
   ],
   "history": [

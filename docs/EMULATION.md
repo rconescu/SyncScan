@@ -599,3 +599,13 @@ allocator, plus actual invalid-free callers. Neither test is genuine QNX/Ford
 execution. G05 advances real USB installation and persistent boot of this new
 GLES executable; the earlier software-rendered installation receipt is not
 relabelled as that qualification.
+
+`qualify_compat_hub.py --gles` exercises the actual current GLES ELF through
+simultaneous USB HID/MSC, authenticated install, reset, native pixel/input output,
+cold boot and clean exit. `qualify_compat_install.py --usb --gles` uses the same
+payload and verifier for real persistent update/recovery and sector-cut failures;
+its graphics execution is headless and does not substitute for native frame/input
+receipts. Neither is an FMods installer or physical USB/APIM acceptance test.
+The UART bridge retains all tracing but forwards bounded status lines atomically.
+GuestRAMImage only removes the exact private file it created after process exit;
+its actual restart and replacement-preservation tests are separate from disk media.

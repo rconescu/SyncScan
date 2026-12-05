@@ -13,12 +13,20 @@ from syncscan.packages import digest_file
 from syncscan.integrity import atomic_json
 from syncscan.boot_trace import summarize
 
-def qualify(usb=False,prepare_window=False):
+def qualify(usb=False,prepare_window=False,gles=False):
+ if gles and (not usb or prepare_window):raise ValueError('GLES qualification requires actual USB delivery and headless lifecycle mode')
  if prepare_window and not usb:raise ValueError('Installed native window preparation requires actual USB delivery')
  ex,_=experiment();folder=Path(tempfile.mkdtemp(prefix='install-session-',dir=ex.t.root/'build'))
- app=ex.t.root/'build/sdl-compat'/('syncscan-graphics-window.elf' if prepare_window else 'syncscan-graphics.elf');receipt=json.loads((app.parent/('production-window-build.json' if prepare_window else 'production-build.json')).read_text())
+ app=ex.t.root/('build/sdl-gles' if gles else 'build/sdl-compat')/('syncscan-graphics-window.elf' if prepare_window else 'syncscan-graphics.elf');receipt=json.loads((app.parent/('production-window-build.json' if prepare_window else 'production-build.json')).read_text())
  if digest_file(app)!=receipt['binary_sha256'] or not receipt['production_source'] or receipt['simulated_vehicle']:raise ValueError('Actual own production ELF missing')
  if any(digest_file(ROOT/p)!=h for p,h in receipt['source_sha256'].items()):raise ValueError('Production ELF source binding is stale')
+ actual_qemu=ex.qemu
+ if gles:
+  graphics=Path.home()/'Library/Caches/SyncScanEngineering/software-graphics';reviewed=json.loads((graphics/'guest-EGL-qualification.json').read_text());bridge=graphics/'build/bridge/syncscan-graphics-bridge'
+  if digest_file(bridge)!=reviewed['host_bridge_sha256'] or any(digest_file(ROOT/p)!=v for p,v in reviewed['source_sha256'].items() if not p.startswith('manager/')):raise ValueError('Reviewed graphics bridge/source changed')
+  paths=[bridge.parent,graphics/'build/egl-core',graphics/'build/softpipe/src/gallium/targets/osmesa',graphics/'build/softpipe/src/mapi/shared-glapi']
+  ex.t.profile.write_text(ex.t.profile.read_text().replace('(allow file-read* ','(allow file-read* '+' '.join('(subpath '+json.dumps(str(p))+')' for p in paths)+' ',1).replace('(subpath "/dev")','(literal "/dev/null") (literal "/dev/random") (literal "/dev/urandom") (subpath "/dev/fd")'))
+  ex.t.env.update(GALLIUM_DRIVER='softpipe',MESA_SHADER_CACHE_DISABLE='true',MESA_GLTHREAD='false',ASAN_OPTIONS='detect_leaks=0:abort_on_error=1:halt_on_error=1',UBSAN_OPTIONS='halt_on_error=1:print_stacktrace=0');ex.qemu=bridge
  raw=app.read_bytes();identity=bytes.fromhex(digest_file(app));key=secrets.token_bytes(32);vehicle=secrets.token_bytes(32);hardware=secrets.token_bytes(32)
  def array(name,data):return 'static const unsigned char '+name+'[32]={'+','.join(str(b) for b in data)+'};\n'
  (ex.folder/'deployment-trust.h').write_text('/* Ephemeral own-code lab trust, not Owner deployment authority. */\n'+array('deploy_key',key)+array('deploy_vehicle',vehicle)+array('deploy_hardware',hardware)+array('deploy_app_hash',identity)+'static const unsigned deploy_app_bytes='+str(len(raw))+';\n')
@@ -26,8 +34,8 @@ def qualify(usb=False,prepare_window=False):
  view=ex.folder/'libsyncscan-compat-install.so.1';decl=ex.folder/'install-import.S';decl.write_text('.text\n.global ss_compat_install\n.type ss_compat_install,%function\nss_compat_install:\n udf #0\n.size ss_compat_install,.-ss_compat_install\n')
  ex.t.command([*ex.flags,'-shared','-Wl,-soname,libsyncscan-compat-install.so.1',decl,'-o',view],ex.folder,'install-import',seconds=30)
  shutil.copyfile(ROOT/'emulation/compat/install_probe.c',ex.folder/'install_probe.c');client=ex.program(ex.folder/'install_probe.c','installer',[view])
- runtime=build(ex,deployment=True);runtime_hash=digest_file(runtime)
- usb_runtime=build(ex,deployment=True,usb_package=True) if usb else None
+ runtime=build(ex,deployment=True,usb_package=gles,gles=gles);runtime_hash=digest_file(runtime)
+ usb_runtime=runtime if gles else build(ex,deployment=True,usb_package=True) if usb else None
  if usb:
   from build_compat_fat import writer
   image_writer=writer(ex)
@@ -56,6 +64,7 @@ def qualify(usb=False,prepare_window=False):
   args=[ex.qemu,'-M','syncscan-omap5-components','-m','256M','-smp','1','-accel','tcg,thread=single','-nodefaults','-nic','none','-display','none','-monitor','none','-serial','stdio','-d','int,unimp,guest_errors','-semihosting-config','enable=on,target=native','-device','loader,file='+str(runtime)+',cpu-num=0','-drive','if=sd,index=0,file='+str(target)+',format=raw,cache=writethrough']
   output=ex.t.command(args,ex.folder,label,seconds=60)
   if not all(s in output for s in ('SS_COMPAT_VERIFIED_INSTALLED_BOOT','SS_NATIVE_GRAPHICS_ENGINE simulated=0 modules=0 fresh_park=0 apim_only=1','SS_COMPAT_PROCESS_EXIT')):raise ValueError('Actual installed production execution absent')
+  if gles and not all(marker in output for marker in ['SS_HOST_EGL_RESOURCES contexts=0 surfaces=0','SS_HOST_GL_BRIDGE_REAPED']):raise ValueError('Actual installed GLES cleanup absent')
   if region_hash(target)!=before:raise ValueError('Read-only boot changed persistent activation')
   return {'output':output,'trace':summarize(output.encode()),'raw_program_slot_zeroed':True,'filesystem_unchanged':True}
  first=create_bundle({'SyncScan.elf':raw},key=key,vehicle=vehicle,hardware=hardware)
@@ -96,7 +105,7 @@ def qualify(usb=False,prepare_window=False):
  deliver(disk,second);updated=install(disk,'install-update')
  count=int(re.search(r'CATEGORY=1 SECTORS=(\d+)',updated['output'])[1]);faults=[]
  for point in sorted({1,max(1,count//2),count}):
-  cut=clone('cut-'+str(point),frozen);deliver(cut,second);cut_runtime=build(ex,deployment=True,cut_after=point,usb_package=usb)
+  cut=clone('cut-'+str(point),frozen);deliver(cut,second);cut_runtime=build(ex,deployment=True,cut_after=point,usb_package=usb,gles=gles)
   stopped=install(cut,'install-interrupt-'+str(point),42,cut_runtime)
   if 'SS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE' not in stopped['output']:raise ValueError('No real interruption')
   faults.append({'after_actual_sector_write':point,'interruption':stopped,'boot':boot(cut,'install-recover-'+str(point))});cut.unlink()
@@ -105,8 +114,8 @@ def qualify(usb=False,prepare_window=False):
  recovery=create_bundle({'SyncScan.elf':raw},key=key,vehicle=vehicle,hardware=hardware,category='recovery',generation=3,base_digest=hashlib.sha256(second).digest())
  deliver(disk,recovery);restored=install(disk,'install-recovery');reexecuted=boot(disk,'install-recovered-production')
  if digest_file(frozen)!=frozen_hash or digest_file(runtime)!=runtime_hash:raise ValueError('Immutable baseline/runtime changed')
- report={'kind':'actual-authenticated-persistent-production-ELF-installation','first':installed,'launch':executed,'update_same_exact_application_object':updated,'faults':faults,'recovery':restored,'recovered_launch':reexecuted,'refusals':rejects,'replay':replay,'application_sha256':identity.hex(),'application_bytes':len(raw),'immutable_baseline_sha256':frozen_hash,'runtime_sha256':runtime_hash,'delivery':'read-only FAT32 USB MSC/SCSI' if usb else 'bounded reference eMMC extent, not USB','objects':1,'activation_record_bytes':264,'recovery_generation':3,'QNX':False,'factory':False,'FMods':False,'USB_installation':usb,'USB_images_read_only':usb_state['images'],'physical':False,'anti_snapshot_rollback':False,'private_session':str(folder),'source_sha256':{str(p.relative_to(ROOT)):digest_file(p) for p in [*sorted((ROOT/'emulation/compat').rglob('*')),ROOT/'tools/build_compat_fs.py',ROOT/'tools/build_compat_fat.py',ROOT/'tools/build_compat_usb.py',ROOT/'tools/qualify_compat_fs.py',ROOT/'core/src/offline.c',ROOT/'core/include/syncscan/offline.h',Path(__file__)] if p.is_file()}}
- atomic_json(ex.t.root/('USB-installation-qualification.json' if usb else 'installation-qualification.json'),report);return report
+ report={'kind':'actual-authenticated-persistent-production-ELF-installation','first':installed,'launch':executed,'update_same_exact_application_object':updated,'faults':faults,'recovery':restored,'recovered_launch':reexecuted,'refusals':rejects,'replay':replay,'application_sha256':identity.hex(),'application_bytes':len(raw),'immutable_baseline_sha256':frozen_hash,'runtime_sha256':runtime_hash,'delivery':'read-only FAT32 USB MSC/SCSI' if usb else 'bounded reference eMMC extent, not USB','objects':1,'activation_record_bytes':264,'recovery_generation':3,'QNX':False,'factory':False,'FMods':False,'USB_installation':usb,'actual_GLES_renderer':gles,'actual_emulator_sha256':digest_file(actual_qemu),'host_graphics_bridge_sha256':digest_file(ex.qemu) if gles else None,'USB_images_read_only':usb_state['images'],'physical':False,'anti_snapshot_rollback':False,'private_session':str(folder),'source_sha256':{str(p.relative_to(ROOT)):digest_file(p) for p in [*sorted((ROOT/'emulation/compat').rglob('*')),ROOT/'tools/build_compat_fs.py',ROOT/'tools/build_compat_fat.py',ROOT/'tools/build_compat_usb.py',ROOT/'tools/qualify_compat_fs.py',ROOT/'core/src/offline.c',ROOT/'core/include/syncscan/offline.h',Path(__file__)] if p.is_file()}}
+ atomic_json(ex.t.root/('USB-GLES-installation-qualification.json' if gles else 'USB-installation-qualification.json' if usb else 'installation-qualification.json'),report);return report
 if __name__=='__main__':
  import sys
- print(json.dumps(qualify('--usb' in sys.argv,'--prepare-window' in sys.argv),indent=2))
+ print(json.dumps(qualify('--usb' in sys.argv,'--prepare-window' in sys.argv,'--gles' in sys.argv),indent=2))

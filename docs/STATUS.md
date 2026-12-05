@@ -1,3 +1,30 @@
+# Current virtual installation —0.8.0(27), continued engineering
+
+The current619,156-byte GLES production executable now passes three actual USB
+FAT32/MSC install/reset/touch cycles and three independent cold boots from
+verified littlefs storage. The original USB/eMMC source images remain unchanged.
+Authenticated generation2 update and generation3 recovery pass; actual sector
+cuts1,6,12 each boot a verified surviving installation. Authentication, content,
+identity, code, missing-media, corrupt-FAT and replay refusals preserve state.
+This is the existing production package/verifier and actual executable in the
+independent compatibility environment, **not FMods, QNX or physical recovery**.
+
+Execution exposed and corrected two bridge defects: fixed four-byte lookahead
+withheld normal PASS-newline text, and bytewise forwarding let QEMU tracing split
+status lines. Prefix comparison is incremental; short lines are forwarded
+atomically without removing errors or traces. A leftover sparse RAM file also
+correctly blocked cold restart under overwrite protection. Identity-checked
+cleanup after process exit fixes restart while preserving foreign/replaced files.
+All owned QEMU/graphics processes and temporary RAM files are gone after testing.
+
+Required regression passes536Python,15native C suites and38Swift tests. Source,
+execution and failure receipts are in [compatibility-execution.json](compatibility-execution.json).
+Manager and physical return media remain protected. Genuine QNX and factory
+screens are still unavailable; the consumer Simulator still uses its truthful
+blank/error gate. Mac lock prevents fresh desktop visual acceptance. NextG06 is
+the real EGL current/query/bind/release behavior required by the observed Qt
+platform plugins; independent work has not been exhausted.
+
 # Current graphics execution —0.8.0(27), continued engineering
 
 The actual SyncScan production frontend and shared engine now execute through

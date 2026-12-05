@@ -97,4 +97,16 @@ final class RadioTests:XCTestCase {
         XCTAssertEqual(try Data(contentsOf:ram),original);XCTAssertFalse(child.running);child.stopAndWait()
     }
 
+    func testOwnedRAMCleanupAllowsRestartButPreservesReplacement()throws {
+        let root=URL(fileURLWithPath:"/private/tmp/ss-ram-cleanup-"+UUID().uuidString)
+        try FileManager.default.createDirectory(at:root,withIntermediateDirectories:false)
+        defer{try? FileManager.default.removeItem(at:root)}
+        let first=try GuestRAMImage(root:root)
+        XCTAssertEqual(try first.url.resourceValues(forKeys:[.fileSizeKey]).fileSize,Int(GuestRAMImage.bytes))
+        first.cleanup();XCTAssertFalse(FileManager.default.fileExists(atPath:first.url.path))
+        let second=try GuestRAMImage(root:root);second.cleanup()
+        let replacement=Data("replacement is not our RAM".utf8);try replacement.write(to:second.url)
+        first.cleanup();second.cleanup();XCTAssertEqual(try Data(contentsOf:second.url),replacement)
+    }
+
 }

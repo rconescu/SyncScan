@@ -325,7 +325,7 @@
     "Full OMAP boot/clock/reset/DMA/multiblock/graphics/audio/CIP-VIP remains incomplete. Add behavior against concrete guest accesses and public documentation; do not implement blanket register success.",
     "Physical native startup/SDL/touch/factory priority/homebrew and independent recovery remain unqualified. No deployable native qualification package is enabled."
   ],
-  "next_task": "G05: actual virtual USB installation, reset/cold boot, update and recovery of the current production GLES ELF with real pixel/input output. build_compat_fs.py has a new optional graphics path, not yet executed. Continue independent work; do not claim all paths exhausted.",
+  "next_task": "G06: Qt-observed EGL current/query/bind/release APIs: prepare frozen linked caller, observe missing import, extend real Mesa state and preserved current-handle lifetimes. Independent implementation remains; QNX/Ford/FMods are not executed.",
   "owner_actions": [
     "Keep returned USB unchanged. No repeat full Ford scan, vehicle modification, QNX registration, vendor correspondence, purchase or physical installation is requested."
   ],
@@ -363,7 +363,7 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "G05",
+    "active_task": "G06",
     "status": "continuing-independent-implementation",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
@@ -394,7 +394,7 @@
       "Snapshot-resistant hardware anti-rollback",
       "Actual FMods installer execution"
     ],
-    "next_source_task": "G05: actual virtual USB installation, reset/cold boot, update and recovery of the current production GLES ELF with real pixel/input output. build_compat_fs.py has a new optional graphics path, not yet executed. Continue independent work; do not claim all paths exhausted.",
+    "next_source_task": "G06: Qt-observed EGL current/query/bind/release APIs: prepare frozen linked caller, observe missing import, extend real Mesa state and preserved current-handle lifetimes. Independent implementation remains; QNX/Ford/FMods are not executed.",
     "independent_work_remaining": [
       "EGL/context/window lifecycle and broader guest GLES dispatch",
       "Existing SDL QNX GL backend integration",
@@ -527,6 +527,31 @@
         18
       ],
       "preservation": "var/GLES-preservation.json"
+    },
+    "GLES_USB_recovery": {
+      "native_install_reset_touch_runs": 3,
+      "native_cold_boot_touch_runs": 3,
+      "actual_interrupted_update_sector_writes": [
+        1,
+        6,
+        12
+      ],
+      "recovery_generation": 3,
+      "auth_identity_code_content_media_replay_refusals": true,
+      "original_source_images_unchanged": true,
+      "host_graphics_or_QEMU_processes_left": 0,
+      "private_RAM_files_left": 0,
+      "QNX_Ford_FMods": false,
+      "evidence": "docs/compatibility-execution.json"
+    },
+    "G05_regression": {
+      "Python": 536,
+      "native_C_suites": 15,
+      "Swift": 38,
+      "logs": [
+        "var/USB-GLES-final-check.log",
+        "var/USB-GLES-integration-swift.log"
+      ]
     }
   }
 }

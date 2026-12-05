@@ -37,6 +37,11 @@ static int map_graphics_ram(void){const char *path=getenv("SS_OWNED_GRAPHICS_RAM
 }
 static void terminate_guest(int signal_number){(void)signal_number;stopping=1;if(guest_pid>0)kill(guest_pid,SIGTERM);}
 static int exact(int fd,void *data,unsigned size,int writing){unsigned char *p=data;while(size){ssize_t count=writing?write(fd,p,size):read(fd,p,size);if(count<0&&errno==EINTR&&!stopping)continue;if(count<=0)return -1;p+=count;size-=(unsigned)count;}return 0;}
+/* Preserve complete short UART status lines when QEMU's independent debug
+ * stderr reaches the same bounded evidence pipe. No trace is disabled. */
+static unsigned char plain[512];static unsigned plain_size;
+static int plain_flush(void){if(plain_size&&exact(STDOUT_FILENO,plain,plain_size,1))return -1;plain_size=0;return 0;}
+static int plain_output(const unsigned char *data,unsigned bytes){for(unsigned i=0;i<bytes;i++){plain[plain_size++]=data[i];if((data[i]=='\n'||plain_size==sizeof(plain))&&plain_flush())return -1;}return 0;}
 static int words(const unsigned char *request,unsigned size,unsigned count){(void)request;return size==count*4;}
 static unsigned get(const unsigned char *p,unsigned index){unsigned n;memcpy(&n,p+index*4,4);return n;}
 static void put(unsigned char *p,unsigned n){memcpy(p,&n,4);}
@@ -101,15 +106,25 @@ int main(int argc,char **argv){
  guest_pid=pid;close(input[0]);close(output[1]);
  while(!stopping){unsigned char first[4],payload[SS_GL_MAX_PAYLOAD],result[SS_GL_MAX_PAYLOAD];struct ss_gl_message header;unsigned length=0;
   if(exact(output[0],first,1,0))break;
-  if(first[0]!='S'){if(exact(STDOUT_FILENO,first,1,1)){code=67;break;}continue;}
-  if(exact(output[0],first+1,3,0))break;
-  if(get(first,0)!=SS_GL_MAGIC){if(exact(STDOUT_FILENO,first,4,1)){code=67;break;}continue;}
+  if(first[0]!='S'){if(plain_output(first,1)){code=67;break;}continue;}
+  /* Compare incrementally: ASCII PASS\n must not wait for a nonexistent
+   * fourth byte after its first S. UART text and framed RPC share this pipe. */
+  {const unsigned char magic[4]={'S','G','L','1'};int binary=1;
+   for(unsigned held=1;held<4;held++){
+    if(exact(output[0],first+held,1,0)){if(plain_output(first,held))code=67;goto stream_done;}
+    if(first[held]!=magic[held]){if(plain_output(first,held+1))code=67;binary=0;break;}
+   }
+   if(code)break;if(!binary)continue;
+  }
+  if(plain_flush()){code=67;break;}
   header.magic=SS_GL_MAGIC;if(exact(output[0],((unsigned char *)&header)+4,sizeof(header)-4,0)){code=68;break;}
   if(header.bytes>SS_GL_MAX_PAYLOAD||header.sequence!=++sequence||++requests>20000||exact(output[0],payload,header.bytes,0)||ss_gl_checksum(payload,header.bytes)!=header.checksum){code=69;break;}
   memset(result,0,sizeof(result));
   if(process(header.operation,payload,header.bytes,result,&length)){fprintf(stderr,"SS_HOST_GL_UNSUPPORTED operation=%u bytes=%u\n",header.operation,header.bytes);code=70;break;}
   header.bytes=length;header.checksum=ss_gl_checksum(result,length);if(exact(input[1],&header,sizeof(header),1)||exact(input[1],result,length,1)){code=71;break;}
  }
+stream_done:
+ if(plain_flush()&&!code)code=67;
  close(input[1]);close(output[0]);if(code||stopping)kill(pid,SIGTERM);
  for(unsigned i=0;i<100;i++){if(waitpid(pid,&status,WNOHANG)==pid){guest_pid=0;break;}struct timespec t={0,10000000};nanosleep(&t,NULL);}
  if(guest_pid){kill(pid,SIGKILL);while(waitpid(pid,&status,0)<0&&errno==EINTR){}guest_pid=0;}

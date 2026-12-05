@@ -66,6 +66,7 @@ public final class EmulatorProcess {
     private var phase="not launched"
     private var exitDescription=""
     private var sockets:GuestSocketDirectory?
+    private var ownedGraphicsRAM:GuestRAMImage?
     public var diagnostic:String { lock.lock();defer{lock.unlock()};return phase+" "+exitDescription+" "+String(decoding:errorBytes,as:UTF8.self) }
     public var frame:((GuestPixels)->Void)?
     public var failed:((Error)->Void)?
@@ -77,8 +78,8 @@ public final class EmulatorProcess {
         lock.lock();let available=process==nil && !stopped;lock.unlock();guard available else{throw GuestChannelError.invalid}
         let root=configuration.directory
         try FileManager.default.setAttributes([.posixPermissions:0o700],ofItemAtPath:root.path)
-        let endpoints=try GuestSocketDirectory();var committed=false
-        defer{if !committed{endpoints.cleanup()}}
+        let endpoints=try GuestSocketDirectory();var committed=false;var createdRAM:GuestRAMImage?
+        defer{if !committed{endpoints.cleanup();createdRAM?.cleanup()}}
         let channels=endpoints.url
         let task=Process()
         guard FileManager.default.isExecutableFile(atPath:"/usr/bin/sandbox-exec") else{throw GuestChannelError.invalid}
@@ -112,11 +113,8 @@ public final class EmulatorProcess {
         }
         var graphicsRAM:URL?
         if configuration.sharedGraphicsRAM {
-            let path=root.appendingPathComponent("owned-graphics-ram.bin")
-            let fd=Darwin.open(path.path,O_RDWR|O_CREAT|O_EXCL|O_NOFOLLOW|O_CLOEXEC,0o600)
-            guard fd>=0 else{throw GuestChannelError.invalid}
-            let truncated=ftruncate(fd,256*1024*1024)==0;_ = Darwin.close(fd)
-            guard truncated else{throw GuestChannelError.invalid}
+            let image=try GuestRAMImage(root:root);createdRAM=image
+            let path=image.url
             task.arguments! += ["-object","memory-backend-file,id=graphics-ram,size=268435456,mem-path="+path.path+",share=on","-machine","memory-backend=graphics-ram"]
             graphicsRAM=path
         }
@@ -133,7 +131,7 @@ public final class EmulatorProcess {
             if overflow{self.failed?(GuestChannelError.invalid);self.stop()}
         }
         task.terminationHandler={ [weak self] child in guard let self else{return};self.lock.lock();self.exitDescription="exit=\(child.terminationStatus) reason=\(child.terminationReason.rawValue)";let unexpected = !self.stopped;self.lock.unlock();if unexpected{self.failed?(GuestChannelError.closed)};self.stop() }
-        lock.lock();guard process==nil,!stopped else{lock.unlock();throw GuestChannelError.invalid};process=task;sockets=endpoints;lock.unlock()
+        lock.lock();guard process==nil,!stopped else{lock.unlock();throw GuestChannelError.invalid};process=task;sockets=endpoints;ownedGraphicsRAM=createdRAM;lock.unlock()
         try task.run();try? errors.fileHandleForWriting.close()
         lock.lock();started=true;let cancelled=stopped;lock.unlock()
         if cancelled{if task.isRunning{task.terminate()};task.waitUntilExit();throw GuestChannelError.closed}
@@ -188,15 +186,15 @@ public final class EmulatorProcess {
     public func blocks()throws->[String:Any]{guard let control else{throw GuestChannelError.closed};return try control.command("query-block")}
     public func stop(){
         lock.lock();if stopped{lock.unlock();return};stopped=true
-        let f=framebuffer,q=control,p=process,ready=started,endpoints=sockets;lock.unlock()
+        let f=framebuffer,q=control,p=process,ready=started,endpoints=sockets,ram=ownedGraphicsRAM;lock.unlock()
         f?.close()
         q?.close()
-        if ready,let p {DispatchQueue.global().async{if p.isRunning{p.terminate()};for _ in 0..<20{if !p.isRunning{break};Thread.sleep(forTimeInterval:0.05)};if p.isRunning{p.terminate()};for _ in 0..<20{if !p.isRunning{break};Thread.sleep(forTimeInterval:0.05)};if p.isRunning{Darwin.kill(p.processIdentifier,SIGKILL)};p.waitUntilExit();endpoints?.cleanup()}}
+        if ready,let p {DispatchQueue.global().async{if p.isRunning{p.terminate()};for _ in 0..<20{if !p.isRunning{break};Thread.sleep(forTimeInterval:0.05)};if p.isRunning{p.terminate()};for _ in 0..<20{if !p.isRunning{break};Thread.sleep(forTimeInterval:0.05)};if p.isRunning{Darwin.kill(p.processIdentifier,SIGKILL)};p.waitUntilExit();endpoints?.cleanup();ram?.cleanup()}}
     }
     /// App termination must wait for its owned child, not abandon an async stop.
     public func stopAndWait(){
-        stop();lock.lock();let p=process,ready=started,endpoints=sockets;lock.unlock()
-        if ready,let p {for _ in 0..<80{if !p.isRunning{break};Thread.sleep(forTimeInterval:0.05)};if p.isRunning{Darwin.kill(p.processIdentifier,SIGKILL)};p.waitUntilExit();endpoints?.cleanup()}
+        stop();lock.lock();let p=process,ready=started,endpoints=sockets,ram=ownedGraphicsRAM;lock.unlock()
+        if ready,let p {for _ in 0..<80{if !p.isRunning{break};Thread.sleep(forTimeInterval:0.05)};if p.isRunning{Darwin.kill(p.processIdentifier,SIGKILL)};p.waitUntilExit();endpoints?.cleanup();ram?.cleanup()}
     }
     deinit{stop()}
 }
