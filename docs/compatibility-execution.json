@@ -6897,6 +6897,29 @@
         "tools/launch_compat_window.py": "6804d1b158f91e678f09ecd1fec206995a32245d455ca4abd3a469bff02069c7"
       }
     },
+    "native_source_compilation_after_network_retry": {
+      "QNX_compiled": false,
+      "SDL_source_sha256": "5f5993c530f084535c65a6879e9b26ad441169b3e25d789d83287040a9ca5165",
+      "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+      "hardware_qualified": false,
+      "kind": "strict-native-source-qualification",
+      "result": "passed",
+      "source_sha256": {
+        "apps/syncscan/native/main.c": "3fa0fc69cf67d76c7b73b952f96751846cdd2880bade61b3c5243ad03f4b679c",
+        "platforms/native/journal.c": "2198eec69dd11cfef0755253790ae8759cf818a6aed6649a827e45f72fb18f58"
+      },
+      "syntax_only": true
+    },
+    "optional_ThreadSanitizer_attempt": {
+      "ASAN_UBSAN_existing_qualification_unchanged": true,
+      "compiled_wrapper_sha256": "1bb97fe51d414662cd7763edbc846692c72ef60252b94f4a2a49e10dbe04d708",
+      "execution_log_sha256": "93453abd62c8aca2a1e4821f5a0a625f89e061aa94a6b6942c26485119b987f9",
+      "integration_executed": false,
+      "kind": "optional-host-TSAN-launcher-denial",
+      "passed": false,
+      "reason": "Unrecognized instrumentation-wrapper basename did not receive the existing reviewed graphics read scope. dyld reported file system sandbox blocked open for the owned EGL library. No rename, alternate execution mechanism or policy widening was attempted.",
+      "wrapper_removed_after_preserving_hash_and_log": true
+    },
     "owned_eight_DSO_table": {
       "QNX": false,
       "arbitrary_external_ELF_admitted": false,
@@ -9298,6 +9321,16 @@
         ],
         "trace_bytes": 286
       }
+    },
+    "remote_CI_failure_7d6f64a": {
+      "ARM_failure": "<urlopen error _ssl.c:1018: The handshake operation timed out>",
+      "ARM_guest_started": false,
+      "Ubuntu_detailed_cause": "not-established; authenticated logs unavailable through the available connection",
+      "Ubuntu_failure_step": "Run python3 tools/qualify_native_sources.py",
+      "macOS_cancelled_by_matrix_fail_fast": true,
+      "run_id": 47522697061,
+      "source_checks_not_weakened": true,
+      "source_commit": "7d6f64a4f655fd3426b5a04d861720d4cde8a8df"
     },
     "reproducible_owned_ARM": {
       "QNX": false,

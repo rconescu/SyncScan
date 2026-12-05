@@ -172,6 +172,19 @@ desktop visual acceptance or consumer mode is claimed. Installed apps0.8.0(27),
 Manager/private records and all11returned USB/archive files remain preserved.
 No owned QEMU/bridge processes or temporary graphics RAM files remain after testing.
 
+A subsequent remote ARM job failed BEFORE guest boot on a TLS handshake timeout;
+Ubuntu's native-source step also failed, with detailed logs unavailable through the
+current connection. The paired macOS job was cancelled by matrix fail-fast. G13
+adds bounded transient-network retries to reviewed free build prerequisites, keeps
+all underlying authorization/TLS/partial/hash/quota checks and honors Retry-After.
+Certificate/integrity/access/storage failures do not retry. Host jobs now finish
+independently. Eight focused tests, strict actual native-source compilation and
+545Python/15C suites pass locally; remote requalification is still required.
+An optional TSAN wrapper was denied by the launcher's existing graphics-library
+read scope before guest execution. Its log/hash are preserved, the unused wrapper
+removed, and no policy bypass or TSAN pass is claimed. Existing ASAN/UBSAN passes
+remain distinct from that denied optional experiment.
+
 # Current EGL platform progress —0.8.0(27), continued engineering
 
 Three actual ARM runs now validate Mesa-backed API binding, current-state and

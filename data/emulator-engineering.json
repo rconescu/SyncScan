@@ -507,6 +507,25 @@
       ],
       "acceptance": "Exact current own production ELF/source/package hashes; actual guest execution and install/recovery, not FMods/QNX/physical recovery.",
       "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "G13",
+      "state": "done",
+      "next": "Confirmed remote ARM prerequisite TLS handshake timeout; reviewed build acquisitions now retry only transient network failures, at most three attempts within one budget. Same cache authorization/URL/partial/hash/quota policy remains; certificate/identity/integrity/storage failures refuse. Independent host CI jobs no longer cancel one another.",
+      "dependencies": [
+        "G12"
+      ],
+      "acceptance": "Eight focused failure-injection tests and strict actual native-source compilation pass;545Python/15C suites pass. Remote requalification must still succeed before a CI pass is claimed.",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R34",
+      "state": "queued",
+      "next": "Optional TSAN instrumentation requires a separately reviewed launcher identity/profile. The first wrapper was denied its EGL-library read scope before execution; do not rename it or bypass the launcher policy. Existing ASAN/UBSAN receipts remain valid.",
+      "dependencies": [
+        "G11"
+      ],
+      "acceptance": "Only an explicitly reviewed owned instrumentation build may execute; preserve isolation, identity, exact library scope and truthful failed-attempt evidence."
     }
   ],
   "history": [

@@ -13,13 +13,14 @@ from .assurance import private_root
 from .integrity import atomic_json
 from .packages import PackageCache, digest_file
 from .package import ROOT
+from .reference_download import acquire_reference
 
 SDL='sdl2-source-2.32.10'
 
 def source_inputs():
     from build_products import CORE
     sources=CORE+['platforms/portable/platform.c','platforms/portable/endurance.c','platforms/native/journal.c','apps/syncscan/native/main.c']
-    paths=sources+['tools/syncscan/native_ui.py','tools/generate_catalog.py','data/application.json','data/knowledge.json','data/providers.json']
+    paths=sources+['tools/syncscan/native_ui.py','tools/syncscan/reference_download.py','tools/generate_catalog.py','data/application.json','data/knowledge.json','data/providers.json']
     for folder,pattern in (('apps/syncscan/native','*'),('platforms/native','*.h'),('core/include','*.h')):
         paths += [str(p.relative_to(ROOT)) for p in (ROOT/folder).rglob(pattern) if p.is_file()]
     return {p:digest_file(ROOT/p) for p in sorted(set(paths))}
@@ -57,7 +58,7 @@ def run(args,timeout=600):
 def sdl_source(home):
     cache=PackageCache(Path(home)/'package-cache')
     try:
-        cache.acquire(SDL,'native-graphics-build')
+        acquire_reference(cache,SDL,'native-graphics-build')
         spec=cache.providers.packages[SDL];archive=cache.path(spec['sha256'])
         root=private_root(Path(home)/'native-development'/('sdl-'+spec['sha256'][:16]))
         ready=root/'source-ready.json';source=root/'SDL2-2.32.10'

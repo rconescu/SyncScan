@@ -30,9 +30,10 @@ from .integrity import atomic_json,sync_directory
 from .packages import PackageCache,digest_file
 from .package import ROOT
 from .emulation import find_qemu
+from .reference_download import acquire_reference
 
 def source_manifest():
-    names=('data/application.json','data/knowledge.json','data/providers.json','data/storage.json','tools/syncscan/native_lab.py','tools/syncscan/native_ui.py','apps/syncscan/native/font8x8_basic.h','tools/build_products.py','tools/generate_catalog.py','tools/syncscan/packages.py','tools/syncscan/reference_packages.py','tools/syncscan/offline_deployment.py')
+    names=('data/application.json','data/knowledge.json','data/providers.json','data/storage.json','tools/syncscan/native_lab.py','tools/syncscan/native_ui.py','apps/syncscan/native/font8x8_basic.h','tools/build_products.py','tools/generate_catalog.py','tools/syncscan/packages.py','tools/syncscan/reference_download.py','tools/syncscan/reference_packages.py','tools/syncscan/offline_deployment.py')
     paths=[ROOT/p for p in names]
     for folder,pattern in (('core','*.c'),('core/include','*.h'),('platforms','*.c'),('platforms','*.h'),('apps','*.c'),('emulation/guest','*')):paths.extend((ROOT/folder).rglob(pattern))
     return {str(p.relative_to(ROOT)):digest_file(p) for p in sorted(set(paths)) if p.is_file()}
@@ -249,7 +250,7 @@ class NativeLab:
         key='macos-arm64' if system=='Darwin' and machine in ('arm64','aarch64') else 'linux-arm64' if system=='Linux' and machine in ('arm64','aarch64') else 'linux-x86_64' if system=='Linux' and machine=='x86_64' else None
         if key is None:raise ValueError('No reviewed host toolchain for this host')
         ids=['alpine-virt-armv7-3.23.8','alpine-root-armv7-3.23.8','zig-'+key+'-0.14.1']
-        for identifier in ids:self.cache.acquire(identifier,'native-lab-build',lambda d,t,a:self.progress(d,t,a))
+        for identifier in ids:acquire_reference(self.cache,identifier,'native-lab-build',lambda d,t,a:self.progress(d,t,a))
         return {i:self.cache.path(self.cache.providers.packages[i]['sha256']) for i in ids}
     def prepare(self,assets):
         tools=private_root(self.root/'tools');zig_id=next(i for i in assets if i.startswith('zig-'));tool=tools/zig_id

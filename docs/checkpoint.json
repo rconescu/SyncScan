@@ -403,7 +403,7 @@
       "Genuine QNX boot and correct OMAP5/APIM boot peripherals remain separate from compatibility execution"
     ],
     "host_regression": {
-      "python": 537,
+      "python": 545,
       "native_C": 15,
       "swift": 38,
       "failures": 0,
@@ -779,7 +779,7 @@
       }
     },
     "latest_validation": {
-      "required_check": "var/G11-check.log,537Python/15C suites, zero failures",
+      "required_check": "var/G13-check.log,545Python/15C suites, zero failures",
       "Swift": "var/G12-final-Swift.log,12Radio+17shared+9model tests, zero failures",
       "actual_ARM": "Real ELF initialization/TLS/guards/conditions/once/render threads/waits/USB and production GLES; source-bound receipts in docs/compatibility-execution.json",
       "sanitizers": "Host bridge ASAN/UBSAN in actual EGL-thread and production guest sessions; C++ registry/guard host subset; Mesa/QEMU/guest not instrumented",
@@ -832,6 +832,23 @@
       ],
       "original_source_binding_guard_preserved": true,
       "QNX_FMods_physical": false
+    },
+    "G13": {
+      "local_required_check": "545Python/15native C suites, no failures",
+      "strict_native_source_compilation": "passed on Apple clang21.0.0; syntax qualification, not QNX",
+      "retry_scope": "reviewed development prerequisites only; underlying authorization, TLS, partial identity and hash/quota verification unchanged",
+      "remote_previous_failure_run": 47522697061,
+      "remote_requalification": "pending new source push"
+    },
+    "optional_TSAN": {
+      "kind": "optional-host-TSAN-launcher-denial",
+      "compiled_wrapper_sha256": "1bb97fe51d414662cd7763edbc846692c72ef60252b94f4a2a49e10dbe04d708",
+      "integration_executed": false,
+      "passed": false,
+      "reason": "Unrecognized instrumentation-wrapper basename did not receive the existing reviewed graphics read scope. dyld reported file system sandbox blocked open for the owned EGL library. No rename, alternate execution mechanism or policy widening was attempted.",
+      "execution_log_sha256": "93453abd62c8aca2a1e4821f5a0a625f89e061aa94a6b6942c26485119b987f9",
+      "wrapper_removed_after_preserving_hash_and_log": true,
+      "ASAN_UBSAN_existing_qualification_unchanged": true
     }
   }
 }
