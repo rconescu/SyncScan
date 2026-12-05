@@ -2,10 +2,17 @@
  * and relocator as the single-image path. No host dlopen, proprietary loader,
  * filesystem search, unresolved-success stubs or QNX execution claim.
  */
+#ifdef SS_COMPAT_MODULE_TABLE
+#ifndef SS_COMPAT_LARGE_LOADER
+#error Owned module table requires disjoint large staging and process ranges
+#endif
+enum {MODULE_LIMIT=9};
+#else
 enum {MODULE_LIMIT=3};
+#endif
 struct module {
  struct segment segments[8];u32 count,strings,symbols,string_bytes,symbol_count,bias;
- u32 entry,type,phoff,phnum,rel,relsz,plt,pltsz,init,fini,init_array,init_bytes,fini_array,fini_bytes,needed[8],needed_count,soname;
+ u32 entry,type,phoff,phnum,rel,relsz,plt,pltsz,init,fini,init_array,init_bytes,fini_array,fini_bytes,needed[SS_NEEDED_LIMIT],needed_count,soname;
  const char *name;unsigned visited;
 };
 static struct module modules[MODULE_LIMIT];static unsigned module_count,order[MODULE_LIMIT],order_count,modules_ready;
@@ -29,15 +36,35 @@ static void module_visit(unsigned i){struct module *m=modules+i;unsigned j;if(m-
  }
  m->visited=2;if(i)order[order_count++]=i;
 }
-static void modules_load(void){unsigned i,j,k;const char *names[2]={"libssmiddle.so.1","libssleaf.so.1"};
+static void modules_load(void){unsigned i,j,k,count=2;const char *names[MODULE_LIMIT-1]={"libssmiddle.so.1","libssleaf.so.1"};
+#ifdef SS_COMPAT_MODULE_TABLE
+ /* Private exact-owned-image input. No filesystem search or device result can
+  * supply execution authority. Every source has a fixed disjoint staging slot;
+  * names and biases are checked before any image is read. */
+ struct owned_module {u32 source,size,bias,reserved;char name[64];};
+ const u32 *header=(const u32 *)0x81fff200;
+ const struct owned_module *rows=(const struct owned_module *)(header+4);
+ u32 addresses[MODULE_LIMIT-1],biases[MODULE_LIMIT-1],sizes[MODULE_LIMIT-1],limit=SS_IMAGE_LIMIT;
+ if(header[0]!=0x31504d53||header[1]!=1)fail("module table header");
+ count=header[2];if(!count||count>=MODULE_LIMIT||header[3]!=16+count*80)fail("module table count");
+ for(i=0;i<count;i++){unsigned n;const struct owned_module *row=rows+i;
+  if(row->reserved||row->source!=0x88000000+i*0x800000||row->size<52||row->size>limit)fail("module table source");
+  if((row->bias&0xffff)||row->bias<0x100000||row->bias>=SS_PROCESS_END)fail("module table bias");
+  for(n=0;n<64&&row->name[n];n++){unsigned char c=row->name[n];if(!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='_'||c=='-'||c=='.'))fail("module table name");}
+  if(!n||n==64||!strcmp(row->name,".")||!strcmp(row->name,".."))fail("module table name");
+  for(j=0;j<i;j++)if(!strcmp(names[j],row->name))fail("duplicate module name");
+  names[i]=row->name;addresses[i]=row->source;biases[i]=row->bias;sizes[i]=row->size;
+ }
+#else
 #ifdef SS_COMPAT_LARGE_LOADER
  u32 addresses[2]={0x88000000,0x88800000},biases[2]={0x400000,0x1800000},limit=SS_IMAGE_LIMIT;
 #else
  u32 addresses[2]={0x82400000,0x82600000},biases[2]={0x200000,0x280000},limit=131072;
 #endif
  u32 sizes[2]={*(volatile u32 *)0x81fff100,*(volatile u32 *)0x81fff104};
+#endif
  module_save(0,"SyncScan");module_count=1;
- for(i=0;i<2;i++){if(!sizes[i])continue;if(sizes[i]>limit)fail("module image limit");parse_image((const unsigned char *)addresses[i],sizes[i],biases[i]);if(image_type!=3)fail("dependency must be shared object");module_save(module_count,names[i]);module_count++;}
+ for(i=0;i<count;i++){if(!sizes[i])continue;if(sizes[i]>limit)fail("module image limit");parse_image((const unsigned char *)addresses[i],sizes[i],biases[i]);if(image_type!=3)fail("dependency must be shared object");module_save(module_count,names[i]);module_count++;}
  for(i=1;i<module_count;i++){struct module *m=modules+i;if(!m->soname||strcmp(module_string(m,m->soname),m->name))fail("dependency soname mismatch");}
  for(i=0;i<module_count;i++)for(j=i+1;j<module_count;j++)for(k=0;k<modules[i].count;k++){unsigned n;for(n=0;n<modules[j].count;n++)if(modules[i].segments[k].address<modules[j].segments[n].address+modules[j].segments[n].size&&modules[j].segments[n].address<modules[i].segments[k].address+modules[i].segments[k].size)fail("module segment overlap");}
  module_visit(0);

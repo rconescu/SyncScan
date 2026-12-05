@@ -15,10 +15,20 @@ pointers and5MiB initialized data cross the prior bounds. Constructors and rever
 finalizers execute; malformed memory ranges/hash counts/relocation lengths refuse
 before constructors. Larger bounds are opt-in; the small production reference
 retains its previous limits. Existing dependent-DSO, TLS and production GLES/input
-regressions pass. NextR17 has an actual eight-library dependency-count failure.
-No proprietary Ford/Qt code has executed, no genuine QNX has booted and factory
-screens remain absent. Independent engineering remains; not emulator completion.
-Manager and returned media remain protected.
+regressions pass. R17 now executes the same eight-library ARM chain through a checked private
+staging descriptor. Raising the opt-in dependency count first reveals the fixed
+name failure; checked module identities/ranges resolve that next failure. Three
+runs verify real dependency calls and initialization/finalization order; nine
+malformed descriptors refuse before constructors. Existing default/small and
+large loaders, compiler TLS and production GLES/input regressions pass. Required
+check passes536Python tests and15native C suites.
+
+NextR18 has an actual compiler-emitted ARM C++ lifecycle import failure, matching
+imports observed in both QtCore versions. Public Ford Qt disclosures were also
+examined: they name LGPL Qt5.2.1 while the retained Qt5Core reports5.6.3. That
+mismatch remains explicit. No proprietary Ford/Qt code has executed, no genuine
+QNX has booted and factory screens remain absent. Independent work remains;
+not emulator completion. Manager and returned media remain protected.
 
 # Current EGL platform progress —0.8.0(27), continued engineering
 

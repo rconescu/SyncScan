@@ -641,3 +641,13 @@ staging ranges. Small reference bounds remain unchanged. Out-of-range segments,
 excessive hash counts and relocation lengths fail before constructors. This
 removes concrete loader obstacles observed from QtCore sizes, without executing
 Qt or claiming QNX ABI compatibility.
+
+`qualify_module_table.py --after` follows the same own ARM caller from an actual
+dependency-count refusal to the fixed-name refusal, then successful execution of
+eight dependent libraries. Opt-in SS_COMPAT_MODULE_TABLE validates version, count,
+length, unique bounded names, fixed staging slots, file limits and aligned process
+biases before loading. No host filesystem search or external result grants code
+execution. Three runs validate constructors/calls/destructors; nine malformed
+descriptors stop before constructors. The narrow default loader remains intact.
+The descriptor is internal owned-code engineering input, not a consumer mode or
+an FMods package mechanism.

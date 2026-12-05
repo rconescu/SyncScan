@@ -325,7 +325,7 @@
     "Full OMAP boot/clock/reset/DMA/multiblock/graphics/audio/CIP-VIP remains incomplete. Add behavior against concrete guest accesses and public documentation; do not implement blanket register success.",
     "Physical native startup/SDL/touch/factory priority/homebrew and independent recovery remain unqualified. No deployable native qualification package is enabled."
   ],
-  "next_task": "R17: actual eight-DSO ARM caller fails dependency count; implement bounded dependency table then follow its next failure. R16 large-object execution and narrow-default regressions pass; independent work remains, no Qt/Ford/QNX execution.",
+  "next_task": "R18: actual ARM C++ lifecycle import failure; implement documented ARM guard/destructor interfaces required by Qt. Eight-library table now executes with descriptor refusals. Independent work remains; no QNX/Qt/Ford/FMods execution.",
   "owner_actions": [
     "Keep returned USB unchanged. No repeat full Ford scan, vehicle modification, QNX registration, vendor correspondence, purchase or physical installation is requested."
   ],
@@ -363,7 +363,7 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "R17",
+    "active_task": "R18",
     "status": "continuing-independent-implementation",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
@@ -394,7 +394,7 @@
       "Snapshot-resistant hardware anti-rollback",
       "Actual FMods installer execution"
     ],
-    "next_source_task": "R17: actual eight-DSO ARM caller fails dependency count; implement bounded dependency table then follow its next failure. R16 large-object execution and narrow-default regressions pass; independent work remains, no Qt/Ford/QNX execution.",
+    "next_source_task": "R18: actual ARM C++ lifecycle import failure; implement documented ARM guard/destructor interfaces required by Qt. Eight-library table now executes with descriptor refusals. Independent work remains; no QNX/Qt/Ford/FMods execution.",
     "independent_work_remaining": [
       "EGL/context/window lifecycle and broader guest GLES dispatch",
       "Existing SDL QNX GL backend integration",
@@ -603,6 +603,16 @@
       "larger_bounds_opt_in": true,
       "default_runtime_bounds_preserved": true,
       "Qt_executed": false
+    },
+    "R17": {
+      "receipt": "docs/compatibility-execution.json",
+      "dependencies": 8,
+      "actual_failure_resolved": [
+        "dependency count",
+        "fixed library names"
+      ],
+      "malformed_descriptor_controls": 9,
+      "default_configuration_preserved": true
     }
   }
 }

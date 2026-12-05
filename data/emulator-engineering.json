@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "R17",
+  "active": "R18",
   "tasks": [
     {
       "id": "F01",
@@ -270,13 +270,24 @@
     },
     {
       "id": "R17",
-      "state": "active",
-      "next": "Actual eight-library caller fails dependency count; expand bounded dependency handling and replace fixed two-name staging with a validated owned-image descriptor.",
+      "state": "done",
+      "next": "Same eight-library ARM chain now executes via bounded descriptor; dependency-count and fixed-name failures resolved, nine malformed descriptor controls refuse before constructors.",
       "dependencies": [
         "R16"
       ],
       "acceptance": "Same frozen own library chain executes dependency-first constructors, real calls/data and reverse destruction; invalid descriptors fail before constructors.",
-      "before_evidence": "private module-table-before.json"
+      "before_evidence": "private module-table-before.json",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R18",
+      "state": "active",
+      "next": "Actual owned compiler-emitted C++ caller fails on ARM lifecycle imports also observed in QtCore. Implement guards, argument/destructor registration and DSO-scoped finalization; leave threads/exceptions/RTTI unsupported.",
+      "dependencies": [
+        "R17"
+      ],
+      "acceptance": "Same original caller initializes objects once, executes real callbacks, preserves mixed C/C++ exit order and rejects recursive initialization/pure virtual calls.",
+      "before_evidence": "private cxx-lifecycle-before.json"
     }
   ],
   "history": [

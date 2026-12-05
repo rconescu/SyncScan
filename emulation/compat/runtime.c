@@ -202,12 +202,14 @@ static uintptr_t symbol(const char *s,int function,int weak){
 #define SS_SYMBOL_LIMIT 16384u
 #define SS_RELOCATION_LIMIT 262144u
 #define SS_STACK_BASE 0x1fff000u
+#define SS_NEEDED_LIMIT 16u
 #else
 #define SS_IMAGE_LIMIT 1048576u
 #define SS_PROCESS_END 0x300000u
 #define SS_SYMBOL_LIMIT 4096u
 #define SS_RELOCATION_LIMIT 8192u
 #define SS_STACK_BASE 0x3ff000u
+#define SS_NEEDED_LIMIT 8u
 #endif
 static u32 table[4096] __attribute__((aligned(16384)));
 static void mmu(void){u32 i,base=(u32)table,domain=1;
@@ -266,7 +268,7 @@ static u32 strings,symbols,string_bytes,symbol_count,load_bias;
 static u32 image_entry,image_type,image_phoff,image_phnum,rel_address,rel_bytes,plt_address,plt_bytes;
 #ifdef SS_COMPAT_MULTI
 static u32 dso_init,dso_fini,dso_init_array,dso_init_bytes,dso_fini_array,dso_fini_bytes;
-static u32 needed[8],needed_count,soname;
+static u32 needed[SS_NEEDED_LIMIT],needed_count,soname;
 static uintptr_t module_symbol(const char *);
 #endif
 static const char *symbol_name(const u32 *symbol_entry){
@@ -350,7 +352,7 @@ static void parse_image(const unsigned char *image,u32 image_size,u32 requested_
                 else if(tag==6)symbols=v+load_bias;else if(tag==5)strings=v+load_bias;
                 else if(tag==10)string_bytes=v;else if(tag==4)hash=v+load_bias;else if(tag==11)syment=v;
                 #ifdef SS_COMPAT_MULTI
-                else if(tag==1){if(needed_count==8)fail("dependency count");needed[needed_count++]=v;}
+                else if(tag==1){if(needed_count==SS_NEEDED_LIMIT)fail("dependency count");needed[needed_count++]=v;}
                 else if(tag==14)soname=v;
                 else if(tag==12)dso_init=v+load_bias;
                 else if(tag==13)dso_fini=v+load_bias;

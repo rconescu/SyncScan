@@ -882,6 +882,16 @@
       "source": "https://registry.khronos.org/EGL/specs/eglspec.1.4.pdf",
       "validation_not_removed": true
     },
+    "Ford_Qt_disclosure_review": {
+      "MY18_5_PDF_sha256": "728e79b42fec1bd1df25198514cdb4705d2c7ee8ca518cdd2a5cdaef217fa5cb",
+      "MY19_outer_directory_only": "Nested compressed archive observed using bounded HTTP ranges; no full MY19 archive downloaded.",
+      "archive_bytes": 23035660,
+      "archive_sha256": "bde46b7d34ecfe365ddfe5b599a2f4d83aad10ffc56eb04c31c1f99815cb166b",
+      "archive_url": "https://corporate.ford.com/microsites/zips/sync-3-foss-disclosures.zip",
+      "observation": "Section74 identifies Qt framework5.2.1 LGPLv2.1; retained Qt5Core build string reports5.6.3. Version mismatch not silently treated as exact artifact permission.",
+      "official_page": "https://corporate.ford.com/about/ford-open-source/",
+      "original_Qt_executed": false
+    },
     "GLES_host_decoder_bounds": {
       "ASAN_UBSAN_decoder_and_probe": true,
       "EGL_library_sha256": "86300cbce62461103efcac3eab7d42970e30bfc1060bef5745a7f03f0de41f19",
@@ -4500,6 +4510,82 @@
         "manager/Sources/RadioBridgeProbe/main.swift": "141cb6768abcc629b7ce6bad1ac03a88c6782b6dd20e2c71ab37a632758f0be4",
         "manager/Sources/RadioEmulation/EmulatorProcess.swift": "6216ca490f9065146526e3f9e06da16d2024a81df202d58fa3e7857e300db9ff",
         "tools/launch_compat_window.py": "6804d1b158f91e678f09ecd1fec206995a32245d455ca4abd3a469bff02069c7"
+      }
+    },
+    "owned_eight_DSO_table": {
+      "QNX": false,
+      "arbitrary_external_ELF_admitted": false,
+      "before": {
+        "QNX": false,
+        "factory_SYNC": false,
+        "kind": "actual-own-eight-DSO-dependency-count-failure",
+        "objects": {
+          "table-chain-0.so.1": {
+            "bytes": 3036,
+            "sha256": "be25057e9364e97a0b4282c8c0a5e6c2c00d6153dc214a113f02082a4574e1db"
+          },
+          "table-chain-1.so.1": {
+            "bytes": 3180,
+            "sha256": "89ae47e61fe512dd20a05f500d8e7104391cfbcf74536cf5cdd5f9451d958266"
+          },
+          "table-chain-2.so.1": {
+            "bytes": 3180,
+            "sha256": "d32dc7c5ad9fc22c9d45f16f016ab652bd6f8b17d969ad2bccc7da83401fe271"
+          },
+          "table-chain-3.so.1": {
+            "bytes": 3180,
+            "sha256": "313727e82acc4e9b12b70449b732fe59e1c3a54d8939a613373d391592fc91db"
+          },
+          "table-chain-4.so.1": {
+            "bytes": 3180,
+            "sha256": "1c2458daf4a8cb0246688996bc98eb6a78e21c7c3d9a38ceee68cbca5ae95a1c"
+          },
+          "table-chain-5.so.1": {
+            "bytes": 3180,
+            "sha256": "3922f37c878357ae8b1614c3e7bf9c2621fd9c5438686802ad21a77fcf4d6898"
+          },
+          "table-chain-6.so.1": {
+            "bytes": 3180,
+            "sha256": "1c1a25a837fd6b12b0a1eaec1d228519735682305e3384acb606ad6a45def08f"
+          },
+          "table-chain-7.so.1": {
+            "bytes": 3180,
+            "sha256": "5220e23cb0c760fcc1c1bcbf2bf116a0ffc1670554752d03f15631a1b342a406"
+          },
+          "table-client.elf": {
+            "bytes": 3956,
+            "sha256": "a50372e39123fb2560d3473b8d523e4bc3dc4cebf9d419c9ae4b476ecc8abf6c"
+          }
+        },
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_REJECT:dependency count\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      },
+      "dependencies": 8,
+      "dependency_count_resolved_next_actual_failure": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nlibsschain0.so.1SS_COMPAT_REJECT:missing module dependency\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+      "factory_SYNC": false,
+      "kind": "actual-own-eight-dependent-ARM-DSO-table-execution",
+      "negative_controls": {
+        "bias": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_REJECT:module table bias\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "count": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_REJECT:module table count\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "duplicate": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_REJECT:duplicate module name\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "length": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_REJECT:module table count\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "oversize": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_REJECT:module table source\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "soname": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_REJECT:dependency soname mismatch\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "source": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_REJECT:module table source\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "unterminated": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_REJECT:module table name\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "version": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_REJECT:module table header\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      },
+      "outputs": [
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nCHAIN0_INIT\nCHAIN1_INIT\nCHAIN2_INIT\nCHAIN3_INIT\nCHAIN4_INIT\nCHAIN5_INIT\nCHAIN6_INIT\nCHAIN7_INIT\nSS_EIGHT_DSO_REAL_CALL_CHAIN_PASSCHAIN7_FINI\nCHAIN6_FINI\nCHAIN5_FINI\nCHAIN4_FINI\nCHAIN3_FINI\nCHAIN2_FINI\nCHAIN1_FINI\nCHAIN0_FINI\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nCHAIN0_INIT\nCHAIN1_INIT\nCHAIN2_INIT\nCHAIN3_INIT\nCHAIN4_INIT\nCHAIN5_INIT\nCHAIN6_INIT\nCHAIN7_INIT\nSS_EIGHT_DSO_REAL_CALL_CHAIN_PASSCHAIN7_FINI\nCHAIN6_FINI\nCHAIN5_FINI\nCHAIN4_FINI\nCHAIN3_FINI\nCHAIN2_FINI\nCHAIN1_FINI\nCHAIN0_FINI\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nCHAIN0_INIT\nCHAIN1_INIT\nCHAIN2_INIT\nCHAIN3_INIT\nCHAIN4_INIT\nCHAIN5_INIT\nCHAIN6_INIT\nCHAIN7_INIT\nSS_EIGHT_DSO_REAL_CALL_CHAIN_PASSCHAIN7_FINI\nCHAIN6_FINI\nCHAIN5_FINI\nCHAIN4_FINI\nCHAIN3_FINI\nCHAIN2_FINI\nCHAIN1_FINI\nCHAIN0_FINI\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      ],
+      "runtime_sha256": "b686b09b13664fe3cd6f03c0ba85fd2ff4f15613fc41901d1bab72bd55dd75f9",
+      "same_original_failing_objects": true,
+      "source_sha256": {
+        "emulation/compat/modules.c": "3782040276e1e1e7903eea6db0062d31d7f5c114923d013215beb5583a9d6460",
+        "emulation/compat/runtime.c": "7842379aea7b0a561ad757d7d8f4da96e018211c25806d1c222a5baec9dce8a5",
+        "tools/qualify_large_modules.py": "d99974915097120caa25a2f607b4849f734ee170364229326324ed325a530327",
+        "tools/qualify_module_table.py": "9b84ae16aab63248237fa0746a475556d3253b9ef1eb34b5f81dd27e505d2f1f"
       }
     },
     "post_loader_console_engine_refusals": {
