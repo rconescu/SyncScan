@@ -363,7 +363,7 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "R05",
+    "active_task": "R07",
     "status": "continuing-independent-implementation",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
@@ -371,7 +371,10 @@
       "Independent Screen contexts/events/windows and software buffers",
       "Actual retained open-source ARM zlib memory APIs",
       "Pinned SDL software renderer and actual production frontend/shared engine",
-      "Actual TinyUSB EHCI/HID enumeration and native RFB press/release consumption"
+      "Actual TinyUSB EHCI/HID enumeration and native RFB press/release consumption",
+      "Pinned littlefs real eMMC filesystem, cold-boot files and six interrupted publication boundaries",
+      "Existing SSPK070 C verifier authenticates actual573520-byte production ELF; filesystem boot after raw payload is zeroed; update/recovery generations1/2/3, three update interruptions",
+      "Actual native AppKit window displays ARM production pixels and consumes mouse input; corrected long QMP socket and shutdown cleanup"
     ],
     "still_false": [
       "genuine QNX boot",
@@ -379,19 +382,21 @@
       "factory SYNC screens",
       "actual FMods execution",
       "native physical APIM qualification",
-      "installation/recovery through compatibility filesystem"
+      "USB delivery or FMods installation in compatibility runtime",
+      "Persistent preferences in non-simulated production frontend",
+      "Snapshot-resistant hardware anti-rollback"
     ],
-    "next_source_task": "Implement bounded persistent filesystem services over owned virtual media; verify read-back, interrupted update and cold-boot restoration. Preserve non-simulated unknown motion and physical operation refusals.",
+    "next_source_task": "R07: actual own dependent DSO loading and lifecycle, then R08 USB MSC package delivery",
     "independent_work_remaining": [
-      "Filesystem and installation/update/recovery",
+      "USB MSC delivery and production file-service integration",
       "Multiple DSO loading and required runtime services",
       "Screen window/compositor, EGL/software rendering and compatible Qt services",
       "Required OMAP peripheral behavior from new actual guest failures"
     ],
     "host_regression": {
-      "python": 533,
+      "python": 536,
       "native_C": 15,
-      "swift": 33,
+      "swift": 34,
       "failures": 0,
       "repeated_unrelated_Linux_endurance": false
     },
@@ -400,13 +405,21 @@
       "files": 11,
       "bytes": 79578,
       "physical_writes": false,
-      "Manager_and_consumer_Simulator_unchanged": true
+      "Manager_and_consumer_Simulator_unchanged": false,
+      "Manager_unchanged": true,
+      "Simulator_rebuilt_same_version_with_socket_and_owned_shutdown_fixes": true
     },
     "new_free_source": {
       "TinyUSB_commit": "86ad6e56c1700e85f1c5678607a762cfe3aa2f47",
       "source_bytes": 3046705,
       "license": "MIT",
-      "installer_or_build_scripts_executed": false
+      "installer_or_build_scripts_executed": false,
+      "littlefs": {
+        "commit": "6cb4e86540eca0d9ba62500a298385c9d863c8be",
+        "license": "BSD-3-Clause",
+        "selected_source_bytes": 365268,
+        "download_or_build_scripts_executed": false
+      }
     },
     "privacy": {
       "kind": "private-identifier-source-check",
@@ -416,6 +429,7 @@
       "method": "VIN/MAC/ESN shape-validated private values; exact and punctuation-normalized source comparison"
     },
     "Owner_action_required_now": null,
-    "all_independent_work_exhausted": false
+    "all_independent_work_exhausted": false,
+    "implementation_before_persistence": "6fee72ec8e373e73b74a96a537c919b5006dfe10"
   }
 }

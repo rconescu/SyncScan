@@ -4,14 +4,14 @@ import json,shutil
 from syncscan.package import ROOT
 from syncscan.packages import digest_file
 from syncscan.integrity import atomic_json
+from syncscan.engineering_source import verified_source
 
 COMMIT='86ad6e56c1700e85f1c5678607a762cfe3aa2f47'
 ARCHIVE='9f43fd2a745e2543a42ac79b99774c24155e6ef1e0d2ae3cb16ed4ffacf5c517'
+TREE='f2c0a263d39595f2e53a5f75029dc9c4f3258e9b513db426ca0bef3cc4fbbfa2'
 
 def build(ex):
- source=ex.t.root/'sources'/('tinyusb-'+COMMIT[:12]);receipt=json.loads((source/'provenance.json').read_text())
- if receipt['commit']!=COMMIT or receipt['archive_sha256']!=ARCHIVE:raise ValueError('Unreviewed TinyUSB source')
- if any((source/p).is_symlink() or digest_file(source/p)!=h for p,h in receipt['files'].items()):raise ValueError('TinyUSB source changed')
+ source=verified_source(ex.t.root/'sources'/('tinyusb-'+COMMIT[:12]),repository='hathach/tinyusb',commit=COMMIT,archive_sha256=ARCHIVE,tree_sha256=TREE,select=lambda p:p.parts[0]=='src' or str(p)=='LICENSE')
  folder=ex.t.root/'build/usb-compat';folder.mkdir(exist_ok=True)
  inc=folder/'include';shutil.copytree(ROOT/'platforms/qnx/analysis-include',inc,dirs_exist_ok=True)
  shutil.copyfile(ex.prefix.parent/'build/engine-link/platforms/qnx/analysis-include/stdint-gcc.h',inc/'stdint-gcc.h')

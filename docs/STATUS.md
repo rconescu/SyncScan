@@ -35,6 +35,42 @@ radio files, genuine operating services, missing virtual hardware and execution
 rights remain distinct dependencies. No claim that every independent path is
 exhausted. No additional physical scan or Owner/vendor action is requested.
 
+## Continued persistent execution and native acceptance
+
+The next iteration now **installs and boots the actual573,520-byte production
+graphical ELF from persistent guest files**, after zeroing its raw staging copy.
+It reuses the existing C SSPK070 authentication/content/identity/generation
+verifier and an independent exact own-code hash allowlist. Initial installation,
+same-object update and separately authenticated recovery generations1/2/3 run.
+Bad authentication, corrupt content, wrong identity, unauthorized code and replay
+leave activation unchanged. Delivery is a bounded virtual eMMC extent, **not USB
+or FMods**. Live generation checking does not prevent restoration of old whole-VM
+snapshots; no hardware monotonic counter is claimed.
+
+Reviewed BSD-3-Clause littlefs2.11.3 supplies real metadata checksums, copy-on-write
+commits and cold-boot files on a4MiB private filesystem with a1MiB reserve. Six
+actual sector-write interruptions restore complete old/new activation records;
+three authenticated update interruptions still boot verified production code.
+Unknown/corrupt volumes never auto-format; the separate formatter refuses
+nonblank storage. This is an independent single-account ABI, not QNX filesystem
+or physical power-loss qualification. Production preference saving remains
+gated; installation tests do not claim that it is available in the frontend.
+
+Actual CUA interaction with a signed disposable AppKit engineering window showed
+real ARM production pixels and a USB-delivered click changing the native notice.
+A confirmed108-byte QMP path failure was fixed with short private UNIX endpoints.
+Owned-child shutdown now waits and cleans only identity-checked socket folders.
+The installed Simulator was rebuilt at the same0.8.0(27), signed and graphically
+checked: black display, truthful unavailable-environment error, retry and quit.
+It still has no mock fallback and **does not execute Ford screens or QNX**.
+Manager and the physical USB were not modified.536Python/15native/34Swift tests
+passed before the next loader iteration; focused source-bound guest receipts
+are in [compatibility-execution.json](compatibility-execution.json).
+
+Next active taskR07 is actual dependent DSO loading and initialization, followed
+by actual USB mass-storage deliveryR08. These remain independently actionable;
+the campaign has not reached the all-paths-exhausted stopping condition.
+
 ---
 
 # Previous functional OMAP5 reference checkpoint

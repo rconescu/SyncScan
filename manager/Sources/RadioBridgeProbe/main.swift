@@ -1,8 +1,45 @@
 // Internal executable qualification harness. Never installed or invoked by the radio app.
 import Foundation
+import AppKit
 import RadioEmulation
-let args=CommandLine.arguments
+// An internal acceptance surface for OWN ARM code, never installed as a
+// consumer Simulator mode. It reuses the real pixel/input surface unchanged.
+final class EngineeringWindowDelegate:NSObject,NSApplicationDelegate {
+    let child:EmulatorProcess
+    init(_ child:EmulatorProcess){self.child=child}
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication)->Bool{true}
+    func applicationWillTerminate(_ notification:Notification){child.stopAndWait()}
+}
+var args=CommandLine.arguments
+if args.count==1 && Bundle.main.bundleIdentifier=="com.syncscan.compatibility-acceptance",
+   let root=Bundle.main.object(forInfoDictionaryKey:"SSOwnedGuestDirectory") as? String,
+   let emulator=Bundle.main.object(forInfoDictionaryKey:"SSOwnedEmulator") as? String {
+    args += [root,emulator,"--engineering-window"]
+}
 if args.count != 3 && args.count != 4 { exit(64) }
+if args.count==4 && args[3]=="--engineering-window" {
+    do {
+        let root=URL(fileURLWithPath:args[1]),qemu=URL(fileURLWithPath:args[2])
+        let child=EmulatorProcess(configuration:try EmulatorConfiguration(executable:qemu,kernel:root.appendingPathComponent("display.elf"),directory:root,machine:"syncscan-omap5-components"))
+        let application=NSApplication.shared;application.setActivationPolicy(.regular)
+        let delegate=EngineeringWindowDelegate(child);application.delegate=delegate
+        let menu=NSMenu(),item=NSMenuItem(),appMenu=NSMenu();menu.addItem(item);item.submenu=appMenu
+        let quit=NSMenuItem(title:"Quit Compatibility Lab",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q");quit.target=application;appMenu.addItem(quit);application.mainMenu=menu
+        let window=NSWindow(contentRect:NSRect(x:0,y:0,width:800,height:480),styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
+        window.title="SyncScan — ARM Compatibility Lab (not QNX)";window.contentAspectRatio=NSSize(width:800,height:480)
+        let display=GuestDisplay(frame:NSRect(x:0,y:0,width:800,height:480));display.autoresizingMask=[.width,.height];window.contentView=display
+        display.pointer={x,y,down in try? child.touch(x:x,y:y,down:down)}
+        child.frame={p in let image=p.image();DispatchQueue.main.async{display.image=image}}
+        child.failed={error in
+            let detail="Internal guest stopped: \(error)\n"+child.diagnostic
+            try? String(detail.prefix(65536)).write(to:root.appendingPathComponent("native-window-diagnostic.txt"),atomically:true,encoding:.utf8)
+            DispatchQueue.main.async{display.image=nil;window.title="SyncScan compatibility guest stopped";fputs(detail,stderr)}
+        }
+        try child.launch();window.center();window.makeKeyAndOrderFront(nil);application.activate(ignoringOtherApps:true)
+        _ = Timer.scheduledTimer(withTimeInterval:90,repeats:false){_ in application.terminate(nil)}
+        application.run();child.stop();withExtendedLifetime(delegate){};exit(0)
+    }catch{fputs("Internal acceptance window failed: \(error)\n",stderr);exit(1)}
+}
 if args.count==3 && args[1]=="--send-pointer" {
     do {
         let framebuffer=try GuestFramebuffer(path:args[2]);try framebuffer.handshake()

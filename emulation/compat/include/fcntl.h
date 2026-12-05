@@ -11,6 +11,7 @@
 #define O_NOFOLLOW 32
 #define O_APPEND 64
 #define O_NONBLOCK 128
+#define O_TRUNC 256
 #define F_GETFL 1
 #define F_SETFL 2
 #define F_SETLK 3

@@ -1,5 +1,6 @@
 /* Independent, bounded single-process compatibility subset. Not QNX.
- * Executes only reviewed OWN ELF files with an exact import allowlist.
+ * Executes reviewed OWN ELF files with an exact import allowlist, plus narrow
+ * separately reviewed permissively licensed component API experiments.
  * No proprietary libc/kernel code, IPC, filesystem or security-success stubs.
  */
 typedef __UINTPTR_TYPE__ uintptr_t;
@@ -13,6 +14,18 @@ typedef unsigned int u32;
 static void text(const char *);
 static void finish(int) __attribute__((noreturn));
 static void halt(int) __attribute__((noreturn));
+#ifdef SS_COMPAT_FS
+#if !defined(SS_COMPAT_EMMC) || !defined(SS_COMPAT_SERVICES)
+#error Filesystem qualification requires initialized owned media and services
+#endif
+#include "fs_api.h"
+static int media_block_addressed;
+static uint64_t boot_epoch;
+#ifdef SS_COMPAT_FS_DEPLOY
+static void installed_boot(u32 *);
+static int ss_compat_install(void);
+#endif
+#endif
 void *memset(void *p,int v,size_t n){unsigned char *q=p;while(n--)*q++=(unsigned char)v;return p;}
 void *memcpy(void *p,const void *v,size_t n){unsigned char *q=p;const unsigned char *r=v;while(n--)*q++=*r++;return p;}
 int memcmp(const void *a,const void *b,size_t n){const unsigned char *x=a,*y=b;while(n--){if(*x!=*y)return *x-*y;x++;y++;}return 0;}
@@ -21,6 +34,9 @@ int strcmp(const char *a,const char *b){while(*a && *a==*b){a++;b++;}return (uns
 int strncmp(const char *a,const char *b,size_t n){while(n--){if(*a!=*b)return (unsigned char)*a-(unsigned char)*b;if(!*a)return 0;a++;b++;}return 0;}
 char *strcpy(char *a,const char *b){char *p=a;while((*p++=*b++)){}return a;}
 char *strchr(const char *s,int c){for(;;s++){if((unsigned char)*s==(unsigned char)c)return (char *)s;if(!*s)return 0;}}
+size_t strspn(const char *s,const char *set){size_t n=0;while(s[n]&&strchr(set,s[n]))n++;return n;}
+size_t strcspn(const char *s,const char *set){size_t n=0;while(s[n]&&!strchr(set,s[n]))n++;return n;}
+int __popcountsi2(unsigned v){unsigned i,n=0;for(i=0;i<32;i++)n+=(v>>i)&1;return (int)n;}
 static void uart_byte(unsigned char b){unsigned n=100000;while(!(*(volatile u32 *)0x48020014&0x20)&&--n){}if(!n)halt(90);*(volatile u32 *)0x48020000=b;}
 static void text(const char *s){while(*s)uart_byte((unsigned char)*s++);}
 static void halt(int code){
@@ -32,7 +48,11 @@ static void halt(int code){
  (void)code;
 #endif
  for(;;)__asm__ volatile("wfi");}
-static void finish(int code){text(code?"\nSS_COMPAT_FAILURE\n":"\nSS_COMPAT_PROCESS_EXIT\n");halt(code);}
+static void finish(int code){
+#ifdef SS_COMPAT_FS
+ if(!code&&ss_fs_shutdown())code=80;
+#endif
+ text(code?"\nSS_COMPAT_FAILURE\n":"\nSS_COMPAT_PROCESS_EXIT\n");halt(code);}
 static void fail(const char *reason){text("SS_COMPAT_REJECT:");text(reason);finish(80);}
 /* A real free-list allocator: split/coalesce, capacity/overflow/double-free checks. */
 typedef struct block {size_t size;struct block *next;u32 free,pad;} Block;
@@ -54,7 +74,11 @@ char **environ;static int initialized;
 void _init_libc(int argc,char **argv,char **env,void *aux,void(*last)(void)){
  if(initialized||argc!=1||!argv||!argv[0]||argv[1]||!env||env[0]||!aux)fail("process vectors");environ=env;initialized=1;if(last && atexit(last))fail("loader finalizer");
 }
-ptrdiff_t write(int fd,const void *p,size_t n){size_t i;const char *s=p;if(!initialized||(fd!=1&&fd!=2)||n>65536)return -1;for(i=0;i<n;i++)uart_byte((unsigned char)s[i]);return (ptrdiff_t)n;}
+ptrdiff_t write(int fd,const void *p,size_t n){size_t i;const char *s=p;if(!initialized)return -1;
+#ifdef SS_COMPAT_FS
+ if(fd>=3)return fs_write(fd,p,n);
+#endif
+ if((fd!=1&&fd!=2)||n>65536)return -1;for(i=0;i<n;i++)uart_byte((unsigned char)s[i]);return (ptrdiff_t)n;}
 /* Bounded integer/string/fixed-decimal formatting subset. Unsupported formats
  * are refused, not made-up. Live radio snapshot uses no floating values. */
 static void emit(char *s,size_t cap,size_t *n,char c){if(*n+1<cap)s[*n]=c;(*n)++;}
@@ -69,6 +93,8 @@ int vsnprintf(char *out,size_t cap,const char *f,va_list ap){size_t used=0;while
  if(cap)out[used<cap?used:cap-1]=0;return (int)used;
 }
 int snprintf(char *out,size_t cap,const char *format,...){int n;va_list ap;va_start(ap,format);n=vsnprintf(out,cap,format,ap);va_end(ap);return n;}
+int puts(const char *s){size_t n=strlen(s);if(n>65535||write(1,s,n)!=(ptrdiff_t)n||write(1,"\n",1)!=1)return -1;return (int)n+1;}
+int printf(const char *format,...){char out[2048];int n;va_list ap;va_start(ap,format);n=vsnprintf(out,sizeof(out),format,ap);va_end(ap);if(n<0||n>=(int)sizeof(out))return -1;return (int)write(1,out,(size_t)n);}
 uint64_t ss_udivrem(uint64_t a,uint64_t b,uint64_t *remainder){uint64_t q=0,r=0;int i;if(remainder&&((uintptr_t)remainder&7))fail("unaligned division remainder");if(!b)fail("division by zero");for(i=63;i>=0;i--){unsigned carry=(unsigned)(r>>63);r=(r<<1)|((a>>i)&1);if(carry||r>=b){r-=b;q|=(uint64_t)1<<i;}}if(remainder)*remainder=r;return q;}
 int64_t ss_sdivrem(int64_t a,int64_t b,uint64_t *remainder){uint64_t r,q=ss_udivrem(a<0?0-(uint64_t)a:(uint64_t)a,b<0?0-(uint64_t)b:(uint64_t)b,&r);if(remainder)*remainder=a<0?0-r:r;return (int64_t)(((a<0)!=(b<0))?0-q:q);}
 long long __divdi3(long long a,long long b){return ss_sdivrem(a,b,0);}
@@ -91,7 +117,14 @@ static uintptr_t symbol(const char *s,int function,int weak){
  BIND(screen_create_context);BIND(screen_destroy_context);BIND(screen_create_window);BIND(screen_destroy_window);BIND(screen_set_window_property_iv);BIND(screen_get_window_property_iv);BIND(screen_create_window_buffers);BIND(screen_get_window_property_pv);BIND(screen_get_buffer_property_pv);BIND(screen_get_buffer_property_iv);BIND(screen_post_window);BIND(screen_flush_context);BIND(delay);BIND(__get_errno_ptr);
  #endif
  BIND(malloc);BIND(realloc);BIND(memmove);BIND(strchr);
+ BIND(puts);BIND(printf);
  BIND(__udivsi3);BIND(__divsi3);BIND(__umodsi3);BIND(__modsi3);BIND(__umoddi3);
+#ifdef SS_COMPAT_FS
+ BIND(open);BIND(openat);BIND(mkdirat);BIND(close);BIND(fsync);BIND(fstat);BIND(fstatat);BIND(read);BIND(lseek);BIND(fcntl);BIND(renameat);BIND(unlinkat);BIND(getuid);BIND(time);BIND(fopen);BIND(fclose);BIND(fprintf);BIND(ss_fs_format_owned);BIND(ss_fs_programmed_sectors);
+#ifdef SS_COMPAT_FS_DEPLOY
+ BIND(ss_compat_install);
+#endif
+#endif
 #ifdef SS_COMPAT_SERVICES
  BIND(screen_create_event);BIND(screen_destroy_event);BIND(screen_get_event);BIND(screen_get_event_property_iv);BIND(ss_compat_milliseconds);
 #endif
@@ -104,7 +137,12 @@ static uintptr_t symbol(const char *s,int function,int weak){
  (void)function;text(s);fail("unsupported import");return 0;
 }
 static u32 table[4096] __attribute__((aligned(16384)));
-static void mmu(void){u32 i,base=(u32)table,domain=1;memset(table,0,sizeof(table));for(i=0x800;i<0x900;i++)table[i]=(i<<20)|0xc02;for(i=0x400;i<0x500;i++)table[i]=(i<<20)|0xc12;for(i=1;i<4;i++)table[i]=((0x80f+i)<<20)|0xc02;table[0x580]=0x58000c12;
+static void mmu(void){u32 i,base=(u32)table,domain=1;
+ /* ARMv7 short descriptors: TEX=1,C=B=0 is Normal noncacheable RAM.
+  * TEX=C=B=0 was Strongly Ordered and faulted on a real compiler-generated
+  * unaligned VLD1.64 of the media epoch. MMIO remains ordered and XN. */
+ u32 ram=0x11c02;
+ memset(table,0,sizeof(table));for(i=0x800;i<0x900;i++)table[i]=(i<<20)|ram;for(i=0x400;i<0x500;i++)table[i]=(i<<20)|0xc12;for(i=1;i<4;i++)table[i]=((0x80f+i)<<20)|ram;table[0x580]=0x58000c12;
  __asm__ volatile("dsb sy;mcr p15,0,%0,c2,c0,0;mcr p15,0,%1,c3,c0,0;mov r0,#0;mcr p15,0,r0,c8,c7,0;mrc p15,0,r2,c1,c0,0;orr r2,r2,#1;mcr p15,0,r2,c1,c0,0;isb"::"r"(base),"r"(domain):"r0","r2","memory");}
 static int process_address(u32 p,u32 n){return p>=0x100000 && n<=0x200000 && p<=0x300000-n;}
 static struct {u32 address,size,flags;} segments[8];static unsigned segment_count;
@@ -119,9 +157,27 @@ static void storage_test(int block){u32 before[128],after[128],pattern[128];unsi
  text("SS_COMPAT_INTERRUPTED_STORAGE_WRITE\n");halt(42);
 #endif
  media_write(511,before,block);mmc_sector(511,after,block);if(memcmp(after,before,512))fail("MMC restore readback");text("SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\n");}
-static void media_boot(void){volatile u32 *base=(volatile u32 *)0x480b4000;u32 header[128],ocr,n,i;base[0x10/4]=1;base[0x228/4]=0xf00;base[0x22c/4]=5;mmc_cmd(0,0,0);ocr=mmc_cmd(1,0x40ff8000u,2u<<16);if(!(ocr>>31))fail("MMC powerup");mmc_cmd(2,0,1u<<16);mmc_cmd(3,1u<<16,2u<<16);mmc_cmd(7,1u<<16,2u<<16);mmc_cmd(16,512,2u<<16);mmc_sector(0,header,!!(ocr&(1u<<30)));if(header[0]!=0x4c455353u||header[1]<52||header[1]>131072)fail("media header");n=header[1];storage_test(!!(ocr&(1u<<30)));*(volatile u32 *)0x81fff000=n;for(i=0;i<(n+511)/512;i++)mmc_sector(i+1,(u32 *)(0x82000000+i*512),!!(ocr&(1u<<30)));text("SS_COMPAT_EMMC_BOOT\n");}
+static void media_boot(void){volatile u32 *base=(volatile u32 *)0x480b4000;u32 header[128],ocr,n,i;base[0x10/4]=1;base[0x228/4]=0xf00;base[0x22c/4]=5;mmc_cmd(0,0,0);ocr=mmc_cmd(1,0x40ff8000u,2u<<16);if(!(ocr>>31))fail("MMC powerup");mmc_cmd(2,0,1u<<16);mmc_cmd(3,1u<<16,2u<<16);mmc_cmd(7,1u<<16,2u<<16);mmc_cmd(16,512,2u<<16);mmc_sector(0,header,!!(ocr&(1u<<30)));if(header[0]!=0x4c455353u||header[1]<52||header[1]>1048576)fail("media header");n=header[1];
+#ifdef SS_COMPAT_FS
+ media_block_addressed=!!(ocr&(1u<<30));boot_epoch=(uint64_t)header[3]|((uint64_t)header[4]<<32);
+#ifdef SS_COMPAT_FS_DEPLOY
+ if(header[2]==1){installed_boot(&n);*(volatile u32 *)0x81fff000=n;text("SS_COMPAT_VERIFIED_INSTALLED_BOOT\n");return;}
+#endif
+#endif
+ storage_test(!!(ocr&(1u<<30)));*(volatile u32 *)0x81fff000=n;for(i=0;i<(n+511)/512;i++)mmc_sector(i+1,(u32 *)(0x82000000+i*512),!!(ocr&(1u<<30)));text("SS_COMPAT_EMMC_BOOT\n");}
+#ifdef SS_COMPAT_FS
+#include "filesystem.c"
+#ifdef SS_COMPAT_FS_DEPLOY
+#include "deployment.c"
+#endif
+#endif
 extern int ss_div_bridge_test(void);
+static void unaligned_ram_probe(void){
+ {u32 v[4] __attribute__((aligned(8)))={0,0x11223344,0xaabbccdd,0},lo,hi;
+  __asm__ volatile("vld1.64 {d0},[%2];vmov %0,%1,d0":"=r"(lo),"=r"(hi):"r"(v+1):"d0","memory");
+  if(lo!=0x11223344||hi!=0xaabbccdd)fail("unaligned NEON RAM readback");}}
 static void selftest(void){char b[80];void *a,*c,*r;uint64_t remain;
+ unaligned_ram_probe();text("SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\n");
  if(!ss_div_bridge_test())fail("division bridge selftest");
  if(ss_udivrem(0xffffffffffffffffULL,2,&remain)!=0x7fffffffffffffffULL||remain!=1)fail("division selftest");
  if(ss_sdivrem(-9223372036854775807LL,97,&remain)!=-95086309658296657LL||(int64_t)remain!=-78)fail("signed division selftest");
@@ -185,10 +241,13 @@ int probe_main(void){
     image_size=(u32)(ss_program_end-ss_program_start);
 #endif
     text("SS_COMPAT_BOOT\n");
+#ifdef SS_COMPAT_UNCONFIGURED_RAM
+    text("SS_COMPAT_UNCONFIGURED_RAM_CONTROL\n");unaligned_ram_probe();
+#endif
+    mmu();text("SS_COMPAT_MMU_ON\n");
 #ifdef SS_COMPAT_EMMC
     media_boot();image_size=*(volatile u32 *)0x81fff000;
 #endif
-    mmu();text("SS_COMPAT_MMU_ON\n");
 #ifdef SS_COMPAT_DATA_ABORT
     text("SS_COMPAT_DATA_ABORT_CONTROL\n");
     (void)*(volatile u32 *)0x60000000;

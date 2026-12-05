@@ -2,6 +2,15 @@ import XCTest
 import AppKit
 @testable import RadioEmulation
 final class RadioTests:XCTestCase {
+    func testPrivateControlSocketsRemainShortAndPreserveUnexpectedFiles()throws {
+        let directory=try GuestSocketDirectory()
+        XCTAssertLessThan(directory.url.appendingPathComponent("qmp.sock").path.utf8.count,104)
+        let unexpected=directory.url.appendingPathComponent("rfb.sock")
+        try Data("owned test file must be preserved".utf8).write(to:unexpected)
+        directory.cleanup();XCTAssertTrue(FileManager.default.fileExists(atPath:unexpected.path))
+        try FileManager.default.removeItem(at:unexpected);directory.cleanup()
+        XCTAssertFalse(FileManager.default.fileExists(atPath:directory.url.path))
+    }
     @MainActor func testMissingEnvironmentNeverStartsAnythingOrClaimsBoot() {
         let radio=RadioSession();XCTAssertEqual(radio.power,.off)
         radio.start();XCTAssertEqual(radio.power,.failed);XCTAssertEqual(radio.failure,"A required operating environment is unavailable.")

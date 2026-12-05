@@ -50,13 +50,13 @@ class RuntimeExperiment:
         view.write_bytes(linker_section_view(src.read_bytes()));view.chmod(0o600)
         return view
 
-    def program(self,source,name):
+    def program(self,source,name,extra_libraries=()):
         for src,name_ in [(ROOT/'platforms/qnx/startup.S','process.S'),(ROOT/'platforms/qnx/startup.c','process.c')]:
             shutil.copyfile(src,self.folder/name_)
         program=self.folder/(name+'.elf')
         self.t.command([*self.flags,'-DSYNCSCAN_INERT_LINK_ANALYSIS=1','-DSYNCSCAN_QNX_STARTUP_RESEARCH=1',
                         self.folder/'process.S',self.folder/'process.c',source,
-                        self.screen_link_view(),self.link_folder/'libc-link-view.so.3',
+                        *extra_libraries,self.screen_link_view(),self.link_folder/'libc-link-view.so.3',
                         '-Wl,-e,_start','-Wl,--no-undefined','-o',program],self.folder,'service-link-'+name,seconds=30)
         program.chmod(0o600);self.owned[program]=digest_file(program)
         return program

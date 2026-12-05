@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Reviewed BSD-3-Clause littlefs on owned reference media, never APIM formatting."""
+import shutil
+from syncscan.package import ROOT
+from syncscan.engineering_source import verified_source
+
+COMMIT='6cb4e86540eca0d9ba62500a298385c9d863c8be'
+ARCHIVE='4803faf6db6c60093558a315a10c50926d2cfa5668a3f03fa2523fd09b10b747'
+TREE='8e94c5f4c8b275b028ed76d13deed68103a5dc1e0318b14dca9680e22783408a'
+
+def source(ex):
+ return verified_source(ex.t.root/'sources'/('littlefs-'+COMMIT[:12]),repository='littlefs-project/littlefs',commit=COMMIT,archive_sha256=ARCHIVE,tree_sha256=TREE,select=lambda p:str(p) in {'lfs.c','lfs.h','lfs_util.c','lfs_util.h','LICENSE.md','DESIGN.md','SPEC.md'})
+
+def build(ex,*,formatter=False,cut_after=None,deployment=False):
+ if cut_after is not None and (type(cut_after) is not int or not 1<=cut_after<=16384):raise ValueError('Owned fault-injection bound')
+ tree=source(ex);inc=ex.folder/'fs-include';shutil.copytree(ROOT/'emulation/compat/include',inc,dirs_exist_ok=True)
+ (inc/'inttypes.h').write_text('#include <stdint.h>\n#define PRIu32 "u"\n#define PRIx32 "x"\n')
+ (inc/'assert.h').write_text('void ss_lfs_assert_fail(void);\n#define assert(test) ((test)?(void)0:ss_lfs_assert_fail())\n')
+ # Public C string declarations missing from the deliberately tiny earlier set.
+ (inc/'string.h').write_text((ROOT/'platforms/qnx/analysis-include/string.h').read_text()+'\nsize_t strspn(const char *,const char *);size_t strcspn(const char *,const char *);char *strchr(const char *,int);\n')
+ flags=[*ex.flags,'-I',tree,'-DSYNCSCAN_INERT_LINK_ANALYSIS=1','-DLFS_NO_DEBUG','-DLFS_NO_WARN','-DLFS_NO_ERROR','-DLFS_NO_MALLOC']
+ flags[flags.index('-I'):flags.index('-I')]=['-I',inc]
+ objects=[]
+ for name in ['lfs.c','lfs_util.c']:
+  out=ex.folder/(name+'.o');ex.t.command([*flags,'-c',tree/name,'-o',out],ex.folder,'fs-compile-'+name,seconds=30);objects.append(out)
+ for name in ['filesystem.c','fs_api.h']:shutil.copyfile(ROOT/'emulation/compat'/name,ex.folder/name)
+ if deployment:
+  for name in ('deployment.c',):shutil.copyfile(ROOT/'emulation/compat'/name,ex.folder/name)
+  import json
+  ex.t.profile.write_text(ex.t.profile.read_text().replace('(allow file-read* ', '(allow file-read* (subpath '+json.dumps(str(ROOT/'core'))+') ',1))
+ runtime=ex.folder/('fs-formatter-runtime.elf' if formatter else 'fs-deploy-cut-'+str(cut_after)+'.elf' if deployment and cut_after else 'fs-deploy-runtime.elf' if deployment else 'fs-cut-'+str(cut_after)+'-runtime.elf' if cut_after else 'fs-runtime.elf')
+ ex.t.command([*flags,'-static','-Wl,--build-id=none','-Wl,-T,runtime.ld','start.S','runtime.c',*objects,
+ '-DSS_COMPAT_SERVICES','-DSS_COMPAT_EMMC','-DSS_COMPAT_FS',*(['-DSS_COMPAT_FS_FORMAT'] if formatter else []),
+ *(['-DSS_COMPAT_FS_DEPLOY','-I',ROOT/'core/include',ROOT/'core/src/offline.c'] if deployment else []),
+ *(['-DSS_COMPAT_FS_CUT_AFTER='+str(int(cut_after))] if cut_after else []),'-o',runtime],ex.folder,'fs-runtime-build',seconds=30)
+ return runtime

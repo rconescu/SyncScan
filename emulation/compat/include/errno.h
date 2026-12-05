@@ -7,4 +7,13 @@ int *__get_errno_ptr(void);
 #define EEXIST 17
 #define ENOENT 2
 #define ENOSYS 89
+#define EBADF 9
+#define EINVAL 22
+#define ENOSPC 28
+#define EIO 5
+#define EACCES 13
+#define ENOTDIR 20
+#define EISDIR 21
+#define EBUSY 16
+#define ENAMETOOLONG 36
 #endif

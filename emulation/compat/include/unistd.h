@@ -7,6 +7,7 @@ ssize_t read(int,void *,size_t);
 ssize_t write(int,const void *,size_t);
 int close(int);
 int fsync(int);
+off_t lseek(int,off_t,int);
 int unlinkat(int,const char *,int);
 int renameat(int,const char *,int,const char *);
 uid_t getuid(void);

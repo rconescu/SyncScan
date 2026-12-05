@@ -11,7 +11,8 @@ from syncscan.package import ROOT
 from syncscan.packages import digest_file
 from syncscan.integrity import atomic_json
 
-def build(production=False):
+def build(production=False,window=False):
+ if window and not production:raise ValueError('Engineering window requires the actual production source')
  ex=RuntimeExperiment()
  source,spec=sdl_source(Path.home()/'Library/Application Support/SyncScan Manager')
  folder=ex.t.root/'build/sdl-compat';folder.mkdir(exist_ok=True)
@@ -49,7 +50,7 @@ def build(production=False):
         case SCREEN_EVENT_KEYBOARD:''')
  # Bounded internal acceptance workload, not synthetic touchscreen input.
  # This source is never installed in the consumer Simulator or physical radio.
- backend=backend.replace('static void pumpEvents(_THIS)\n{', 'static void pumpEvents(_THIS)\n{\n    if(SDL_GetTicks64()>8000)SDL_SendQuit();')
+ backend=backend.replace('static void pumpEvents(_THIS)\n{', 'static void pumpEvents(_THIS)\n{\n    if(SDL_GetTicks64()>'+('120000' if window else '8000')+')SDL_SendQuit();')
  backend=backend.replace('static SDL_VideoDevice *createDevice(int devindex)','static SDL_VideoDevice *createDevice(void)')
  begin=backend.index('    device->GL_LoadLibrary =');end=backend.index('    device->free =',begin)
  backend=backend[:begin]+backend[end:]
@@ -83,7 +84,7 @@ def build(production=False):
  (folder/'clock-import.S').write_text('.text\n.global ss_compat_milliseconds\n.type ss_compat_milliseconds,%function\nss_compat_milliseconds:\n udf #0\n.size ss_compat_milliseconds,.-ss_compat_milliseconds\n')
  imports=folder/'libsyncscan-compat.so.1'
  ex.t.command([*flags,'-shared','-Wl,-soname,libsyncscan-compat.so.1',folder/'clock-import.S','-o',imports],folder,'sdl-service-import-view',seconds=30)
- program=folder/('syncscan-graphics.elf' if production else 'sdl-client.elf')
+ program=folder/('syncscan-graphics-window.elf' if window else 'syncscan-graphics.elf' if production else 'sdl-client.elf')
  inputs=[folder/'client.c']
  if production:
   from build_products import CORE
@@ -101,13 +102,13 @@ def build(production=False):
                '-Wl,--gc-sections','-Wl,-e,_start','-Wl,--no-undefined','-o',program],folder,'sdl-client-link',seconds=30)
  report={'kind':'SDL-independent-compatibility-build','source':spec,'binary_sha256':digest_file(program),
  'bytes':program.stat().st_size,'QNX':False,'factory':False,'original_source_unchanged':True,
- 'production_source':production,'simulated_vehicle':False,'physical_operations':False,
+ 'production_source':production,'simulated_vehicle':False,'physical_operations':False,'internal_interactive_window':window,
  'source_sha256':{str(p.relative_to(ROOT)):digest_file(p) for p in
  [*sorted((ROOT/'emulation/compat/include').rglob('*')),
  *[ROOT/'emulation/compat'/p for p in ['services.h','sdl_config.h','sdl_platform.c','compiler_support.c','unavailable_fs.c' if production else 'sdl_probe.c']],
  ROOT/'platforms/qnx/startup.S',ROOT/'platforms/qnx/startup.c',ROOT/'tools/build_compat_sdl.py',ROOT/'tools/generate_catalog.py',ROOT/'data/application.json',ROOT/'data/knowledge.json',*([ROOT/p for p in CORE+['platforms/native/journal.c','apps/syncscan/native/main.c']] if production else [])] if p.is_file()},
  'derived_upstream_backend_sha256':digest_file(folder/'qnx_software.c')}
- atomic_json(folder/('production-build.json' if production else 'build.json'),report);return report
+ atomic_json(folder/('production-window-build.json' if window else 'production-build.json' if production else 'build.json'),report);return report
 if __name__=='__main__':
- parser=argparse.ArgumentParser();parser.add_argument('--production',action='store_true');args=parser.parse_args()
- print(json.dumps(build(args.production),indent=2))
+ parser=argparse.ArgumentParser();parser.add_argument('--production',action='store_true');parser.add_argument('--window',action='store_true');args=parser.parse_args()
+ print(json.dumps(build(args.production,args.window),indent=2))

@@ -68,6 +68,6 @@ public struct InstalledRadioEnvironment {
             try emulator.stageAndInsertUSB(source:source);usbAttached=true
         }catch{failure="The virtual USB could not be connected."}
     }
-    public func stop() { generation=UUID();watchdog?.cancel();watchdog=nil;emulator?.stop();emulator=nil;image=nil;usbAttached=false;power = .off;failure = "" }
+    public func stop() { generation=UUID();watchdog?.cancel();watchdog=nil;emulator?.stopAndWait();emulator=nil;image=nil;usbAttached=false;power = .off;failure = "" }
     public func restart() { stop(); start() }
 }

@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "R05",
+  "active": "R07",
   "tasks": [
     {
       "id": "F01",
@@ -81,12 +81,13 @@
     },
     {
       "id": "R05",
-      "state": "queued",
-      "next": "Persistent bounded filesystem and virtual USB update/recovery for actual executable",
+      "state": "done",
+      "next": "Bounded persistent files, sector-interrupted activation, authenticated real production ELF installation/boot/update/recovery on owned virtual eMMC",
       "dependencies": [
         "R04"
       ],
-      "acceptance": "Read-back verified persistence, failed-write refusal and baseline restoration"
+      "acceptance": "Actual production source runs after raw staging copy zeroed; six atomic cuts and three installation-update cuts recover verified states; auth/identity/content/replay refusals preserve state; delivery is not USB/FMods",
+      "evidence": "docs/compatibility-execution.json"
     },
     {
       "id": "F03",
@@ -96,6 +97,25 @@
         "F02"
       ],
       "acceptance": "Actual original startup then actual graphics, never reconstructed UI"
+    },
+    {
+      "id": "R07",
+      "state": "active",
+      "next": "Load own dependent shared libraries, relocate real code/data, dependency-ordered initialization and reverse finalization",
+      "dependencies": [
+        "R04"
+      ],
+      "acceptance": "Same actual executable first exposes unsupported import, then runs linked DSO code/constructors/destructors; malformed/missing dependencies fail closed"
+    },
+    {
+      "id": "R08",
+      "state": "queued",
+      "next": "Actual compatibility-runtime USB mass-storage package delivery with reused TinyUSB MSC host",
+      "dependencies": [
+        "R05",
+        "R06"
+      ],
+      "acceptance": "Guest reads authenticated actual package over USB, not raw eMMC; insertion/removal/failure preserve activation"
     }
   ],
   "history": [
@@ -121,6 +141,18 @@
     },
     {
       "resolved": "Unknown motion correctly forced Gauges; native UI Home button now disabled instead of misleadingly actionable",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "resolved": "Actual pre-MMU compiler-generated unaligned NEON epoch read fault",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "resolved": "Native control socket108-byte path exceeded macOS103-byte limit; short private endpoints and synchronous owned-child shutdown",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "resolved": "Filesystem unavailable and installer puts import missing; same clients now perform actual persistence and authenticated production boot",
       "evidence": "docs/compatibility-execution.json"
     }
   ],

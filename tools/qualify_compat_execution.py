@@ -47,7 +47,7 @@ def qualify(emmc=False):
         expected_hash=link['engine_provenance']['engine']['sha256'] if name=='shared-engine' else link['executables'][name]['sha256']
         if src.is_symlink() or digest_file(src)!=expected_hash:raise ValueError('Own executable differs from reviewed link receipt')
         payloads[name]=src.read_bytes();out=execute(payloads[name],name)
-        for marker in ('SS_COMPAT_RUNTIME_SELFTEST_PASS','SS_COMPAT_ELF_LINKED','SS_COMPAT_PROCESS_EXIT'):
+        for marker in ('SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS','SS_COMPAT_RUNTIME_SELFTEST_PASS','SS_COMPAT_ELF_LINKED','SS_COMPAT_PROCESS_EXIT'):
             if marker not in out:raise ValueError('Native process lifecycle evidence absent')
         if emmc and any(marker not in out for marker in ('SS_COMPAT_EMMC_BOOT','SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS')):raise ValueError('No actual eMMC guest boot evidence')
         state=None
@@ -88,6 +88,10 @@ def qualify(emmc=False):
     out=execute(payloads['console'],'data-abort',expected=91,boot=abort,media=False)
     if 'SS_COMPAT_EXCEPTION' not in out or 'dfar=60000000' not in out or '[Data Abort]' not in out:raise ValueError('Actual MMU fault evidence absent')
     negative['data-abort']={'guest_exit_code':91,'actual_CPU_data_abort':True,'fault_address':'0x60000000','false_success':False,'trace':summarize(out.encode())}
+    ordered=folder/'unconfigured-ram.elf';t.command(flags+['-DSS_COMPAT_UNCONFIGURED_RAM','-o',ordered],folder,'compat-negative-RAM-attributes-build',seconds=60)
+    out=execute(payloads['console'],'unconfigured-ram',expected=91,boot=ordered,media=False)
+    if 'SS_COMPAT_EXCEPTION' not in out or 'dfsr=00000001' not in out or 'SS_COMPAT_PROCESS_EXIT' in out:raise ValueError('Unconfigured RAM did not expose actual pre-MMU alignment fault')
+    negative['unconfigured-ram']={'guest_exit_code':91,'actual_pre_MMU_NEON_alignment_fault':True,'false_success':False,'trace':summarize(out.encode())}
     if emmc:
         dirty=folder/'dirty-exit.elf';t.command(flags+['-DSS_COMPAT_EMMC','-DSS_COMPAT_DIRTY_EXIT','-o',dirty],folder,'compat-interrupted-write-build',seconds=60)
         out=execute(payloads['syncscan'],'interrupted-storage-write',expected=42,boot=dirty,media=True)

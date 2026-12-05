@@ -169,6 +169,463 @@
         "tools/qualify_runtime_services.py": "16ac1fcbedebcd3c9751a2f9738e01f94b089c4187a533b22eb5bf8fc170115f"
       }
     },
+    "atomic_persistence": {
+      "APFS_copy_on_write": true,
+      "FMods": false,
+      "QNX": false,
+      "USB_installation": false,
+      "actual_update_sector_writes": 30,
+      "complete": {
+        "exit_code": 0,
+        "filesystem_after_sha256": "ab29f486d9eca2a17f0ed7e77028ba6a3c5a771dc680e7546a7837837604c4b5",
+        "filesystem_before_sha256": "e4b2f243ff659e07413781355504dc7eb9932087047ebffcdf87d801cd7e8ffc",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_ATOMIC_VALID=B SS_FS_IO_SECTORS=30\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "trace": {
+          "QNX_or_Ford_boot_proven": false,
+          "deduplicated_events": [],
+          "first_failure": null,
+          "first_unsupported_access": null,
+          "stages_observed": [
+            "SS_COMPAT_BOOT",
+            "SS_COMPAT_MMU_ON",
+            "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+            "SS_COMPAT_EMMC_BOOT",
+            "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+            "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+            "SS_COMPAT_ELF_LINKED",
+            "SS_FS_ATOMIC_VALID=B",
+            "SS_COMPAT_PROCESS_EXIT"
+          ],
+          "trace_bytes": 357
+        }
+      },
+      "corrupt_activation_rejected": {
+        "exit_code": 38,
+        "filesystem_after_sha256": "0d07a896bd32e399c67b12aefba36c3eaf047b2a358cd52a450e25cfc8556d40",
+        "filesystem_before_sha256": "0d07a896bd32e399c67b12aefba36c3eaf047b2a358cd52a450e25cfc8556d40",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "trace": {
+          "QNX_or_Ford_boot_proven": false,
+          "deduplicated_events": [],
+          "first_failure": null,
+          "first_unsupported_access": null,
+          "stages_observed": [
+            "SS_COMPAT_BOOT",
+            "SS_COMPAT_MMU_ON",
+            "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+            "SS_COMPAT_EMMC_BOOT",
+            "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+            "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+            "SS_COMPAT_ELF_LINKED",
+            "SS_COMPAT_FAILURE"
+          ],
+          "trace_bytes": 311
+        }
+      },
+      "faults": [
+        {
+          "after_actual_sector_write": 1,
+          "interruption": {
+            "exit_code": 42,
+            "filesystem_after_sha256": "def34ba6ada8633cceebbdb8cbc4fce9c19e52d79cd810b8135f683b5ed64de8",
+            "filesystem_before_sha256": "e4b2f243ff659e07413781355504dc7eb9932087047ebffcdf87d801cd7e8ffc",
+            "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+                "SS_COMPAT_EMMC_BOOT",
+                "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE"
+              ],
+              "trace_bytes": 334
+            }
+          },
+          "recovered": "A",
+          "recovery": {
+            "exit_code": 0,
+            "filesystem_after_sha256": "def34ba6ada8633cceebbdb8cbc4fce9c19e52d79cd810b8135f683b5ed64de8",
+            "filesystem_before_sha256": "def34ba6ada8633cceebbdb8cbc4fce9c19e52d79cd810b8135f683b5ed64de8",
+            "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_ATOMIC_VALID=A SS_FS_IO_SECTORS=0\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+                "SS_COMPAT_EMMC_BOOT",
+                "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_FS_ATOMIC_VALID=A",
+                "SS_COMPAT_PROCESS_EXIT"
+              ],
+              "trace_bytes": 356
+            }
+          }
+        },
+        {
+          "after_actual_sector_write": 2,
+          "interruption": {
+            "exit_code": 42,
+            "filesystem_after_sha256": "13f7bed5b3f19406c91875fa4b11fd1c0dc09905e2e9402e374203639cd074ac",
+            "filesystem_before_sha256": "e4b2f243ff659e07413781355504dc7eb9932087047ebffcdf87d801cd7e8ffc",
+            "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+                "SS_COMPAT_EMMC_BOOT",
+                "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE"
+              ],
+              "trace_bytes": 334
+            }
+          },
+          "recovered": "A",
+          "recovery": {
+            "exit_code": 0,
+            "filesystem_after_sha256": "13f7bed5b3f19406c91875fa4b11fd1c0dc09905e2e9402e374203639cd074ac",
+            "filesystem_before_sha256": "13f7bed5b3f19406c91875fa4b11fd1c0dc09905e2e9402e374203639cd074ac",
+            "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_ATOMIC_VALID=A SS_FS_IO_SECTORS=0\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+                "SS_COMPAT_EMMC_BOOT",
+                "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_FS_ATOMIC_VALID=A",
+                "SS_COMPAT_PROCESS_EXIT"
+              ],
+              "trace_bytes": 356
+            }
+          }
+        },
+        {
+          "after_actual_sector_write": 7,
+          "interruption": {
+            "exit_code": 42,
+            "filesystem_after_sha256": "d5e9b55e807310c97274ab742c26aab898d4e82828e9dcc73e64feaaef0177b1",
+            "filesystem_before_sha256": "e4b2f243ff659e07413781355504dc7eb9932087047ebffcdf87d801cd7e8ffc",
+            "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+                "SS_COMPAT_EMMC_BOOT",
+                "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE"
+              ],
+              "trace_bytes": 334
+            }
+          },
+          "recovered": "A",
+          "recovery": {
+            "exit_code": 0,
+            "filesystem_after_sha256": "d5e9b55e807310c97274ab742c26aab898d4e82828e9dcc73e64feaaef0177b1",
+            "filesystem_before_sha256": "d5e9b55e807310c97274ab742c26aab898d4e82828e9dcc73e64feaaef0177b1",
+            "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_ATOMIC_VALID=A SS_FS_IO_SECTORS=0\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+                "SS_COMPAT_EMMC_BOOT",
+                "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_FS_ATOMIC_VALID=A",
+                "SS_COMPAT_PROCESS_EXIT"
+              ],
+              "trace_bytes": 356
+            }
+          }
+        },
+        {
+          "after_actual_sector_write": 15,
+          "interruption": {
+            "exit_code": 42,
+            "filesystem_after_sha256": "39aee03f6abc9591394123df257bcb9c64aa21740aebc16d156a535aecae4aea",
+            "filesystem_before_sha256": "e4b2f243ff659e07413781355504dc7eb9932087047ebffcdf87d801cd7e8ffc",
+            "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+                "SS_COMPAT_EMMC_BOOT",
+                "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE"
+              ],
+              "trace_bytes": 334
+            }
+          },
+          "recovered": "A",
+          "recovery": {
+            "exit_code": 0,
+            "filesystem_after_sha256": "39aee03f6abc9591394123df257bcb9c64aa21740aebc16d156a535aecae4aea",
+            "filesystem_before_sha256": "39aee03f6abc9591394123df257bcb9c64aa21740aebc16d156a535aecae4aea",
+            "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_ATOMIC_VALID=A SS_FS_IO_SECTORS=0\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+                "SS_COMPAT_EMMC_BOOT",
+                "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_FS_ATOMIC_VALID=A",
+                "SS_COMPAT_PROCESS_EXIT"
+              ],
+              "trace_bytes": 356
+            }
+          }
+        },
+        {
+          "after_actual_sector_write": 29,
+          "interruption": {
+            "exit_code": 42,
+            "filesystem_after_sha256": "47cd3cba44ca7bbab1df82de753e3872d2c0c0bc292aa1e9c7707c62a70848db",
+            "filesystem_before_sha256": "e4b2f243ff659e07413781355504dc7eb9932087047ebffcdf87d801cd7e8ffc",
+            "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+                "SS_COMPAT_EMMC_BOOT",
+                "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE"
+              ],
+              "trace_bytes": 334
+            }
+          },
+          "recovered": "A",
+          "recovery": {
+            "exit_code": 0,
+            "filesystem_after_sha256": "47cd3cba44ca7bbab1df82de753e3872d2c0c0bc292aa1e9c7707c62a70848db",
+            "filesystem_before_sha256": "47cd3cba44ca7bbab1df82de753e3872d2c0c0bc292aa1e9c7707c62a70848db",
+            "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_ATOMIC_VALID=A SS_FS_IO_SECTORS=0\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+                "SS_COMPAT_EMMC_BOOT",
+                "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_FS_ATOMIC_VALID=A",
+                "SS_COMPAT_PROCESS_EXIT"
+              ],
+              "trace_bytes": 356
+            }
+          }
+        },
+        {
+          "after_actual_sector_write": 30,
+          "interruption": {
+            "exit_code": 42,
+            "filesystem_after_sha256": "ab29f486d9eca2a17f0ed7e77028ba6a3c5a771dc680e7546a7837837604c4b5",
+            "filesystem_before_sha256": "e4b2f243ff659e07413781355504dc7eb9932087047ebffcdf87d801cd7e8ffc",
+            "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+                "SS_COMPAT_EMMC_BOOT",
+                "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE"
+              ],
+              "trace_bytes": 334
+            }
+          },
+          "recovered": "B",
+          "recovery": {
+            "exit_code": 0,
+            "filesystem_after_sha256": "ab29f486d9eca2a17f0ed7e77028ba6a3c5a771dc680e7546a7837837604c4b5",
+            "filesystem_before_sha256": "ab29f486d9eca2a17f0ed7e77028ba6a3c5a771dc680e7546a7837837604c4b5",
+            "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_ATOMIC_VALID=B SS_FS_IO_SECTORS=0\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+                "SS_COMPAT_EMMC_BOOT",
+                "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_FS_ATOMIC_VALID=B",
+                "SS_COMPAT_PROCESS_EXIT"
+              ],
+              "trace_bytes": 356
+            }
+          }
+        }
+      ],
+      "immutable_baseline_sha256": "e330f5898403d95398662b4f2c0967ae44e3ee15172c3c1f1407f1c8aaf86fe1",
+      "initial": {
+        "exit_code": 0,
+        "filesystem_after_sha256": "e4b2f243ff659e07413781355504dc7eb9932087047ebffcdf87d801cd7e8ffc",
+        "filesystem_before_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_ATOMIC_VALID=A SS_FS_IO_SECTORS=31\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "trace": {
+          "QNX_or_Ford_boot_proven": false,
+          "deduplicated_events": [],
+          "first_failure": null,
+          "first_unsupported_access": null,
+          "stages_observed": [
+            "SS_COMPAT_BOOT",
+            "SS_COMPAT_MMU_ON",
+            "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+            "SS_COMPAT_EMMC_BOOT",
+            "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+            "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+            "SS_COMPAT_ELF_LINKED",
+            "SS_FS_ATOMIC_VALID=A",
+            "SS_COMPAT_PROCESS_EXIT"
+          ],
+          "trace_bytes": 357
+        }
+      },
+      "kind": "actual-ARM-file-activation-and-interrupted-write-recovery",
+      "last_good_restored": {
+        "exit_code": 0,
+        "filesystem_after_sha256": "32962777635531707a5534b2151b5a9a454b4cc71c3036546c3ec3e5c54d1d8f",
+        "filesystem_before_sha256": "0d07a896bd32e399c67b12aefba36c3eaf047b2a358cd52a450e25cfc8556d40",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_ATOMIC_VALID=A SS_FS_IO_SECTORS=3\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "trace": {
+          "QNX_or_Ford_boot_proven": false,
+          "deduplicated_events": [],
+          "first_failure": null,
+          "first_unsupported_access": null,
+          "stages_observed": [
+            "SS_COMPAT_BOOT",
+            "SS_COMPAT_MMU_ON",
+            "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+            "SS_COMPAT_EMMC_BOOT",
+            "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+            "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+            "SS_COMPAT_ELF_LINKED",
+            "SS_FS_ATOMIC_VALID=A",
+            "SS_COMPAT_PROCESS_EXIT"
+          ],
+          "trace_bytes": 356
+        }
+      },
+      "native_application_installation": false,
+      "owned_transient_clones_cleaned": 6,
+      "physical": false,
+      "program_sha256": {
+        "1": "693137d5ee5d505df02baffafc08fd168688c0c33c6e6f0b914684dcabb7b25e",
+        "2": "910ea5fd19d2004ca0298fd2420792a123ad00b8aeec1aa88992b85e5883a03f",
+        "3": "2223ec14cfbfb5a6e66bcc5a0906a0d240d316a70b2c37f7692db81f62c4575a",
+        "4": "546479293392d3901fff4e8b314bd633ed853a64689f775924ac6d407738648e",
+        "5": "09818647e35fd715ae49ba1c9072d5b550f84f5802f163fb1ad9fd6782eec34b"
+      },
+      "recovery_runtime_sha256": "04277986c9255bd3fafec8a797e0c1e378e127822d0d1923d995f5333afdb3ae",
+      "source_sha256": {
+        "emulation/compat/compiler_support.c": "082719c72b156d30ff7558fe1dae4d12757545a1bd89f51edf9ece91efc5fb17",
+        "emulation/compat/deployment.c": "1a1408fd2714fac3f9203fbe39972c95cf2e97bd9f5c75fd6c02957313911f7c",
+        "emulation/compat/filesystem.c": "6e59df3caafd39b68b52c3882c1a81a7f48d587e1d59c7a57f6f6a30f5cacc0d",
+        "emulation/compat/fs_api.h": "cc2df79707ba875325cd1d964a88c4f6eb61eaa6c6f750835d04f9b973766f2a",
+        "emulation/compat/fs_atomic_probe.c": "a47bdeba61a3cc82f9e3452fc5a52b54d7b3bc811c4cceacb2b44ba6c4642888",
+        "emulation/compat/fs_format_probe.c": "e46042cf5f593f23f026b405451dff95dda96ae5b8a4fc2e6429c3388fd01f6d",
+        "emulation/compat/fs_probe.c": "f446c252019bc2a3a9b597457f2f7f4fff115970205a6c9574167033adb97dfe",
+        "emulation/compat/include/errno.h": "d4068472c044418bdc78585daa5f536f9455bc5639e55bf266c036646c373d88",
+        "emulation/compat/include/fcntl.h": "d094795e96c26e2e5cb2532fb31d3d6c0e2198d0aa34188ac5be1a45da861ea8",
+        "emulation/compat/include/stdio.h": "7798d4956551716ff2f4340a3f9cc826b37920fd4cbe07463e73155fadbc2ffb",
+        "emulation/compat/include/sys/stat.h": "a5afb14599eecba12a9d3c9ca39bf317b9217b0697fd23b03d2c60f891fb0156",
+        "emulation/compat/include/sys/types.h": "e9530c81b36116bf2c6570fef99222c7dbcf50c3edc9d832f96661c975d1e10c",
+        "emulation/compat/include/time.h": "fbfcee1230f523fb9fe75333d53f1c49d1058bf55366a186c9d2fc49836c9fa5",
+        "emulation/compat/include/unistd.h": "1fa2b6ab6db81a3ffb9bd4e4805b81b313938dfddf810eddab4784f1407df4ca",
+        "emulation/compat/install_probe.c": "1d3b094986815c988d2846554fa5655e78054e9bcb47dc05ab02e856836b6a09",
+        "emulation/compat/runtime.c": "4a1f058fd60ea81926501fa0b65da05fa560e27249275446fd1a3a5793dbc66b",
+        "emulation/compat/runtime.ld": "dffc4293568f0e5cac7021fc414065610fa8f08ccf9f261cdf38096312471516",
+        "emulation/compat/screen_probe.c": "ffb9bd1c27e9cdb382688de509bbd8b63865deb010280ad7a2cffec3b965df82",
+        "emulation/compat/screen_window_probe.c": "4b18d6ff4258c287a353b17a54f0890c0b69f6cedbc4de36b3c2536f42aecb17",
+        "emulation/compat/sdl_config.h": "18c80285f0f610d03b434fb530e73a2c6fde47599331e4f3a9b33cc1bc5e88f4",
+        "emulation/compat/sdl_platform.c": "dbdfc5e203091f366cc3e2b86df30a4b5303fd441c2ea64c343e044d58384410",
+        "emulation/compat/sdl_probe.c": "3625e474f3fbcf1fc640bf4d790083679e07b2a648a0568500d653f88fdd8637",
+        "emulation/compat/services.c": "dc555dfe6771a2dde34c1baa78e8c3b0893b1b4d735d4b1cef2755017c60003b",
+        "emulation/compat/services.h": "0b7c373df67e627887b7a85e9f1b6309bac0eacdd53597d81e62b725c2bc0c78",
+        "emulation/compat/start.S": "d02d93200787e0e36f4c3afe058d6b12a2ac0c988972774677621998e2be3524",
+        "emulation/compat/tusb_config.h": "b264391a34dae12f5a6c96df0a98a3b2efd0459430ee82169be5eec9250d780b",
+        "emulation/compat/unavailable_fs.c": "b041b049e336d8fd78d461e34ac00e929b14fd96b4337afa3e139c768c141734",
+        "emulation/compat/usb_input.c": "a8a6604a8e00a1bf176346d292e4ccb91d83b7d44d31b11f250ce433bf1c6781",
+        "tools/build_compat_fs.py": "189d6e75f002b46f7d5f06244f0d37628f38d29ac2e8f8f6d1baf5b811087d17",
+        "tools/qualify_compat_fs.py": "c6f748fb63f1c4a5356b7fb0b47ebbc9383b18c58c8bd8c500d25e9905a92d71",
+        "tools/qualify_compat_fs_atomic.py": "646432a0333bc9ac32baa74148a75b1f93d4881403dcfbb1695ddb2630787668",
+        "tools/syncscan/engineering_source.py": "072c8964cc9cf59eb54e253f408d0d950a5e855033a8fd6eca44f26bc8a74e1e"
+      }
+    },
     "console_engine_and_emmc": {
       "Ford_executed": false,
       "QNX_booted": false,
@@ -657,6 +1114,712 @@
         "tools/syncscan/boot_trace.py": "32a60fe414596694d5ee65eabb17c0d8eadf194123e64422bcb920f94de55a2e"
       }
     },
+    "filesystem": {
+      "QNX": false,
+      "cache_policy": "writethrough, no card write cache in this reference",
+      "client_sha256": "21108c8f59b90303129a707c27dbb3cb41f507095535ad92a265614f0ead10a2",
+      "client_unchanged_between_missing_service_and_real_IO": true,
+      "factory": false,
+      "first_failure": {
+        "QNX_or_Ford_boot_proven": false,
+        "deduplicated_events": [
+          {
+            "count": 1,
+            "event": "SS_COMPAT_REJECT:unsupported import"
+          }
+        ],
+        "first_failure": "SS_COMPAT_REJECT:unsupported import",
+        "first_unsupported_access": null,
+        "stages_observed": [
+          "SS_COMPAT_BOOT",
+          "SS_COMPAT_MMU_ON",
+          "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+          "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+          "SS_COMPAT_FAILURE"
+        ],
+        "trace_bytes": 269
+      },
+      "kind": "actual-littlefs-independent-ARM-filesystem",
+      "logical_filesystem_bytes": 4194304,
+      "minimum_free_reserve_bytes": 1048576,
+      "physical": false,
+      "records": {
+        "cold_boot_1": {
+          "exit_code": 0,
+          "filesystem_after_sha256": "45af18ce540759b5d89fc4687b46f1827e57f98338b8c2275d5dae7fa945c98a",
+          "filesystem_before_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_ACTUAL_WRITE_SYNC_READBACK_AND_REFUSALS_PASS\nSS_FS_BOOT_COUNTER=1\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [],
+            "first_failure": null,
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_FS_ACTUAL_WRITE_SYNC_READBACK_AND_REFUSALS_PASS",
+              "SS_FS_BOOT_COUNTER=1",
+              "SS_COMPAT_PROCESS_EXIT"
+            ],
+            "trace_bytes": 388
+          }
+        },
+        "cold_boot_2": {
+          "exit_code": 0,
+          "filesystem_after_sha256": "4f48a281365ab202d05d8d8731a551855238111d60fe41b715ebfc2e4b1d8ea5",
+          "filesystem_before_sha256": "45af18ce540759b5d89fc4687b46f1827e57f98338b8c2275d5dae7fa945c98a",
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_ACTUAL_WRITE_SYNC_READBACK_AND_REFUSALS_PASS\nSS_FS_BOOT_COUNTER=2\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [],
+            "first_failure": null,
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_FS_ACTUAL_WRITE_SYNC_READBACK_AND_REFUSALS_PASS",
+              "SS_FS_BOOT_COUNTER=2",
+              "SS_COMPAT_PROCESS_EXIT"
+            ],
+            "trace_bytes": 388
+          }
+        },
+        "explicit_blank_format": {
+          "exit_code": 0,
+          "filesystem_after_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+          "filesystem_before_sha256": "bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8",
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_OWN_BLANK_VOLUME_FORMATTED\nSS_FS_EXPLICIT_FORMAT_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [],
+            "first_failure": null,
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_FS_OWN_BLANK_VOLUME_FORMATTED",
+              "SS_FS_EXPLICIT_FORMAT_PASS",
+              "SS_COMPAT_PROCESS_EXIT"
+            ],
+            "trace_bytes": 376
+          }
+        },
+        "format_disabled": {
+          "exit_code": 21,
+          "filesystem_after_sha256": "bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8",
+          "filesystem_before_sha256": "bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8",
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_FORMAT_REFUSAL_PASS\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [],
+            "first_failure": null,
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_FS_FORMAT_REFUSAL_PASS",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 337
+          }
+        },
+        "nonblank_format_refused": {
+          "exit_code": 21,
+          "filesystem_after_sha256": "4f48a281365ab202d05d8d8731a551855238111d60fe41b715ebfc2e4b1d8ea5",
+          "filesystem_before_sha256": "4f48a281365ab202d05d8d8731a551855238111d60fe41b715ebfc2e4b1d8ea5",
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_NONBLANK_FORMAT_REFUSED\nSS_FS_FORMAT_REFUSAL_PASS\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [],
+            "first_failure": null,
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_FS_NONBLANK_FORMAT_REFUSED",
+              "SS_FS_FORMAT_REFUSAL_PASS",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 367
+          }
+        },
+        "unknown_volume": {
+          "exit_code": 9,
+          "filesystem_after_sha256": "bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8",
+          "filesystem_before_sha256": "bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8",
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_MOUNT_FAILED_NO_FORMAT\nSS_FS_ROOT_UNAVAILABLE\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [],
+            "first_failure": null,
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_FS_MOUNT_FAILED_NO_FORMAT",
+              "SS_FS_ROOT_UNAVAILABLE",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 363
+          }
+        }
+      },
+      "runtime_sha256": "8f8af17fca26bbb70c6fb394b9588d77fb3fe996d888507dc951c549a4b49eca",
+      "source_sha256": {
+        "emulation/compat/compiler_support.c": "082719c72b156d30ff7558fe1dae4d12757545a1bd89f51edf9ece91efc5fb17",
+        "emulation/compat/deployment.c": "1a1408fd2714fac3f9203fbe39972c95cf2e97bd9f5c75fd6c02957313911f7c",
+        "emulation/compat/filesystem.c": "6e59df3caafd39b68b52c3882c1a81a7f48d587e1d59c7a57f6f6a30f5cacc0d",
+        "emulation/compat/fs_api.h": "cc2df79707ba875325cd1d964a88c4f6eb61eaa6c6f750835d04f9b973766f2a",
+        "emulation/compat/fs_atomic_probe.c": "a47bdeba61a3cc82f9e3452fc5a52b54d7b3bc811c4cceacb2b44ba6c4642888",
+        "emulation/compat/fs_format_probe.c": "e46042cf5f593f23f026b405451dff95dda96ae5b8a4fc2e6429c3388fd01f6d",
+        "emulation/compat/fs_probe.c": "f446c252019bc2a3a9b597457f2f7f4fff115970205a6c9574167033adb97dfe",
+        "emulation/compat/include/errno.h": "d4068472c044418bdc78585daa5f536f9455bc5639e55bf266c036646c373d88",
+        "emulation/compat/include/fcntl.h": "d094795e96c26e2e5cb2532fb31d3d6c0e2198d0aa34188ac5be1a45da861ea8",
+        "emulation/compat/include/stdio.h": "7798d4956551716ff2f4340a3f9cc826b37920fd4cbe07463e73155fadbc2ffb",
+        "emulation/compat/include/sys/stat.h": "a5afb14599eecba12a9d3c9ca39bf317b9217b0697fd23b03d2c60f891fb0156",
+        "emulation/compat/include/sys/types.h": "e9530c81b36116bf2c6570fef99222c7dbcf50c3edc9d832f96661c975d1e10c",
+        "emulation/compat/include/time.h": "fbfcee1230f523fb9fe75333d53f1c49d1058bf55366a186c9d2fc49836c9fa5",
+        "emulation/compat/include/unistd.h": "1fa2b6ab6db81a3ffb9bd4e4805b81b313938dfddf810eddab4784f1407df4ca",
+        "emulation/compat/install_probe.c": "1d3b094986815c988d2846554fa5655e78054e9bcb47dc05ab02e856836b6a09",
+        "emulation/compat/runtime.c": "4a1f058fd60ea81926501fa0b65da05fa560e27249275446fd1a3a5793dbc66b",
+        "emulation/compat/runtime.ld": "dffc4293568f0e5cac7021fc414065610fa8f08ccf9f261cdf38096312471516",
+        "emulation/compat/screen_probe.c": "ffb9bd1c27e9cdb382688de509bbd8b63865deb010280ad7a2cffec3b965df82",
+        "emulation/compat/screen_window_probe.c": "4b18d6ff4258c287a353b17a54f0890c0b69f6cedbc4de36b3c2536f42aecb17",
+        "emulation/compat/sdl_config.h": "18c80285f0f610d03b434fb530e73a2c6fde47599331e4f3a9b33cc1bc5e88f4",
+        "emulation/compat/sdl_platform.c": "dbdfc5e203091f366cc3e2b86df30a4b5303fd441c2ea64c343e044d58384410",
+        "emulation/compat/sdl_probe.c": "3625e474f3fbcf1fc640bf4d790083679e07b2a648a0568500d653f88fdd8637",
+        "emulation/compat/services.c": "dc555dfe6771a2dde34c1baa78e8c3b0893b1b4d735d4b1cef2755017c60003b",
+        "emulation/compat/services.h": "0b7c373df67e627887b7a85e9f1b6309bac0eacdd53597d81e62b725c2bc0c78",
+        "emulation/compat/start.S": "d02d93200787e0e36f4c3afe058d6b12a2ac0c988972774677621998e2be3524",
+        "emulation/compat/tusb_config.h": "b264391a34dae12f5a6c96df0a98a3b2efd0459430ee82169be5eec9250d780b",
+        "emulation/compat/unavailable_fs.c": "b041b049e336d8fd78d461e34ac00e929b14fd96b4337afa3e139c768c141734",
+        "emulation/compat/usb_input.c": "a8a6604a8e00a1bf176346d292e4ccb91d83b7d44d31b11f250ce433bf1c6781",
+        "tools/build_compat_fs.py": "189d6e75f002b46f7d5f06244f0d37628f38d29ac2e8f8f6d1baf5b811087d17",
+        "tools/qualify_compat_fs.py": "c6f748fb63f1c4a5356b7fb0b47ebbc9383b18c58c8bd8c500d25e9905a92d71",
+        "tools/syncscan/engineering_source.py": "072c8964cc9cf59eb54e253f408d0d950a5e855033a8fd6eca44f26bc8a74e1e"
+      }
+    },
+    "installed_Simulator_acceptance": {
+      "factory_boot": false,
+      "method": "CUA native interaction with actual installed application",
+      "observed": [
+        "Minimal native window",
+        "Black800x480 guest region, no mock fallback",
+        "Retry returns truthful operating-environment unavailable error",
+        "Restart and virtual USB remain disabled without a running environment",
+        "Native menu Quit closed application, no owned emulator remained"
+      ],
+      "source_sha256": {
+        "manager/Package.swift": "86ae75b95547267fc4c3fb92dae1fa162568a7f266b125d1256ffa88cd1c8bc7",
+        "manager/Sources/RadioEmulation/EmulatorProcess.swift": "6216ca490f9065146526e3f9e06da16d2024a81df202d58fa3e7857e300db9ff",
+        "manager/Sources/RadioEmulation/GuestControl.swift": "434e328578afd689d27a00d132bc21fa69854ece55975f2d270e555eff4b2905",
+        "manager/Sources/RadioEmulation/GuestDisplay.swift": "9d64a48e937b4840419872bcadb32262c0a270958d2298e5d452460d464cc458",
+        "manager/Sources/RadioEmulation/GuestFramebuffer.swift": "ad6feb8b8f1418c33385d51f92d7683b500e896ffdb797b62085615bfb21730a",
+        "manager/Sources/RadioEmulation/RadioSession.swift": "cdfc9d579ea4a5fc532afbed480e1c9939738f821c8480e2e7308179da6c5785",
+        "manager/Sources/RadioEmulation/UnixChannel.swift": "014318495424c57b633f16de7ac285a203a5395d9711c966044213e580e8d57d",
+        "manager/Sources/SyncScanSimulator/App.swift": "5f7a2e820848be3012ebf6ccc53911c868b18bc527780a8dcadca8dbee74ea20"
+      },
+      "version": "0.8.0(27)"
+    },
+    "installed_production": {
+      "FMods": false,
+      "QNX": false,
+      "USB_installation": false,
+      "activation_record_bytes": 264,
+      "anti_snapshot_rollback": false,
+      "application_bytes": 573520,
+      "application_sha256": "6b6c730878da74dff96adb5104a520f9100ef0815f44b3c49a825984d5bf7607",
+      "delivery": "bounded reference eMMC extent, not USB",
+      "factory": false,
+      "faults": [
+        {
+          "after_actual_sector_write": 1,
+          "boot": {
+            "filesystem_unchanged": true,
+            "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_VERIFIED_INSTALLED_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_NATIVE_GRAPHICS_ENGINE simulated=0 modules=0 fresh_park=0 apim_only=1\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "raw_program_slot_zeroed": true,
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_VERIFIED_INSTALLED_BOOT",
+                "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_NATIVE_GRAPHICS_ENGINE",
+                "SS_COMPAT_PROCESS_EXIT"
+              ],
+              "trace_bytes": 361
+            }
+          },
+          "interruption": {
+            "exit_code": 42,
+            "filesystem_after_sha256": "1d5674e5ca33e8c5e812d170c985e9add9c5f9ed6d4763b5f9702ab578bdb433",
+            "filesystem_before_sha256": "7d4ca03a4a745bbf835bdfef7464d3df6af5bd47a8a0842803a7a1463594f56a",
+            "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+                "SS_COMPAT_EMMC_BOOT",
+                "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE"
+              ],
+              "trace_bytes": 334
+            }
+          }
+        },
+        {
+          "after_actual_sector_write": 6,
+          "boot": {
+            "filesystem_unchanged": true,
+            "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_VERIFIED_INSTALLED_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_NATIVE_GRAPHICS_ENGINE simulated=0 modules=0 fresh_park=0 apim_only=1\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "raw_program_slot_zeroed": true,
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_VERIFIED_INSTALLED_BOOT",
+                "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_NATIVE_GRAPHICS_ENGINE",
+                "SS_COMPAT_PROCESS_EXIT"
+              ],
+              "trace_bytes": 361
+            }
+          },
+          "interruption": {
+            "exit_code": 42,
+            "filesystem_after_sha256": "95be379df2110925ab655ddbfe23644871198376386ffed163f46ab0f6b6f2c2",
+            "filesystem_before_sha256": "7d4ca03a4a745bbf835bdfef7464d3df6af5bd47a8a0842803a7a1463594f56a",
+            "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+                "SS_COMPAT_EMMC_BOOT",
+                "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE"
+              ],
+              "trace_bytes": 334
+            }
+          }
+        },
+        {
+          "after_actual_sector_write": 12,
+          "boot": {
+            "filesystem_unchanged": true,
+            "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_VERIFIED_INSTALLED_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_NATIVE_GRAPHICS_ENGINE simulated=0 modules=0 fresh_park=0 apim_only=1\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "raw_program_slot_zeroed": true,
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_VERIFIED_INSTALLED_BOOT",
+                "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_NATIVE_GRAPHICS_ENGINE",
+                "SS_COMPAT_PROCESS_EXIT"
+              ],
+              "trace_bytes": 361
+            }
+          },
+          "interruption": {
+            "exit_code": 42,
+            "filesystem_after_sha256": "0dbc84f3fe8ab2980bfe549a5d439c17477c217d5e8f6bfe688b5c6b4561a6ec",
+            "filesystem_before_sha256": "7d4ca03a4a745bbf835bdfef7464d3df6af5bd47a8a0842803a7a1463594f56a",
+            "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+                "SS_COMPAT_EMMC_BOOT",
+                "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_FS_INTERRUPTED_AFTER_REAL_SECTOR_WRITE"
+              ],
+              "trace_bytes": 334
+            }
+          }
+        }
+      ],
+      "first": {
+        "exit_code": 0,
+        "filesystem_after_sha256": "7d4ca03a4a745bbf835bdfef7464d3df6af5bd47a8a0842803a7a1463594f56a",
+        "filesystem_before_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_INSTALL_AUTHENTICATED_GENERATION=1 CATEGORY=1 SECTORS=2257\nSS_INSTALL_COMMITTED\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "trace": {
+          "QNX_or_Ford_boot_proven": false,
+          "deduplicated_events": [],
+          "first_failure": null,
+          "first_unsupported_access": null,
+          "stages_observed": [
+            "SS_COMPAT_BOOT",
+            "SS_COMPAT_MMU_ON",
+            "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+            "SS_COMPAT_EMMC_BOOT",
+            "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+            "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+            "SS_COMPAT_ELF_LINKED",
+            "SS_INSTALL_AUTHENTICATED_GENERATION=1",
+            "SS_INSTALL_COMMITTED",
+            "SS_COMPAT_PROCESS_EXIT"
+          ],
+          "trace_bytes": 399
+        }
+      },
+      "immutable_baseline_sha256": "b7fff8748f7ccd8033c50d73fa7a76614d5afd56b7beb18a81d33c3552d39257",
+      "kind": "actual-authenticated-persistent-production-ELF-installation",
+      "launch": {
+        "filesystem_unchanged": true,
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_VERIFIED_INSTALLED_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_NATIVE_GRAPHICS_ENGINE simulated=0 modules=0 fresh_park=0 apim_only=1\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "raw_program_slot_zeroed": true,
+        "trace": {
+          "QNX_or_Ford_boot_proven": false,
+          "deduplicated_events": [],
+          "first_failure": null,
+          "first_unsupported_access": null,
+          "stages_observed": [
+            "SS_COMPAT_BOOT",
+            "SS_COMPAT_MMU_ON",
+            "SS_COMPAT_VERIFIED_INSTALLED_BOOT",
+            "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+            "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+            "SS_COMPAT_ELF_LINKED",
+            "SS_NATIVE_GRAPHICS_ENGINE",
+            "SS_COMPAT_PROCESS_EXIT"
+          ],
+          "trace_bytes": 361
+        }
+      },
+      "objects": 1,
+      "physical": false,
+      "recovered_launch": {
+        "filesystem_unchanged": true,
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_VERIFIED_INSTALLED_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_NATIVE_GRAPHICS_ENGINE simulated=0 modules=0 fresh_park=0 apim_only=1\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "raw_program_slot_zeroed": true,
+        "trace": {
+          "QNX_or_Ford_boot_proven": false,
+          "deduplicated_events": [],
+          "first_failure": null,
+          "first_unsupported_access": null,
+          "stages_observed": [
+            "SS_COMPAT_BOOT",
+            "SS_COMPAT_MMU_ON",
+            "SS_COMPAT_VERIFIED_INSTALLED_BOOT",
+            "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+            "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+            "SS_COMPAT_ELF_LINKED",
+            "SS_NATIVE_GRAPHICS_ENGINE",
+            "SS_COMPAT_PROCESS_EXIT"
+          ],
+          "trace_bytes": 361
+        }
+      },
+      "recovery": {
+        "exit_code": 0,
+        "filesystem_after_sha256": "db6f78c44f06a0364fac3454a226a52716cd82567e4c5b0fdeb2324d2050cf9d",
+        "filesystem_before_sha256": "0dbc84f3fe8ab2980bfe549a5d439c17477c217d5e8f6bfe688b5c6b4561a6ec",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_INSTALL_AUTHENTICATED_GENERATION=3 CATEGORY=8 SECTORS=3\nSS_INSTALL_COMMITTED\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "trace": {
+          "QNX_or_Ford_boot_proven": false,
+          "deduplicated_events": [],
+          "first_failure": null,
+          "first_unsupported_access": null,
+          "stages_observed": [
+            "SS_COMPAT_BOOT",
+            "SS_COMPAT_MMU_ON",
+            "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+            "SS_COMPAT_EMMC_BOOT",
+            "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+            "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+            "SS_COMPAT_ELF_LINKED",
+            "SS_INSTALL_AUTHENTICATED_GENERATION=3",
+            "SS_INSTALL_COMMITTED",
+            "SS_COMPAT_PROCESS_EXIT"
+          ],
+          "trace_bytes": 396
+        }
+      },
+      "recovery_generation": 3,
+      "refusals": {
+        "bad-authentication": {
+          "exit_code": 39,
+          "filesystem_after_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+          "filesystem_before_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_INSTALL_VERIFY_REFUSED:offline package authentication failed\nSS_INSTALL_REFUSED\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [],
+            "first_failure": null,
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_INSTALL_VERIFY_REFUSED:offline",
+              "SS_INSTALL_REFUSED",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 394
+          }
+        },
+        "code-not-allowlisted": {
+          "exit_code": 39,
+          "filesystem_after_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+          "filesystem_before_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_INSTALL_CODE_ALLOWLIST_REFUSED\nSS_INSTALL_REFUSED\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [],
+            "first_failure": null,
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_INSTALL_CODE_ALLOWLIST_REFUSED",
+              "SS_INSTALL_REFUSED",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 364
+          }
+        },
+        "corrupt-content": {
+          "exit_code": 39,
+          "filesystem_after_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+          "filesystem_before_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_INSTALL_VERIFY_REFUSED:offline payload hash mismatch\nSS_INSTALL_REFUSED\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [],
+            "first_failure": null,
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_INSTALL_VERIFY_REFUSED:offline",
+              "SS_INSTALL_REFUSED",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 386
+          }
+        },
+        "wrong-vehicle": {
+          "exit_code": 39,
+          "filesystem_after_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+          "filesystem_before_sha256": "4b3503989f96eacea2a22b452b4acff4ca5b55213a5c53ccf5b1502958f62e25",
+          "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_INSTALL_VERIFY_REFUSED:vehicle or hardware identity mismatch\nSS_INSTALL_REFUSED\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [],
+            "first_failure": null,
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_INSTALL_VERIFY_REFUSED:vehicle",
+              "SS_INSTALL_REFUSED",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 394
+          }
+        }
+      },
+      "replay": {
+        "exit_code": 39,
+        "filesystem_after_sha256": "0dbc84f3fe8ab2980bfe549a5d439c17477c217d5e8f6bfe688b5c6b4561a6ec",
+        "filesystem_before_sha256": "0dbc84f3fe8ab2980bfe549a5d439c17477c217d5e8f6bfe688b5c6b4561a6ec",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_INSTALL_VERIFY_REFUSED:generation or baseline conflict\nSS_INSTALL_REFUSED\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "trace": {
+          "QNX_or_Ford_boot_proven": false,
+          "deduplicated_events": [],
+          "first_failure": null,
+          "first_unsupported_access": null,
+          "stages_observed": [
+            "SS_COMPAT_BOOT",
+            "SS_COMPAT_MMU_ON",
+            "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+            "SS_COMPAT_EMMC_BOOT",
+            "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+            "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+            "SS_COMPAT_ELF_LINKED",
+            "SS_INSTALL_VERIFY_REFUSED:generation",
+            "SS_INSTALL_REFUSED",
+            "SS_COMPAT_FAILURE"
+          ],
+          "trace_bytes": 388
+        }
+      },
+      "runtime_sha256": "e003a0aa6c22e896f6295afe21fe20f52b90527127852617f40fad89c4a23dcc",
+      "source_sha256": {
+        "core/include/syncscan/offline.h": "a70337443478b5504c068b00afe98f0b31ed602c9a2469e07734c7f20d6c9a43",
+        "core/src/offline.c": "ca9579f1254ea55164d3e8549867c6f3b0167debe76e74bd593ed165c0b0ef6e",
+        "emulation/compat/compiler_support.c": "082719c72b156d30ff7558fe1dae4d12757545a1bd89f51edf9ece91efc5fb17",
+        "emulation/compat/deployment.c": "1a1408fd2714fac3f9203fbe39972c95cf2e97bd9f5c75fd6c02957313911f7c",
+        "emulation/compat/dso_client.c": "c1870e7ee0be484eb33d9ebf110483891d1ab5ef57ab32df46803785e13f34b2",
+        "emulation/compat/dso_leaf.c": "8ff4bf8d8761dced2f47f2eaa38b395486c0bae1753ad262ac125af937360c25",
+        "emulation/compat/dso_middle.c": "7d250d6029d7d71ed690174c0d838f5cc74387c661cd20618cdcc3ee1d0eddff",
+        "emulation/compat/filesystem.c": "6e59df3caafd39b68b52c3882c1a81a7f48d587e1d59c7a57f6f6a30f5cacc0d",
+        "emulation/compat/fs_api.h": "cc2df79707ba875325cd1d964a88c4f6eb61eaa6c6f750835d04f9b973766f2a",
+        "emulation/compat/fs_atomic_probe.c": "a47bdeba61a3cc82f9e3452fc5a52b54d7b3bc811c4cceacb2b44ba6c4642888",
+        "emulation/compat/fs_format_probe.c": "e46042cf5f593f23f026b405451dff95dda96ae5b8a4fc2e6429c3388fd01f6d",
+        "emulation/compat/fs_probe.c": "f446c252019bc2a3a9b597457f2f7f4fff115970205a6c9574167033adb97dfe",
+        "emulation/compat/include/errno.h": "d4068472c044418bdc78585daa5f536f9455bc5639e55bf266c036646c373d88",
+        "emulation/compat/include/fcntl.h": "d094795e96c26e2e5cb2532fb31d3d6c0e2198d0aa34188ac5be1a45da861ea8",
+        "emulation/compat/include/stdio.h": "7798d4956551716ff2f4340a3f9cc826b37920fd4cbe07463e73155fadbc2ffb",
+        "emulation/compat/include/sys/stat.h": "a5afb14599eecba12a9d3c9ca39bf317b9217b0697fd23b03d2c60f891fb0156",
+        "emulation/compat/include/sys/types.h": "e9530c81b36116bf2c6570fef99222c7dbcf50c3edc9d832f96661c975d1e10c",
+        "emulation/compat/include/time.h": "fbfcee1230f523fb9fe75333d53f1c49d1058bf55366a186c9d2fc49836c9fa5",
+        "emulation/compat/include/unistd.h": "1fa2b6ab6db81a3ffb9bd4e4805b81b313938dfddf810eddab4784f1407df4ca",
+        "emulation/compat/install_probe.c": "1d3b094986815c988d2846554fa5655e78054e9bcb47dc05ab02e856836b6a09",
+        "emulation/compat/runtime.c": "4a1f058fd60ea81926501fa0b65da05fa560e27249275446fd1a3a5793dbc66b",
+        "emulation/compat/runtime.ld": "dffc4293568f0e5cac7021fc414065610fa8f08ccf9f261cdf38096312471516",
+        "emulation/compat/screen_probe.c": "ffb9bd1c27e9cdb382688de509bbd8b63865deb010280ad7a2cffec3b965df82",
+        "emulation/compat/screen_window_probe.c": "4b18d6ff4258c287a353b17a54f0890c0b69f6cedbc4de36b3c2536f42aecb17",
+        "emulation/compat/sdl_config.h": "18c80285f0f610d03b434fb530e73a2c6fde47599331e4f3a9b33cc1bc5e88f4",
+        "emulation/compat/sdl_platform.c": "dbdfc5e203091f366cc3e2b86df30a4b5303fd441c2ea64c343e044d58384410",
+        "emulation/compat/sdl_probe.c": "3625e474f3fbcf1fc640bf4d790083679e07b2a648a0568500d653f88fdd8637",
+        "emulation/compat/services.c": "dc555dfe6771a2dde34c1baa78e8c3b0893b1b4d735d4b1cef2755017c60003b",
+        "emulation/compat/services.h": "0b7c373df67e627887b7a85e9f1b6309bac0eacdd53597d81e62b725c2bc0c78",
+        "emulation/compat/start.S": "d02d93200787e0e36f4c3afe058d6b12a2ac0c988972774677621998e2be3524",
+        "emulation/compat/tusb_config.h": "b264391a34dae12f5a6c96df0a98a3b2efd0459430ee82169be5eec9250d780b",
+        "emulation/compat/unavailable_fs.c": "b041b049e336d8fd78d461e34ac00e929b14fd96b4337afa3e139c768c141734",
+        "emulation/compat/usb_input.c": "a8a6604a8e00a1bf176346d292e4ccb91d83b7d44d31b11f250ce433bf1c6781",
+        "tools/build_compat_fs.py": "189d6e75f002b46f7d5f06244f0d37628f38d29ac2e8f8f6d1baf5b811087d17",
+        "tools/qualify_compat_install.py": "292019a3975096cce88364b693a52b28e11698175eec17adf3baf260a7565f31"
+      },
+      "update_same_exact_application_object": {
+        "exit_code": 0,
+        "filesystem_after_sha256": "0dbc84f3fe8ab2980bfe549a5d439c17477c217d5e8f6bfe688b5c6b4561a6ec",
+        "filesystem_before_sha256": "7d4ca03a4a745bbf835bdfef7464d3df6af5bd47a8a0842803a7a1463594f56a",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_INSTALL_AUTHENTICATED_GENERATION=2 CATEGORY=1 SECTORS=12\nSS_INSTALL_COMMITTED\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "trace": {
+          "QNX_or_Ford_boot_proven": false,
+          "deduplicated_events": [],
+          "first_failure": null,
+          "first_unsupported_access": null,
+          "stages_observed": [
+            "SS_COMPAT_BOOT",
+            "SS_COMPAT_MMU_ON",
+            "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+            "SS_COMPAT_EMMC_BOOT",
+            "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+            "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+            "SS_COMPAT_ELF_LINKED",
+            "SS_INSTALL_AUTHENTICATED_GENERATION=2",
+            "SS_INSTALL_COMMITTED",
+            "SS_COMPAT_PROCESS_EXIT"
+          ],
+          "trace_bytes": 397
+        }
+      }
+    },
+    "native_graphical_acceptance": {
+      "QNX": false,
+      "factory": false,
+      "installed_consumer_Simulator": false,
+      "kind": "actual-native-engineering-window-acceptance",
+      "method": "CUA graphical interaction with a signed disposable native AppKit application",
+      "native_shell_sha256": "997cec5076daa067e60639d5d772fdd01a1b2aa589662581e04dd1ccc880fb94",
+      "observed": [
+        "Real production guest pixels at800x480",
+        "Unknown radio connection and motion visibly retained",
+        "Mouse click Gauges through RFB/USB/Screen/SDL changed notice to Completed",
+        "Native Quit menu closed the application",
+        "No RadioBridgeProbe or qemu-system process remained after quit"
+      ],
+      "own_ARM_application_sha256": "cee40a8fdc1d923ee1ec3637dd10a5cd6dd60410919d998bafff468a247c3548",
+      "resolved_failure": "QMP UNIX path108bytes exceeded macOS limit; owned short socket directories correct launch",
+      "runtime_sha256": "82c57f9dd165c773619b630c50b5b86d3844bcc1fad7131ae8179601cc0a7775",
+      "source_sha256": {
+        "manager/Sources/RadioBridgeProbe/main.swift": "141cb6768abcc629b7ce6bad1ac03a88c6782b6dd20e2c71ab37a632758f0be4",
+        "manager/Sources/RadioEmulation/EmulatorProcess.swift": "6216ca490f9065146526e3f9e06da16d2024a81df202d58fa3e7857e300db9ff",
+        "tools/launch_compat_window.py": "6804d1b158f91e678f09ecd1fec206995a32245d455ca4abd3a469bff02069c7"
+      }
+    },
     "production_graphics_and_input": {
       "QNX": false,
       "actual_SDL_software_renderer": true,
@@ -798,6 +1961,538 @@
           "SS_COMPAT_PROCESS_EXIT"
         ],
         "trace_bytes": 976
+      }
+    },
+    "updated_memory_control": {
+      "Ford_executed": false,
+      "QNX_booted": false,
+      "QNX_libc_executed": false,
+      "compat_runtime_sha256": "b615caae17380db1ce3928c8f80985a21746cc6448e40dbf49892383ceca1a43",
+      "emulator_sha256": "2ab332241cac695ded2917eefebca29b0845970c2bc6e387c148d53f3a6ffd39",
+      "kind": "actual-own-ARM-ELF-compatibility-execution",
+      "limits": [
+        "Only exact own executable SHA256 allowlist; malformed own derivatives are refusal controls",
+        "No general Neutrino IPC/TLS/threads/filesystem or Screen services",
+        "Privileged single-process reference; no QNX security or APIM compatibility claim",
+        "Bounded integer/string/fixed-decimal formatter; unsupported formats fail",
+        "HSMMC single-block PIO subset with real QEMU eMMC state and disposable overlay; no DMA/multiblock/secure boot emulation",
+        "No physical transport, deployment, proprietary firmware or factory code executed"
+      ],
+      "negative_controls": {
+        "bad-division-alignment": {
+          "actual_EABI_bridge_alignment_refused": true,
+          "false_success": false,
+          "guest_exit_code": 80,
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [
+              {
+                "count": 1,
+                "event": "SS_COMPAT_REJECT:unaligned division remainder"
+              }
+            ],
+            "first_failure": "SS_COMPAT_REJECT:unaligned division remainder",
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 241
+          }
+        },
+        "data-abort": {
+          "actual_CPU_data_abort": true,
+          "false_success": false,
+          "fault_address": "0x60000000",
+          "guest_exit_code": 91,
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [
+              {
+                "count": 1,
+                "event": "Taking exception 4 [Data Abort] on CPU 0"
+              },
+              {
+                "count": 1,
+                "event": "SS_COMPAT_EXCEPTION pc=800018CC instruction=E5933000 psr=600001D3 dfsr=00000005 dfar=60000000"
+              }
+            ],
+            "first_failure": "Taking exception 4 [Data Abort] on CPU 0",
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_DATA_ABORT_CONTROL",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 449
+          }
+        },
+        "interrupted-storage-write": {
+          "false_success": false,
+          "guest_exit_code": 42,
+          "source_disk_SHA_unchanged_after_overlay_discard": true,
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [],
+            "first_failure": null,
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_INTERRUPTED_STORAGE_WRITE"
+            ],
+            "trace_bytes": 172
+          },
+          "unrestored_guest_write_occurred": true
+        },
+        "missing-vfp": {
+          "actual_CPU_exception": true,
+          "false_success": false,
+          "guest_exit_code": 91,
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [
+              {
+                "count": 1,
+                "event": "Taking exception 1 [Undefined Instruction] on CPU 0"
+              },
+              {
+                "count": 1,
+                "event": "SS_COMPAT_EXCEPTION pc=00101E5C instruction=EDDF2B61 psr=200001D3 dfsr=00000000 dfar=00000000"
+              }
+            ],
+            "first_failure": "Taking exception 1 [Undefined Instruction] on CPU 0",
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 418
+          }
+        },
+        "out-of-range-segment": {
+          "false_success": false,
+          "guest_exit_code": 80,
+          "reason": "ELF segment",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [
+              {
+                "count": 1,
+                "event": "SS_COMPAT_REJECT:ELF segment"
+              }
+            ],
+            "first_failure": "SS_COMPAT_REJECT:ELF segment",
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 318
+          }
+        },
+        "unconfigured-ram": {
+          "actual_pre_MMU_NEON_alignment_fault": true,
+          "false_success": false,
+          "guest_exit_code": 91,
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [
+              {
+                "count": 1,
+                "event": "Taking exception 4 [Data Abort] on CPU 0"
+              },
+              {
+                "count": 1,
+                "event": "SS_COMPAT_EXCEPTION pc=80000FE8 instruction=F42C07CF psr=600001D3 dfsr=00000001 dfar=80EFBF5C"
+              }
+            ],
+            "first_failure": "Taking exception 4 [Data Abort] on CPU 0",
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_UNCONFIGURED_RAM_CONTROL",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 438
+          }
+        },
+        "unsupported-import": {
+          "false_success": false,
+          "guest_exit_code": 80,
+          "reason": "unsupported import",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [
+              {
+                "count": 1,
+                "event": "SS_COMPAT_REJECT:unsupported import"
+              }
+            ],
+            "first_failure": "SS_COMPAT_REJECT:unsupported import",
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 335
+          }
+        },
+        "wrong-class": {
+          "false_success": false,
+          "guest_exit_code": 80,
+          "reason": "ELF identity",
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [
+              {
+                "count": 1,
+                "event": "SS_COMPAT_REJECT:ELF identity"
+              }
+            ],
+            "first_failure": "SS_COMPAT_REJECT:ELF identity",
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_FAILURE"
+            ],
+            "trace_bytes": 319
+          }
+        }
+      },
+      "physical_qualified": false,
+      "records": {
+        "console": {
+          "DSO_API_execution": false,
+          "EMMC_boot": true,
+          "QNX": false,
+          "actual_DSO_backend_refusal_checks": 0,
+          "exit_code": 0,
+          "guest_output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSyncScan native C startup\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "immutable_disk_unchanged": true,
+          "original_ELF_sha256": "2d424e7b7c458087bb75cd11d8bcc564f0a8eb6ba586c748655d0baa846ddcfa",
+          "original_ELF_unchanged": true,
+          "repeated_cold_boot": true,
+          "runtime": "independent single-process C/ELF compatibility subset",
+          "single_block_write_read_restore": true,
+          "snapshot": null,
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [],
+            "first_failure": null,
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_COMPAT_PROCESS_EXIT"
+            ],
+            "trace_bytes": 342
+          }
+        },
+        "shared-engine": {
+          "DSO_API_execution": true,
+          "EMMC_boot": true,
+          "QNX": false,
+          "actual_DSO_backend_refusal_checks": 7,
+          "exit_code": 0,
+          "guest_output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\n{\"application_abi\":2,\"engine\":\"shared-C99\",\"hardware_validated\":false,\"live_execution\":false,\"simulated\":false,\"definition_revision\":\"913cefec3c11ac4d03773fe32855ec2df238dea49b64c6983daa536509aa55bc\",\"profile_id\":\"unidentified\",\"apim_only\":true,\"environment\":\"stock-restrictions-model\",\"external_ecus_simulated\":false,\"tick\":0,\"revision\":0,\"scenario\":\"parked\",\"menu\":\"Gauges\",\"menus\":[\"Home\",\"Configuration\",\"Services\",\"Diagnostics\",\"Gauges\",\"Radio Enhancements\"],\"conditions\":{\"connected\":false,\"voltage\":null,\"stationary\":false,\"ignition\":false,\"stable\":false},\"sensors\":{\"available\":false,\"reason\":\"APIM-only mode; no external vehicle telemetry\",\"rpm\":null,\"speed\":null,\"coolant\":null,\"voltage\":null},\"modules\":[],\"dtcs\":[],\"config_values\":[],\"vehicle_state\":{\"gear\":0,\"speed\":null,\"fresh_park\":false,\"surface\":1,\"factory_priority\":0},\"storage_policy\":{\"total\":null,\"available\":null,\"minimum_free\":null,\"recovery_reserve\":null,\"status\":\"unmeasured; physical policy unqualified\",\"fixture_only\":false},\"audio\":{\"bands\":0,\"sources\":0,\"qualified_fixture\":false,\"preamp\":0.00,\"gains\":[],\"frequencies\":[],\"q\":[]},\"warnings\":[],\"virtual_bus_exchanges\":[0,0,0,0],\"configuration_mask\":0,\"pid_mask\":0,\"transaction_state\":0,\"blocked\":false,\"service\":{\"id\":\"virtual-indicator-check\",\"phase\":-1,\"completed\":0,\"total\":3,\"result\":0,\"simulated\":true},\"recorded_samples\":0,\"retained_samples\":0,\"provider_exchanges\":0,\"events\":0}\nSS_COMPAT_SHARED_ENGINE_GUARDS_PASS checks=7\n\nSS_COMPAT_SHARED_ENGINE_EXECUTED\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "immutable_disk_unchanged": true,
+          "original_ELF_sha256": "c6a1b085ae3dfdfadbf402c5c18ef0b23e673223b059302d7ce1b29eb018490b",
+          "original_ELF_unchanged": true,
+          "repeated_cold_boot": true,
+          "runtime": "independent single-process C/ELF compatibility subset",
+          "single_block_write_read_restore": true,
+          "snapshot": {
+            "apim_only": true,
+            "application_abi": 2,
+            "audio": {
+              "bands": 0,
+              "frequencies": [],
+              "gains": [],
+              "preamp": 0.0,
+              "q": [],
+              "qualified_fixture": false,
+              "sources": 0
+            },
+            "blocked": false,
+            "conditions": {
+              "connected": false,
+              "ignition": false,
+              "stable": false,
+              "stationary": false,
+              "voltage": null
+            },
+            "config_values": [],
+            "configuration_mask": 0,
+            "definition_revision": "913cefec3c11ac4d03773fe32855ec2df238dea49b64c6983daa536509aa55bc",
+            "dtcs": [],
+            "engine": "shared-C99",
+            "environment": "stock-restrictions-model",
+            "events": 0,
+            "external_ecus_simulated": false,
+            "hardware_validated": false,
+            "live_execution": false,
+            "menu": "Gauges",
+            "menus": [
+              "Home",
+              "Configuration",
+              "Services",
+              "Diagnostics",
+              "Gauges",
+              "Radio Enhancements"
+            ],
+            "modules": [],
+            "pid_mask": 0,
+            "profile_id": "unidentified",
+            "provider_exchanges": 0,
+            "recorded_samples": 0,
+            "retained_samples": 0,
+            "revision": 0,
+            "scenario": "parked",
+            "sensors": {
+              "available": false,
+              "coolant": null,
+              "reason": "APIM-only mode; no external vehicle telemetry",
+              "rpm": null,
+              "speed": null,
+              "voltage": null
+            },
+            "service": {
+              "completed": 0,
+              "id": "virtual-indicator-check",
+              "phase": -1,
+              "result": 0,
+              "simulated": true,
+              "total": 3
+            },
+            "simulated": false,
+            "storage_policy": {
+              "available": null,
+              "fixture_only": false,
+              "minimum_free": null,
+              "recovery_reserve": null,
+              "status": "unmeasured; physical policy unqualified",
+              "total": null
+            },
+            "tick": 0,
+            "transaction_state": 0,
+            "vehicle_state": {
+              "factory_priority": 0,
+              "fresh_park": false,
+              "gear": 0,
+              "speed": null,
+              "surface": 1
+            },
+            "virtual_bus_exchanges": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "warnings": []
+          },
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [],
+            "first_failure": null,
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_COMPAT_SHARED_ENGINE_GUARDS_PASS",
+              "SS_COMPAT_SHARED_ENGINE_EXECUTED",
+              "SS_COMPAT_PROCESS_EXIT"
+            ],
+            "trace_bytes": 1810
+          }
+        },
+        "syncscan": {
+          "DSO_API_execution": false,
+          "EMMC_boot": true,
+          "QNX": false,
+          "actual_DSO_backend_refusal_checks": 0,
+          "exit_code": 0,
+          "guest_output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\n{\"application_abi\":2,\"engine\":\"shared-C99\",\"hardware_validated\":false,\"live_execution\":false,\"simulated\":false,\"definition_revision\":\"913cefec3c11ac4d03773fe32855ec2df238dea49b64c6983daa536509aa55bc\",\"profile_id\":\"unidentified\",\"apim_only\":true,\"environment\":\"stock-restrictions-model\",\"external_ecus_simulated\":false,\"tick\":0,\"revision\":0,\"scenario\":\"parked\",\"menu\":\"Gauges\",\"menus\":[\"Home\",\"Configuration\",\"Services\",\"Diagnostics\",\"Gauges\",\"Radio Enhancements\"],\"conditions\":{\"connected\":false,\"voltage\":null,\"stationary\":false,\"ignition\":false,\"stable\":false},\"sensors\":{\"available\":false,\"reason\":\"APIM-only mode; no external vehicle telemetry\",\"rpm\":null,\"speed\":null,\"coolant\":null,\"voltage\":null},\"modules\":[],\"dtcs\":[],\"config_values\":[],\"vehicle_state\":{\"gear\":0,\"speed\":null,\"fresh_park\":false,\"surface\":1,\"factory_priority\":0},\"storage_policy\":{\"total\":null,\"available\":null,\"minimum_free\":null,\"recovery_reserve\":null,\"status\":\"unmeasured; physical policy unqualified\",\"fixture_only\":false},\"audio\":{\"bands\":0,\"sources\":0,\"qualified_fixture\":false,\"preamp\":0.00,\"gains\":[],\"frequencies\":[],\"q\":[]},\"warnings\":[],\"virtual_bus_exchanges\":[0,0,0,0],\"configuration_mask\":0,\"pid_mask\":0,\"transaction_state\":0,\"blocked\":false,\"service\":{\"id\":\"virtual-indicator-check\",\"phase\":-1,\"completed\":0,\"total\":3,\"result\":0,\"simulated\":true},\"recorded_samples\":0,\"retained_samples\":0,\"provider_exchanges\":0,\"events\":0}\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+          "immutable_disk_unchanged": true,
+          "original_ELF_sha256": "aecb2cc9fc40a59ee4db66ef820757ef0540d61fe7d5084841f07338a2223c94",
+          "original_ELF_unchanged": true,
+          "repeated_cold_boot": true,
+          "runtime": "independent single-process C/ELF compatibility subset",
+          "single_block_write_read_restore": true,
+          "snapshot": {
+            "apim_only": true,
+            "application_abi": 2,
+            "audio": {
+              "bands": 0,
+              "frequencies": [],
+              "gains": [],
+              "preamp": 0.0,
+              "q": [],
+              "qualified_fixture": false,
+              "sources": 0
+            },
+            "blocked": false,
+            "conditions": {
+              "connected": false,
+              "ignition": false,
+              "stable": false,
+              "stationary": false,
+              "voltage": null
+            },
+            "config_values": [],
+            "configuration_mask": 0,
+            "definition_revision": "913cefec3c11ac4d03773fe32855ec2df238dea49b64c6983daa536509aa55bc",
+            "dtcs": [],
+            "engine": "shared-C99",
+            "environment": "stock-restrictions-model",
+            "events": 0,
+            "external_ecus_simulated": false,
+            "hardware_validated": false,
+            "live_execution": false,
+            "menu": "Gauges",
+            "menus": [
+              "Home",
+              "Configuration",
+              "Services",
+              "Diagnostics",
+              "Gauges",
+              "Radio Enhancements"
+            ],
+            "modules": [],
+            "pid_mask": 0,
+            "profile_id": "unidentified",
+            "provider_exchanges": 0,
+            "recorded_samples": 0,
+            "retained_samples": 0,
+            "revision": 0,
+            "scenario": "parked",
+            "sensors": {
+              "available": false,
+              "coolant": null,
+              "reason": "APIM-only mode; no external vehicle telemetry",
+              "rpm": null,
+              "speed": null,
+              "voltage": null
+            },
+            "service": {
+              "completed": 0,
+              "id": "virtual-indicator-check",
+              "phase": -1,
+              "result": 0,
+              "simulated": true,
+              "total": 3
+            },
+            "simulated": false,
+            "storage_policy": {
+              "available": null,
+              "fixture_only": false,
+              "minimum_free": null,
+              "recovery_reserve": null,
+              "status": "unmeasured; physical policy unqualified",
+              "total": null
+            },
+            "tick": 0,
+            "transaction_state": 0,
+            "vehicle_state": {
+              "factory_priority": 0,
+              "fresh_park": false,
+              "gear": 0,
+              "speed": null,
+              "surface": 1
+            },
+            "virtual_bus_exchanges": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "warnings": []
+          },
+          "trace": {
+            "QNX_or_Ford_boot_proven": false,
+            "deduplicated_events": [],
+            "first_failure": null,
+            "first_unsupported_access": null,
+            "stages_observed": [
+              "SS_COMPAT_BOOT",
+              "SS_COMPAT_MMU_ON",
+              "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+              "SS_COMPAT_EMMC_BOOT",
+              "SS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS",
+              "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+              "SS_COMPAT_ELF_LINKED",
+              "SS_COMPAT_PROCESS_EXIT"
+            ],
+            "trace_bytes": 1730
+          }
+        }
+      },
+      "runtime_bytes": 22532,
+      "source_sha256": {
+        "core/include/syncscan/safety.h": "36133c538c9a34c24372f7b20198588af7ba57ded8117f38cbed7073aa9e6f51",
+        "emulation/compat/compiler_support.c": "082719c72b156d30ff7558fe1dae4d12757545a1bd89f51edf9ece91efc5fb17",
+        "emulation/compat/deployment.c": "1a1408fd2714fac3f9203fbe39972c95cf2e97bd9f5c75fd6c02957313911f7c",
+        "emulation/compat/dso_client.c": "c1870e7ee0be484eb33d9ebf110483891d1ab5ef57ab32df46803785e13f34b2",
+        "emulation/compat/dso_leaf.c": "8ff4bf8d8761dced2f47f2eaa38b395486c0bae1753ad262ac125af937360c25",
+        "emulation/compat/dso_middle.c": "7d250d6029d7d71ed690174c0d838f5cc74387c661cd20618cdcc3ee1d0eddff",
+        "emulation/compat/filesystem.c": "6e59df3caafd39b68b52c3882c1a81a7f48d587e1d59c7a57f6f6a30f5cacc0d",
+        "emulation/compat/fs_api.h": "cc2df79707ba875325cd1d964a88c4f6eb61eaa6c6f750835d04f9b973766f2a",
+        "emulation/compat/fs_atomic_probe.c": "a47bdeba61a3cc82f9e3452fc5a52b54d7b3bc811c4cceacb2b44ba6c4642888",
+        "emulation/compat/fs_format_probe.c": "e46042cf5f593f23f026b405451dff95dda96ae5b8a4fc2e6429c3388fd01f6d",
+        "emulation/compat/fs_probe.c": "f446c252019bc2a3a9b597457f2f7f4fff115970205a6c9574167033adb97dfe",
+        "emulation/compat/include/errno.h": "d4068472c044418bdc78585daa5f536f9455bc5639e55bf266c036646c373d88",
+        "emulation/compat/include/fcntl.h": "d094795e96c26e2e5cb2532fb31d3d6c0e2198d0aa34188ac5be1a45da861ea8",
+        "emulation/compat/include/stdio.h": "7798d4956551716ff2f4340a3f9cc826b37920fd4cbe07463e73155fadbc2ffb",
+        "emulation/compat/include/sys/stat.h": "a5afb14599eecba12a9d3c9ca39bf317b9217b0697fd23b03d2c60f891fb0156",
+        "emulation/compat/include/sys/types.h": "e9530c81b36116bf2c6570fef99222c7dbcf50c3edc9d832f96661c975d1e10c",
+        "emulation/compat/include/time.h": "fbfcee1230f523fb9fe75333d53f1c49d1058bf55366a186c9d2fc49836c9fa5",
+        "emulation/compat/include/unistd.h": "1fa2b6ab6db81a3ffb9bd4e4805b81b313938dfddf810eddab4784f1407df4ca",
+        "emulation/compat/install_probe.c": "1d3b094986815c988d2846554fa5655e78054e9bcb47dc05ab02e856836b6a09",
+        "emulation/compat/runtime.c": "4a1f058fd60ea81926501fa0b65da05fa560e27249275446fd1a3a5793dbc66b",
+        "emulation/compat/runtime.ld": "dffc4293568f0e5cac7021fc414065610fa8f08ccf9f261cdf38096312471516",
+        "emulation/compat/screen_probe.c": "ffb9bd1c27e9cdb382688de509bbd8b63865deb010280ad7a2cffec3b965df82",
+        "emulation/compat/screen_window_probe.c": "4b18d6ff4258c287a353b17a54f0890c0b69f6cedbc4de36b3c2536f42aecb17",
+        "emulation/compat/sdl_config.h": "18c80285f0f610d03b434fb530e73a2c6fde47599331e4f3a9b33cc1bc5e88f4",
+        "emulation/compat/sdl_platform.c": "dbdfc5e203091f366cc3e2b86df30a4b5303fd441c2ea64c343e044d58384410",
+        "emulation/compat/sdl_probe.c": "3625e474f3fbcf1fc640bf4d790083679e07b2a648a0568500d653f88fdd8637",
+        "emulation/compat/services.c": "dc555dfe6771a2dde34c1baa78e8c3b0893b1b4d735d4b1cef2755017c60003b",
+        "emulation/compat/services.h": "0b7c373df67e627887b7a85e9f1b6309bac0eacdd53597d81e62b725c2bc0c78",
+        "emulation/compat/start.S": "d02d93200787e0e36f4c3afe058d6b12a2ac0c988972774677621998e2be3524",
+        "emulation/compat/tusb_config.h": "b264391a34dae12f5a6c96df0a98a3b2efd0459430ee82169be5eec9250d780b",
+        "emulation/compat/unavailable_fs.c": "b041b049e336d8fd78d461e34ac00e929b14fd96b4337afa3e139c768c141734",
+        "emulation/compat/usb_input.c": "a8a6604a8e00a1bf176346d292e4ccb91d83b7d44d31b11f250ce433bf1c6781",
+        "tools/qualify_compat_execution.py": "40d13beb4e6f3f2a4c785fdb975f3cbaf023fdb584b36823755291fcddf255bd",
+        "tools/syncscan/boot_trace.py": "32a60fe414596694d5ee65eabb17c0d8eadf194123e64422bcb920f94de55a2e"
       }
     }
   }

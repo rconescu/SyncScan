@@ -16,9 +16,34 @@ or device protocol. Four generation-checked contexts/windows, at most two real
 RGBX8888 fullscreen buffers per window, actual DISPC presentation and explicit
 unsupported-format/privilege/rectangle refusals run. The allocator is bounded to
 8MiB; process segments remain bounded separately. No EGL, compositor, scheduler,
-TLS, POSIX filesystem, Neutrino IPC or process isolation equivalence is claimed.
-The first private filesystem boundary explicitly returns errors; persistence,
-installation and recovery through it remain the next implementation work.
+TLS, Neutrino IPC or process isolation equivalence is claimed.
+The private filesystem now uses reviewed BSD-3-Clause
+[littlefs2.11.3](https://github.com/littlefs-project/littlefs/tree/v2.11.3), commit
+6cb4e86540eca0d9ba62500a298385c9d863c8be. Only seven pinned C/header/license/design
+files are retained; no downloaded scripts execute. Actual PIO sector writes,
+read-back, card-ready checks, cold-boot files and atomic publication run. This
+single-account ABI has eight descriptors, four streams,1MiB/file and1MiB free
+reserve in a4MiB owned filesystem. It has no host/physical paths or auto-format.
+The explicit reference formatter refuses nonblank media.
+
+The actual production ELF is installed using the existing SSPK070 C verifier,
+separately provisioned ephemeral research trust and an exact own-code allowlist.
+One immutable application object is shared by264-byte activation records. Actual
+boot reads and reauthenticates the object after raw staging was zeroed; update,
+authenticated recovery and real interrupted sector-write tests run. Delivery is
+currently a raw virtual-eMMC extent, not USB or FMods. No physical deployment,
+snapshot-resistant anti-rollback, production preference persistence or genuine
+QNX filesystem semantics is inferred. Detailed actual receipts are linked above.
+Reproduce with `tools/qualify_compat_fs.py`, `tools/qualify_compat_fs_atomic.py`
+and `tools/qualify_compat_install.py`; build the actual frontend first using
+`tools/build_compat_sdl.py --production`. All media are private disposable files.
+
+`tools/launch_compat_window.py --bundle` creates a bounded, signed disposable
+native engineering window for CUA acceptance. It is not installed as the
+consumer Simulator. Native guest pixels and actual USB input were exercised;
+the108-byte QMP socket failure is corrected by short private endpoints, and
+application termination waits for owned children. The ordinary Simulator keeps
+its genuine-environment gate and truthful blank/error display.
 
 SDL2.32.10's pinned source and QNX software backend are reused under SDL's zlib
 license. Derived private files retain the upstream notices and identify changes.
