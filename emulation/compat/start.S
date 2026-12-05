@@ -5,7 +5,7 @@
 .global _start
 _start:
  cpsid if
- ldr sp,=0x80400000
+ ldr sp,=0x80f00000
  ldr r0,=vectors
  mcr p15,0,r0,c12,c0,0
  isb
@@ -44,7 +44,7 @@ fault:
  mov r0,lr
  mrs r1,spsr
  cps #0x13
- ldr sp,=0x80400000
+ ldr sp,=0x80f00000
  b fault_report
 .global enter
 enter:

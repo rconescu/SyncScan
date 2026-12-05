@@ -20,20 +20,32 @@ size_t strlen(const char *s){size_t n=0;while(s[n])n++;return n;}
 int strcmp(const char *a,const char *b){while(*a && *a==*b){a++;b++;}return (unsigned char)*a-(unsigned char)*b;}
 int strncmp(const char *a,const char *b,size_t n){while(n--){if(*a!=*b)return (unsigned char)*a-(unsigned char)*b;if(!*a)return 0;a++;b++;}return 0;}
 char *strcpy(char *a,const char *b){char *p=a;while((*p++=*b++)){}return a;}
+char *strchr(const char *s,int c){for(;;s++){if((unsigned char)*s==(unsigned char)c)return (char *)s;if(!*s)return 0;}}
 static void uart_byte(unsigned char b){unsigned n=100000;while(!(*(volatile u32 *)0x48020014&0x20)&&--n){}if(!n)halt(90);*(volatile u32 *)0x48020000=b;}
 static void text(const char *s){while(*s)uart_byte((unsigned char)*s++);}
-static void halt(int code){u32 status[2]={0x20026,(u32)code};__asm__ volatile("mov r0,#0x20;mov r1,%0;svc #0x123456"::"r"(status):"r0","r1","memory");for(;;)__asm__ volatile("wfi");}
+static void halt(int code){
+#ifndef SS_COMPAT_DISPLAY_HALT
+ u32 status[2]={0x20026,(u32)code};__asm__ volatile("mov r0,#0x20;mov r1,%0;svc #0x123456"::"r"(status):"r0","r1","memory");
+#else
+ /* The native bridge deliberately disables semihosting. Do not recurse into
+  * an SVC fault while trying to terminate its owned reference guest. */
+ (void)code;
+#endif
+ for(;;)__asm__ volatile("wfi");}
 static void finish(int code){text(code?"\nSS_COMPAT_FAILURE\n":"\nSS_COMPAT_PROCESS_EXIT\n");halt(code);}
 static void fail(const char *reason){text("SS_COMPAT_REJECT:");text(reason);finish(80);}
 /* A real free-list allocator: split/coalesce, capacity/overflow/double-free checks. */
 typedef struct block {size_t size;struct block *next;u32 free,pad;} Block;
-static union {uint64_t align;unsigned char bytes[524288];} heap;
+static union {uint64_t align;unsigned char bytes[8388608];} heap;
 static Block *blocks;
 void *calloc(size_t n,size_t size){Block *b;size_t needed;if(size && n>SIZE_MAX/size)return 0;needed=n*size;if(needed>sizeof(heap.bytes)-sizeof(Block)-7)return 0;needed=(needed+7)&~7u;if(!needed)needed=8;
  if(!blocks){blocks=(Block *)heap.bytes;blocks->size=sizeof(heap.bytes)-sizeof(Block);blocks->next=0;blocks->free=1;}
  for(b=blocks;b;b=b->next)if(b->free && b->size>=needed){if(b->size>=needed+sizeof(Block)+8){Block *r=(Block *)((unsigned char *)(b+1)+needed);r->size=b->size-needed-sizeof(Block);r->next=b->next;r->free=1;b->next=r;b->size=needed;}b->free=0;return memset(b+1,0,b->size);}return 0;
 }
 void free(void *p){Block *b;if(!p)return;for(b=blocks;b;b=b->next)if(b+1==p)break;if(!b||b->free)fail("invalid free");b->free=1;for(b=blocks;b&&b->next;)if(b->free&&b->next->free){b->size+=sizeof(Block)+b->next->size;b->next=b->next->next;}else b=b->next;}
+void *malloc(size_t n){return calloc(1,n);}
+void *realloc(void *p,size_t n){Block *b;void *q;if(!p)return malloc(n);if(!n){free(p);return 0;}for(b=blocks;b;b=b->next)if(b+1==p)break;if(!b||b->free)fail("invalid realloc");q=malloc(n);if(!q)return 0;memcpy(q,p,n<b->size?n:b->size);free(p);return q;}
+void *memmove(void *out,const void *in,size_t n){unsigned char *d=out;const unsigned char *v=in;if((uintptr_t)d<(uintptr_t)v)return memcpy(out,in,n);while(n){n--;d[n]=v[n];}return out;}
 static void (*finalizers[32])(void);static unsigned finalizer_count;
 int atexit(void(*f)(void)){if(!f||finalizer_count==32)return -1;finalizers[finalizer_count++]=f;return 0;}
 void exit(int code){while(finalizer_count)finalizers[--finalizer_count]();finish(code);}
@@ -62,13 +74,34 @@ int64_t ss_sdivrem(int64_t a,int64_t b,uint64_t *remainder){uint64_t r,q=ss_udiv
 long long __divdi3(long long a,long long b){return ss_sdivrem(a,b,0);}
 unsigned long long __udivdi3(unsigned long long a,unsigned long long b){return ss_udivrem(a,b,0);}
 unsigned long long __umoddi3(unsigned long long a,unsigned long long b){uint64_t r;ss_udivrem(a,b,&r);return r;}
+int __divsi3(int a,int b){return (int)ss_sdivrem(a,b,0);}
+int __modsi3(int a,int b){uint64_t r;ss_sdivrem(a,b,&r);return (int)(int64_t)r;}
 unsigned __udivsi3(unsigned a,unsigned b){return (unsigned)ss_udivrem(a,b,0);}
 unsigned __umodsi3(unsigned a,unsigned b){uint64_t r;ss_udivrem(a,b,&r);return (unsigned)r;}
-static uintptr_t symbol(const char *s){
+#ifdef SS_COMPAT_SERVICES
+#include "services.c"
+#endif
+#ifdef SS_COMPAT_ZLIB_API
+static u32 import_traps[32][4] __attribute__((aligned(4)));static unsigned trap_count;
+static void unsupported_called(const char *name){text(name);fail("unsupported import called");}
+#endif
+static uintptr_t symbol(const char *s,int function,int weak){
 #define BIND(x) if(!strcmp(s,#x))return (uintptr_t)x
+ #ifdef SS_COMPAT_SERVICES
+ BIND(screen_create_context);BIND(screen_destroy_context);BIND(screen_create_window);BIND(screen_destroy_window);BIND(screen_set_window_property_iv);BIND(screen_get_window_property_iv);BIND(screen_create_window_buffers);BIND(screen_get_window_property_pv);BIND(screen_get_buffer_property_pv);BIND(screen_get_buffer_property_iv);BIND(screen_post_window);BIND(screen_flush_context);BIND(delay);BIND(__get_errno_ptr);
+ #endif
+ BIND(malloc);BIND(realloc);BIND(memmove);BIND(strchr);
+ BIND(__udivsi3);BIND(__divsi3);BIND(__umodsi3);BIND(__modsi3);BIND(__umoddi3);
+#ifdef SS_COMPAT_SERVICES
+ BIND(screen_create_event);BIND(screen_destroy_event);BIND(screen_get_event);BIND(screen_get_event_property_iv);BIND(ss_compat_milliseconds);
+#endif
  BIND(_exit);BIND(_init_libc);BIND(atexit);BIND(calloc);BIND(exit);BIND(free);BIND(memcmp);BIND(memcpy);BIND(memset);BIND(snprintf);BIND(strcmp);BIND(strcpy);BIND(strlen);BIND(strncmp);BIND(vsnprintf);BIND(write);BIND(__divdi3);BIND(__udivdi3);
 #undef BIND
- text(s);fail("unsupported import");return 0;
+ if(weak)return 0; /* ELF undefined weak: absence is null, never fabricated success. */
+#ifdef SS_COMPAT_ZLIB_API
+ if(function && trap_count<32){u32 *v=import_traps[trap_count++];v[0]=0xe59f0000;v[1]=0xe59ff000;v[2]=(u32)s;v[3]=(u32)unsupported_called;return (uintptr_t)v;}
+#endif
+ (void)function;text(s);fail("unsupported import");return 0;
 }
 static u32 table[4096] __attribute__((aligned(16384)));
 static void mmu(void){u32 i,base=(u32)table,domain=1;memset(table,0,sizeof(table));for(i=0x800;i<0x900;i++)table[i]=(i<<20)|0xc02;for(i=0x400;i<0x500;i++)table[i]=(i<<20)|0xc12;for(i=1;i<4;i++)table[i]=((0x80f+i)<<20)|0xc02;table[0x580]=0x58000c12;
@@ -113,7 +146,7 @@ static u32 symbol_value(u32 index){
         if(value<s[1]||!loaded(value&~1u,1,4))fail("defined symbol bounds");
         return value;
     }
-    return symbol(symbol_name(s));
+    return symbol(symbol_name(s),(s[3]&15)==2,(s[3]&0xf0)==0x20);
 }
 static void relocate(u32 address,u32 bytes){
     u32 i;
@@ -139,10 +172,18 @@ static uintptr_t exported(const char *name){u32 i;
     fail("required export");return 0;
 }
 int probe_main(void){
+#ifdef SS_COMPAT_EMBEDDED_PROGRAM
+    extern const unsigned char ss_program_start[],ss_program_end[];
+    const unsigned char *image=ss_program_start;
+#else
     const unsigned char *image=(const unsigned char *)0x82000000;
+#endif
     const u32 *h=(const u32 *)image;
-    u32 i,entry,phoff,phnum,rel=0,relsz=0,plt=0,pltsz=0;
+    u32 i,entry,phoff,phnum,rel=0,relsz=0,plt=0,pltsz=0,hash=0,syment=0;
     u32 image_size=*(volatile u32 *)0x81fff000,elf_type,section_offset,section_count;
+#ifdef SS_COMPAT_EMBEDDED_PROGRAM
+    image_size=(u32)(ss_program_end-ss_program_start);
+#endif
     text("SS_COMPAT_BOOT\n");
 #ifdef SS_COMPAT_EMMC
     media_boot();image_size=*(volatile u32 *)0x81fff000;
@@ -156,7 +197,9 @@ int probe_main(void){
 #ifndef SS_COMPAT_NO_VFP
     selftest();
 #endif
-    if(image_size<52||image_size>131072)fail("image length");
+    /* The actual pinned SDL software client is 521232 bytes. Allow at most
+     * 1MiB file data; mapped PT_LOADs remain independently bounded to 2MiB. */
+    if(image_size<52||image_size>1048576)fail("image length");
     elf_type=h[4]&0xffff;
     if(h[0]!=0x464c457f||h[1]!=0x10101||(h[4]>>16)!=40||(elf_type!=2&&elf_type!=3))fail("ELF identity");
     load_bias=elf_type==3?0x100000:0;
@@ -182,8 +225,12 @@ int probe_main(void){
                 if(tag==23)plt=v+load_bias;else if(tag==2)pltsz=v;
                 else if(tag==17)rel=v+load_bias;else if(tag==18)relsz=v;
                 else if(tag==6)symbols=v+load_bias;else if(tag==5)strings=v+load_bias;
-                else if(tag==10)string_bytes=v;
-                else if(elf_type==3&&(tag==12||tag==13||tag==25||tag==26)&&v)fail("unsupported DSO lifecycle");
+                else if(tag==10)string_bytes=v;else if(tag==4)hash=v+load_bias;else if(tag==11)syment=v;
+                else if(elf_type==3&&(tag==12||tag==13||tag==25||tag==26)&&v){
+#ifndef SS_COMPAT_ZLIB_API
+                    fail("unsupported DSO lifecycle");
+#endif
+                }
             }
         }
     }
@@ -196,9 +243,40 @@ int probe_main(void){
             symbol_count=sh[5]/16;
         }
     }
-    if(!symbol_count||symbol_count>4096||!loaded(strings,string_bytes,4)||!string_bytes)fail("dynamic tables");
+    /* Stripped IFS objects preserve runtime DT_HASH even when the section
+     * table no longer describes .dynsym. Count from nchain, never by guessing. */
+    if(hash){u32 *words=(u32 *)hash,buckets,count,total,j;
+        if(!loaded(hash,8,4))fail("ELF hash header");
+        buckets=words[0];count=words[1];
+        if(!buckets||buckets>4096||!count||count>4096)fail("ELF hash counts");
+        total=2+buckets+count;if(!loaded(hash,total*4,4))fail("ELF hash bounds");
+        for(j=2;j<total;j++)if(words[j]>=count)fail("ELF hash symbol index");
+        if(symbol_count&&symbol_count!=count)fail("ELF symbol count disagreement");
+        symbol_count=count;
+    }
+    if(syment!=16||!symbol_count||symbol_count>4096||!loaded(symbols,symbol_count*16,4)||!loaded(strings,string_bytes,4)||!string_bytes)fail("dynamic tables");
     if(relsz&&pltsz&&rel<plt+pltsz&&plt<rel+relsz)fail("overlapping relocations");
     relocate(rel,relsz);relocate(plt,pltsz);text("SS_COMPAT_ELF_LINKED\n");
+#ifdef SS_COMPAT_ZLIB_API
+    if(elf_type==3){
+        const char *(*version)(void)=(const char *(*)(void))exported("zlibVersion");
+        int (*compress2_)(unsigned char *,u32 *,const unsigned char *,u32,int)=(int (*)(unsigned char *,u32 *,const unsigned char *,u32,int))exported("compress2");
+        int (*uncompress_)(unsigned char *,u32 *,const unsigned char *,u32)=(int (*)(unsigned char *,u32 *,const unsigned char *,u32))exported("uncompress");
+        static unsigned char original[4096],compressed[5120],restored[4096];u32 size=sizeof(compressed),restored_size=sizeof(restored),j;void *exhaust;
+        text("SS_OPEN_SOURCE_API_ONLY_NO_MODULE_CTORS\nSS_ZLIB_VERSION:");text(version());text("\n");
+        if(strcmp(version(),"1.2.3"))fail("unexpected zlib component");
+        for(j=0;j<sizeof(original);j++)original[j]=(unsigned char)(j*j+17*j);
+        if(compress2_(compressed,&size,original,sizeof(original),6)||size>sizeof(compressed))fail("actual compress2");
+        if(uncompress_(restored,&restored_size,compressed,size)||restored_size!=sizeof(original)||memcmp(restored,original,sizeof(original)))fail("actual uncompress");
+        text("SS_ZLIB_COMPRESSED_HEX:");
+        for(j=0;j<size;j++){const char *hex="0123456789abcdef";uart_byte(hex[compressed[j]>>4]);uart_byte(hex[compressed[j]&15]);}text("\n");
+        compressed[size-1]^=1;restored_size=sizeof(restored);
+        if(uncompress_(restored,&restored_size,compressed,size)!=-3)fail("actual zlib checksum rejection");
+        exhaust=calloc(1,sizeof(heap.bytes)-sizeof(Block)-16);if(!exhaust)fail("allocation exhaustion setup");size=sizeof(compressed);
+        if(compress2_(compressed,&size,original,sizeof(original),6)!=-4)fail("actual zlib OOM rejection");free(exhaust);
+        text("SS_ZLIB_ACTUAL_ROUNDTRIP_CHECKSUM_AND_OOM_PASS\n");exit(0);
+    }
+#endif
     if(elf_type==3){
         typedef struct ss_app ss_app;
         ss_app *(*create)(int)=(ss_app *(*)(int))exported("ss_app_create_apim");

@@ -18,7 +18,7 @@ def qualify(emmc=False):
     compiler=compiled_status();cc=compiler['path'];prefix=Path(cc).parents[1]
     t.profile.write_text(t.profile.read_text().replace('(allow file-read* ','(allow file-read* (subpath '+json.dumps(str(prefix))+') ',1))
     folder=t.root/'build/compat';folder.mkdir(exist_ok=True)
-    for name in ('runtime.c','start.S','runtime.ld'):shutil.copyfile(ROOT/'emulation/compat'/name,folder/name)
+    for name in ('runtime.c','start.S','runtime.ld','services.c','services.h'):shutil.copyfile(ROOT/'emulation/compat'/name,folder/name)
     shutil.copyfile(ROOT/'core/include/syncscan/safety.h',folder/'safety.h')
     qemu=t.root/'build/qemu/qemu-system-arm';stamp=json.loads((t.root/'component-build.json').read_text())
     if digest_file(qemu)!=stamp['binary_sha256'] or any(digest_file(ROOT/p)!=h for p,h in stamp['inputs'].items()):raise ValueError('Hardware source/build identity changed; qualify components first')
@@ -98,7 +98,7 @@ def qualify(emmc=False):
         with disk.open('wb') as f:
             f.write(struct.pack('<II',0x4c455353,len(payloads['syncscan'])).ljust(512,b'\0'));f.write(payloads['syncscan']);f.truncate(64*1024*1024)
         atomic_json(folder/'vm.json',{'kind':'owned-OMAP5-reference-compatibility-VM','machine':'syncscan-omap5-components','emulator_sha256':digest_file(qemu),'boot':str(runtime),'boot_sha256':digest_file(runtime),'media':str(disk),'media_sha256':digest_file(disk),'memory_mib':256,'cpus':1,'snapshot_overlay':True,'persistent_source_unchanged':True,'QNX':False,'Ford':False,'physical_devices':False})
-    sources=[*sorted((ROOT/'emulation/compat').glob('*')),ROOT/'tools/qualify_compat_execution.py',ROOT/'tools/syncscan/boot_trace.py',ROOT/'core/include/syncscan/safety.h']
+    sources=[*[p for p in sorted((ROOT/'emulation/compat').rglob('*')) if p.is_file()],ROOT/'tools/qualify_compat_execution.py',ROOT/'tools/syncscan/boot_trace.py',ROOT/'core/include/syncscan/safety.h']
     report={'kind':'actual-own-ARM-ELF-compatibility-execution','records':records,'negative_controls':negative,'emulator_sha256':digest_file(qemu),'compat_runtime_sha256':digest_file(runtime),'runtime_bytes':runtime.stat().st_size,'QNX_booted':False,'QNX_libc_executed':False,'Ford_executed':False,'physical_qualified':False,'source_sha256':{str(p.relative_to(ROOT)):digest_file(p) for p in sources},'limits':['Only exact own executable SHA256 allowlist; malformed own derivatives are refusal controls','No general Neutrino IPC/TLS/threads/filesystem or Screen services','Privileged single-process reference; no QNX security or APIM compatibility claim','Bounded integer/string/fixed-decimal formatter; unsupported formats fail','HSMMC single-block PIO subset with real QEMU eMMC state and disposable overlay; no DMA/multiblock/secure boot emulation','No physical transport, deployment, proprietary firmware or factory code executed']}
     atomic_json(t.root/'compat-execution.json',report);return report
 if __name__=='__main__':print(json.dumps(qualify(emmc='--emmc' in sys.argv),indent=2))

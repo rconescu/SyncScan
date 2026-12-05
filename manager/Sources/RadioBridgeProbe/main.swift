@@ -14,16 +14,34 @@ if args.count==3 && args[1]=="--send-pointer" {
         framebuffer.close();exit(0)
     } catch { fputs("Pointer bridge failed: \(error)\n",stderr);exit(1) }
 }
-let omap = args.count == 4 && args[3] == "--omap-dispc"
+let sdl = args.count == 4 && args[3] == "--sdl-software"
+let productionInput = args.count == 4 && args[3] == "--production-input"
+let production = args.count == 4 && (args[3] == "--production-software" || productionInput)
+let usbInput = args.count == 4 && args[3] == "--usb-input"
+let omap = args.count == 4 && (args[3] == "--omap-dispc" || sdl || production || usbInput)
 var active:EmulatorProcess?
 do {
     let root=URL(fileURLWithPath:args[1]),qemu=URL(fileURLWithPath:args[2])
     let child=EmulatorProcess(configuration:try EmulatorConfiguration(executable:qemu,kernel:root.appendingPathComponent("display.elf"),directory:root,machine:omap ? "syncscan-omap5-components" : "virt-7.2"))
     active=child
-    let ready=DispatchSemaphore(value:0);let lock=NSLock();var found:GuestPixels?,failure:Error?;var expectedBoot:UInt8=1;var observedFrames=0
+    let ready=DispatchSemaphore(value:0);let lock=NSLock();var found:GuestPixels?,failure:Error?;var expectedBoot:UInt8=1;var observedFrames=0;var previousNotice:Data?
     child.frame={p in
         lock.lock();defer{lock.unlock()}
         if omap && observedFrames<3 {fputs("Actual DISPC frame \(p.width)x\(p.height): \(Array(p.bytes.prefix(4))) last=\(Array(p.bytes.suffix(4)))\n",stderr);observedFrames+=1}
+        if production {
+            // Unknown motion correctly keeps the actual engine in locked Gauges.
+            let button=(420*800+540)*4
+            if p.width==800 && p.height==480 && Array(p.bytes.prefix(3))==[250,247,244] && Array(p.bytes[button..<button+3])==[129,90,36] {
+                if let previousNotice, p.bytes.subdata(in:366*800*4..<409*800*4)==previousNotice{return}
+                found=p;ready.signal()
+            }
+            return
+        }
+        if sdl {
+            let middle=(240*800+400)*4
+            if p.width==800 && p.height==480 && Array(p.bytes.prefix(3))==[80,40,20] && Array(p.bytes[middle..<middle+3])==[80,160,40] {found=p;ready.signal()}
+            return
+        }
         if p.width==800 && p.height==480 && p.bytes[2]==255 && p.bytes[400*4+1]==255 && p.bytes[799*4]==255 && (!omap || p.bytes[(479*800+799)*4]==expectedBoot) {found=p;ready.signal()}
     }
     child.failed={e in lock.lock();failure=e;lock.unlock();ready.signal()}
@@ -31,8 +49,46 @@ do {
     guard ready.wait(timeout:.now()+15) == .success else{throw GuestChannelError.timedOut}
     lock.lock();let pixels=found,error=failure;lock.unlock()
     if let error {throw error};guard let pixels,pixels.image() != nil else{throw GuestChannelError.invalid}
+    if sdl || production {
+        if productionInput {
+            let deadline=Date().addingTimeInterval(5)
+            while !child.diagnostic.contains("SS_USB_ACTUAL_TABLET_ENUMERATED") && Date()<deadline {Thread.sleep(forTimeInterval:0.02)}
+            guard child.diagnostic.contains("SS_USB_ACTUAL_TABLET_ENUMERATED") else{fputs("CPU: \((try? child.engineeringCPUState()) ?? "unavailable")\n",stderr);throw GuestChannelError.timedOut}
+            lock.lock();previousNotice=pixels.bytes.subdata(in:366*800*4..<409*800*4);found=nil;lock.unlock()
+            while ready.wait(timeout:.now()) == .success {}
+            try child.touch(x:598,y:440,down:true);Thread.sleep(forTimeInterval:0.15);try child.touch(x:598,y:440,down:false)
+            guard ready.wait(timeout:.now()+3) == .success else{throw GuestChannelError.timedOut}
+            let actionDeadline=Date().addingTimeInterval(1)
+            while !child.diagnostic.contains("SS_NATIVE_GRAPHICS_ACTION action=204 result=1 menu=4 simulated=0") && Date()<actionDeadline {Thread.sleep(forTimeInterval:0.02)}
+            guard child.diagnostic.contains("SS_NATIVE_GRAPHICS_ACTION action=204 result=1 menu=4 simulated=0") else{throw GuestChannelError.invalid}
+        }
+        child.stop()
+        for _ in 0..<60 {if !child.running{break};Thread.sleep(forTimeInterval:0.05)}
+        guard !child.running else{throw GuestChannelError.timedOut}
+        print("{\"actual_SDL_guest_pixels\":true,\"production_SyncScan\":\(production),\"native_CGImage\":true,\"width\":800,\"height\":480,\"owned_process_stopped\":true,\"QNX\":false,\"factory_SYNC\":false,\"touch_consumed\":\(productionInput)}")
+        exit(0)
+    }
     // Own ARM code paints three non-Ford colour bars through real QEMU ramfb.
     guard pixels.bytes[2]==255,pixels.bytes[400*4+1]==255,pixels.bytes[799*4]==255 else{throw GuestChannelError.protocolError}
+    if usbInput {
+        lock.lock();expectedBoot=0x77;found=nil;lock.unlock()
+        while ready.wait(timeout:.now()) == .success {}
+        let enumerationDeadline=Date().addingTimeInterval(5)
+        while !child.diagnostic.contains("SS_USB_ACTUAL_TABLET_ENUMERATED") && Date()<enumerationDeadline {Thread.sleep(forTimeInterval:0.02)}
+        guard child.diagnostic.contains("SS_USB_ACTUAL_TABLET_ENUMERATED") else{fputs("Actual CPU state: \((try? child.engineeringCPUState()) ?? "unavailable")\n",stderr);throw GuestChannelError.timedOut}
+        try child.touch(x:400,y:240,down:true);Thread.sleep(forTimeInterval:0.15)
+        try child.touch(x:400,y:240,down:false)
+        guard ready.wait(timeout:.now()+15) == .success else{throw GuestChannelError.timedOut}
+        lock.lock();let consumed=found;lock.unlock()
+        guard consumed?.bytes[(479*800+799)*4]==0x77 else{throw GuestChannelError.invalid}
+        // Frame proof and UART proof must agree; the model receiving input alone
+        // does not qualify guest consumption.
+        guard child.diagnostic.contains("SS_SCREEN_ACTUAL_USB_PRESS_RELEASE_CONSUMED") else{throw GuestChannelError.invalid}
+        child.stop();for _ in 0..<60 {if !child.running{break};Thread.sleep(forTimeInterval:0.05)}
+        guard !child.running else{throw GuestChannelError.timedOut}
+        print("{\"actual_guest_USB_HID_enumeration\":true,\"RFB_pointer_consumed_by_Screen_client\":true,\"press_and_release\":true,\"native_CGImage\":true,\"owned_process_stopped\":true,\"physical_USB\":false,\"QNX\":false,\"factory_SYNC\":false}")
+        exit(0)
+    }
     if omap {
         guard child.supportsVirtualUSB else{throw GuestChannelError.invalid}
         lock.lock();expectedBoot=2;found=nil;lock.unlock()

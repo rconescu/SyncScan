@@ -1,4 +1,43 @@
-# Functional OMAP5 reference and native compatibility execution —0.8.0(27)
+# Continued actual executable integration —0.8.0(27), no release increment
+
+Continued from verified c475344. The consumer Simulator is **not finished**:
+genuine QNX boot, Ford application startup/screens and FMods execution remain
+undemonstrated. Its installed blank/error gate and Manager were preserved.
+
+- The actual native SyncScan SDL frontend and shared engine now execute as an
+  ARM/QNX-format ELF in the independent runtime. Actual800x480 rendered pixels
+  reach the native CGImage bridge; real RFB->USB HID->Screen->SDL input reaches
+  the frontend. The engine remains non-simulated, APIM-only, unknown Park,
+  zero vehicle modules and locked operations. Clean application exit also runs.
+- Reused pinned SDL2.32.10's software renderer and upstream QNX video backend;
+  adapted only its software/API cleanup/input path. No EGL/GPU or QNX claim.
+  Independent Screen handles, buffer allocation/rotation and presentation have
+  real lifetime, limit, stale-handle and unsupported-operation refusals.
+- Reused reviewed MIT TinyUSB0.18.0 EHCI/host/HID sources. Actual failures exposed
+  the fixed1024-frame requirement and traversal beyond four periodic heads;
+  CPU-register capture located the interval16 overrun. The adapted standard-EHCI
+  path enumerates the actual QEMU tablet and consumes real press/release reports.
+- Executed unchanged retained ARM zlib1.2.3 memory APIs under its permissive
+  license:4096bytes compress to315, host decompression agrees, checksum corruption
+  and exhausted allocation fail correctly. No original constructors, proprietary
+  libc or factory HMI executed. This is a component API milestone only.
+- Built an exact dependency graph:864 retained executable objects,3651 edges,
+  distinct updater/normal namespaces. The7536-byte screen_waitfor target still
+  lacks an established off-device execution basis; no proprietary execution was
+  inferred from successful open-source component execution.
+
+Actual receipts: [compatibility-execution.json](compatibility-execution.json).
+Prioritized source work: [engineering queue](../data/emulator-engineering.json).
+Next: real bounded persistent filesystem/virtual installation for the actual
+executable, followed by required dynamic linking and graphics services. These
+are independent implementation tasks, **not claimed external blockers**. Normal
+radio files, genuine operating services, missing virtual hardware and execution
+rights remain distinct dependencies. No claim that every independent path is
+exhausted. No additional physical scan or Owner/vendor action is requested.
+
+---
+
+# Previous functional OMAP5 reference checkpoint
 
 Verified baseline96880d2. Source milestones2e89131,fc3f787 and79f9d6a implement actual
 hardware/runtime work. **The genuine QNX/Ford emulator is still unfinished.**

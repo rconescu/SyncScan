@@ -1,0 +1,76 @@
+{
+  "candidate_executables": 291,
+  "edges": 3651,
+  "factory_executed": false,
+  "first_graphics_target": {
+    "bytes": 7536,
+    "executed": false,
+    "execution_permission": "not-established",
+    "imports": [
+      "_fini_array",
+      "_init_array",
+      "_init_libc",
+      "_preinit_array",
+      "atexit",
+      "atoi",
+      "delay",
+      "exit",
+      "printf",
+      "puts",
+      "screen_create_context",
+      "screen_destroy_context"
+    ],
+    "libraries": [
+      "libscreen.so.1",
+      "libc.so.3"
+    ],
+    "object": "ifs/quickapps-ifs:apps/screen_waitfor",
+    "sha256": "9455829b4e8d1b3efbfc2581519f33c1d6b8aa9406ba7c4e191615eb1a966758"
+  },
+  "full_private_graph_sha256": "d60515b8e31b19a5c46b35a021b0f9463cb84d16051228ab0d4c3774fd57f518",
+  "kind": "inert-factory-execution-dependency-graph",
+  "namespace_missing": {
+    "normal-application": [
+      "libDisplayManager.so",
+      "libEnginio.so.1",
+      "libNAV_TI_Logging.so",
+      "libPlog.so.1",
+      "libQt5Bluetooth.so.5",
+      "libQt5Nfc.so.5",
+      "libQt5QuickParticles.so.5",
+      "libQt5QuickTest.so.5",
+      "libQt5Sql.so.5",
+      "libQt5Svg.so.5",
+      "libQt5Test.so.5",
+      "libQt5Widgets.so.5",
+      "libQt5XmlPatterns.so.5",
+      "libboot_metrics.so",
+      "libc.so.3",
+      "libcam.so.2",
+      "libcpp-ne.so.4",
+      "libcpp.so.4",
+      "libfsshared.so.1",
+      "libm.so.2",
+      "libmmcfg-sync3.so",
+      "libpps.so.1",
+      "libqwa.so",
+      "libqwa_rcs.so",
+      "libsocket.so.3",
+      "libswblit.so"
+    ],
+    "updater": [
+      "libWFD.so.1",
+      "libhiddi.so.1",
+      "libinputevents.so.1",
+      "libz.so.2"
+    ]
+  },
+  "objects": 864,
+  "separate_dependencies": [
+    "files",
+    "hardware",
+    "runtime-behavior",
+    "execution-permission"
+  ],
+  "source_sha256": "7259413caa813869ccd2bb4015e7246c2a8629479a819c70537d6394a11357ad"
+}

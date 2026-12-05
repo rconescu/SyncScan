@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "kind": "internal-execution-driven-engineering-queue",
+  "consumer_UI": false,
+  "factory_execution_demonstrated": false,
+  "active": "R05",
+  "tasks": [
+    {
+      "id": "F01",
+      "state": "done",
+      "next": "Generate verified23188 executable/dependency graph and select smallest graphics target",
+      "dependencies": [],
+      "acceptance": "Actual retained bytes hashed; namespaces and missing-file edges preserved; no execution claim",
+      "evidence": "docs/factory-execution-graph.json"
+    },
+    {
+      "id": "F02",
+      "state": "blocked",
+      "next": "Execute original screen_waitfor only after a lawful off-device execution basis is established",
+      "dependencies": [
+        "execution-permission"
+      ],
+      "acceptance": "Original binary executes and returns actual service status"
+    },
+    {
+      "id": "Z01",
+      "state": "done",
+      "next": "Actual reviewed retained zlib1.2.3 memory APIs",
+      "dependencies": [],
+      "acceptance": "Original bytes execute; checksum failure and OOM real; host verifies compression",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R01",
+      "state": "done",
+      "next": "Run own linked Screen context probe; implement first missing symbol with real state/lifetime",
+      "dependencies": [],
+      "acceptance": "Same executable fails without service, passes with stateful service; invalid handles refused",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R02",
+      "state": "done",
+      "next": "Screen software buffers and real DISPC presentation",
+      "dependencies": [
+        "R01"
+      ],
+      "acceptance": "Real buffer pixels reach native RFB bridge; unsupported formats and stale handles refused",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R03",
+      "state": "done",
+      "next": "Build existing SDL2 software renderer against independent runtime",
+      "dependencies": [
+        "R02"
+      ],
+      "acceptance": "Actual SDL source executes, presents real pixels; functional clocks/events instead of success stubs",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R06",
+      "state": "done",
+      "next": "Actual RFB pointer through TinyUSB EHCI/HID and independent Screen to production SDL frontend",
+      "dependencies": [
+        "R02",
+        "R03"
+      ],
+      "acceptance": "Actual descriptor-qualified enumeration, press/release, native engine action receipt, changed real guest pixels; no physical/QNX/Ford claim",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R04",
+      "state": "done",
+      "next": "Execute existing production SyncScan graphical source with shared engine in compatibility lab",
+      "dependencies": [
+        "R03"
+      ],
+      "acceptance": "Actual production executable renders, consumes input and shuts down; no synthetic vehicle state",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R05",
+      "state": "queued",
+      "next": "Persistent bounded filesystem and virtual USB update/recovery for actual executable",
+      "dependencies": [
+        "R04"
+      ],
+      "acceptance": "Read-back verified persistence, failed-write refusal and baseline restoration"
+    },
+    {
+      "id": "F03",
+      "state": "queued",
+      "next": "Advance genuine factory target from observed runtime/service failure",
+      "dependencies": [
+        "F02"
+      ],
+      "acceptance": "Actual original startup then actual graphics, never reconstructed UI"
+    }
+  ],
+  "history": [
+    {
+      "resolved": "Screen context import missing",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "resolved": "Stripped ELF DT_HASH count and undefined weak imports",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "resolved": "Actual SDL/production missing word-division and strchr imports; unnecessary timer-worker requirement",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "resolved": "Native display semihost-disabled exit recursed through SVC fault handler",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "resolved": "EHCI1024-entry requirement, incorrect NXP speed/TT assumptions, periodic-head overrun at interval16 and8ms list repetition",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "resolved": "Unknown motion correctly forced Gauges; native UI Home button now disabled instead of misleadingly actionable",
+      "evidence": "docs/compatibility-execution.json"
+    }
+  ],
+  "physical_operations_authorized": false
+}

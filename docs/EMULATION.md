@@ -1,5 +1,59 @@
 # Native radio product and functional OMAP5 reference
 
+## Current independent execution integration
+
+The internal lab now executes the actual native SyncScan graphical frontend and
+shared engine through the independent ARM compatibility runtime, including real
+SDL software rendering, native800x480 pixel delivery, actual USB-HID input and
+clean application exit. It supplies no fabricated vehicle data or trusted Park;
+the engine remains APIM-only, locked and non-simulated. The ordinary installed
+Simulator has no entry point for this lab and still does not boot factory SYNC.
+See [source-bound receipts](compatibility-execution.json) and the
+[machine-readable engineering queue](../data/emulator-engineering.json).
+
+Screen is an independently implemented in-process API subset, not QNX's server
+or device protocol. Four generation-checked contexts/windows, at most two real
+RGBX8888 fullscreen buffers per window, actual DISPC presentation and explicit
+unsupported-format/privilege/rectangle refusals run. The allocator is bounded to
+8MiB; process segments remain bounded separately. No EGL, compositor, scheduler,
+TLS, POSIX filesystem, Neutrino IPC or process isolation equivalence is claimed.
+The first private filesystem boundary explicitly returns errors; persistence,
+installation and recovery through it remain the next implementation work.
+
+SDL2.32.10's pinned source and QNX software backend are reused under SDL's zlib
+license. Derived private files retain the upstream notices and identify changes.
+The frontend uses its actual C renderer and engine, not recreated factory art.
+It no longer requires an unused SDL timer thread; hardware-counter ticks/delay
+work independently. Unknown motion keeps Gauges locked; a formerly misleading
+Home button is disabled. No physical QNX launch gate or vehicle writer changed.
+
+TinyUSB0.18.0 at86ad6e56c1700e85f1c5678607a762cfe3aa2f47 is MIT licensed. Only its
+reviewed host/HID/EHCI subset is compiled; no download/build scripts execute.
+The reference uses polled high-speed standard EHCI, positively checks that the
+CPU data cache is disabled, and rejects unknown HID formats. Actual first
+failures corrected a256-frame assumption, NXP-specific registers/speed, and an
+interval16 traversal beyond four allocated heads. The supported1/2/4/8ms lists
+now repeat over1024frames. Other interrupt intervals are refused. This is not
+a physical APIM USB driver or a qualified homebrew installer.
+
+The retained zlib1.2.3 original hashes and
+[component review](../data/compatibility-component-review.json) restrict execution
+to its permitted memory APIs. Lazy unsupported-function traps and null undefined
+weak symbols permit those actual APIs without fake filesystem/security results.
+Original DSO constructors and proprietary libc are never invoked. A successful
+zlib call grants no authority to run other retained code or redistribute it.
+
+Public interface/provenance sources: [SDL source](https://github.com/libsdl-org/SDL/tree/release-2.32.10/src/video/qnx),
+[TinyUSB](https://github.com/hathach/tinyusb/tree/86ad6e56c1700e85f1c5678607a762cfe3aa2f47),
+[Screen properties](https://www.qnx.com/developers/docs/6.5.0SP1.update/com.qnx.doc.screen/topic/screen_8h_1Screen_Property_Types.html),
+[Screen events](https://www.qnx.com/developers/docs/6.5.0SP1.update/com.qnx.doc.screen/topic/group__screen__events_1Screen_Event_Types.html),
+[zlib license](https://zlib.net/zlib_license.html).
+
+The earlier source-bound checkpoint below is historical; its statements about
+missing Screen functionality apply to its then-current console-only runtime.
+
+---
+
 The installed Simulator remains a minimal native800x480-aspect radio window:
 actual guest display, power/retry, restart and virtual USB. No browser, mock
 factory screens, Linux demo modes or development dashboard. Without a qualified

@@ -21,7 +21,8 @@ public final class GuestControl {
     }
     public func close(){channel.close()}
     public func command(_ name:String,arguments:[String:Any]=[:])throws->[String:Any] {
-        guard ["qmp_capabilities","query-status","system_powerdown","system_reset","quit","device_add","device_del","blockdev-add","blockdev-del","query-mice","query-block"].contains(name) else{throw GuestChannelError.invalid}
+        let readCPU = name=="human-monitor-command" && arguments.count==1 && arguments["command-line"] as? String=="info registers"
+        guard readCPU || ["qmp_capabilities","query-status","system_powerdown","system_reset","quit","device_add","device_del","blockdev-add","blockdev-del","query-mice","query-block"].contains(name) else{throw GuestChannelError.invalid}
         lock.lock();defer{lock.unlock()};let id=UUID().uuidString
         var data=try JSONSerialization.data(withJSONObject:["execute":name,"arguments":arguments,"id":id]);data.append(10);try channel.write(data)
         for _ in 0..<128 {

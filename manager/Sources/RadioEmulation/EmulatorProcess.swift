@@ -115,6 +115,8 @@ public final class EmulatorProcess {
     }
     public func requestUSBRemoval()throws {guard let control else{throw GuestChannelError.closed};_ = try control.command("device_del",arguments:["id":"radio-usb"]);try control.waitForRemoval("radio-usb");_ = try control.command("blockdev-del",arguments:["node-name":"radio-media"])}
     public func pointerDevices()throws->[String:Any]{guard let control else{throw GuestChannelError.closed};return try control.command("query-mice")}
+    // Fixed read-only engineering query; no consumer UI or arbitrary monitor API.
+    public func engineeringCPUState()throws->String {guard let control else{throw GuestChannelError.closed};let r=try control.command("human-monitor-command",arguments:["command-line":"info registers"]);return r["return"] as? String ?? "Unavailable"}
     public func blocks()throws->[String:Any]{guard let control else{throw GuestChannelError.closed};return try control.command("query-block")}
     public func stop(){
         lock.lock();if stopped{lock.unlock();return};stopped=true

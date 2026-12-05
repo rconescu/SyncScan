@@ -118,11 +118,16 @@ static int render(void *context,const ss_app *app){
   control(u,24,240,230,"Change History",HISTORY,1);break;
  default:return SS_ERROR;
  }
- if(!u->dialog){const char *names[]={"Home","Config","Services","Diagnostics","Gauges","Radio"};for(i=0;i<6;i++)control(u,(int)i*133,416,132,names[i],200+(int)i,u->view.surface==0||i==SS_GAUGES||i==SS_HOME);}
+ if(!u->dialog){const char *names[]={"Home","Config","Services","Diagnostics","Gauges","Radio"};for(i=0;i<6;i++)control(u,(int)i*133,416,132,names[i],200+(int)i,u->view.surface==0||i==SS_GAUGES);}
  box(u,0,366,800,43,u->card);text(u,18,378,u->notice[0]?u->notice:u->view.blocked?"A previous operation needs recovery.":"Offline. No physical vehicle operations are enabled.",1,u->foreground);
  box(u,0,480,800,72,0x142536);text(u,12,488,"SIMULATOR INPUTS - not radio controls",1,0xffffff);
  if(u->simulated){control(u,12,503,120,"Park",SCENARIO+SS_PARKED,1);control(u,142,503,120,"Drive",SCENARIO+SS_DRIVING,1);control(u,272,503,120,"Reverse",SCENARIO+SS_REVERSE,1);control(u,402,503,170,"Unknown gear",SCENARIO+SS_UNKNOWN_GEAR,1);control(u,582,503,205,"Disconnect",SCENARIO+SS_DISCONNECT,1);}
- SDL_RenderPresent(u->renderer);u->dirty=0;return SS_COMPLETE;
+ SDL_RenderPresent(u->renderer);
+#ifdef SYNCSCAN_COMPAT_RUNTIME
+ /* Internal actual-executable receipt. Not a new UI or a physical adapter. */
+ {static int reported;if(!reported){char receipt[256];int n=snprintf(receipt,sizeof(receipt),"SS_NATIVE_GRAPHICS_ENGINE simulated=%u modules=%u fresh_park=%u apim_only=%u\n",(unsigned)u->view.simulated,(unsigned)u->view.module_count,(unsigned)u->view.fresh_park,(unsigned)u->view.apim_only);if(n>0&&(size_t)n<sizeof(receipt))(void)write(1,receipt,(size_t)n);reported=1;}}
+#endif
+ u->dirty=0;return SS_COMPLETE;
 }
 static int release_display(void *context){ui *u=context;
  box(u,0,0,WIDTH,WINDOW_HEIGHT,0x111c25);text(u,30,150,"Factory interface has priority",2,0xffffff);text(u,30,205,"SyncScan yields. This is not a camera simulation.",1,0xaec5d5);
@@ -162,13 +167,16 @@ static void act(ui *u,int action){int result=0;size_t i;
  case SAVE:result=ss_runtime_save(&u->runtime)==SS_COMPLETE;break;
  default:break;
  }
- note(u,result?"Completed. Simulation changes do not affect a vehicle.":u->journal.pending?"Change outcome needs review. Open Change History.":"Unavailable. Check Park, connection and recovery status.");
+ note(u,result?(u->simulated?"Completed. Simulation changes do not affect a vehicle.":"Completed."):u->journal.pending?"Change outcome needs review. Open Change History.":"Unavailable. Check Park, connection and recovery status.");
+#ifdef SYNCSCAN_COMPAT_RUNTIME
+ {char receipt[128];ss_app_view actual;if(ss_app_read_view(u->app,&actual)==SS_COMPLETE){int n=snprintf(receipt,sizeof(receipt),"SS_NATIVE_GRAPHICS_ACTION action=%d result=%d menu=%u simulated=%u\n",action,result,(unsigned)actual.menu,(unsigned)actual.simulated);if(n>0&&(size_t)n<sizeof(receipt))write(1,receipt,(size_t)n);}}
+#endif
 }
 static void pointer(ui *u,int x,int y){int i;for(i=u->count-1;i>=0;i--){SDL_Rect r=u->buttons[i].rect;if(x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h){if(u->buttons[i].enabled)act(u,u->buttons[i].action);else note(u,"This action is unavailable in the current state.");return;}}}
 static void event(ui *u,SDL_Event *e){
  if(e->type==SDL_QUIT)u->running=0;
  else if(e->type==SDL_MOUSEBUTTONUP&&e->button.button==SDL_BUTTON_LEFT)pointer(u,e->button.x,e->button.y);
- else if(e->type==SDL_FINGERUP)pointer(u,(int)(e->tfinger.x*WIDTH),(int)(e->tfinger.y*WINDOW_HEIGHT));
+ else if(e->type==SDL_FINGERUP)pointer(u,(int)(e->tfinger.x*WIDTH),(int)(e->tfinger.y*(u->simulated?WINDOW_HEIGHT:HEIGHT)));
  else if(e->type==SDL_KEYUP&&e->key.keysym.sym==SDLK_ESCAPE){u->dialog=0;u->page=0;u->token=0;u->dirty=1;}
  else if(e->type==SDL_WINDOWEVENT&&e->window.event==SDL_WINDOWEVENT_EXPOSED)u->dirty=1;
 }
@@ -212,11 +220,13 @@ int main(int argc,char **argv){
  u.app=profile&&strcmp(profile,"radio-only")?ss_app_create(u.simulated?SS_SIMULATED:SS_LIVE_READ_ONLY,profile):ss_app_create_apim(u.simulated?SS_SIMULATED:SS_LIVE_READ_ONLY);if(!u.app)return 2;
  if(state&&u.simulated){if(!ss_native_journal_open(&u.journal,state,u.app))note(&u,"Recovery files need review. Changes are disabled.");}
  if(total&&(!u.simulated||ss_app_storage_model(u.app,total,available)!=SS_COMPLETE))goto done;
- if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_EVENTS|SDL_INIT_TIMER)<0){fprintf(stderr,"Native display unavailable: %s\n",SDL_GetError());goto done;}
- u.window=SDL_CreateWindow("SyncScan - Native Application Simulation",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,WIDTH,WINDOW_HEIGHT,SDL_WINDOW_ALLOW_HIGHDPI);
+ /* Ticks/delay are available without the optional SDL timer worker. No timer
+  * callbacks are used; requiring that worker excluded single-context targets. */
+ if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_EVENTS)<0){fprintf(stderr,"Native display unavailable: %s\n",SDL_GetError());goto done;}
+ u.window=SDL_CreateWindow(u.simulated?"SyncScan - Native Application Simulation":"SyncScan",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,WIDTH,u.simulated?WINDOW_HEIGHT:HEIGHT,SDL_WINDOW_ALLOW_HIGHDPI);
  if(!u.window)goto done;
  u.renderer=SDL_CreateRenderer(u.window,-1,SDL_RENDERER_SOFTWARE);if(!u.renderer)goto done;
- SDL_RenderSetLogicalSize(u.renderer,WIDTH,WINDOW_HEIGHT);memset(&platform,0,sizeof(platform));platform.context=&u;platform.render=render;platform.release_display=release_display;
+ SDL_RenderSetLogicalSize(u.renderer,WIDTH,u.simulated?WINDOW_HEIGHT:HEIGHT);memset(&platform,0,sizeof(platform));platform.context=&u;platform.render=render;platform.release_display=release_display;
  memset(&hooks,0,sizeof(hooks));hooks.context=&u;hooks.save=save_preferences;
  if(ss_runtime_boot(&u.runtime,u.app,platform,hooks,WIDTH,HEIGHT,0x53534e41)!=SS_COMPLETE)goto done;
  if(u.journal.healthy){uint8_t p[SS_RUNTIME_STATE];int fd=openat(u.journal.directory,"preferences.bin",O_RDONLY|O_NOFOLLOW);if(fd>=0){struct stat st;if(fstat(fd,&st)==0&&S_ISREG(st.st_mode)&&st.st_nlink==1&&st.st_size==SS_RUNTIME_STATE&&read(fd,p,sizeof(p))==(ssize_t)sizeof(p))(void)ss_runtime_restore(&u.runtime,p,sizeof(p));close(fd);}}

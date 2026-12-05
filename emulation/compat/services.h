@@ -1,0 +1,36 @@
+/* Independently declared interface subset. Not a vendor header or SDK.
+ * Opaque handles and prototypes from public Screen documentation. Numeric
+ * properties below are from public Screen documentation. The thread/process
+ * ABI and real /dev/screen wire protocol are not claimed compatible here. */
+#ifndef SS_COMPAT_SERVICES_H
+#define SS_COMPAT_SERVICES_H
+typedef void *screen_context_t;
+int screen_create_context(screen_context_t *, int);
+int screen_destroy_context(screen_context_t);
+typedef void *screen_window_t;
+typedef void *screen_buffer_t;
+typedef void *screen_event_t;
+enum {SCREEN_PROPERTY_TYPE=47,SCREEN_PROPERTY_POSITION=35,SCREEN_PROPERTY_BUTTONS=6,
+ SCREEN_EVENT_NONE=0,SCREEN_EVENT_POINTER=6,SCREEN_EVENT_KEYBOARD=7};
+int screen_create_event(screen_event_t *);
+int screen_destroy_event(screen_event_t);
+int screen_get_event(screen_context_t,screen_event_t,__UINT64_TYPE__);
+int screen_get_event_property_iv(screen_event_t,int,int *);
+__UINT64_TYPE__ ss_compat_milliseconds(void);
+enum {SCREEN_PROPERTY_BUFFER_SIZE=5,SCREEN_PROPERTY_FORMAT=14,SCREEN_PROPERTY_POINTER=34,
+ SCREEN_PROPERTY_RENDER_BUFFERS=37,SCREEN_PROPERTY_SIZE=40,SCREEN_PROPERTY_SOURCE_SIZE=42,
+ SCREEN_PROPERTY_STRIDE=44,SCREEN_PROPERTY_USAGE=48,SCREEN_PROPERTY_VISIBLE=51};
+enum {SCREEN_FORMAT_RGBX8888=9,SCREEN_USAGE_READ=2,SCREEN_USAGE_WRITE=4};
+int screen_create_window(screen_window_t *,screen_context_t);
+int screen_destroy_window(screen_window_t);
+int screen_set_window_property_iv(screen_window_t,int,const int *);
+int screen_get_window_property_iv(screen_window_t,int,int *);
+int screen_create_window_buffers(screen_window_t,int);
+int screen_get_window_property_pv(screen_window_t,int,void **);
+int screen_get_buffer_property_pv(screen_buffer_t,int,void **);
+int screen_get_buffer_property_iv(screen_buffer_t,int,int *);
+int screen_post_window(screen_window_t,screen_buffer_t,int,const int *,int);
+int screen_flush_context(screen_context_t,int);
+unsigned delay(unsigned);
+int *__get_errno_ptr(void);
+#endif

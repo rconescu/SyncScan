@@ -1,0 +1,21 @@
+{
+  "schema_version":1,
+  "scope":"Deliberate internal component execution review, not a Ford/QNX execution grant",
+  "component":"zlib 1.2.3 memory compression API",
+  "source_package":"NU5T-14G381-AD_1689364279000.TAR.GZ",
+  "container":"ifs/quickapps-ifs",
+  "path":"proc/boot/libz.so.2",
+  "sha256":"47dd9abcf22760ef6421bba2eb06ad897216e1ef59f52a6ebe8a9eeb5528e446",
+  "observed_notices":["deflate1.2.3 Copyright1995-2005 Jean-loup Gailly","inflate1.2.3 Copyright1995-2005 Mark Adler"],
+  "license":"zlib permissive software license",
+  "license_source":"https://zlib.net/zlib_license.html",
+  "basis":"Existing lawfully acquired component, identified upstream notices and standard exports. Upstream permits use for any purpose. No SDK or proprietary runtime adopted; no third-party binary redistributed.",
+  "permitted_entrypoints":["zlibVersion","compress2","uncompress"],
+  "module_constructors_executed":false,
+  "original_libc_executed":false,
+  "unsupported_calls":"Trap and stop; never fake file/security success",
+  "private_filesystem_access":false,
+  "network":false,
+  "physical_devices":false,
+  "authority_for_other_Ford_or_QNX_components":false
+}
