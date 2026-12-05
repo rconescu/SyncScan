@@ -54,6 +54,38 @@ static struct ss_screen_context *screen_context(screen_context_t handle){
  struct ss_screen_context *c=&screen_contexts[index-1];
  return c->events && c->generation==(value>>8)?c:0;
 }
+#ifdef SS_COMPAT_SCREEN_DISPLAY
+/* Actual retained Qt QNX createDisplays calls property59 DISPLAY_COUNT.
+ * The qualified reference machine has exactly one actual800x480 DISPC output;
+ * enabled scanout/window visibility is separate from display existence. */
+static struct ss_screen_context *display_context(screen_display_t display){u32 value=(u32)display,index=value&255;if(index<113||index>116)return 0;return screen_context((void *)((value&~255u)|(index-112)));}
+int screen_get_context_property_pv(screen_context_t handle,int property,void **out){u32 value=(u32)handle;
+ if(!screen_context(handle))return service_fail(22);if(property!=SCREEN_PROPERTY_DISPLAYS)return service_fail(48);
+ if(!out||((u32)out&3)||!ss_user_writable((u32)out,4))return service_fail(14);
+ if(*(volatile u32 *)0x58001014!=1)return service_fail(19);
+ *out=(void *)((value&~255u)|((value&255u)+112));return 0;
+}
+int screen_get_display_property_cv(screen_display_t display,int property,int length,char *out){
+ static const char identity[]="syncscan-omap5-dispc-0"; /* actual QEMU device type/instance, not an APIM serial */
+ if(!display_context(display))return service_fail(22);if(property!=SCREEN_PROPERTY_ID_STRING)return service_fail(48);
+ if(length<=0)return service_fail(22);if(length>4096)return service_fail(48);if((unsigned)length<sizeof(identity))return service_fail(34);
+ if(!out||!ss_user_writable((u32)out,sizeof(identity)))return service_fail(14);memcpy(out,identity,sizeof(identity));return 0;
+}
+int screen_get_display_property_iv(screen_display_t display,int property,int *out){
+ unsigned bytes=property==SCREEN_PROPERTY_SIZE?8:4;
+ if(!display_context(display))return service_fail(22);if(property!=SCREEN_PROPERTY_SIZE&&property!=SCREEN_PROPERTY_ROTATION)return service_fail(48);
+ if(!out||((u32)out&3)||!ss_user_writable((u32)out,bytes))return service_fail(14);
+ if(property==SCREEN_PROPERTY_ROTATION){*out=0;return 0;} /* actual unrotated scanout */
+ out[0]=800;out[1]=480;return 0;
+}
+int screen_get_context_property_iv(screen_context_t handle,int property,int *out){
+ if(!screen_context(handle))return service_fail(22);
+ if(property!=SCREEN_PROPERTY_DISPLAY_COUNT)return service_fail(48);
+ if(!out||((u32)out&3)||!ss_user_writable((u32)out,4))return service_fail(14);
+ if(*(volatile u32 *)0x58001014!=1)return service_fail(19);
+ *out=1;return 0;
+}
+#endif
 int screen_create_context(screen_context_t *out,int flags){
  unsigned i;if(!out)return service_fail(22);*out=0;
  if(flags)return service_fail(48); /* Privileged/provider contexts unsupported. */

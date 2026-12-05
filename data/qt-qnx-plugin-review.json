@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "component": "Retained Qt5.6.3 QNX QPA plugin selected initialization",
+  "sha256": "2dd12ed7283de2c14513681a316f22802c4292fa65bec5d6b485d1242e06eed8",
+  "bytes": 747940,
+  "path": "qt5/plugins/platforms/libqqnx.so",
+  "source_package": "NU5T-14G381-AD_1689364279000.TAR.GZ",
+  "license": "Matching public Qt5.6.3 QNX platform sources: LGPL2.1 with Qt LGPL Exception1.1",
+  "basis": "Same retained Qt platform family paired with confirmed OpenSource-build QtCore; matching public QQnxIntegrationPlugin and QNX platform sources explicitly carry LGPL21 notices. Private unmodified Qt component experiment only; no QNX proprietary library, Ford HMI, physical device or package authentication execution.",
+  "license_review": "data/qtcore-component-review.json",
+  "upstream_review": {
+    "qplugin.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/plugin/qplugin.h",
+      "sha256": "6478ee132551f8244753354546ab868f44ea245a29141068797cf87318fd8879",
+      "bytes": 5282
+    },
+    "qqnxmain.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/plugins/platforms/qnx/main.cpp",
+      "sha256": "af9af4fd72451208009d1a6cbd4f55c03a8f103bd1f40e1d5e217e09e0bd7e0a",
+      "bytes": 1983
+    },
+    "qqnxintegration.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/plugins/platforms/qnx/qqnxintegration.cpp",
+      "sha256": "ae053b3111d5ab376911e0e448ef6667db74b6fb2a98214e1ca41cea752abe30",
+      "bytes": 18662
+    }
+  },
+  "permitted_entrypoints": [
+    "qt_plugin_query_metadata",
+    "qt_plugin_instance",
+    "_Z29qRegisterStaticPluginFunction13QStaticPlugin"
+  ],
+  "proprietary_runtime_executed": false,
+  "QNX": false,
+  "Ford_HMI": false,
+  "static_registration": "Public QStaticPlugin consists of two actual function pointers. Register the original plugin exports through original QtCore; no forged plugin metadata or reconstructed interface.",
+  "module_initialization_permitted": true,
+  "unmapped_additional_dependencies": [
+    "libscreen.so.1",
+    "libQt5DBus.so.5"
+  ]
+}

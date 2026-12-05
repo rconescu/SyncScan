@@ -33,3 +33,10 @@ static int ss_process_open64(const char *path,int flags,...){(void)path;(void)fl
  * public Qt source identifies _SC_NPROCESSORS_ONLN. This machine launches with
  * exactly one virtual CPU; never the physical Mac/APIM processor count. */
 static long ss_process_sysconf(int name){if(name==91)return 1;*__get_errno_ptr()=22;return -1;}
+#ifdef SS_COMPAT_QTGUI_APPLICATION
+/* Native path resolution is unavailable; never invent a canonical existing
+ * host/APIM path. Original Qt may handle the explicit failure. */
+static char *ss_process_realpath(const char *path,char *out){(void)path;(void)out;static unsigned refusals;
+ if(refusals++<16)text("SS_NATIVE_REALPATH_UNAVAILABLE_ENOSYS\n");*__get_errno_ptr()=89;return 0;
+}
+#endif

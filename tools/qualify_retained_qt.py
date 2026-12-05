@@ -21,16 +21,26 @@ def prepare():
     source=retained();binary=ex.folder/'reviewed-qtcore.elf';shutil.copyfile(source,binary);binary.chmod(0o600);ex.owned[binary]=SHA
     return ex,binary,source,review
 
-def runtime(ex,enabled,strings=False,application=False,events=False,timer=False,gui=False,initialize=False,gui_application=False):
+def runtime(ex,enabled,strings=False,application=False,events=False,timer=False,gui=False,initialize=False,gui_application=False,qnx_plugin=False,graphics=False):
     rt=ex.folder/('qtcore-api-runtime.elf' if enabled else 'qtcore-before-runtime.elf')
     if enabled:shutil.copyfile(ROOT/'emulation/compat/qtcore_api.c',ex.folder/'qtcore_api.c')
     if gui:
         for name in ["modules.c","qtgui_api.c"]:shutil.copyfile(ROOT/"emulation/compat"/name,ex.folder/name)
+    if qnx_plugin:shutil.copyfile(ROOT/"emulation/compat/thread_attributes.c",ex.folder/"thread_attributes.c")
+    if graphics:
+        from syncscan.gles_transport import generate
+        generate(ex.folder)
+        for name in ['graphics.c','graphics_api.h','egl.c','gles.c']:shutil.copyfile(ROOT/'emulation/compat'/name,ex.folder/name)
+        shutil.copyfile(ROOT/'emulation/graphics/bridge_protocol.h',ex.folder/'bridge_protocol.h')
+        mesa=Path.home()/'Library/Caches/SyncScanEngineering/software-graphics/sources/mesa-24.3.4/include';inc=ex.folder/'egl-include';inc.mkdir(exist_ok=True)
+        for name in ['EGL','GLES2','KHR']:shutil.copytree(mesa/name,inc/name,dirs_exist_ok=True)
+        iso=ex.folder/'runtime-iso-include';iso.mkdir(exist_ok=True);(iso/'stdint.h').write_text('/* Compiler ISO integer types only, not QNX SDK. */\n#include <stdint-gcc.h>\n')
+        ex.flags[1:1]=['-I',iso,'-I',inc]
     if application:shutil.copyfile(ROOT/'emulation/compat/cxx_allocate.c',ex.folder/'cxx_allocate.c')
     if application:shutil.copyfile(ROOT/'emulation/compat/process_identity.c',ex.folder/'process_identity.c')
     if application:
         for name in ['threads.c','threads.S','once.c','mutex.c','condition.c','c_locale.c','component_string.c','charset_lookup.c','environment.c','pipes.c','pipes_api.h','native_pipe_flags.c']:shutil.copyfile(ROOT/'emulation/compat'/name,ex.folder/name)
-    ex.t.command([*ex.flags,'-static','-Wl,--build-id=none','-Wl,-T,runtime.ld','start.S','runtime.c',*(['threads.S'] if application else []),'-DSS_COMPAT_SERVICES','-DSS_COMPAT_LARGE_LOADER',*(['-DSS_COMPAT_QTCORE_API'] if enabled else []),*(['-DSS_COMPAT_QTCORE_STRINGS'] if strings else []),*(['-DSS_COMPAT_QTCORE_APPLICATION','-DSS_COMPAT_CXX','-DSS_COMPAT_CXX_ALLOC','-DSS_COMPAT_PROCESS_IDENTITY','-DSS_COMPAT_C_LOCALE','-DSS_COMPAT_PROCESS_ENV','-DSS_COMPAT_THREADS','-DSS_COMPAT_THREAD_CXX','-DSS_COMPAT_THREAD_ONCE','-DSS_COMPAT_THREAD_MUTEX','-DSS_COMPAT_THREAD_COND','-DSS_COMPAT_PIPES'] if application else []),*(['-DSS_COMPAT_QTCORE_EVENTS'] if events else []),*(['-DSS_COMPAT_QTCORE_TIMER'] if timer else []),*(['-DSS_COMPAT_QTGUI_API','-DSS_COMPAT_MULTI','-DSS_COMPAT_MODULE_TABLE'] if gui else []),*(['-DSS_COMPAT_QT_MODULE_INIT'] if initialize else []),*(['-DSS_COMPAT_QTGUI_APPLICATION'] if gui_application else []),'-o',rt],ex.folder,'qtcore-runtime-'+str(enabled),seconds=30);return rt
+    ex.t.command([*ex.flags,'-static','-Wl,--build-id=none','-Wl,-T,runtime.ld','start.S','runtime.c',*(['threads.S'] if application else []),'-DSS_COMPAT_SERVICES','-DSS_COMPAT_LARGE_LOADER',*(['-DSS_COMPAT_QTCORE_API'] if enabled else []),*(['-DSS_COMPAT_QTCORE_STRINGS'] if strings else []),*(['-DSS_COMPAT_QTCORE_APPLICATION','-DSS_COMPAT_CXX','-DSS_COMPAT_CXX_ALLOC','-DSS_COMPAT_PROCESS_IDENTITY','-DSS_COMPAT_C_LOCALE','-DSS_COMPAT_PROCESS_ENV','-DSS_COMPAT_THREADS','-DSS_COMPAT_THREAD_CXX','-DSS_COMPAT_THREAD_ONCE','-DSS_COMPAT_THREAD_MUTEX','-DSS_COMPAT_THREAD_COND','-DSS_COMPAT_PIPES'] if application else []),*(['-DSS_COMPAT_QTCORE_EVENTS'] if events else []),*(['-DSS_COMPAT_QTCORE_TIMER'] if timer else []),*(['-DSS_COMPAT_QTGUI_API','-DSS_COMPAT_MULTI','-DSS_COMPAT_MODULE_TABLE'] if gui else []),*(['-DSS_COMPAT_QT_MODULE_INIT'] if initialize else []),*(['-DSS_COMPAT_QTGUI_APPLICATION'] if gui_application else []),*(['-DSS_COMPAT_QT_QNX_PLUGIN','-DSS_COMPAT_THREAD_ATTR','-DSS_COMPAT_SCREEN_DISPLAY','-DSS_COMPAT_STACK_AVAIL'] if qnx_plugin else []),*(['-DSS_COMPAT_GRAPHICS','-DSS_COMPAT_EGL','-DSS_COMPAT_GLES','-DSS_COMPAT_THREAD_GRAPHICS'] if graphics else []),'-o',rt],ex.folder,'qtcore-runtime-'+str(enabled),seconds=30);return rt
 
 def before():
     ex,binary,source,review=prepare();out=ex.execute(binary,runtime(ex,False),80,'qtcore-first-refusal')

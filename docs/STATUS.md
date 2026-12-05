@@ -29,8 +29,19 @@ reverse finalization. These are library-generated image bytes, not a factory
 interface or displayed GUI window. Core timer, eight-library table/negative and
 GNU TLS regressions pass; the new required check passes545Python/15C suites.
 
-Continuing F11: original QGuiApplication first fails at realpath. The reviewed
-QNX platform plugin and public static-plugin registration are the next path.
+Original QNX Qt platform-plugin registration now executes through Qt's public
+static-plugin API, using the exact retained plugin metadata/functions. Its GUI
+constructor reaches real threaded Mesa calls and original thread/display setup.
+R43-R46 qualify actual display enumeration/handles/geometry/identity and measured
+root/worker stack space. All nine affected guest profiles pass; the required
+check passes545Python/15C suites. No plugin metadata or device success is forged.
+Native file operations remain explicit ENOSYS. Contexts/workers are reaped after
+failed attempts; no consumer Simulator mode was added.
+
+Continuing F11/R47: actual QQnxScreen requests unsupported physical-size
+property69. The next implementation defines a virtual panel, without recording
+its dimensions as an Owner hardware measurement. GUI constructor return, native
+window/input, Ford HMI and genuine QNX boot remain unachieved.
 The exact queue and evidence are in emulator-engineering.json and
 compatibility-execution.json. This is an engineering checkpoint, not completion.
 

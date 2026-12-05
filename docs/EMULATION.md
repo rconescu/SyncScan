@@ -24,7 +24,14 @@ not confused with private numeric flags. The separate reviewed QtGui profile now
 original dependency-ordered DSO initialization/finalization and creates/verifies
 actual800x480 QImage pixels. Its paired no-init control faults in primaryScreen;
 no counterfeit screen-list object is supplied. This is not a GUI platform or
-factory HMI screen. F11 actual GUI startup remains under development.
+factory HMI screen. The original QNX Qt plugin now registers through actual public QStaticPlugin
+functions, without forged metadata or fake plugin-directory results. Its GUI
+constructor reaches real threaded Mesa and the independent display/stack APIs.
+Display selectors59(count),60(handles),38(rotation),20(identity) are observed in
+the original Qt path and tested with real handle lifetimes. The identifier names
+the actual syncscan-omap5-dispc virtual device; it is not an APIM serial.
+Native file requests still fail ENOSYS; the next missing display property69 is
+physical size. No GUI constructor/window, factory HMI or genuine QNX has booted.
 
 Screen is an independently implemented in-process API subset, not QNX's server
 or device protocol. Four generation-checked contexts/windows, at most two real

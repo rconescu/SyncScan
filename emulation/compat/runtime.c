@@ -154,7 +154,7 @@ void *malloc(size_t n){return calloc(1,n);}
 void *realloc(void *p,size_t n){Block *b;void *q;if(!p)return malloc(n);if(!n){free(p);return 0;}b=allocation(p);q=malloc(n);if(!q)return 0;memcpy(q,p,n<b->size?n:b->size);free(p);return q;}
 void *memmove(void *out,const void *in,size_t n){unsigned char *d=out;const unsigned char *v=in;if((uintptr_t)d<(uintptr_t)v)return memcpy(out,in,n);while(n){n--;d[n]=v[n];}return out;}
 void abort(void) __attribute__((noreturn));
-#if defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES)
+#if defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES) || defined(SS_COMPAT_SCREEN_DISPLAY)
 static int ss_user_writable(u32,u32);
 #if defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES)
 static int ss_user_access(u32,u32,unsigned);
@@ -304,6 +304,9 @@ extern unsigned __aeabi_uidivmod(unsigned,unsigned);
 #endif
 void *dlopen(const char *,int);void *dlsym(void *,const char *);int dlclose(void *);char *dlerror(void);
 #endif
+#ifdef SS_COMPAT_STACK_AVAIL
+size_t __stackavail(void);
+#endif
 #ifdef SS_COMPAT_QTCORE_API
 /* Existing independently qualified RTABI quotient/remainder register bridges.
  * Only their addresses are used here; the actual guest observes r0..r3. */
@@ -326,12 +329,33 @@ static int ss_qt_once_initial_inspection(void *object,void (*initialize)(void)){
 #if defined(SS_COMPAT_QTCORE_APPLICATION) && defined(SS_COMPAT_PIPES)
 #include "native_pipe_flags.c"
 #endif
+#if defined(SS_COMPAT_QT_QNX_PLUGIN) && defined(SS_COMPAT_THREAD_ATTR)
+/* Actual default Qt QThread path calls INHERIT_SCHED0. Every reference
+ * context uses the same immutable cooperative scheduling policy; no priority
+ * mutation or explicit realtime policy exists. Children genuinely inherit it.
+ * Non-inherit modes remain unsupported, not successful ignored hints. */
+static int ss_qt_inherit_default_policy(void *attribute,int mode){if(!ss_attr_find(attribute))return 22;return mode?48:0;}
+static int ss_qnx_display_query_trace(void *display,int property,int *out){int result=screen_get_display_property_iv(display,property,out);
+ if(result&&*__get_errno_ptr()==48){printf("SS_ORIGINAL_QNX_DISPLAY_PROPERTY:%d DISPLAY:%08X\n",property,(unsigned)display);fail("native display property not yet qualified");}return result;
+}
+static int ss_qt_native_detach_observe(void *attribute,int state){int result=pthread_attr_setdetachstate(attribute,state);printf("SS_ORIGINAL_QT_ATTR_DETACH_STATE:%d RESULT:%d\n",state,result);return result;}
+#endif
 static uintptr_t symbol(const char *s,int function,int weak){
 #define BIND(x) if(!strcmp(s,#x))return (uintptr_t)x
+#if defined(SS_COMPAT_QT_QNX_PLUGIN) && defined(SS_COMPAT_THREAD_ATTR)
+ if(!strcmp(s,"pthread_attr_setdetachstate"))return (uintptr_t)ss_qt_native_detach_observe;
+ if(!strcmp(s,"pthread_attr_setinheritsched"))return (uintptr_t)ss_qt_inherit_default_policy;
+ if(!strcmp(s,"screen_get_display_property_iv"))return (uintptr_t)ss_qnx_display_query_trace;
+
+
+#endif
 #ifdef SS_COMPAT_QTCORE_APPLICATION
  if(!strcmp(s,"ucnv_getStandardName"))return (uintptr_t)ss_charset_standard_name;
  if(!strcmp(s,"stat64"))return (uintptr_t)ss_process_stat64;
  if(!strcmp(s,"open64"))return (uintptr_t)ss_process_open64;
+#ifdef SS_COMPAT_QTGUI_APPLICATION
+ if(!strcmp(s,"realpath"))return (uintptr_t)ss_process_realpath;
+#endif
  if(!strcmp(s,"sysconf"))return (uintptr_t)ss_process_sysconf;
 #ifdef SS_COMPAT_PIPES
  if(!strcmp(s,"fcntl"))return (uintptr_t)ss_native_pipe_fcntl;
@@ -362,6 +386,12 @@ static uintptr_t symbol(const char *s,int function,int weak){
 #endif
 #if defined(SS_COMPAT_QTCORE_APPLICATION) && !defined(SS_COMPAT_THREAD_ONCE)
  if(!strcmp(s,"pthread_once"))return (uintptr_t)ss_qt_once_initial_inspection;
+#endif
+#ifdef SS_COMPAT_STACK_AVAIL
+ BIND(__stackavail);
+#endif
+#ifdef SS_COMPAT_SCREEN_DISPLAY
+ BIND(screen_get_context_property_iv);BIND(screen_get_context_property_pv);BIND(screen_get_display_property_iv);BIND(screen_get_display_property_cv);
 #endif
 #ifdef SS_COMPAT_PIPES
  BIND(pipe);BIND(select);BIND(read);BIND(close);BIND(fcntl);
@@ -478,6 +508,25 @@ static uintptr_t symbol(const char *s,int function,int weak){
 #define SS_STACK_BASE 0x3ff000u
 #define SS_NEEDED_LIMIT 8u
 #endif
+#ifdef SS_COMPAT_STACK_AVAIL
+#ifndef SS_COMPAT_THREADS
+#error Stack availability requires actual current-context bounds
+#endif
+/* Measured current ARM SP, not a nominal stack size or vendor TCB copy.
+ * Child bounds exclude both actual8-byte canaries; root uses the declared
+ * process stack. Privileged boot/out-of-stack calls return zero conservatively.
+ * No protected page, dynamic growth or alternate signal stack is advertised. */
+size_t __stackavail(void){u32 sp,low,high;struct ss_thread *thread;ss_thread_setup();thread=ss_threads+ss_current;
+ __asm__ volatile("mov %0,sp":"=r"(sp));
+ if(!ss_current){low=SS_STACK_BASE-131072;high=SS_STACK_BASE;}
+ else{unsigned bytes=SS_THREAD_STACK_BYTES;
+#ifdef SS_COMPAT_THREAD_ATTR
+ bytes=thread->stack_bytes;
+#endif
+ if(!thread->stack||bytes<16)return 0;low=(u32)thread->stack+8;high=(u32)thread->stack+bytes-8;}
+ if(sp<low||sp>high)return 0;return sp-low;
+}
+#endif
 static u32 table[4096] __attribute__((aligned(16384)));
 static void mmu(void){u32 i,base=(u32)table,domain=1;
  /* ARMv7 short descriptors: TEX=1,C=B=0 is Normal noncacheable RAM.
@@ -493,7 +542,7 @@ static int process_address(u32 p,u32 n){return p>=0x100000 && n<=SS_PROCESS_END-
 struct segment {u32 address,size,flags;};
 static struct segment segments[8];static unsigned segment_count;
 static int loaded(u32 p,u32 n,unsigned flags){unsigned i;if(!process_address(p,n))return 0;for(i=0;i<segment_count;i++)if((segments[i].flags&flags)==flags && p>=segments[i].address && n<=segments[i].size && p-segments[i].address<=segments[i].size-n)return 1;return 0;}
-#if defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES)
+#if defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES) || defined(SS_COMPAT_SCREEN_DISPLAY)
 #ifdef SS_COMPAT_MULTI
 static int module_access(u32,u32,unsigned);
 #endif

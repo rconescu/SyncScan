@@ -1,12 +1,19 @@
 /* Independently declared interface subset. Not a vendor header or SDK.
  * Opaque handles and prototypes from public Screen documentation. Numeric
- * properties below are from public Screen documentation. The thread/process
+ * interfaces are publicly documented; used numeric selectors are corroborated
+ * against the retained reference Qt binaries. The thread/process
  * ABI and real /dev/screen wire protocol are not claimed compatible here. */
 #ifndef SS_COMPAT_SERVICES_H
 #define SS_COMPAT_SERVICES_H
 typedef void *screen_context_t;
 int screen_create_context(screen_context_t *, int);
 int screen_destroy_context(screen_context_t);
+typedef void *screen_display_t;
+enum {SCREEN_PROPERTY_DISPLAY_COUNT=59,SCREEN_PROPERTY_DISPLAYS=60,SCREEN_PROPERTY_ROTATION=38,SCREEN_PROPERTY_ID_STRING=20};
+int screen_get_context_property_iv(screen_context_t,int,int *);
+int screen_get_context_property_pv(screen_context_t,int,void **);
+int screen_get_display_property_iv(screen_display_t,int,int *);
+int screen_get_display_property_cv(screen_display_t,int,int,char *);
 typedef void *screen_window_t;
 typedef void *screen_buffer_t;
 typedef void *screen_event_t;

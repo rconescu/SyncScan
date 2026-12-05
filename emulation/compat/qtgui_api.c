@@ -25,6 +25,12 @@ static void ss_qtgui_apis(void){
 #ifdef SS_COMPAT_QTGUI_APPLICATION
  {void (*app_construct)(void *,int *,char **,int)=(void *)exported("_ZN15QGuiApplicationC1ERiPPci");
  void (*app_destroy)(void *)=(void *)exported("_ZN15QGuiApplicationD1Ev");
+#ifdef SS_COMPAT_QT_QNX_PLUGIN
+ struct ss_static_plugin {void *(*instance)(void);const char *(*metadata)(void);};
+ void (*register_plugin)(struct ss_static_plugin)=(void *)exported("_Z29qRegisterStaticPluginFunction13QStaticPlugin");
+ struct ss_static_plugin plugin={(void *)exported("qt_plugin_instance"),(void *)exported("qt_plugin_query_metadata")};
+ text("SS_ORIGINAL_QT_QNX_STATIC_PLUGIN_REGISTER_ENTER\n");register_plugin(plugin);text("SS_ORIGINAL_QT_QNX_STATIC_PLUGIN_REGISTER_RETURN\n");
+#endif
  char name[]="SyncScan-original-Qt-platform-lab",flag[]="-platform",platform[]="qnx";char *argv[]={name,flag,platform,0};int argc=3;void *app=calloc(1,2048);
  if(!app)fail("QtGui application opaque storage");text("SS_ORIGINAL_QGUIAPPLICATION_CONSTRUCTOR_ENTER\n");app_construct(app,&argc,argv,0x050603);
  text("SS_ORIGINAL_QGUIAPPLICATION_CONSTRUCTOR_RETURN\n");app_destroy(app);free(app);

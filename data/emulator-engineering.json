@@ -822,16 +822,103 @@
         "F10"
       ],
       "implementation": "Original QGuiApplication and retained Qt QNX platform plugin initialization",
-      "failure_evidence": "First actual QGuiApplication constructor reaches realpath after explicit native file-service refusals. Original module/raster APIs execute; actual GUI constructor has not returned.",
+      "failure_evidence": "Actual original Qt QNX plugin registers through original QStaticPlugin API. Original GUI startup uses real threaded Mesa, progresses through native attributes, display count59, measured __stackavail, display handles60, rotation38, identity20; current first failure is display integer property69 (matched public QQnxScreen source: PHYSICAL_SIZE). Native file services still explicitly return ENOSYS.",
       "acceptance": "Original GUI application instance and platform integration produce real guest window pixels and events; no fabricated window/provider responses.",
-      "next": "Retry with one GUI application per process; preserve precise first failure. Review original LGPL Qt QNX plugin/metadata and public QStaticPlugin registration to avoid reimplementing dynamic plugin filesystem discovery. Native filesystem functions remain explicit failures until implemented.",
+      "next": "Define the reference virtual panel physical dimensions without inventing Owner APIM measurements; implement property69, run original GUI startup again and resolve next actual failure. No Owner action needed.",
       "source_files": [
         "emulation/compat/qtgui_api.c",
         "emulation/compat/modules.c",
         "tools/qualify_retained_qt_gui.py",
         "data/qtgui-component-review.json"
       ],
-      "regression": "var/F11-Gui-application-first-attempt.log; current F10 negative/positive paired original objects"
+      "regression": "var/F11-next-display-property.json expected actual failure80 with owned renderer cleanup; nine current focused guest regressions pass;545Python/15C suites pass."
+    },
+    {
+      "id": "R43",
+      "state": "done",
+      "dependencies": [
+        "F10"
+      ],
+      "implementation": "Display enumeration",
+      "failure_evidence": "Actual original Qt QNX createDisplays first called missing screen_get_context_property_iv property59.",
+      "acceptance": "Real qualified DISPC presence/one-output count; valid context generation and bounded writable output; bad properties/pointers/stale contexts refuse.",
+      "next": "Completed actual owned ARM caller before/after and three current-source successful repetitions. Continue F11 actual Qt integration.",
+      "source_files": [
+        "emulation/compat/services.c",
+        "emulation/compat/services.h"
+      ],
+      "regression": "var/F11-R43-current.json",
+      "evidence": "docs/compatibility-execution.json reports.virtual_display_count"
+    },
+    {
+      "id": "R44",
+      "state": "done",
+      "dependencies": [
+        "F10"
+      ],
+      "implementation": "Measured per-context stack availability",
+      "failure_evidence": "After display count, actual original QNX plugin calls missing __stackavail for bounded alloca.",
+      "acceptance": "Actual current ARM SP minus declared root or live child stack bound; excludes canaries, no nominal/free-memory fiction; nine child/reuse/depth cycles in three runs.",
+      "next": "Completed actual owned ARM caller before/after and three current-source successful repetitions. Continue F11 actual Qt integration.",
+      "source_files": [
+        "emulation/compat/runtime.c",
+        "emulation/compat/stack_available_probe.c"
+      ],
+      "regression": "var/F11-R44-current.json",
+      "evidence": "docs/compatibility-execution.json reports.measured_stack_available"
+    },
+    {
+      "id": "R45",
+      "state": "done",
+      "dependencies": [
+        "F10"
+      ],
+      "implementation": "Display handles and actual reference geometry",
+      "failure_evidence": "Original context pointer property60 DISPLAYS missing after stack query.",
+      "acceptance": "Real generation-bound display references tied to contexts and existing800x480 scanout; stale/mistyped handles and invalid outputs refuse.",
+      "next": "Completed actual owned ARM caller before/after and three current-source successful repetitions. Continue F11 actual Qt integration.",
+      "source_files": [
+        "emulation/compat/services.c",
+        "emulation/compat/services.h",
+        "emulation/compat/screen_display_handles_probe.c"
+      ],
+      "regression": "var/F11-R45-current.json",
+      "evidence": "docs/compatibility-execution.json reports.virtual_display_handles"
+    },
+    {
+      "id": "R46",
+      "state": "done",
+      "dependencies": [
+        "F10"
+      ],
+      "implementation": "Display rotation and identity",
+      "failure_evidence": "Original QQnxScreen next requested ROTATION38 and ID_STRING20 with100-byte buffer.",
+      "acceptance": "Actual unrotated reference scanout and real QEMU device type/instance name; bounded NUL copy, no private APIM identifier; short buffers/unknown/stale/invalid refuse.",
+      "next": "Completed actual owned ARM caller before/after and three current-source successful repetitions. Continue F11 actual Qt integration.",
+      "source_files": [
+        "emulation/compat/services.c",
+        "emulation/compat/services.h",
+        "emulation/compat/display_identity_probe.c"
+      ],
+      "regression": "var/F11-R46-current.json",
+      "evidence": "docs/compatibility-execution.json reports.virtual_display_identity"
+    },
+    {
+      "id": "R47",
+      "state": "active",
+      "dependencies": [
+        "R46"
+      ],
+      "implementation": "Reference virtual display physical-size property69 required by original Qt screen constructor",
+      "failure_evidence": "var/F11-next-display-property.json: SS_ORIGINAL_QNX_DISPLAY_PROPERTY:69 DISPLAY:00000171; unsupported callback refuses80; no native GUI constructor return.",
+      "acceptance": "A documented virtual panel definition, not an Owner measurement; actual getter returns bounded metadata, original QQnxScreen progresses beyond it.",
+      "next": "Implement an explicitly defined approximate8-inch800x480 virtual panel physical size, add focused regression and retry original Qt GUI.",
+      "source_files": [
+        "emulation/compat/services.c",
+        "emulation/compat/services.h",
+        "tools/qualify_retained_qt_gui.py"
+      ],
+      "regression": "Pending actual current failure resolution."
     }
   ],
   "history": [
@@ -905,7 +992,7 @@
     }
   ],
   "physical_operations_authorized": false,
-  "continuation_note": "Original QtCore+QtGui dependency linking and original DSO lifecycle now execute; actual QImage pixels verified in memory. Native GUI/platform initialization remains active; no factory HMI/QNX/installed Simulator completion. Resource window ended; no Owner action needed.",
+  "continuation_note": "Original QtCore/QtGui module lifecycle and original QNX QPA plugin registration execute. Actual GUI reaches physical-size property69 after real Mesa/thread/stack/display integration. R43-R46 pass; R47 and F11 continue. No genuine QNX boot, factory HMI, native GUI window or product completion. Resource window closed.",
   "tested_source_milestone": "ee7f9085f6195b58229454a0874b7432bc37ef7b",
   "remote_CI": {
     "id": 47524088107,

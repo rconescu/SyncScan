@@ -371,7 +371,7 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "F11",
+    "active_task": "F11/R47",
     "status": "active-native-runtime-and-factory-component-engineering",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
@@ -911,7 +911,7 @@
     }
   },
   "active_engineering": {
-    "task": "F11",
+    "task": "F11/R47",
     "completed_this_campaign": [
       "R33",
       "R35",
@@ -928,9 +928,13 @@
       "F07",
       "F08",
       "F09",
-      "F10"
+      "F10",
+      "R43",
+      "R44",
+      "R45",
+      "R46"
     ],
-    "next_action": "Original QGuiApplication first fails at realpath; use single GUI application lifecycle and investigate reviewed actual Qt QNX plugin static registration; no fabricated file or plugin success.",
+    "next_action": "Define the reference virtual panel physical dimensions without inventing Owner APIM measurements; implement property69, run original GUI startup again and resolve next actual failure. No Owner action needed.",
     "evidence": "docs/compatibility-execution.json",
     "QNX": false,
     "factory_HMI": false,
@@ -961,8 +965,9 @@
       "continuation_automation_deleted": true
     },
     "next_commands_after_window": [
-      "python3 tools/qualify_retained_qt.py --after --timer",
-      "Implement F10 reviewed QtGui+QtCore component loader using modules.c; capture first actual QImage failure"
+      "Implement documented reference virtual-panel physical dimensions in emulation/compat/services.c, property69; preserve unknown actual Owner panel measurements.",
+      "python3 tools/qualify_retained_qt_gui.py --initialize --application --qnx-plugin --graphics --attempt > var/F11-next-attempt.json",
+      "After resolution advance to the next actual original Qt failure; no repeat Ford scan or vendor action."
     ],
     "next_regression_note": "If GNU runtime rebuild identity differs, preserve the old pair, run --refresh-runtime then --after --current-runtime; never weaken source guards. Requalify current graphics/production/install receipts after internal source changes before claiming current-source readiness.",
     "execution_results": {
@@ -989,9 +994,12 @@
       "QNX": false,
       "Ford_HMI": false,
       "installed_apps_changed": false,
-      "QtGui": "Actual two-library linking, original QtCore/QtGui initialization/finalization,800x480 QImage fill/read/reclamation, three runs. No native GUI window yet."
+      "QtGui": "Actual two-library linking, original QtCore/QtGui initialization/finalization,800x480 QImage fill/read/reclamation, three runs. No native GUI window yet.",
+      "Qt_QNX_plugin": "Actual original module/metadata/static registration and GUI constructor entry; three real Mesa RPCs with host renderer resources/worker cleanup. GUI constructor not returned; no graphics context/window or Ford screen.",
+      "current_check": "545Python/15C and nine focused guest profiles pass"
     },
     "regression_results": "545Python/15C suites;11 focused guest profiles; EGL and production GLES/DMA with ASAN/UBSAN; actual USB install/update/recovery all pass",
-    "current_source_commit": "9d241c416642e6ee2c15262d9ad9b40b094cd54a"
+    "current_source_commit": "7989acd",
+    "current_failure": "Original Qt QNX display property69 PHYSICAL_SIZE remains unsupported; var/F11-next-display-property.json."
   }
 }
