@@ -17,7 +17,7 @@ struct SSDispc{SysBusDevice parent;MemoryRegion mmio;QemuConsole *console;QEMUTi
 static void dispc_irq(SSDispc *s){qemu_set_irq(s->irq,!!(s->status&s->enable));}
 static void display_update(void *opaque){SSDispc *s=opaque;unsigned w=(s->size&0xffff)+1,h=(s->size>>16)+1,y;DisplaySurface *surface;bool valid;
  if(!(s->control&1)||!(s->attributes&1))return;
- valid=w<=800&&h<=480&&s->plane_size==s->size&&s->attributes==31&&s->row==1&&s->pixel==1&&s->base>=0x80000000&&(uint64_t)s->base+(uint64_t)w*h*4<=0x90000000;
+ valid=w<=800&&h<=480&&s->plane_size==s->size&&s->attributes==17&&s->row==1&&s->pixel==1&&s->base>=0x80000000&&(uint64_t)s->base+(uint64_t)w*h*4<=0x90000000;
  if(!valid){s->status|=1u<<6;if(!s->error)qemu_log_mask(LOG_UNIMP,"SS_MMIO_UNSUPPORTED DISPC scanout configuration\n");s->error=true;dispc_irq(s);return;}
  s->error=false;qemu_console_resize(s->console,w,h);surface=qemu_console_surface(s->console);
  for(y=0;y<h;y++)if(address_space_read(&address_space_memory,s->base+y*w*4,MEMTXATTRS_UNSPECIFIED,surface_data(surface)+y*surface_stride(surface),w*4)!=MEMTX_OK){s->status|=1u<<6;dispc_irq(s);return;}

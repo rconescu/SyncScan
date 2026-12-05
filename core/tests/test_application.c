@@ -77,6 +77,10 @@ int main(void) {
     CHECK(!ss_asbuilt_block_valid("726-01-01","XX"));
     CHECK(ss_asbuilt_block_compare("0011","0011")==0); CHECK(ss_asbuilt_block_compare("0011","0012")==1);
     physical=ss_app_create(SS_LIVE_READ_ONLY,"sim-f150-2016"); CHECK(physical);
+    CHECK(ss_app_snapshot(physical,snapshot,sizeof(snapshot))>0);
+    {char before[16384];memcpy(before,snapshot,sizeof(before));
+     for(scenario=0;scenario<SS_SCENARIO_COUNT;scenario++)CHECK(ss_app_scenario(physical,scenario)==SS_ERROR);
+     CHECK(ss_app_snapshot(physical,snapshot,sizeof(snapshot))>0);CHECK(!strcmp(before,snapshot));}
     CHECK(ss_app_start_service(physical,"virtual-indicator-check",1)==SS_ERROR);
     CHECK(ss_app_prepare(physical,1,values,3,1)==0);
     CHECK(ss_app_step(physical,10)==SS_COMPLETE); CHECK(ss_app_snapshot(physical,snapshot,sizeof(snapshot))>0);

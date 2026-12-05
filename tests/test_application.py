@@ -34,6 +34,16 @@ class SharedApplicationTests(unittest.TestCase):
         self.assertFalse(state["hardware_validated"]); self.assertEqual(state["profile_id"], "unidentified")
         self.assertEqual(state["provider_exchanges"], 0); self.assertEqual(state["modules"], [])
 
+    def test_fixture_scenarios_cannot_mutate_physical_mode(self):
+        physical = Application(mode=2)
+        self.addCleanup(physical.close)
+        before = physical.snapshot()
+        for scenario in range(14):
+            with self.assertRaises(ValueError): physical.scenario(scenario)
+        self.assertEqual(physical.snapshot(), before)
+        result = subprocess.run([str(ROOT / "build/syncscan_app"), "--scenario", "parked"], capture_output=True)
+        self.assertEqual(result.returncode, 77)
+
     def test_real_services_and_unknown_actions_are_not_executable(self):
         for identifier in ("battery-monitoring", "transmission-relearn", "shell"):
             with self.assertRaises(ValueError): self.app.service(identifier, True)

@@ -7,7 +7,7 @@ int probe_main(void){volatile u32 *pixels=(volatile u32 *)0x83000000,*dispc=(vol
  pixels[479*800+799]=*boots;
  dispc[0x7c/4]=(479u<<16)|799;dispc[0x8c/4]=(479u<<16)|799;
  dispc[0x80/4]=0x83000000;dispc[0xac/4]=1;dispc[0xb0/4]=1;
- dispc[0xa0/4]=31;dispc[0x40/4]=0x21;
+ dispc[0xa0/4]=17;dispc[0x40/4]=0x21;
  hex(dispc[0x40/4]);hex(dispc[0x80/4]);hex(dispc[0xa0/4]);hex(*boots);
  for(;;)__asm__ volatile("wfi");return 0;
 }

@@ -228,7 +228,7 @@ int ss_app_select_profile(ss_app *a, const char *id) {
     motion_scenario(a); ss_poll_reset(&a->budget); poll(a); a->events++; a->error=SS_OK; return SS_COMPLETE;
 }
 int ss_app_scenario(ss_app *a, int scenario) {
-    if (!a || scenario<0 || scenario>=SS_SCENARIO_COUNT) return SS_ERROR;
+    if (!a || a->mode!=SS_SIMULATED || scenario<0 || scenario>=SS_SCENARIO_COUNT) return SS_ERROR;
     a->sealed=1; a->scenario=scenario; motion_scenario(a); a->token=0; ss_poll_reset(&a->budget); poll(a); a->events++; return SS_COMPLETE;
 }
 int ss_app_step(ss_app *a, unsigned count) {

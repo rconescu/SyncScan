@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <errno.h>
 int ss_product_main(int argc, char **argv, int simulator_product) {
-    int apim_only=0,homebrew=0;
+    int apim_only=0,homebrew=0,scenario_requested=0;
     int simulation=simulator_product, scenario=SS_PARKED, menu=SS_HOME, i, j;
     unsigned endurance=0; unsigned steps=0; const char *profile=ss_definitions.profiles[0].id, *service=NULL;
     ss_app *app; ss_platform platform;
@@ -21,7 +21,7 @@ int ss_product_main(int argc, char **argv, int simulator_product) {
         else if (strcmp(argv[i],"--scenario")==0 && i+1<argc) {
             i++; for(j=0;j<SS_SCENARIO_COUNT;j++) if(strcmp(argv[i],ss_scenario_name(j))==0) break;
             if(j==SS_SCENARIO_COUNT) return 64;
-            scenario=j;
+            scenario=j;scenario_requested=1;
         } else if (strcmp(argv[i],"--menu")==0 && i+1<argc) {
             i++; for(j=0;j<SS_MENU_COUNT;j++) if(strcmp(argv[i],ss_menu_name(j))==0) break;
             if(j==SS_MENU_COUNT) return 64;
@@ -33,10 +33,11 @@ int ss_product_main(int argc, char **argv, int simulator_product) {
             steps=(unsigned)value;
         } else { fprintf(stderr,"Unsupported application argument\n"); return 64; }
     }
+    if(!simulation && (scenario_requested || homebrew))return 77;
     app=apim_only ? ss_app_create_apim(simulation ? SS_SIMULATED : SS_LIVE_READ_ONLY):ss_app_create(simulation ? SS_SIMULATED : SS_LIVE_READ_ONLY,profile);
     if(!app) return 65;
     if(simulation) (void)ss_app_environment(app,homebrew);
-    if(ss_app_scenario(app,scenario)!=SS_COMPLETE || ss_app_navigate(app,menu)!=SS_COMPLETE) { ss_app_destroy(app); return 65; }
+    if((simulation && ss_app_scenario(app,scenario)!=SS_COMPLETE) || ss_app_navigate(app,menu)!=SS_COMPLETE) { ss_app_destroy(app); return 65; }
     if(service && ss_app_start_service(app,service,1)!=SS_COMPLETE) { ss_app_destroy(app); return 77; }
     if(steps && ss_app_step(app,steps)!=SS_COMPLETE) { ss_app_destroy(app); return 65; }
 #ifdef __QNXNTO__

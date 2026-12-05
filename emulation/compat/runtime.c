@@ -79,8 +79,8 @@ static int loaded(u32 p,u32 n,unsigned flags){unsigned i;if(!process_address(p,n
 
 extern void enter(u32,u32) __attribute__((noreturn));
 static u32 mmc_cmd(unsigned cmd,u32 arg,unsigned kind){volatile u32 *base=(volatile u32 *)0x480b4000;unsigned i;base[0x230/4]=0xffffffffu;base[0x208/4]=arg;base[0x20c/4]=cmd<<24|kind;for(i=0;i<100000;i++){u32 status=base[0x230/4];if(status&0xffff0000u)fail("MMC command");if(status&1)return base[0x210/4];}fail("MMC timeout");return 0;}
-static void mmc_sector(u32 sector,u32 *out,int block){volatile u32 *base=(volatile u32 *)0x480b4000;unsigned i;base[0x204/4]=512;mmc_cmd(17,block?sector:sector*512,(2u<<16)|(1u<<21)|(1u<<4));for(i=0;i<128;i++)out[i]=base[0x220/4];}
-static void media_write(u32 sector,const u32 *data,int block){volatile u32 *base=(volatile u32 *)0x480b4000;unsigned i;base[0x204/4]=512;mmc_cmd(24,block?sector:sector*512,(2u<<16)|(1u<<21));for(i=0;i<128;i++)base[0x220/4]=data[i];if(!(base[0x230/4]&2))fail("MMC write incomplete");}
+static void mmc_sector(u32 sector,u32 *out,int block){volatile u32 *base=(volatile u32 *)0x480b4000;unsigned i;base[0x204/4]=512;mmc_cmd(17,block?sector:sector*512,(2u<<16)|(1u<<21)|(1u<<4));if((base[0x224/4]&0xc00)!=0x800)fail("MMC read buffer state");for(i=0;i<128;i++)out[i]=base[0x220/4];}
+static void media_write(u32 sector,const u32 *data,int block){volatile u32 *base=(volatile u32 *)0x480b4000;unsigned i;base[0x204/4]=512;mmc_cmd(24,block?sector:sector*512,(2u<<16)|(1u<<21));if((base[0x224/4]&0xc00)!=0x400)fail("MMC write buffer state");for(i=0;i<128;i++)base[0x220/4]=data[i];if(!(base[0x230/4]&2))fail("MMC write incomplete");}
 static void storage_test(int block){u32 before[128],after[128],pattern[128];unsigned i;mmc_sector(511,before,block);for(i=0;i<128;i++)pattern[i]=0x5343414e^i;media_write(511,pattern,block);mmc_sector(511,after,block);if(memcmp(after,pattern,512))fail("MMC write readback");
 #ifdef SS_COMPAT_DIRTY_EXIT
  text("SS_COMPAT_INTERRUPTED_STORAGE_WRITE\n");halt(42);
@@ -146,6 +146,11 @@ int probe_main(void){
     media_boot();image_size=*(volatile u32 *)0x81fff000;
 #endif
     mmu();text("SS_COMPAT_MMU_ON\n");
+#ifdef SS_COMPAT_DATA_ABORT
+    text("SS_COMPAT_DATA_ABORT_CONTROL\n");
+    (void)*(volatile u32 *)0x60000000;
+    fail("unmapped memory unexpectedly readable");
+#endif
 #ifndef SS_COMPAT_NO_VFP
     selftest();
 #endif
@@ -201,7 +206,22 @@ int probe_main(void){
         _init_libc(1,argv,env,aux,0);
         app=create(SS_LIVE_READ_ONLY);if(!app)fail("shared engine create");
         used=snapshot(app,buffer,sizeof(buffer));if(!used||used>=sizeof(buffer))fail("shared engine snapshot");
-        if(write(1,buffer,used)!=(ptrdiff_t)used)fail("shared engine output");destroy(app);text("\nSS_COMPAT_SHARED_ENGINE_EXECUTED\n");exit(0);
+        if(write(1,buffer,used)!=(ptrdiff_t)used)fail("shared engine output");
+        /* Call actual unchanged backend exports. This context has no trusted
+         * Park, transport or physical qualification; success must be refused. */
+        {
+            int values[1]={1};
+            int (*scenario)(ss_app *,int)=(int (*)(ss_app *,int))exported("ss_app_scenario");
+            int (*environment)(ss_app *,int)=(int (*)(ss_app *,int))exported("ss_app_environment");
+            int (*navigate)(ss_app *,int)=(int (*)(ss_app *,int))exported("ss_app_navigate");
+            uint64_t (*prepare)(ss_app *,unsigned,const int *,size_t,int)=(uint64_t (*)(ss_app *,unsigned,const int *,size_t,int))exported("ss_app_prepare");
+            int (*commit)(ss_app *,uint64_t,int)=(int (*)(ss_app *,uint64_t,int))exported("ss_app_commit");
+            int (*service)(ss_app *,const char *,int)=(int (*)(ss_app *,const char *,int))exported("ss_app_start_service");
+            int (*storage)(ss_app *,uint64_t,uint64_t)=(int (*)(ss_app *,uint64_t,uint64_t))exported("ss_app_storage_model");
+            if(scenario(app,0)!=-1||environment(app,1)!=-1||navigate(app,1)!=-1||prepare(app,1,values,1,1)!=0||commit(app,123,1)!=-1||service(app,"virtual-indicator-check",1)!=-1||storage(app,134217728,67108864)!=-1)fail("shared backend guard");
+            text("\nSS_COMPAT_SHARED_ENGINE_GUARDS_PASS checks=7\n");
+        }
+        destroy(app);text("\nSS_COMPAT_SHARED_ENGINE_EXECUTED\n");exit(0);
     }else{
         u32 *stack=(u32 *)0x3ff000;
         if(!loaded(entry,4,1))fail("entry bounds");
@@ -214,4 +234,4 @@ int probe_main(void){
 }
 
 static void hex32(u32 value){int i;const char *digits="0123456789ABCDEF";for(i=7;i>=0;i--){char c[2]={digits[(value>>(i*4))&15],0};text(c);}}
-void fault_report(u32 link,u32 saved){text("SS_COMPAT_EXCEPTION pc=");hex32(link-4);text(" instruction=");hex32(*(volatile u32 *)(link-4));text(" psr=");hex32(saved);text("\n");finish(91);}
+void fault_report(u32 link,u32 saved){text("SS_COMPAT_EXCEPTION pc=");hex32(link-4);text(" instruction=");hex32(*(volatile u32 *)(link-4));text(" psr=");hex32(saved);{u32 status,address;__asm__ volatile("mrc p15,0,%0,c5,c0,0;mrc p15,0,%1,c6,c0,0":"=r"(status),"=r"(address));text(" dfsr=");hex32(status);text(" dfar=");hex32(address);}text("\n");finish(91);}

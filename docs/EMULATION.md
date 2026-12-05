@@ -19,7 +19,8 @@ One serial source-bound loop, `python3 tools/qualify_omap5_lab.py`, now:
 2. Boots independently authored startup from private eMMC and executes unchanged
    own ARM/QNX console, production-entry and shared-engine ELF files through an
    independent C/ELF compatibility subset. Actual constructors, MMU/VFP,
-   relocations21/22/23, bounded allocation/formatting, API calls and exit run.
+   relocations21/22/23, bounded allocation/formatting, API calls and exit run. Seven actual backend
+   calls also verify physical mode cannot accept fixture state or modifications.
 3. Tests real sector write/read/restore and an interrupted write against disposable
    overlays; source disk hashes remain unchanged. This is not QNX recovery.
 4. Sends actual guest DISPC pixels through the production RFB/CGImage bridge;
@@ -39,9 +40,14 @@ reviewed binaries and malformed own refusal controls. No Ford code is executed.
 
 The actual failures drove corrections: missing VFP enabled a real undefined
 instruction; the launcher used an ignored `-kernel` path on the custom board;
-the Linux initramfs lacked evdev. Bounded trace summaries preserve the first
+the Linux initramfs lacked evdev. A final public-driver cross-check also corrected
+the XRGB8888 format code and eMMC read/write buffer-state bits;50QTest commands
+include a negative control for the former incorrect format. Native DSO calls
+exposed a fixture scenario setter accepting physical mode (without unlocking
+transport); shared code and the CLI now reject it without state mutation. Bounded trace summaries preserve the first
 exception/unsupported access and deduplicate repeats. Unsupported hardware and
-imports remain visible/refused. Traces are64KiB-bounded. Runtime images, source
+imports remain visible/refused. Traces are64KiB-bounded. Data-abort diagnostics report the actual faulting PC,
+DFSR and DFAR; the unmapped0x60000000 control exits91. Runtime images, source
 packages and execution logs stay outside Git. The private VM recipe and sparse
 baseline survive between runs; disposable overlays are discarded. Whole-machine
 migration/live snapshots remain unsupported and are not presented as working.

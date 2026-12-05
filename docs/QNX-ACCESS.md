@@ -23,7 +23,9 @@ missing-VFP negative control still exposes the original instruction exception.
 Actual eMMC reads load the own ELF; single-block writes/read-back/restoration
 and interrupted-write overlay discard pass. Native RFB/DISPC output and actual
 USB HID event consumption are independently qualified with free reference code,
-not a native graphical QNX SyncScan or factory interface.
+not a native graphical QNX SyncScan or factory interface. The loaded engine also
+refuses seven direct backend operations; fixture scenario injection in physical
+mode is now rejected in shared source, not only blocked by later motion checks.
 [Source-bound execution and dependency evidence](omap5-functional-qualification.json).
 
 The retained updater runtime/kernel6.5.0 marker does not establish normal-radio

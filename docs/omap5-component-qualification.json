@@ -21,14 +21,14 @@
     "DMTIMER2 overflow IRQ, acknowledge and stop",
     "bounded semihost shutdown"
   ],
-  "emulator_sha256": "9a19b7f0dc35588cfc11485993ee36a9d6ba29e0399d865cbdb3036a32395136",
+  "emulator_sha256": "2ab332241cac695ded2917eefebca29b0845970c2bc6e387c148d53f3a6ffd39",
   "executed": "own bare-metal ARM code only; NOT QNX",
   "factory_executed": false,
   "firmware_loaded": false,
   "inputs": {
-    "emulation/qemu/omap5-dispc.c": "ff0d61eafd71b783385a50ff354ea5eca676bee9f8fdaf150ba607cf59fd2b58",
+    "emulation/qemu/omap5-dispc.c": "c0ecbf0765a59bb4b8b913b475d6761aa3c391ea960998a2aa49c096532b0225",
     "emulation/qemu/omap5-ehci.c": "2769679b00da9a2d962a05d0ea9fdec8a608bfab8058eb8c3e8e2c4da0d7e1b3",
-    "emulation/qemu/omap5-hsmmc.c": "f3c3525d51befb333e9d8ed61304d00ec5d17b5cad975a5c6051d6fb54b2a5b3",
+    "emulation/qemu/omap5-hsmmc.c": "36facdcffb5df5850b14ba6ccab108fd8d33d1828cbc8148bd114ead8fec983e",
     "emulation/qemu/omap5-probe.S": "5196591391a48876aa370399f332051de3e95be749065311020e1363d5a1b737",
     "emulation/qemu/omap5-probe.c": "575323a87c0588e05116d0d69929c51dd5e302fbae3bdce588cff15602157356",
     "emulation/qemu/omap5-probe.ld": "99b99b50fb7a398a3ea070f15b1370a2f573ac583e02d7bbaf5342def0964a5a",
@@ -58,7 +58,7 @@
     "Ford CIP/VIP/services"
   ],
   "physical_qualified": false,
-  "probe_sha256": "e28c5788645db67a7cc6a17c3c6b5e9be8d7093865cb65477944690c94ead054",
+  "probe_sha256": "1605f80abfc483445e7ebeaeabf41aae5f91d2265886f980ea709c9724db1aa1",
   "source": {
     "archive": "qemu-10.1.2.tar.xz",
     "bytes": 142050300,

@@ -26,6 +26,8 @@ def qualify(emmc=False):
     runtime=folder/'compat.elf'
     t.command(flags+(['-DSS_COMPAT_EMMC'] if emmc else [])+['-o',runtime],folder,'compat-build',seconds=60)
     link=json.loads((ROOT/'docs/qnx-executable-qualification.json').read_text());records={};negative={}
+    for manifest in (link['source_sha256'],link['engine_provenance']['source_sha256']):
+        if any(digest_file(ROOT/path)!=sha for path,sha in manifest.items()):raise ValueError('Own executable source/link receipt is stale; relink first')
     def execute(data,name,expected=0,boot=runtime,media=emmc):
         image=folder/'program.elf';image.write_bytes(data);image.chmod(0o600)
         args=[qemu,'-M','syncscan-omap5-components','-accel','tcg,thread=single','-m','256M','-smp','1','-no-user-config','-nodefaults','-d','int,guest_errors,unimp','-display','none','-monitor','none','-serial','stdio','-nic','none','-semihosting-config','enable=on,target=native','-device','loader,file='+str(boot)+',cpu-num=0']
@@ -49,7 +51,7 @@ def qualify(emmc=False):
             if marker not in out:raise ValueError('Native process lifecycle evidence absent')
         if emmc and any(marker not in out for marker in ('SS_COMPAT_EMMC_BOOT','SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS')):raise ValueError('No actual eMMC guest boot evidence')
         state=None
-        if name=='shared-engine' and 'SS_COMPAT_SHARED_ENGINE_EXECUTED' not in out:raise ValueError('Shared library API execution absent')
+        if name=='shared-engine' and any(marker not in out for marker in ('SS_COMPAT_SHARED_ENGINE_EXECUTED','SS_COMPAT_SHARED_ENGINE_GUARDS_PASS checks=7')):raise ValueError('Shared library API execution absent')
         if name=='console':
             if 'SyncScan native C startup' not in out:raise ValueError('Constructor-dependent console did not execute')
         else:
@@ -59,7 +61,7 @@ def qualify(emmc=False):
         # write persistence, snapshot or recovery qualification is inferred.
         repeated=execute(payloads[name],name+'-repeat')
         if 'SS_COMPAT_PROCESS_EXIT' not in repeated:raise ValueError('Repeat boot failed')
-        records[name]={'original_ELF_sha256':digest_file(src),'original_ELF_unchanged':True,'guest_output':out,'trace':summarize(out.encode()),'snapshot':state,'exit_code':0,'runtime':'independent single-process C/ELF compatibility subset','QNX':False,'EMMC_boot':emmc,'single_block_write_read_restore':emmc,'DSO_API_execution':name=='shared-engine','repeated_cold_boot':True,'immutable_disk_unchanged':emmc}
+        records[name]={'original_ELF_sha256':digest_file(src),'original_ELF_unchanged':True,'guest_output':out,'trace':summarize(out.encode()),'snapshot':state,'exit_code':0,'runtime':'independent single-process C/ELF compatibility subset','QNX':False,'EMMC_boot':emmc,'single_block_write_read_restore':emmc,'DSO_API_execution':name=='shared-engine','actual_DSO_backend_refusal_checks':7 if name=='shared-engine' else 0,'repeated_cold_boot':True,'immutable_disk_unchanged':emmc}
     if records['shared-engine']['snapshot']!=records['syncscan']['snapshot']:raise ValueError('Shared engine and native process behavior differ')
     corrupt=bytearray(payloads['console']);corrupt[4]=2
     malformed=[('wrong-class',bytes(corrupt),'ELF identity'),('unsupported-import',payloads['console'].replace(b'_init_libc\0',b'_bad__libc\0'),'unsupported import')]
@@ -78,6 +80,10 @@ def qualify(emmc=False):
     out=execute(payloads['syncscan'],'missing-vfp',expected=91,boot=no_vfp,media=False)
     if 'SS_COMPAT_EXCEPTION' not in out:raise ValueError('Missing-VFP control did not expose an exception')
     negative['missing-vfp']={'guest_exit_code':91,'actual_CPU_exception':True,'false_success':False,'trace':summarize(out.encode())}
+    abort=folder/'data-abort.elf';t.command(flags+['-DSS_COMPAT_DATA_ABORT','-o',abort],folder,'compat-data-abort-build',seconds=60)
+    out=execute(payloads['console'],'data-abort',expected=91,boot=abort,media=False)
+    if 'SS_COMPAT_EXCEPTION' not in out or 'dfar=60000000' not in out or '[Data Abort]' not in out:raise ValueError('Actual MMU fault evidence absent')
+    negative['data-abort']={'guest_exit_code':91,'actual_CPU_data_abort':True,'fault_address':'0x60000000','false_success':False,'trace':summarize(out.encode())}
     if emmc:
         dirty=folder/'dirty-exit.elf';t.command(flags+['-DSS_COMPAT_EMMC','-DSS_COMPAT_DIRTY_EXIT','-o',dirty],folder,'compat-interrupted-write-build',seconds=60)
         out=execute(payloads['syncscan'],'interrupted-storage-write',expected=42,boot=dirty,media=True)

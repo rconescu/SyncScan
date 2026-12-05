@@ -32,9 +32,13 @@ vectors:
  b fault
  b fault
  b fault
+ b data_fault
  b fault
  b fault
  b fault
+data_fault:
+ /* Data-abort LR is faulting PC+8; shared diagnostic subtracts4. */
+ sub lr,lr,#4
  b fault
 fault:
  mov r0,lr

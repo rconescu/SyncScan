@@ -34,7 +34,7 @@ static uint64_t mmc_read(void *p,hwaddr a,unsigned size){SSMMC *s=p;switch(a){
  case 0x204:return s->blk;case 0x208:return s->arg;case 0x20c:return s->cmd;
  case 0x210:case 0x214:case 0x218:case 0x21c:return s->rsp[(a-0x210)/4];
  case 0x220:{uint32_t v=0;unsigned i;if(s->writing||s->remaining<4){mmc_error(s,"empty data read");return 0;}for(i=0;i<4;i++)v|=(uint32_t)sdbus_read_byte(&s->bus)<<(i*8);s->remaining-=4;if(!s->remaining){s->stat&=~(1u<<5);s->stat|=2;mmc_irq(s);}return v;}
- case 0x224:return (sdbus_get_inserted(&s->bus)?1u<<16:0)|(s->remaining?1u<<11:0);
+ case 0x224:return (sdbus_get_inserted(&s->bus)?1u<<16:0)|(s->remaining?1u<<(s->writing?10:11):0);
  case 0x228:return s->hctl;case 0x22c:return s->sysctl;case 0x230:return s->stat;case 0x234:return s->ie;case 0x238:return s->ise;
  default:qemu_log_mask(LOG_UNIMP,"SS_MMIO_UNSUPPORTED hsmmc read 0x%" HWADDR_PRIx "\n",a);return 0;}}
 static void mmc_write(void *p,hwaddr a,uint64_t value,unsigned size){SSMMC *s=p;uint32_t v=value;switch(a){

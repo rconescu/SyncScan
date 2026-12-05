@@ -31,6 +31,11 @@ def qualify():
         ROOT / 'tools/syncscan/boot_trace.py',
         *ROOT.glob('manager/Sources/RadioEmulation/*.swift'),
         ROOT / 'manager/Sources/RadioBridgeProbe/main.swift',
+        *ROOT.glob('core/src/*.c'), *ROOT.glob('core/include/**/*.h'),
+        ROOT / 'platforms/qnx/startup.S', ROOT / 'platforms/qnx/startup.c',
+        ROOT / 'apps/syncscan/qnx/console.c', ROOT / 'apps/syncscan/qnx/main.c',
+        ROOT / 'docs/qnx-executable-qualification.json',
+        ROOT / 'docs/qnx-engine-link-qualification.json',
     })
     before = {str(p.relative_to(ROOT)): digest_file(p) for p in paths if p.is_file()}
     report = {
