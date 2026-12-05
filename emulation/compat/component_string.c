@@ -1,0 +1,5 @@
+/* ISO C last-character search, including the terminating NUL. No vendor code. */
+static char *ss_component_strrchr(const char *s,int c){const char *last=0;unsigned char target=(unsigned char)c;do{if((unsigned char)*s==target)last=s;}while(*s++);return (char *)last;}
+/* Independent messages for the actually supported reference errno subset.
+ * Unknown values stay explicitly unknown; no success code is synthesized. */
+static char *ss_component_strerror(int error){switch(error){case 0:return "No error";case 1:return "Operation not permitted";case 2:return "No such file or directory";case 9:return "Bad file descriptor";case 12:return "Out of memory";case 14:return "Bad address";case 22:return "Invalid argument";case 34:return "Result out of range";case 48:return "Operation not supported";case 89:return "Function not implemented";default:return "Unknown error";}}

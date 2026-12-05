@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Exact reviewed OpenSource-build QtCore APIs in isolated ARM execution.
+Original module constructors, proprietary libc and Ford HMI startup remain excluded.
+"""
+import json,shutil,sys
+from pathlib import Path
+from analyze_qt_license import analyze,retained,SHA
+from qualify_runtime_services import RuntimeExperiment
+from syncscan.elf_dynamic import dynamic_view,observed_relocations
+from syncscan.integrity import atomic_json
+from syncscan.package import ROOT
+from syncscan.packages import digest_file
+
+def prepare():
+    ex=RuntimeExperiment();review=json.loads((ROOT/'data/qtcore-component-review.json').read_text())
+    observed=analyze()
+    if observed!=review['observed_license_build']:raise ValueError('Exact QtCore compiled license evidence changed')
+    for filename,row in review['upstream_review'].items():
+        path=Path.home()/'Library/Caches/SyncScanEngineering/qt-cpu-review'/filename
+        if path.is_symlink() or digest_file(path)!=row['sha256']:raise ValueError('Reviewed Qt source/license changed')
+    source=retained();binary=ex.folder/'reviewed-qtcore.elf';shutil.copyfile(source,binary);binary.chmod(0o600);ex.owned[binary]=SHA
+    return ex,binary,source,review
+
+def runtime(ex,enabled,strings=False,application=False,events=False,timer=False):
+    rt=ex.folder/('qtcore-api-runtime.elf' if enabled else 'qtcore-before-runtime.elf')
+    if enabled:shutil.copyfile(ROOT/'emulation/compat/qtcore_api.c',ex.folder/'qtcore_api.c')
+    if application:shutil.copyfile(ROOT/'emulation/compat/cxx_allocate.c',ex.folder/'cxx_allocate.c')
+    if application:shutil.copyfile(ROOT/'emulation/compat/process_identity.c',ex.folder/'process_identity.c')
+    if application:
+        for name in ['threads.c','threads.S','once.c','mutex.c','condition.c','c_locale.c','component_string.c','charset_lookup.c','environment.c','pipes.c','pipes_api.h','native_pipe_flags.c']:shutil.copyfile(ROOT/'emulation/compat'/name,ex.folder/name)
+    ex.t.command([*ex.flags,'-static','-Wl,--build-id=none','-Wl,-T,runtime.ld','start.S','runtime.c',*(['threads.S'] if application else []),'-DSS_COMPAT_SERVICES','-DSS_COMPAT_LARGE_LOADER',*(['-DSS_COMPAT_QTCORE_API'] if enabled else []),*(['-DSS_COMPAT_QTCORE_STRINGS'] if strings else []),*(['-DSS_COMPAT_QTCORE_APPLICATION','-DSS_COMPAT_CXX','-DSS_COMPAT_CXX_ALLOC','-DSS_COMPAT_PROCESS_IDENTITY','-DSS_COMPAT_C_LOCALE','-DSS_COMPAT_PROCESS_ENV','-DSS_COMPAT_THREADS','-DSS_COMPAT_THREAD_CXX','-DSS_COMPAT_THREAD_ONCE','-DSS_COMPAT_THREAD_MUTEX','-DSS_COMPAT_THREAD_COND','-DSS_COMPAT_PIPES'] if application else []),*(['-DSS_COMPAT_QTCORE_EVENTS'] if events else []),*(['-DSS_COMPAT_QTCORE_TIMER'] if timer else []),'-o',rt],ex.folder,'qtcore-runtime-'+str(enabled),seconds=30);return rt
+
+def before():
+    ex,binary,source,review=prepare();out=ex.execute(binary,runtime(ex,False),80,'qtcore-first-refusal')
+    if 'SS_COMPAT_REJECT:' not in out:raise ValueError('Original component first refusal absent')
+    reloc=observed_relocations(binary.read_bytes());view=dynamic_view(binary.read_bytes())
+    record={'kind':'actual-original-QtCore-first-API-refusal','component_sha256':SHA,'component_bytes':binary.stat().st_size,'output':out,'compiled_license_evidence':review['observed_license_build'],'relocation_count':reloc['count'],'relocation_types':reloc['types'],'dynamic_symbols':len(view['symbols']),'QNX':False,'Qt_code_executed':False};atomic_json(ex.t.root/'qtcore-before.json',record);return record
+
+def after(strings=False,application=False,events=False,timer=False):
+    ex,binary,source,review=prepare();record=json.loads((ex.t.root/'qtcore-before.json').read_text());rt=runtime(ex,True,strings,application,events,timer)
+    if record['component_sha256']!=SHA:raise ValueError('Original Qt pairing changed')
+    outputs=[ex.execute(binary,rt,0,'qtcore-api-'+str(i)) for i in range(3)]
+    if not all('SS_ORIGINAL_QTCORE_VERSION_CHECKSUM_NATIVE_TIMER_APIS_PASS' in s for s in outputs):raise ValueError('Original Qt APIs not established')
+    if digest_file(source)!=SHA:raise ValueError('Original retained QtCore changed')
+    report={'kind':'actual-original-open-source-QtCore-ARM-component-API-execution','before':record,'component_sha256':SHA,'component_bytes':binary.stat().st_size,'review_path':'data/qtcore-component-review.json','review_sha256':digest_file(ROOT/'data/qtcore-component-review.json'),'outputs':outputs,'runtime_sha256':digest_file(rt),'original_Qt_instructions_executed':True,'recompiled_Qt_replacement':False,'original_module_constructors':False,'Qt_application_startup':False,'QNX':False,'Ford_HMI':False,'source_sha256':{str(p.relative_to(ROOT)):digest_file(p) for p in [ROOT/'emulation/compat'/name for name in ['runtime.c','start.S','runtime.ld','services.c','services.h','pthread_keys.c','qtcore_api.c',*(['cxx.c','cxx_allocate.c','process_identity.c','environment.c','c_locale.c','component_string.c','charset_lookup.c','native_pipe_flags.c','pipes.c','pipes_api.h','threads.c','threads.S','once.c','mutex.c','condition.c'] if application else [])]]+[ROOT/'tools/analyze_qt_license.py',Path(__file__)]}}
+    if timer:
+        if not all("SS_ORIGINAL_QT_TIMER_EVENTLOOP_METAOBJECT_QUIT_PASS" in s for s in outputs):raise ValueError("Actual Qt timer loop absent")
+        report["original_Qt_timer_event_loop"]=True
+    if events:
+        if not all("SS_ORIGINAL_QT_POSTED_EVENT_REAL_DISPATCH_RECLAMATION_PASS" in s for s in outputs):raise ValueError("Actual Qt event dispatch absent")
+        report["original_Qt_event_dispatch"]=True
+    if application:
+        if not all('SS_ORIGINAL_QTCORE_APPLICATION_CONSTRUCT_DESTROY_PASS' in s for s in outputs):raise ValueError('Original QtCore application construction/destruction absent')
+        report['original_QCoreApplication_construct_destroy']=True
+        report['native_filesystem_service']=False
+        report['native_file_requests']='Empty stat pathname reports ENOENT; nonempty stat64/open64 explicitly report ENOSYS, never file success.'
+    if strings:
+        if not all('SS_ORIGINAL_QT_STRING_ALLOCATION_UTF8_UTF16_SURROGATE_ROUNDTRIP_RECLAIM_PASS' in s for s in outputs):raise ValueError('Actual original Qt string lifecycle absent')
+        report['original_Qt_string_lifecycle']=True
+    atomic_json(ex.t.root/('qtcore-timer-qualification.json' if timer else 'qtcore-events-qualification.json' if events else 'qtcore-application-qualification.json' if application else 'qtcore-strings-qualification.json' if strings else 'qtcore-qualification.json'),report);return report
+
+if __name__=='__main__':print(json.dumps(after(any(x in sys.argv for x in ['--strings','--application','--events','--timer']),any(x in sys.argv for x in ['--application','--events','--timer']),any(x in sys.argv for x in ['--events','--timer']),'--timer' in sys.argv) if '--after' in sys.argv else before(),indent=2))

@@ -11,6 +11,17 @@ Simulator has no entry point for this lab and still does not boot factory SYNC.
 See [source-bound receipts](compatibility-execution.json) and the
 [machine-readable engineering queue](../data/emulator-engineering.json).
 
+Original retained open-source QtCore5.6.3 now executes selected CPU, Unicode,
+console class, posted-event and timer-loop APIs. The exact build identifies
+OpenSource through both static accessor data flow and actual selected execution;
+matching LGPL source/licenses and the unmodified artifact are pinned in
+[data/qtcore-component-review.json](../data/qtcore-component-review.json).
+This profile runs on the declared process stack, skips original module
+constructors, traps unsupported function calls and guards unsupported data.
+Native file requests explicitly fail; no proprietary libc/HMI or QNX code runs.
+Observed native pipe commands are translated to the real FIFO implementation,
+not confused with private numeric flags. No original QtGui pixels have run yet.
+
 Screen is an independently implemented in-process API subset, not QNX's server
 or device protocol. Four generation-checked contexts/windows, at most two real
 RGBX8888 fullscreen buffers per window, actual DISPC presentation and explicit

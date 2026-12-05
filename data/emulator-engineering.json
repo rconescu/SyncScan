@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "F05",
+  "active": "F10",
   "tasks": [
     {
       "id": "F01",
@@ -665,20 +665,153 @@
     },
     {
       "id": "F05",
-      "state": "active",
+      "state": "done",
       "dependencies": [
         "F04",
         "R40"
       ],
       "implementation": "Review and execute selected original Qt5Core5.6.3 open-source component APIs",
-      "failure_evidence": "New static evidence: actual license accessors resolve to Open Source/OpenSource, corroborated against matching upstream LGPL2.1 source. Original Qt instructions not yet executed.",
+      "failure_evidence": "Same original QtCore initially refused DSO lifecycle, then the legitimate absent section table and missing RTABI division imports; exact OpenSource accessors reviewed against pinned LGPL Qt5.6.3.",
       "acceptance": "Exact artifact/provenance and selected-source review; actual original version/checksum/timer code executes, unsupported imports fault/refuse; no proprietary HMI or QNX grant inferred.",
-      "next": "Pin static license-accessor evidence and matching source/license hashes, capture first actual original Qt API failure in isolated runtime, then resolve required supported behavior.",
+      "next": "Original retained qVersion/qChecksum/QElapsedTimer execute three times with real CRC/timing; component APIs only.",
       "source_files": [
-        "tools/analyze_qt_tls.py",
+        "emulation/compat/runtime.c",
+        "emulation/compat/qtcore_api.c",
+        "tools/analyze_qt_license.py",
+        "tools/qualify_retained_qt.py",
+        "data/qtcore-component-review.json"
+      ],
+      "regression": "var/F05-current.json; var/F05-sectionless-current.json",
+      "evidence": "docs/compatibility-execution.json reports.retained_QtCore_CPU"
+    },
+    {
+      "id": "F06",
+      "state": "done",
+      "dependencies": [
+        "F05"
+      ],
+      "implementation": "Original Qt QString/QByteArray allocation, UTF8/UTF16 surrogate conversion and reclamation",
+      "failure_evidence": "Original retained license accessor and Unicode API calls require real allocator/deallocator paths, not copied Qt replacements.",
+      "acceptance": "Original unmodified library roundtrips seven UTF8 bytes/four UTF16 units for32cycles per run; live allocations0->0.",
+      "next": "Three actual ARM repetitions completed.",
+      "source_files": [
+        "emulation/compat/qtcore_api.c",
+        "tools/qualify_retained_qt.py"
+      ],
+      "regression": "var/F06-current.json",
+      "evidence": "docs/compatibility-execution.json reports.retained_QtCore_strings"
+    },
+    {
+      "id": "R41",
+      "state": "done",
+      "dependencies": [
+        "F06"
+      ],
+      "implementation": "Checked ARM/Itanium scalar/array C++ allocation and deletion",
+      "failure_evidence": "Original Qt console constructor first calls unavailable _Znwj. Initial nonPIC owned fixture needs unsupported COPY relocation; corrected PIC fixture matches original Qt. Initial OOM fixture optimized away allocation; separate-TU pointer escape now proves actual abort.",
+      "acceptance": "Same frozen corrected caller proves real construction/destruction, array cookies, distinct zero allocations, null nothrow OOM and explicit throwing OOM abort134 without unwinder.",
+      "next": "Actual three repetitions and actual throwing OOM completed; full bad_alloc/RTTI/unwinding remain unavailable.",
+      "source_files": [
+        "emulation/compat/cxx_allocate.c",
+        "emulation/compat/cxx_allocate_probe.cpp",
+        "tools/qualify_cxx_allocate.py"
+      ],
+      "regression": "var/R41-current.json",
+      "evidence": "docs/compatibility-execution.json reports.ARM_CXX_allocation"
+    },
+    {
+      "id": "R42",
+      "state": "done",
+      "dependencies": [
+        "R39",
+        "R41"
+      ],
+      "implementation": "Observed native Qt pipe command adapter, empty guest environment, immutable virtual identity, C locale and UTF8 alias lookup",
+      "failure_evidence": "Actual original Qt calls identity/once/mutex/locale/string/ICU/environment/cwd/native pipe commands and CPU count. Native fcntl2/3/4 collide with private ABI; trace corroborated value1 and nonblock128 against qt_safe_pipe.",
+      "acceptance": "Real FIFO readiness/close/reuse and stored CLOEXEC/nonblock state; explicit invalid flag/refusal tests; unsupported native filesystem operations report ENOSYS without fabricated success.",
+      "next": "Actual original Qt console lifecycle and owned refusal controls pass. Only observed LC_ALL63, sysconf91, UTF8 MIME/IANA and selected pipe commands are supported; no complete native OS ABI.",
+      "source_files": [
+        "emulation/compat/native_pipe_flags.c",
+        "emulation/compat/process_identity.c",
+        "emulation/compat/environment.c",
+        "emulation/compat/c_locale.c",
+        "emulation/compat/charset_lookup.c",
+        "emulation/compat/component_string.c"
+      ],
+      "regression": "var/F07-current.json; var/F09-pipes-regression.json; var/F09-XML-regression.json",
+      "evidence": "docs/compatibility-execution.json reports.retained_QtCore_console_lifecycle"
+    },
+    {
+      "id": "F07",
+      "state": "done",
+      "dependencies": [
+        "R41",
+        "R42"
+      ],
+      "implementation": "Original retained QCoreApplication class construction/destruction",
+      "failure_evidence": "First original console-class attempt traps at _Znwj; first-failure loop then resolves independently supported allocation/identity/thread/locale/charset/pipe/CPU services.",
+      "acceptance": "Original constructor creates actual self pointer, destructor clears it in three runs. Native file failures remain explicit; original module constructors, GUI and full library startup excluded.",
+      "next": "Completed exact class lifecycle, not factory startup or genuine QNX.",
+      "source_files": [
+        "emulation/compat/qtcore_api.c",
+        "tools/qualify_retained_qt.py"
+      ],
+      "regression": "var/F07-current.json",
+      "evidence": "docs/compatibility-execution.json reports.retained_QtCore_console_lifecycle"
+    },
+    {
+      "id": "F08",
+      "state": "done",
+      "dependencies": [
+        "F07"
+      ],
+      "implementation": "Original Qt posted-event dispatch and ownership",
+      "failure_evidence": "Actual postEvent first traps at __aeabi_uidiv then __aeabi_idiv; existing independently qualified arithmetic bindings resolve these.",
+      "acceptance": "Original QEvent construct/post/process consumes and frees16 events per run; steady live allocation3608bytes after warmup; three runs.",
+      "next": "Completed original Qt event handling, not custom queue imitation.",
+      "source_files": [
+        "emulation/compat/qtcore_api.c",
         "emulation/compat/runtime.c"
       ],
-      "regression": "Pending actual original Qt code execution"
+      "regression": "var/F08-current.json",
+      "evidence": "docs/compatibility-execution.json reports.retained_QtCore_events"
+    },
+    {
+      "id": "F09",
+      "state": "done",
+      "dependencies": [
+        "F08"
+      ],
+      "implementation": "Original Qt timer/event loop and signal-slot quit",
+      "failure_evidence": "Actual singleShot first traps at __aeabi_uidivmod; existing public RTABI quotient/remainder bridge was gated to XML and now also serves the reviewed Qt component profile.",
+      "acceptance": "Original7ms QTimer invokes actual metaobject quit during exec; real elapsed time>=7ms/<1s, exit0, lifecycle teardown; three runs.",
+      "next": "Completed console timer loop. Proceed directly to F10 original Qt graphics dependency integration.",
+      "source_files": [
+        "emulation/compat/start.S",
+        "emulation/compat/runtime.c",
+        "emulation/compat/qtcore_api.c",
+        "tools/qualify_retained_qt.py"
+      ],
+      "regression": "var/F09-current.json",
+      "evidence": "docs/compatibility-execution.json reports.retained_QtCore_timer"
+    },
+    {
+      "id": "F10",
+      "state": "active",
+      "dependencies": [
+        "F09"
+      ],
+      "implementation": "Reviewed original QtGui software image/render APIs with real original QtCore symbol resolution",
+      "failure_evidence": "Retained normal-radio QtGui5.6.3 is5716560bytes SHA80be64ebe279b36b4890db5962503144683ec3d0a431af0cc7d7608df3facb14. Existing selected API harness maps only one original DSO; multi-object original dependency resolution must be integrated before graphical API attempts.",
+      "acceptance": "Original QtGui instructions create/fill/read actual software pixels; preserve module/source/license identities and unsupported import traps. This alone is not a Ford HMI screen.",
+      "next": "Review matching Qt image API source/licensing; reuse modules.c for explicitly reviewed QtGui+QtCore components without module constructors or proprietary libraries; attempt actual QImage creation/fill and resolve first failure.",
+      "source_files": [
+        "emulation/compat/modules.c",
+        "emulation/compat/runtime.c",
+        "tools/qualify_retained_qt.py",
+        "docs/factory-execution-graph.json"
+      ],
+      "regression": "Pending actual original QtGui execution"
     }
   ],
   "history": [
@@ -752,7 +885,7 @@
     }
   ],
   "physical_operations_authorized": false,
-  "continuation_note": "Owner resource window elapsed before heavyweight execution resumed. R38/R39/R40 actual guest qualification complete; continuing original Qt component review/execution. Genuine QNX/Ford HMI still unachieved; independent engineering remains.",
+  "continuation_note": "Aetherion resource window closed and one-shot removed. R38-R42/F04-F09 actual execution demonstrated. Original QtCore console/event/timer APIs execute; no original module constructors, GUI, Ford HMI, genuine QNX or FMods. Independent F10 implementation continues.",
   "tested_source_milestone": "ee7f9085f6195b58229454a0874b7432bc37ef7b",
   "remote_CI": {
     "id": 47524088107,

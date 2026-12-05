@@ -11,6 +11,12 @@
       "evidence": "docs/compatibility-execution.json reports.retained_libxml2_actual_parser",
       "scope": "Original memory APIs and in-memory XML parser/tree/error/recovery/cleanup; no module constructors or proprietary libc. Not Ford process startup or factory HMI.",
       "sha256": "328297f7194f32c2d23d2b93c9a22651b5278ffefd89aeb544e3a6d8c4844c8e"
+    },
+    {
+      "component": "QtCore5.6.3",
+      "sha256": "9f0befbf498524fd4e0963c6bfe5477da2841c7239e24986ee1ca7c05a64b791",
+      "evidence": "docs/compatibility-execution.json reports.retained_QtCore_timer",
+      "scope": "Original CPU/string/console-class/event/timer APIs; module constructors disabled, no GUI, Ford process or QNX execution."
     }
   ],
   "factory_executed": false,

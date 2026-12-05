@@ -1,44 +1,30 @@
-Resource window closed before actual execution resumed at18:56:15UTC; its one-time
-continuation was removed. R38 vectors, R39 FIFO/readiness and R40 mixed persistent
-file/pipe descriptor ownership now have actual ARM execution evidence. Native
-ABI/kernel/resource-manager/SIGPIPE behavior remain explicitly unqualified.
-545Python/15C suites and affected guest regressions pass. RemoteCI47539564551
-passed on ec077f2. New retained QtCore OpenSource build markers are under focused
-review; Qt itself has not yet executed. ContinuingF05, not product completion.
+# Current execution checkpoint —0.8.0(27)
 
-Source milestone **ec077f2** is synchronized to origin. The following commit is
-a documentation-only continuation checkpoint. RemoteCI47539564551 is still
-running; no result is claimed. The three-hour workload deferral and exact next
-commands are recorded in checkpoint.json and the engineering queue.
+The three-hour resource window closed before heavyweight execution resumed at
+18:56:15UTC. Its one-time continuation was removed. R38 vectors, R39 FIFO/select
+and R40 mixed persistent-file/pipe ownership have actual ARM receipts.
 
-Current engineering checkpoint: R33, R35, R36, F04 and R37 have actual ARM
-execution evidence. Original retained MIT libxml2 now parses UTF8 XML, builds
-trees, reports malformed input, recovers and returns live allocations0->0.
-Local IPC transfers real two-client requests/replies, truncates safely and
-wakes on channel destruction; the original wrong ChannelDestroy errno fixture
-is preserved and corrected against public documentation.
+Original retained QtCore5.6.3 now executes its version/CRC/timer APIs, Unicode
+string allocation/conversion/reclamation, QCoreApplication class lifecycle,
+16posted-event cycles per run and a real7ms timer-driven event loop/quit. All
+five profiles pass three actual runs. This is independent compatibility execution,
+not genuine QNX, original module startup, a graphical Qt application or Ford HMI.
+Selected OpenSource-build/LGPL evidence is hash-bound; it grants no unrelated
+proprietary execution authority. Native file operations remain explicit ENOSYS.
 
-Owner coordination: no resource-intensive builds, emulator runs or broad tests
-until **2026-12-05 18:56:02 UTC (1:56 PM Eastern)**. The existing host check
-finished safely:545Python/15C suites. R38 vector IPC is implemented with only
-lightweight syntax evidence; actual execution remains pending. One continuation
-is scheduled for18:56:59UTC. No new VM/renderer is running. The original11USB
-and archive files are hash-verified unchanged. Apps remain0.8.0(27); no fresh
-desktop acceptance or factory/QNX execution is claimed. This is a temporary
-resource checkpoint; independent engineering is not exhausted.
+The legitimate sectionless-ELF loader defect is fixed with two positive and five
+malformed guest controls. C++ allocation now executes real compiler lifetimes,
+nothrow failure and throwing OOM refusal; the optimized-away original OOM fixture
+and nonPIC copy-relocation refusal are retained and explicitly corrected.
+Eleven focused guest profiles pass; the required check passes545Python/15C
+suites. Original EGL and actual production GLES/DMA/input pass with ASAN/UBSAN;
+actual619176-byte production USB installation/update/recovery and failure refusals
+pass on owned virtual media. Original physical USB remains untouched. Apps remain0.8.0(27), unchanged. No fresh installed GUI
+acceptance, factory screen, QNX boot or physical qualification is claimed.
 
-R35/R36 completed: actual ARM per-context __tls cleanup-chain access and compiler
-native ELF TLS now execute, including initialization before constructors,32-byte
-alignment, separate child data, reuse and six malformed-template refusals.
-These are opt-in independent compatibility subsets, not QNX/Qt execution.
-545Python/15C suites and seven affected guest regressions pass. ContinuingF04
-reviewed retained libxml2 execution andR37 local IPC; independent work remains.
-
-R33 completed: identical ARM caller passes three runs with real variable stacks,
-attribute snapshots/detachment and bounded lifetime/refusal checks. Actual affected
-thread/mutex/condition/once/C++/loader regressions and current GNU TLS pair pass;
-required check545Python/15C suites. Protected guard pages and native attribute
-layout remain unsupported. Continuing R35 native TLS, not product completion.
+Continuing F10: original QtGui+QtCore dependency integration and software pixels.
+The exact queue and evidence are in emulator-engineering.json and
+compatibility-execution.json. This is an engineering checkpoint, not completion.
 
 # Current compiler runtime progress —0.8.0(27), continued engineering
 
@@ -245,7 +231,7 @@ startup, API conformance or factory screens. Production GLES/input/lifecycle and
 the original EGL caller regressions pass after the changes; required check passes
 536Python tests and15native C suites. The installed Simulator0.8.0(27) source,
 resources and signature verify; fresh desktop CUA acceptance is blocked by Mac
-lock. Manager remains unchanged. **QNX, Qt, Ford screens and FMods are unexecuted.**
+lock. Manager remains unchanged. Historical receipt: QNX, Qt, Ford screens and FMods had not executed at this EGL checkpoint; current original QtCore component evidence is recorded above.
 
 R14 now executes the identical frozen ARM caller three times with actual128 key
 values, generation-safe deletion/reuse, direct error returns and real destructor

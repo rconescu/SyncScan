@@ -53,6 +53,9 @@
 #if defined(SS_COMPAT_PIPES) && !defined(SS_COMPAT_THREADS)
 #error Pipe waits require actual cooperative contexts
 #endif
+#if defined(SS_COMPAT_CXX_ALLOC) && !defined(SS_COMPAT_CXX)
+#error C++ allocation requires actual C++ lifecycle subset
+#endif
 typedef __UINTPTR_TYPE__ uintptr_t;
 typedef __UINT64_TYPE__ uint64_t;
 typedef __INT64_TYPE__ int64_t;
@@ -173,6 +176,9 @@ void _exit(int code){finish(code);}
 /* No process signal delivery exists yet. Terminate abnormally and observably;
  * never run atexit callbacks or pretend that a SIGABRT handler was delivered. */
 void abort(void){text("SS_COMPAT_ABORT_NO_SIGNAL_DELIVERY\n");finish(134);}
+#ifdef SS_COMPAT_CXX_ALLOC
+#include "cxx_allocate.c"
+#endif
 #ifdef SS_COMPAT_MULTI
 static void module_initializers(void);
 static void module_finalizers(void);
@@ -254,8 +260,11 @@ unsigned __umodsi3(unsigned a,unsigned b){uint64_t r;ss_udivrem(a,b,&r);return (
 #include "egl.c"
 #endif
 #endif
-#if defined(SS_COMPAT_ZLIB_API) || defined(SS_COMPAT_LIBXML_API)
-#ifdef SS_COMPAT_LIBXML_API
+#if defined(SS_COMPAT_ZLIB_API) || defined(SS_COMPAT_LIBXML_API) || defined(SS_COMPAT_QTCORE_API)
+#ifdef SS_COMPAT_QTCORE_API
+static u32 import_traps[512][4] __attribute__((aligned(4)));static unsigned trap_count;
+static const char *qt_data_guards[12];static unsigned qt_data_guard_count;
+#elif defined(SS_COMPAT_LIBXML_API)
 static u32 import_traps[64][4] __attribute__((aligned(4)));static unsigned trap_count,unsupported_data_count;
 #else
 static u32 import_traps[32][4] __attribute__((aligned(4)));static unsigned trap_count;
@@ -264,6 +273,12 @@ static void unsupported_called(const char *name){text(name);fail("unsupported im
 #endif
 #ifdef SS_COMPAT_SERVICES
 #include "pthread_keys.c"
+#endif
+#ifdef SS_COMPAT_PROCESS_IDENTITY
+#include "process_identity.c"
+#endif
+#if defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_PROCESS_ENV)
+#include "environment.c"
 #endif
 #ifdef SS_COMPAT_LIBXML_LIBC
 #if !defined(SS_COMPAT_LIBXML_API) || defined(SS_COMPAT_FS)
@@ -278,8 +293,65 @@ extern unsigned __aeabi_uidivmod(unsigned,unsigned);
 #endif
 void *dlopen(const char *,int);void *dlsym(void *,const char *);int dlclose(void *);char *dlerror(void);
 #endif
+#ifdef SS_COMPAT_QTCORE_API
+/* Existing independently qualified RTABI quotient/remainder register bridges.
+ * Only their addresses are used here; the actual guest observes r0..r3. */
+extern unsigned __aeabi_uidivmod(unsigned,unsigned);
+extern uint64_t __aeabi_uldivmod(uint64_t,uint64_t);
+extern int64_t __aeabi_ldivmod(int64_t,int64_t);
+#endif
+#if defined(SS_COMPAT_QTCORE_APPLICATION) && !defined(SS_COMPAT_THREAD_ONCE)
+static int ss_qt_once_initial_inspection(void *object,void (*initialize)(void)){
+ if(!ss_user_writable((u32)object,4))fail("Qt once object address");(void)initialize;
+ printf("SS_ORIGINAL_QT_ONCE_INITIAL_WORD:%u\n",*(u32 *)object);
+ fail("native Qt once initializer not yet qualified");return 48;
+}
+#endif
+#ifdef SS_COMPAT_C_LOCALE
+#include "c_locale.c"
+#include "component_string.c"
+#include "charset_lookup.c"
+#endif
+#if defined(SS_COMPAT_QTCORE_APPLICATION) && defined(SS_COMPAT_PIPES)
+#include "native_pipe_flags.c"
+#endif
 static uintptr_t symbol(const char *s,int function,int weak){
 #define BIND(x) if(!strcmp(s,#x))return (uintptr_t)x
+#ifdef SS_COMPAT_QTCORE_APPLICATION
+ if(!strcmp(s,"ucnv_getStandardName"))return (uintptr_t)ss_charset_standard_name;
+ if(!strcmp(s,"stat64"))return (uintptr_t)ss_process_stat64;
+ if(!strcmp(s,"open64"))return (uintptr_t)ss_process_open64;
+ if(!strcmp(s,"sysconf"))return (uintptr_t)ss_process_sysconf;
+#ifdef SS_COMPAT_PIPES
+ if(!strcmp(s,"fcntl"))return (uintptr_t)ss_native_pipe_fcntl;
+#endif
+#endif
+#ifdef SS_COMPAT_C_LOCALE
+ if(!strcmp(s,"setlocale"))return (uintptr_t)ss_c_setlocale;
+ if(!strcmp(s,"strrchr"))return (uintptr_t)ss_component_strrchr;
+ if(!strcmp(s,"strerror"))return (uintptr_t)ss_component_strerror;
+#endif
+#ifdef SS_COMPAT_PROCESS_ENV
+ BIND(getenv);if(!strcmp(s,"environ"))return (uintptr_t)&environ;
+#endif
+#ifdef SS_COMPAT_PROCESS_IDENTITY
+ BIND(getuid);BIND(geteuid);BIND(getgid);BIND(getegid);
+ if(!strcmp(s,"getcwd"))return (uintptr_t)ss_process_getcwd;
+#endif
+#ifdef SS_COMPAT_CXX_ALLOC
+ if(!strcmp(s,"_Znwj")||!strcmp(s,"_Znaj"))return (uintptr_t)ss_cpp_allocate;
+ if(!strcmp(s,"_ZdlPv")||!strcmp(s,"_ZdaPv"))return (uintptr_t)ss_cpp_deallocate;
+ if(!strcmp(s,"_ZnwjRKSt9nothrow_t")||!strcmp(s,"_ZnajRKSt9nothrow_t"))return (uintptr_t)ss_cpp_allocate_nothrow;
+ if(!strcmp(s,"_ZSt7nothrow"))return (uintptr_t)&ss_cpp_nothrow_tag;
+#endif
+#ifdef SS_COMPAT_QTCORE_API
+ BIND(__aeabi_ldivmod);BIND(__aeabi_uldivmod);BIND(__aeabi_uidivmod);
+ if(!strcmp(s,"__aeabi_uidiv"))return (uintptr_t)__udivsi3;
+ if(!strcmp(s,"__aeabi_idiv"))return (uintptr_t)__divsi3;
+#endif
+#if defined(SS_COMPAT_QTCORE_APPLICATION) && !defined(SS_COMPAT_THREAD_ONCE)
+ if(!strcmp(s,"pthread_once"))return (uintptr_t)ss_qt_once_initial_inspection;
+#endif
 #ifdef SS_COMPAT_PIPES
  BIND(pipe);BIND(select);BIND(read);BIND(close);BIND(fcntl);
 #endif
@@ -354,8 +426,17 @@ static uintptr_t symbol(const char *s,int function,int weak){
  BIND(abort);BIND(_exit);BIND(_init_libc);BIND(atexit);BIND(calloc);BIND(exit);BIND(free);BIND(memcmp);BIND(memcpy);BIND(memset);BIND(snprintf);BIND(strcmp);BIND(strcpy);BIND(strlen);BIND(strncmp);BIND(vsnprintf);BIND(write);BIND(__divdi3);BIND(__udivdi3);
 #undef BIND
  if(weak)return 0; /* ELF undefined weak: absence is null, never fabricated success. */
-#if defined(SS_COMPAT_ZLIB_API) || defined(SS_COMPAT_LIBXML_API)
+#if defined(SS_COMPAT_ZLIB_API) || defined(SS_COMPAT_LIBXML_API) || defined(SS_COMPAT_QTCORE_API)
+#ifdef SS_COMPAT_QTCORE_API
+ {unsigned i;for(i=0;i<trap_count;i++)if(!strcmp((const char *)import_traps[i][2],s))return (uintptr_t)import_traps[i];}
+#endif
  if(function && trap_count<sizeof(import_traps)/sizeof(import_traps[0])){u32 *v=import_traps[trap_count++];v[0]=0xe59f0000;v[1]=0xe59ff000;v[2]=(u32)s;v[3]=(u32)unsupported_called;return (uintptr_t)v;}
+#ifdef SS_COMPAT_QTCORE_API
+ if(!function){static const char *allowed[]={"tzname","_ZTISt9exception","_Stdout","_ZSt7nothrow","_Flt","_Ctype","_Stderr","_ZTVN10__cxxabiv121__vmi_class_type_infoE","_ZTVN10__cxxabiv117__class_type_infoE","environ","timezone","_ZTVN10__cxxabiv120__si_class_type_infoE"};unsigned i;
+  for(i=0;i<qt_data_guard_count;i++)if(!strcmp(qt_data_guards[i],s))return 0x60000000u+i*4;
+  for(i=0;i<sizeof(allowed)/sizeof(allowed[0]);i++)if(!strcmp(allowed[i],s)){if(qt_data_guard_count==12)fail("Qt data guard capacity");text("SS_UNIMPLEMENTED_QT_DATA_GUARD:");text(s);text("\n");qt_data_guards[qt_data_guard_count]=s;return 0x60000000u+4*qt_data_guard_count++;}
+ }
+#endif
 #ifdef SS_COMPAT_LIBXML_API
  /* These exact unresolved data imports remain inaccessible. No fabricated
   * stdio/ctype structures: an attempted use produces a real MMU fault. */
@@ -565,7 +646,7 @@ static void parse_image(const unsigned char *image,u32 image_size,u32 requested_
                 else if(tag==28)dso_fini_bytes=v;
 #endif
                 else if(elf_type==3&&(tag==12||tag==13||tag==25||tag==26)&&v){
-#if !defined(SS_COMPAT_ZLIB_API) && !defined(SS_COMPAT_LIBXML_API)
+#if !defined(SS_COMPAT_ZLIB_API) && !defined(SS_COMPAT_LIBXML_API) && !defined(SS_COMPAT_QTCORE_API)
                     fail("unsupported DSO lifecycle");
 #endif
                 }
@@ -573,7 +654,12 @@ static void parse_image(const unsigned char *image,u32 image_size,u32 requested_
         }
     }
     section_offset=h[8];section_count=((const unsigned short *)image)[24];
-    if(((const unsigned short *)image)[23]!=40||section_offset>image_size||section_count>256||section_count*40>image_size-section_offset)fail("section bounds");
+    /* A stripped runtime object may legally have no section table at all.
+     * Do not confuse this exact absent-table shape with malformed/extended
+     * counts. DT_HASH below remains mandatory and independently bounded. */
+    if(!section_offset&&!section_count&&!((const unsigned short *)image)[25]){
+        if(((const unsigned short *)image)[23]!=0&&((const unsigned short *)image)[23]!=40)fail("section bounds");
+    }else if(!section_offset||!section_count||((const unsigned short *)image)[23]!=40||section_offset>image_size||section_count>256||section_count*40>image_size-section_offset||((const unsigned short *)image)[25]>=section_count)fail("section bounds");
     for(i=0;i<section_count;i++){
         const u32 *sh=(const u32 *)(image+section_offset+i*40);
         if(sh[1]==11){
@@ -604,6 +690,9 @@ static void link_image(void){relocate(rel_address,rel_bytes);relocate(plt_addres
 #endif
 #ifdef SS_COMPAT_LIBXML_API
 #include "xml_api.c"
+#endif
+#ifdef SS_COMPAT_QTCORE_API
+#include "qtcore_api.c"
 #endif
 int probe_main(void){
 #ifdef SS_COMPAT_EMBEDDED_PROGRAM
@@ -640,6 +729,11 @@ int probe_main(void){
     link_image();
 #endif
     entry=image_entry;phoff=image_phoff;phnum=image_phnum;elf_type=image_type;
+#ifdef SS_COMPAT_QTCORE_API
+    /* Component calls use the declared process stack, not the privileged
+     * runtime's boot stack. Stack-argument validation must remain intact. */
+    if(elf_type==3)enter((u32)ss_qtcore_apis,SS_STACK_BASE,0);
+#endif
 #ifdef SS_COMPAT_LIBXML_API
     if(elf_type==3){
 #ifdef SS_COMPAT_LIBXML_LIBC

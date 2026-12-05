@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "component": "QtCore5.6.3 reviewed CPU/string/console-application/event APIs",
+  "source_package": "NU5T-14G381-AD_1689364279000.TAR.GZ",
+  "container": "fordhmi/fordhmi.ifs",
+  "sha256": "9f0befbf498524fd4e0963c6bfe5477da2841c7239e24986ee1ca7c05a64b791",
+  "observed_license_build": {
+    "kind": "static-original-QtCore-open-source-build-evidence",
+    "object_sha256": "9f0befbf498524fd4e0963c6bfe5477da2841c7239e24986ee1ca7c05a64b791",
+    "object_bytes": 4987152,
+    "accessors": [
+      {
+        "export": "_ZN12QLibraryInfo16licensedProductsEv",
+        "address": 517288,
+        "resolved_string_address": 3550540,
+        "value": "OpenSource"
+      },
+      {
+        "export": "_ZN12QLibraryInfo8licenseeEv",
+        "address": 517488,
+        "resolved_string_address": 3550812,
+        "value": "Open Source"
+      }
+    ],
+    "Qt_instructions_executed": false,
+    "basis_scope": "Corroborates matching upstream open-source QtCore review; grants no Ford HMI, plugin, QNX runtime or unrelated execution authority."
+  },
+  "license": "LGPL-2.1 with Qt LGPL Exception1.1, selected matching upstream files also allow LGPL3",
+  "license_source": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/LICENSE.LGPLv21",
+  "upstream_review": {
+    "qlibraryinfo.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/global/qlibraryinfo.cpp",
+      "sha256": "2e6e88d39fa4e5d269d542c9f3a56305952aa7cd632a2689d71327f9e3b355f3",
+      "bytes": 22660
+    },
+    "qelapsedtimer_unix.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/tools/qelapsedtimer_unix.cpp",
+      "sha256": "766f828133470c7d9b859abc688c16e1858826a51973fb8bb00cb4b3b5ecd955",
+      "bytes": 7393
+    },
+    "qelapsedtimer.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/tools/qelapsedtimer.h",
+      "sha256": "1b7865ba6f06e67a7905c13b2f374161593694f813aa39c6a12af85631eb86d3",
+      "bytes": 3015
+    },
+    "qstring.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/tools/qstring.h",
+      "sha256": "dc5b770d0a48255ae36d3f60ee2bed0b2ed5efdf6169b66b45789a0e055ca983",
+      "bytes": 79171
+    },
+    "qglobal.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/global/qglobal.cpp",
+      "sha256": "62e4a5a3d6b97ce32d991d0b4cb48a0757a1a13fd0ac59aee9b90fb0b3e6a863",
+      "bytes": 136019
+    },
+    "qbytearray.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/tools/qbytearray.cpp",
+      "sha256": "4d4c348c8331e718bca04122c85cde4927e2b10e67290e00fd188107d928ba58",
+      "bytes": 131801
+    },
+    "LICENSE.LGPLv21": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/LICENSE.LGPLv21",
+      "sha256": "66f6bb53f6d985a4d651bf1ecfe8bbcbe32b0f744708d588f047580ee85d8ec8",
+      "bytes": 26828
+    },
+    "LGPL_EXCEPTION.txt": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/LGPL_EXCEPTION.txt",
+      "sha256": "438c1f9a2b256e47dac33249f2ad6d4a9df643f1ec5312216d528a2f7ad82084",
+      "bytes": 1196
+    },
+    "qarraydata.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/tools/qarraydata.h",
+      "sha256": "004c4c6e9d56a16c709248ac064ead89c9014ef0d1513ea00015f958badc3519",
+      "bytes": 14647
+    },
+    "qarraydata.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/tools/qarraydata.cpp",
+      "sha256": "ae805d82fbde2895615c134d53f5e6c1dcfbc90adeabdaf6426f15ecbd30f4c5",
+      "bytes": 5984
+    },
+    "qstring.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/tools/qstring.cpp",
+      "sha256": "12ecf0b22250cf40b2904a3b2f4bca62599e29a980cb416803768583ae89de13",
+      "bytes": 325746
+    },
+    "qcoreapplication.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/kernel/qcoreapplication.h",
+      "sha256": "8b708744d8c3aebc1bf6ed9435746de6bcbe669f7c1503b8ef729c552e6700ab",
+      "bytes": 9416
+    },
+    "qcoreapplication.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/kernel/qcoreapplication.cpp",
+      "sha256": "dc555a380d3209197b6860d49d8d8c082568de5be89e025064113f07ceb58d51",
+      "bytes": 96479
+    },
+    "qobject.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/kernel/qobject.h",
+      "sha256": "42c18c4b613038872a91f92e557e921a05985cded31544107c621a5efeb09a9a",
+      "bytes": 27761
+    },
+    "qicucodec.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/codecs/qicucodec.cpp",
+      "sha256": "a826e7b6d75aa605d914f61558416d277f7c3ad20a7dfde8c89ff8268b60bafc",
+      "bytes": 18339
+    },
+    "qtextcodec.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/codecs/qtextcodec.cpp",
+      "sha256": "6d6bbbf3155366165530c9f2467052a2a082232293dfbbd649ae6d87366f3d3f",
+      "bytes": 34437
+    },
+    "qthread_unix.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/thread/qthread_unix.cpp",
+      "sha256": "bc7c3e9cc7bda52b026afa4a339fae1bddf61a78c5f6e707f047df5751b8d533",
+      "bytes": 22101
+    },
+    "qeventdispatcher_unix.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/kernel/qeventdispatcher_unix.cpp",
+      "sha256": "20cccc768956f87a70a3ac0d9f180c5453ae71279890cfe48fc3a2a18dd0d021",
+      "bytes": 20736
+    },
+    "qcore_unix_p.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/kernel/qcore_unix_p.h",
+      "sha256": "0e909b4adc47c715b4742893b2e3540f46119b8b7598ff1e4637261f7127e07d",
+      "bytes": 9866
+    },
+    "qcoreevent.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/kernel/qcoreevent.h",
+      "sha256": "b33efa934a67f7c2c8dfad53d23a891d9e315ee30f1a6f3026401c2e42a72d13",
+      "bytes": 15369
+    },
+    "qeventloop.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/kernel/qeventloop.h",
+      "sha256": "823d117edb25c8aa0d99161be1ca7e07bb88bd5993f8d38dd2cabb9712fe9ed2",
+      "bytes": 2971
+    },
+    "qtimer.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/kernel/qtimer.cpp",
+      "sha256": "298ccc6b5a7bad4191bf8f6b49e9ddd5b204ef0fcee697dd50b9fecfbbb09801",
+      "bytes": 18790
+    },
+    "qtimer.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/kernel/qtimer.h",
+      "sha256": "bccc6c88e49a7b6943d41b63eeab7bade7162c6ca62c8b7609bbd2e28e2763f3",
+      "bytes": 7158
+    }
+  },
+  "basis": "Exact retained binary identifies its compiled edition as Open Source/OpenSource through actual license accessor data flow. Matching upstream5.6.3 selected functions carry LGPL2.1 notices; LGPL2.1 section0 does not restrict running programs using the Library. Review is limited to private API experiments with the unmodified library, no redistribution or proprietary runtime execution.",
+  "permitted_entrypoints": [
+    "qVersion",
+    "_Z9qChecksumPKcj",
+    "_ZN13QElapsedTimer5startEv",
+    "_ZNK13QElapsedTimer12nsecsElapsedEv",
+    "_ZNK13QElapsedTimer7elapsedEv",
+    "_ZN13QElapsedTimer11isMonotonicEv",
+    "_ZN13QElapsedTimer9clockTypeEv",
+    "_ZN12QLibraryInfo16licensedProductsEv",
+    "_ZN7QString15fromUtf8_helperEPKci",
+    "_ZN7QString13toUtf8_helperERKS_",
+    "_ZNK7QString5utf16Ev",
+    "_ZN10QArrayData10deallocateEPS_jj",
+    "_ZN16QCoreApplicationC1ERiPPci",
+    "_ZN16QCoreApplicationD1Ev",
+    "_ZN6QEventC1ENS_4TypeE",
+    "_ZN16QCoreApplication9postEventEP7QObjectP6QEventi",
+    "_ZN16QCoreApplication13processEventsE6QFlagsIN10QEventLoop17ProcessEventsFlagEE",
+    "_ZN6QTimer10singleShotEiPK7QObjectPKc",
+    "_ZN16QCoreApplication4execEv"
+  ],
+  "module_constructors_executed": false,
+  "proprietary_libc_executed": false,
+  "factory_HMI_authority": false,
+  "QNX_runtime_authority": false,
+  "network": false,
+  "private_filesystem_access": false,
+  "physical_devices": false,
+  "unsupported_imports": "Unimplemented functions trap on invocation. Unimplemented data imports resolve to unmapped guard addresses and fault on use, not counterfeit objects.",
+  "application_experiment_scope": "QtCore console application only: no GUI, proprietary Ford HMI, plugins, QNX libc, persistent services or physical devices. Original module constructors remain disabled."
+}

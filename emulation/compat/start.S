@@ -55,7 +55,7 @@ enter:
  bx r1
 /* ARM EABI quotient/remainder register bridge to independent C long division. */
 .global __aeabi_uldivmod
-#ifdef SS_COMPAT_LIBXML_LIBC
+#if defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_QTCORE_API)
 /* Public AAPCS/RTABI word quotient+remainder in r0/r1. Independently authored;
  * existing checked long divider supplies arithmetic, no vendor runtime. */
 .global __aeabi_uidivmod

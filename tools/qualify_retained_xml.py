@@ -29,7 +29,8 @@ def prepare():
 def runtime(ex,enabled,parser=False,libc=False):
     rt=ex.folder/('libxml2-api-runtime.elf' if enabled else 'libxml2-before-runtime.elf')
     if enabled:shutil.copyfile(ROOT/'emulation/compat/xml_api.c',ex.folder/'xml_api.c')
-    if libc:shutil.copyfile(ROOT/'emulation/compat/xml_libc.c',ex.folder/'xml_libc.c')
+    if libc:
+        for name in ['xml_libc.c','environment.c']:shutil.copyfile(ROOT/'emulation/compat'/name,ex.folder/name)
     ex.t.command([*ex.flags,'-static','-Wl,--build-id=none','-Wl,-T,runtime.ld','start.S','runtime.c','-DSS_COMPAT_SERVICES',*(['-DSS_COMPAT_LIBXML_API','-DSS_COMPAT_LARGE_LOADER'] if enabled else []),*(['-DSS_COMPAT_LIBXML_PARSER'] if parser else []),*(['-DSS_COMPAT_LIBXML_LIBC'] if libc else []),'-o',rt],ex.folder,'libxml2-runtime-'+str(enabled),seconds=30)
     return rt
 
@@ -51,7 +52,7 @@ def after(parser=False):
     rt=runtime(ex,True,parser,parser);outputs=[ex.execute(binary,rt,0,'libxml2-api-'+str(i)) for i in range(3)]
     if not all('SS_ACTUAL_RETAINED_LIBXML2_UTF8_MEMORY_APIS_PASS' in s for s in outputs):raise ValueError('Real component memory APIs not established')
     if digest_file(original)!=SHA:raise ValueError('Original component changed')
-    report={'kind':'actual-retained-MIT-libxml2-ARM-memory-API-execution','component_sha256':SHA,'component_bytes':binary.stat().st_size,'review':review,'before':before,'outputs':outputs,'runtime_sha256':digest_file(rt),'module_constructors_executed':False,'original_libc_executed':False,'factory_HMI':False,'QNX':False,'source_sha256':{str(p.relative_to(ROOT)):digest_file(p) for p in [ROOT/'emulation/compat/runtime.c',ROOT/'emulation/compat/start.S',ROOT/'emulation/compat/xml_api.c',ROOT/'emulation/compat/xml_libc.c',ROOT/'data/libxml2-component-review.json',Path(__file__)]}}
+    report={'kind':'actual-retained-MIT-libxml2-ARM-memory-API-execution','component_sha256':SHA,'component_bytes':binary.stat().st_size,'review':review,'before':before,'outputs':outputs,'runtime_sha256':digest_file(rt),'module_constructors_executed':False,'original_libc_executed':False,'factory_HMI':False,'QNX':False,'source_sha256':{str(p.relative_to(ROOT)):digest_file(p) for p in [ROOT/'emulation/compat/runtime.c',ROOT/'emulation/compat/start.S',ROOT/'emulation/compat/xml_api.c',ROOT/'emulation/compat/xml_libc.c',ROOT/'emulation/compat/environment.c',ROOT/'data/libxml2-component-review.json',Path(__file__)]}}
     if parser:
         if not all('SS_ACTUAL_RETAINED_LIBXML2_MEMORY_PARSE_TREE_ENTITY_UTF8_CLEANUP_PASS' in s for s in outputs):raise ValueError('Actual parser execution absent')
         report['parser_before']=json.loads((ex.t.root/'libxml2-parser-before.json').read_text());report['actual_parser']=True
