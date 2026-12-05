@@ -538,3 +538,27 @@ LLVM/Vulkan/window-server drivers, network/wrap downloads, system installation o
 private data access. Existing free Python tooling is reused; missing PyYAML uses
 only reviewed MIT pure-Python source, without setup.py, pip or a C extension.
 A host renderer build alone does not establish guest GL, EGL, Qt or Ford execution.
+
+
+## Real software graphics command execution
+
+The pinned Mesa24.3.4 archive and full source tree are verified. Existing
+OSMesa/softpipe compiles under the no-network/private-data sandbox with two jobs.
+A small independently authored transform selects Mesa's existing GLES2 profile
+through a private OSMesa attribute; actual version output is OpenGL ES3.1. The
+original file and entire original source tree remain unchanged. Only one derived
+file and the owned generated Ninja source edge change, avoiding another source
+copy/toolchain. Both desktop and GLES shader/context/error tests execute.
+
+`tools/qualify_guest_graphics.py --sanitize` builds the own UART/Mesa bridge with
+host ASAN/UBSAN. An actual linked own ARM client sends GLSL/data; Mesa executes
+it and returns real RGBX rows with bounded length/sequence/checksum checks. Actual
+DISPC/RFB/CGImage pixels and USB input-driven repaint pass three times. An actual
+unknown guest opcode stops the helper/guest with code70; no success reply is
+manufactured. The helper forwards shutdown, waits and reaps its owned QEMU.
+
+This is **host Mesa rendering requested by executing own guest code**, not a
+complete guest EGL/GLES implementation, QNX, Qt or genuine factory HMI. No added
+consumer simulation mode exposes this internal harness. The shader test and real
+production SDL software execution are separate source-bound receipts. Nothing
+claims this engineering caller is the SyncScan application or factory software.

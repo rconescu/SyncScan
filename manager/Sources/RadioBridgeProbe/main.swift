@@ -54,6 +54,7 @@ if args.count==3 && args[1]=="--send-pointer" {
     } catch { fputs("Pointer bridge failed: \(error)\n",stderr);exit(1) }
 }
 let sdl = args.count == 4 && args[3] == "--sdl-software"
+let guestGraphics = args.count == 4 && args[3] == "--guest-graphics"
 let hubCold = args.count == 4 && args[3] == "--hub-cold-boot"
 let productionInput = args.count == 4 && (args[3] == "--production-input" || hubCold)
 let production = args.count == 4 && (args[3] == "--production-software" || productionInput)
@@ -62,7 +63,7 @@ let hubDisconnect = args.count == 4 && args[3] == "--hub-disconnect"
 let hubCache = args.count == 4 && args[3] == "--hub-cache"
 let hubInstall = args.count == 4 && (args[3] == "--hub-install" || hubDisconnect || hubCache)
 let usbInput = args.count == 4 && (args[3] == "--usb-input" || windowRouting || hubInstall)
-let omap = args.count == 4 && (args[3] == "--omap-dispc" || sdl || production || usbInput)
+let omap = args.count == 4 && (args[3] == "--omap-dispc" || sdl || production || usbInput || guestGraphics)
 var active:EmulatorProcess?
 do {
     let root=URL(fileURLWithPath:args[1]),qemu=URL(fileURLWithPath:args[2])
@@ -71,9 +72,15 @@ do {
     DispatchQueue.global().asyncAfter(deadline:.now()+60){child.stopAndWait();fputs("Bounded internal guest acceptance deadline\n",stderr);exit(124)}
     let ready=DispatchSemaphore(value:0);let lock=NSLock();var found:GuestPixels?,failure:Error?;var expectedBoot:UInt8=1;var observedFrames=0;var previousNotice:Data?
     var hubProduction=false
+    var graphicsTouched=false
     child.frame={p in
         lock.lock();defer{lock.unlock()}
         if omap && observedFrames<3 {fputs("Actual DISPC frame \(p.width)x\(p.height): \(Array(p.bytes.prefix(4))) last=\(Array(p.bytes.suffix(4)))\n",stderr);observedFrames+=1}
+        if guestGraphics {
+            let center=(240*800+400)*4
+            if p.width==800 && p.height==480 && Array(p.bytes.prefix(3))==[255,0,0] && Array(p.bytes[center..<center+3])==(graphicsTouched ? [0,255,0] : [0,0,255]) {found=p;ready.signal()}
+            return
+        }
         if hubInstall && hubProduction {
             let button=(420*800+540)*4
             if p.width==800 && p.height==480 && Array(p.bytes.prefix(3))==[250,247,244] && Array(p.bytes[button..<button+3])==[129,90,36] {
@@ -102,6 +109,20 @@ do {
     lock.lock();let pixels=found,error=failure;lock.unlock()
     if let error {throw error};guard let pixels,pixels.image() != nil else{throw GuestChannelError.invalid}
     if hubCache {let state=try child.blocks();child.stopAndWait();print(String(data:try JSONSerialization.data(withJSONObject:state),encoding:.utf8)!);exit(0)}
+    if guestGraphics {
+        let end=Date().addingTimeInterval(5)
+        while !child.diagnostic.contains("SS_USB_ACTUAL_TABLET_ENUMERATED") && Date()<end{Thread.sleep(forTimeInterval:0.02)}
+        guard child.diagnostic.contains("SS_USB_ACTUAL_TABLET_ENUMERATED") else{throw GuestChannelError.timedOut}
+        lock.lock();graphicsTouched=true;found=nil;lock.unlock();while ready.wait(timeout:.now()) == .success {}
+        try child.touch(x:400,y:240,down:true);Thread.sleep(forTimeInterval:0.15);try child.touch(x:400,y:240,down:false)
+        guard ready.wait(timeout:.now()+15) == .success else{throw GuestChannelError.timedOut}
+        let cleanup=Date().addingTimeInterval(3)
+        while !child.diagnostic.contains("SS_GUEST_MESA_LIFECYCLE_PASS") && Date()<cleanup{Thread.sleep(forTimeInterval:0.02)}
+        guard child.diagnostic.contains("SS_GUEST_MESA_ACTUAL_SHADER_PIXELS"),child.diagnostic.contains("SS_GUEST_MESA_ACTUAL_TOUCH_REPAINT"),child.diagnostic.contains("SS_GUEST_MESA_LIFECYCLE_PASS") else{throw GuestChannelError.invalid}
+        child.stopAndWait();fputs(child.diagnostic+"\n",stderr)
+        guard child.diagnostic.contains("SS_HOST_GL_BRIDGE_REAPED"),!child.running else{throw GuestChannelError.timedOut}
+        print("{\"actual_ARM_shader_commands\":true,\"actual_host_Mesa_rendering\":true,\"actual_guest_DISPC_and_native_CGImage\":true,\"actual_USB_touch_repaint\":true,\"graphics_context_destroyed\":true,\"owned_emulator_reaped\":true,\"QNX\":false,\"factory_SYNC\":false,\"EGL\":false}");exit(0)
+    }
     if sdl || production {
         if productionInput {
             let deadline=Date().addingTimeInterval(5)

@@ -325,7 +325,7 @@
     "Full OMAP boot/clock/reset/DMA/multiblock/graphics/audio/CIP-VIP remains incomplete. Add behavior against concrete guest accesses and public documentation; do not implement blanket register success.",
     "Physical native startup/SDL/touch/factory priority/homebrew and independent recovery remain unqualified. No deployable native qualification package is enabled."
   ],
-  "next_task": "Finish isolated pinned Mesa OSMesa/softpipe build, execute real shader/render/error checks, then connect bounded guest commands; host renderer is not guest/factory execution",
+  "next_task": "Run own linked EGL caller, implement real host-backed config/context/surface lifecycle, then integrate existing SDL QNX GL path; factory/QNX gates remain false",
   "owner_actions": [
     "Keep returned USB unchanged. No repeat full Ford scan, vehicle modification, QNX registration, vendor correspondence, purchase or physical installation is requested."
   ],
@@ -363,7 +363,7 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "G01",
+    "active_task": "G03",
     "status": "continuing-independent-implementation",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
@@ -381,7 +381,8 @@
       "Real Screen composition, positioned/clipped buffers, hide/show/destroy underlay restoration; identical original failing client now passes",
       "Actual targeted USB events queued per Screen context; same original cross-context leak client now passes through native pixel/input bridge",
       "Concurrent actual HS hub HID/MSC read, authenticated production install, unplug, reset, production touch and new-process cold boot; three repetitions; explicit QCOW2 no-flush=false; actual qTD retirement race corrected",
-      "Same actual ARM clock client first rejects missing clock_gettime, then passes real architectural monotonic clock/resolution and bounded sleep three times; same error client reproduces95 before and48 after target errno correction"
+      "Same actual ARM clock client first rejects missing clock_gettime, then passes real architectural monotonic clock/resolution and bounded sleep three times; same error client reproduces95 before and48 after target errno correction",
+      "Pinned Mesa actual GLES/desktop software shaders and contexts; own ARM UART command bridge returns real pixels to DISPC/nativeCGImage and consumes USB touch, three host-ASAN/UBSAN repetitions, actual unsupported opcode stop, owned child cleanup"
     ],
     "still_false": [
       "genuine QNX boot",
@@ -393,7 +394,7 @@
       "Snapshot-resistant hardware anti-rollback",
       "Actual FMods installer execution"
     ],
-    "next_source_task": "Finish isolated pinned Mesa OSMesa/softpipe build, execute real shader/render/error checks, then connect bounded guest commands; host renderer is not guest/factory execution",
+    "next_source_task": "Run own linked EGL caller, implement real host-backed config/context/surface lifecycle, then integrate existing SDL QNX GL path; factory/QNX gates remain false",
     "independent_work_remaining": [
       "Observed Qt monotonic clock dependency and bounded sleep",
       "Required threads/TLS/IPC and larger dynamic-linking services",
@@ -469,6 +470,13 @@
       "signature_and_source_receipt_verified": true,
       "fresh_CUA_acceptance": "blocked: Mac locked; supported automatic unlock failed; earlier native acceptance remains bound to its source",
       "engineering_native_bridge": "actual CGImage/pixels/input in headless guest bridge; not fresh CUA visual acceptance"
+    },
+    "graphics_resource_measurements": {
+      "host_GLES_test_seconds": 0.230326,
+      "host_peak_rss_bytes": 461455360,
+      "initial_source_build_seconds": 154.027861,
+      "guest_RAM_bytes": 268435456,
+      "physical_APIM_measurement": false
     }
   }
 }

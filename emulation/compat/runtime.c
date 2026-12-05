@@ -118,12 +118,18 @@ unsigned __umodsi3(unsigned a,unsigned b){uint64_t r;ss_udivrem(a,b,&r);return (
 #ifdef SS_COMPAT_SERVICES
 #include "services.c"
 #endif
+#ifdef SS_COMPAT_GRAPHICS
+#include "graphics.c"
+#endif
 #ifdef SS_COMPAT_ZLIB_API
 static u32 import_traps[32][4] __attribute__((aligned(4)));static unsigned trap_count;
 static void unsupported_called(const char *name){text(name);fail("unsupported import called");}
 #endif
 static uintptr_t symbol(const char *s,int function,int weak){
 #define BIND(x) if(!strcmp(s,#x))return (uintptr_t)x
+#ifdef SS_COMPAT_GRAPHICS
+ BIND(ss_gl_call);BIND(ss_gl_present);
+#endif
  #ifdef SS_COMPAT_SERVICES
  BIND(screen_create_context);BIND(screen_destroy_context);BIND(screen_create_window);BIND(screen_destroy_window);BIND(screen_set_window_property_iv);BIND(screen_get_window_property_iv);BIND(screen_create_window_buffers);BIND(screen_get_window_property_pv);BIND(screen_get_buffer_property_pv);BIND(screen_get_buffer_property_iv);BIND(screen_post_window);BIND(screen_flush_context);BIND(delay);BIND(__get_errno_ptr);
  #endif

@@ -78,7 +78,17 @@ public final class EmulatorProcess {
         let task=Process()
         guard FileManager.default.isExecutableFile(atPath:"/usr/bin/sandbox-exec") else{throw GuestChannelError.invalid}
         func quoted(_ value:String)->String { String(data:try! JSONSerialization.data(withJSONObject:value,options:.fragmentsAllowed),encoding:.utf8)! }
-        let reads=["/System","/usr","/bin","/sbin","/dev","/Library/Apple","/opt/local","/opt/homebrew","/private/etc","/private/var/db/dyld","/private/var/select",root.path,channels.path,configuration.executable.deletingLastPathComponent().path]
+        var reads=["/System","/usr","/bin","/sbin","/dev","/Library/Apple","/opt/local","/opt/homebrew","/private/etc","/private/var/db/dyld","/private/var/select",root.path,channels.path,configuration.executable.deletingLastPathComponent().path]
+        // Internal owned-code graphics adapter only. No consumer mode or
+        // paths supplied by imported data; the qualifier verifies all hashes.
+        let engineering=FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Caches/SyncScanEngineering")
+        if configuration.executable == engineering.appendingPathComponent("software-graphics/build/bridge/syncscan-graphics-bridge") {
+            reads.removeAll{$0=="/dev"};reads += ["/dev/null","/dev/random","/dev/urandom","/dev/fd"]
+            reads += [engineering.appendingPathComponent("omap5-lab/build/qemu/qemu-system-arm").path,
+                      "/Library/Developer/CommandLineTools/usr/lib/clang",
+                      engineering.appendingPathComponent("software-graphics/build/softpipe/src/gallium/targets/osmesa").path,
+                      engineering.appendingPathComponent("software-graphics/build/softpipe/src/mapi/shared-glapi").path]
+        }
         let profile="(version 1)(deny default)(allow process* sysctl-read mach-lookup)(allow file-read-metadata)(allow file-read* (literal \"/\") "+reads.map{"(subpath "+quoted($0)+")"}.joined(separator:" ")+")(allow file-write* (literal \"/dev/null\") (subpath "+quoted(root.path)+") (subpath "+quoted(channels.path)+"))(allow network* (local unix-socket))"
         let sandbox=root.appendingPathComponent("guest.sb");try profile.write(to:sandbox,atomically:true,encoding:.utf8)
         task.executableURL=URL(fileURLWithPath:"/usr/bin/sandbox-exec")
@@ -94,7 +104,7 @@ public final class EmulatorProcess {
             let node:[String:Any]=["driver":"raw","node-name":"radio-media","read-only":true,"file":["driver":"file","filename":usb.path]]
             task.arguments! += ["-blockdev",String(data:try JSONSerialization.data(withJSONObject:node),encoding:.utf8)!,"-device","usb-storage,id=radio-usb,drive=radio-media,bus=usb-bus.0,port=1.2"]
         }
-        task.environment=["PATH":"/usr/bin:/bin","TMPDIR":root.path]
+        task.environment=["PATH":"/usr/bin:/bin","TMPDIR":root.path,"GALLIUM_DRIVER":"softpipe","MESA_SHADER_CACHE_DISABLE":"true","MESA_GLTHREAD":"false","ASAN_OPTIONS":"detect_leaks=0:abort_on_error=1:halt_on_error=1","UBSAN_OPTIONS":"halt_on_error=1:print_stacktrace=0"]
         task.standardInput=FileHandle.nullDevice;task.standardOutput=FileHandle.nullDevice
         let errors=Pipe();errorPipe=errors;task.standardError=errors
         if !genericReference { task.standardOutput=errors.fileHandleForWriting }

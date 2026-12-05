@@ -567,6 +567,180 @@
         "SS_COMPAT_PROCESS_EXIT"
       ]
     },
+    "Mesa_desktop_regression": {
+      "EGL": false,
+      "ESSL_100_shader_compile_and_link": true,
+      "QNX": false,
+      "Qt_executed": false,
+      "actual_Mesa_GLES_profile": false,
+      "actual_draw_and_context_isolation": true,
+      "binary_sha256": "a243ca426560648afb1ecebfbf98e7a99121293830a534bd3e60fbcc1663831e",
+      "factory_SYNC": false,
+      "guest_GL": false,
+      "height": 480,
+      "invalid_shader_and_GL_enum_refused": true,
+      "kind": "actual-host-CPU-OSMesa-shader-rendering",
+      "output": "SS_ACTUAL_SOFTPIPE renderer=softpipe version=3.3 (Compatibility Profile) Mesa 24.3.4\nSS_MESA_REAL_SHADER_PIXELS_CONTEXTS_AND_ERRORS_PASS seconds=0.198792 peak_rss_bytes=461570048\n",
+      "pixel_bytes": 1536000,
+      "pixels_sha256": "1f7c67b9761bba1df03bacd1c934668d5610e428379c59065c90700717855000",
+      "renderer_sha256": "ced065e38466edcd78debcc7dc3ee25f3a2ac11349800314b6905e72a7cdfb1b",
+      "source_sha256": {
+        "emulation/graphics/renderer_probe.c": "f58b5a2606f0f168007dc0a56c0e3ec49bab2501e460662fe3a31655678edf7f",
+        "tools/qualify_software_graphics.py": "93117bffe8850f7f68cfb472a89170d3e387aef0aed6be6b6bad8cf419cf9163"
+      },
+      "width": 800
+    },
+    "Mesa_guest_GLES_bridge_sanitizers": {
+      "EGL": false,
+      "Mesa_and_QEMU_instrumented": false,
+      "QNX": false,
+      "Qt_executed": false,
+      "actual_unsupported_guest_command": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_HOST_MESA_CONTEXT renderer=softpipe version=OpenGL ES 3.1 Mesa 24.3.4\nSS_HOST_GL_UNSUPPORTED operation=65535 bytes=0\nSS_HOST_GL_BRIDGE_REAPED requests=2 code=70\n",
+      "emulator_sha256": "264561281bce4929c4af79962712c167ce069810d4a3bdb33df80d4bf0ef0f85",
+      "execution": {
+        "EGL": false,
+        "QNX": false,
+        "actual_ARM_shader_commands": true,
+        "actual_USB_touch_repaint": true,
+        "actual_guest_DISPC_and_native_CGImage": true,
+        "actual_host_Mesa_rendering": true,
+        "factory_SYNC": false,
+        "graphics_context_destroyed": true,
+        "owned_emulator_reaped": true
+      },
+      "factory_SYNC": false,
+      "host_bridge_ASAN_UBSAN": true,
+      "host_bridge_sha256": "fca7d19fa639f330c66f095feb81d289a1fd99f700060e7980c6e8e24cae3565",
+      "host_renderer": {
+        "build/softpipe/src/gallium/targets/osmesa/libOSMesa.8.dylib": "ced065e38466edcd78debcc7dc3ee25f3a2ac11349800314b6905e72a7cdfb1b",
+        "build/softpipe/src/mapi/shared-glapi/libglapi.0.dylib": "697a97e36755fa10ebd7ed3237310815286b70121d2d7728329752e9b45a7688"
+      },
+      "kind": "actual-own-ARM-commands-host-Mesa-guest-presentation",
+      "program_sha256": "f47e36e7b9cc0cfa970414b651476e7381b90de679318838a0b8472ec0ab6e4d",
+      "repetitions": [
+        {
+          "EGL": false,
+          "QNX": false,
+          "actual_ARM_shader_commands": true,
+          "actual_USB_touch_repaint": true,
+          "actual_guest_DISPC_and_native_CGImage": true,
+          "actual_host_Mesa_rendering": true,
+          "factory_SYNC": false,
+          "graphics_context_destroyed": true,
+          "owned_emulator_reaped": true
+        },
+        {
+          "EGL": false,
+          "QNX": false,
+          "actual_ARM_shader_commands": true,
+          "actual_USB_touch_repaint": true,
+          "actual_guest_DISPC_and_native_CGImage": true,
+          "actual_host_Mesa_rendering": true,
+          "factory_SYNC": false,
+          "graphics_context_destroyed": true,
+          "owned_emulator_reaped": true
+        },
+        {
+          "EGL": false,
+          "QNX": false,
+          "actual_ARM_shader_commands": true,
+          "actual_USB_touch_repaint": true,
+          "actual_guest_DISPC_and_native_CGImage": true,
+          "actual_host_Mesa_rendering": true,
+          "factory_SYNC": false,
+          "graphics_context_destroyed": true,
+          "owned_emulator_reaped": true
+        }
+      ],
+      "runtime_sha256": "0fed1afde8c0226816abfe5721401e1944e99fcb1e20ba1098d0dd6be2fd1a5e",
+      "source_sha256": {
+        "emulation/compat/graphics.c": "4a2f7fc28ee0daf563da4b58b7ff9b175f23c67db139b73c599eba924a069959",
+        "emulation/compat/graphics_api.h": "2e8ae3206c9ce01bb5e9bccbb6d510fca885b2da2baa86150c3ec2cd481d9b94",
+        "emulation/compat/graphics_probe.c": "8cda7e05f40e4caf79f229cf2526dcd77535093e215afbff013cf6539c62cd83",
+        "emulation/compat/runtime.c": "91fd301ac456583f898163c0852bebe129e69e4b5f69e059c559854107b18400",
+        "emulation/compat/services.c": "c6dd2d61738a099d6970874bb06a5d50f9722495cc2808eb8e297bd4ba3fb026",
+        "emulation/compat/services.h": "aef47353587ff8e27cdd498835f2ade43d657673fc48a9c419cef7089ba7bbbe",
+        "emulation/graphics/bridge_host.c": "3974fee1c5709549741bfe72f3e48c344e56381410278af8d977c954cd99ad61",
+        "emulation/graphics/bridge_protocol.h": "fe3c77948d435c5f8f9abbd4e864d3948c6709d45878afacd2f7fff3951897a5",
+        "emulation/graphics/renderer_probe.c": "f58b5a2606f0f168007dc0a56c0e3ec49bab2501e460662fe3a31655678edf7f",
+        "manager/Sources/RadioBridgeProbe/main.swift": "f0b00be57ce3d86bbec33c2bd88f9c98ac5c6017fc3815539b6bfc4ddf4349da",
+        "manager/Sources/RadioEmulation/EmulatorProcess.swift": "75a328a1b9437014eb27cf2312a1aa8be382945eaedf7de9074a59a679d9069e",
+        "tools/qualify_guest_graphics.py": "f5725183b7ccdf48464888fb0a9441e2a158ecc619b5403d2cf83216a1e24e52"
+      }
+    },
+    "Mesa_host_ES": {
+      "EGL": false,
+      "ESSL_100_shader_compile_and_link": true,
+      "QNX": false,
+      "Qt_executed": false,
+      "actual_Mesa_GLES_profile": true,
+      "actual_draw_and_context_isolation": true,
+      "binary_sha256": "a243ca426560648afb1ecebfbf98e7a99121293830a534bd3e60fbcc1663831e",
+      "factory_SYNC": false,
+      "guest_GL": false,
+      "height": 480,
+      "invalid_shader_and_GL_enum_refused": true,
+      "kind": "actual-host-CPU-OSMesa-shader-rendering",
+      "output": "SS_ACTUAL_SOFTPIPE renderer=softpipe version=OpenGL ES 3.1 Mesa 24.3.4\nSS_MESA_REAL_SHADER_PIXELS_CONTEXTS_AND_ERRORS_PASS seconds=0.230326 peak_rss_bytes=461455360\n",
+      "pixel_bytes": 1536000,
+      "pixels_sha256": "1f7c67b9761bba1df03bacd1c934668d5610e428379c59065c90700717855000",
+      "renderer_sha256": "ced065e38466edcd78debcc7dc3ee25f3a2ac11349800314b6905e72a7cdfb1b",
+      "source_sha256": {
+        "emulation/graphics/renderer_probe.c": "f58b5a2606f0f168007dc0a56c0e3ec49bab2501e460662fe3a31655678edf7f",
+        "tools/qualify_software_graphics.py": "93117bffe8850f7f68cfb472a89170d3e387aef0aed6be6b6bad8cf419cf9163"
+      },
+      "width": 800
+    },
+    "Mesa_source_build": {
+      "GLES_profile_adaptation": {
+        "conformance_claim": false,
+        "derived_file_sha256": "5309a9ac1efd09e2cb8c17bc6cbf3334e0ae379e538f4404366f64d5c3231cf6",
+        "kind": "own optional profile selects existing Mesa API_OPENGLES2",
+        "original_file_sha256": "de1ea1fa9468c4d9e0da8b47f33be35820249a5f5723875ffd40f9043503fc96",
+        "profile": 21331,
+        "second_source_tree": false,
+        "transform_sha256": "15de438e1ce5fb02606b40d5787a33b47ce73831851997368f49a4d5954f1522"
+      },
+      "QNX": false,
+      "build_recipe_sha256": "0bfb17bcdb423389482dd7ef8088cb0054a7fd11c0f92b9b65bb3cd6f2195b9e",
+      "elapsed_seconds": 5.359680499881506,
+      "factory_SYNC": false,
+      "guest_graphics": false,
+      "jobs": 2,
+      "kind": "source-built-host-software-renderer-not-guest-execution",
+      "libraries": {
+        "build/softpipe/src/gallium/targets/osmesa/libOSMesa.8.dylib": "ced065e38466edcd78debcc7dc3ee25f3a2ac11349800314b6905e72a7cdfb1b",
+        "build/softpipe/src/mapi/shared-glapi/libglapi.0.dylib": "697a97e36755fa10ebd7ed3237310815286b70121d2d7728329752e9b45a7688"
+      },
+      "licenses": "upstream file-specific SPDX; core MIT; notices retained in private source tree",
+      "managed_apparent_bytes": 413617277,
+      "options": [
+        "-Dbuildtype=release",
+        "-Doptimization=2",
+        "-Dplatforms=[]",
+        "-Dgallium-drivers=softpipe",
+        "-Dvulkan-drivers=[]",
+        "-Dllvm=disabled",
+        "-Dglx=disabled",
+        "-Degl=disabled",
+        "-Dgbm=disabled",
+        "-Dosmesa=true",
+        "-Dgles1=disabled",
+        "-Dgles2=enabled",
+        "-Dshared-glapi=enabled",
+        "-Dvideo-codecs=[]",
+        "-Dgallium-va=disabled",
+        "-Dgallium-vdpau=disabled",
+        "-Dgallium-xa=disabled",
+        "-Dbuild-tests=false",
+        "-Dxmlconfig=disabled",
+        "-Dexpat=disabled",
+        "--wrap-mode=nodownload"
+      ],
+      "source_sha256": "e641ae27191d387599219694560d221b7feaa91c900bcec46bf444218ed66025",
+      "source_tree_sha256": "80fcdd30679e129a056a10bff7169185cec927a0ac9132adae20fe765804b93c",
+      "source_url": "https://archive.mesa3d.org/mesa-24.3.4.tar.xz"
+    },
     "Screen_context": {
       "QNX": false,
       "Screen_server_protocol": false,

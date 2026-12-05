@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "G01",
+  "active": "G03",
   "tasks": [
     {
       "id": "F01",
@@ -176,13 +176,34 @@
     },
     {
       "id": "G01",
-      "state": "active",
-      "next": "Build pinned upstream Mesa OSMesa/softpipe under isolation, run real shader/render/error checks, then integrate a bounded guest graphics path",
+      "state": "done",
+      "next": "Reused pinned upstream Mesa CPU softpipe, real ESSL shaders,800x480 pixels, independent contexts and negative shader/GL cases",
       "dependencies": [
         "R12",
         "R13"
       ],
-      "acceptance": "Actual open-source renderer generates pixels from executed commands; host rendering is distinct from guest/QNX/factory execution; no mock factory UI"
+      "acceptance": "Actual open-source renderer generates pixels from executed commands; host rendering is distinct from guest/QNX/factory execution; no mock factory UI",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "G02",
+      "state": "done",
+      "next": "Actual own ARM commands through bidirectional OMAP UART to isolated Mesa GLES profile, checked RGBX rows to real DISPC/native bridge, USB touch repaint and cleanup; three sanitized repetitions plus actual unknown-operation stop",
+      "dependencies": [
+        "G01",
+        "R13"
+      ],
+      "acceptance": "Real host rendering and guest presentation/input, separately classified from guest GL ABI/QNX/Qt/Ford",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "G03",
+      "state": "active",
+      "next": "Execute an own linked EGL caller to expose the next actual import; implement bounded real config/context/window-surface lifecycle against the existing Mesa bridge, then advance the existing SDL QNX GL backend",
+      "dependencies": [
+        "G02"
+      ],
+      "acceptance": "Actual host-backed context/presentation through documented API subset; invalid handles/configs fail; no generic EGL/Qt/Ford success inferred"
     }
   ],
   "history": [

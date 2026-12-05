@@ -1,3 +1,31 @@
+# Current graphics execution —0.8.0(27), continued engineering
+
+Actual own ARM instructions now submit shader and draw commands through the
+emulated OMAP-addressed UART to isolated Mesa softpipe. Returned checked pixel rows
+are posted through the independent Screen/DISPC path into the native CGImage
+bridge. Real USB press/release changes guest state and causes an actual repaint.
+Three ASAN/UBSAN-instrumented **host-bridge** repetitions pass, followed by an
+actual unknown guest command that terminates explicitly instead of receiving a
+fake success. Graphics resources are destroyed and the owned emulator is reaped.
+Mesa and QEMU themselves were not sanitizer-instrumented in this test.
+
+The pinned upstream Mesa source remains immutable. One derived MIT frontend file
+selects Mesa's existing GLES implementation: actual GL_VERSION reports OpenGL ES3.1.
+Host shader/pixel/context/error checks pass for both that profile and the retained
+desktop OpenGL path. This reuses the existing shader compiler/renderer; it does
+not implement or certify a complete guest GLES/EGL ABI. The offscreen host test
+measured0.230seconds and461,455,360-byte peak RSS; these are not APIM measurements.
+The initial source build took154seconds with two jobs; managed data is about412MB.
+No firmware, SDK, full source tree or toolchain was duplicated. The package-cache
+quota is unchanged, and the physical USB was not used as guest storage.
+
+**Genuine QNX, Qt execution, Ford startup/screens and FMods remain false.** The
+consumer Simulator retains its minimal blank/error gate. The next concrete task
+is an actual linked EGL lifecycle caller and the existing SDL QNX GL backend;
+it remains independently actionable. The Mac lock still prevents fresh CUA visual
+acceptance. Source-bound receipts and the exact queue are linked below; no repeat
+vehicle scan, vendor contact or paid tool is requested.
+
 # Current runtime progress —0.8.0(27), no new release
 
 The same own linked ARM32 client that failed on clock_gettime now reads real
