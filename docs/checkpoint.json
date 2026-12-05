@@ -325,7 +325,7 @@
     "Full OMAP boot/clock/reset/DMA/multiblock/graphics/audio/CIP-VIP remains incomplete. Add behavior against concrete guest accesses and public documentation; do not implement blanket register success.",
     "Physical native startup/SDL/touch/factory priority/homebrew and independent recovery remain unqualified. No deployable native qualification package is enabled."
   ],
-  "next_task": "R15: observe actual compiler-generated TLS and reuse pinned GCC emutls where appropriate; R14 frozen caller and destructor/error controls pass. Independent implementation remains; no QNX/Qt/Ford/FMods execution.",
+  "next_task": "R16: actual own large DSOs test loader bounds required by observed3.4-5MB QtCore. GNU compiler emutls now executes real TLS in one context; no QNX/Qt/Ford/FMods execution. Independent work remains.",
   "owner_actions": [
     "Keep returned USB unchanged. No repeat full Ford scan, vehicle modification, QNX registration, vendor correspondence, purchase or physical installation is requested."
   ],
@@ -363,7 +363,7 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "R15",
+    "active_task": "R16",
     "status": "continuing-independent-implementation",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
@@ -394,7 +394,7 @@
       "Snapshot-resistant hardware anti-rollback",
       "Actual FMods installer execution"
     ],
-    "next_source_task": "R15: observe actual compiler-generated TLS and reuse pinned GCC emutls where appropriate; R14 frozen caller and destructor/error controls pass. Independent implementation remains; no QNX/Qt/Ford/FMods execution.",
+    "next_source_task": "R16: actual own large DSOs test loader bounds required by observed3.4-5MB QtCore. GNU compiler emutls now executes real TLS in one context; no QNX/Qt/Ford/FMods execution. Independent work remains.",
     "independent_work_remaining": [
       "EGL/context/window lifecycle and broader guest GLES dispatch",
       "Existing SDL QNX GL backend integration",
@@ -582,6 +582,14 @@
         "actual zlib",
         "536 Python /15 native C suites"
       ]
+    },
+    "R15": {
+      "receipt": "docs/compatibility-execution.json",
+      "program_sha256": "9443b6c3f6fdd353acfe89a56a72fa603c293e2a2d01817ed342537e86bc2b94",
+      "upstream_GNU_runtime_reused": true,
+      "main_context_only": true,
+      "native_QNX_TLS": false,
+      "SIGABRT_delivery": false
     }
   }
 }

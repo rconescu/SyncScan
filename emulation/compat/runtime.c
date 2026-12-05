@@ -94,6 +94,10 @@ static void (*finalizers[32])(void);static unsigned finalizer_count;
 int atexit(void(*f)(void)){if(!f||finalizer_count==32)return -1;finalizers[finalizer_count++]=f;return 0;}
 void exit(int code){while(finalizer_count)finalizers[--finalizer_count]();finish(code);}
 void _exit(int code){finish(code);}
+/* No process signal delivery exists yet. Terminate abnormally and observably;
+ * never run atexit callbacks or pretend that a SIGABRT handler was delivered. */
+void abort(void) __attribute__((noreturn));
+void abort(void){text("SS_COMPAT_ABORT_NO_SIGNAL_DELIVERY\n");finish(134);}
 #ifdef SS_COMPAT_MULTI
 static void module_initializers(void);
 static void module_finalizers(void);
@@ -181,7 +185,7 @@ static uintptr_t symbol(const char *s,int function,int weak){
  BIND(clock_gettime);BIND(clock_getres);BIND(nanosleep);
  BIND(screen_create_event);BIND(screen_destroy_event);BIND(screen_get_event);BIND(screen_get_event_property_iv);BIND(ss_compat_milliseconds);
 #endif
- BIND(_exit);BIND(_init_libc);BIND(atexit);BIND(calloc);BIND(exit);BIND(free);BIND(memcmp);BIND(memcpy);BIND(memset);BIND(snprintf);BIND(strcmp);BIND(strcpy);BIND(strlen);BIND(strncmp);BIND(vsnprintf);BIND(write);BIND(__divdi3);BIND(__udivdi3);
+ BIND(abort);BIND(_exit);BIND(_init_libc);BIND(atexit);BIND(calloc);BIND(exit);BIND(free);BIND(memcmp);BIND(memcpy);BIND(memset);BIND(snprintf);BIND(strcmp);BIND(strcpy);BIND(strlen);BIND(strncmp);BIND(vsnprintf);BIND(write);BIND(__divdi3);BIND(__udivdi3);
 #undef BIND
  if(weak)return 0; /* ELF undefined weak: absence is null, never fabricated success. */
 #ifdef SS_COMPAT_ZLIB_API

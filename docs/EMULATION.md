@@ -623,3 +623,11 @@ caller three times through the independent runtime. Main-context values,128-key
 capacity, stale-handle errors and actual destructor calls are tested. Separate
 normal-exit and unsupported-thread-creation executables preserve the boundary:
 this is neither a scheduler nor QNX thread-control-block compatibility.
+
+`qualify_compiler_tls.py` verifies selected unchanged GCC runtime files against
+the existing pinned source archive; it downloads no SDK/sysroot. The private
+standalone configuration uses ISO declarations and gthr-single.h. Actual
+compiler-generated __thread access executes initialized/zero/aligned storage and
+constructor/cross-translation-unit access. This GNU single-context facility does
+not implement QNX __tls, ELF PT_TLS, scheduling or cross-thread isolation. The
+abnormal exit subset performs no signal delivery and never calls atexit.

@@ -1,3 +1,19 @@
+# Current compiler runtime progress —0.8.0(27), continued engineering
+
+Actual compiler-generated __thread access first failed to link without
+__emutls_get_address. Reusing the unchanged pinned GNU emutls implementation,
+with its GPL3/GCC Runtime Library Exception notices retained, resolves that gap.
+The same linked ARM caller then exposed missing abnormal termination. An explicit
+abnormal-exit path now terminates without atexit; no SIGABRT delivery is claimed.
+Three runs validate initialized/zero/aligned values, constructor access and two
+translation units. A separate oversized TLS allocation actually fails and exits134.
+This is one-context GNU emulated TLS, not QNX __tls or a thread scheduler.
+
+NextR16 addresses concrete loader bounds below the observed3.4–5MB QtCore size
+and symbol counts using owned execution tests. No proprietary Ford/Qt code has
+executed, no genuine QNX has booted and factory screens remain absent. Independent
+engineering remains; this is not emulator completion. Manager and media preserved.
+
 # Current EGL platform progress —0.8.0(27), continued engineering
 
 Three actual ARM runs now validate Mesa-backed API binding, current-state and

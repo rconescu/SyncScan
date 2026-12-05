@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "R15",
+  "active": "R16",
   "tasks": [
     {
       "id": "F01",
@@ -250,13 +250,22 @@
     },
     {
       "id": "R15",
-      "state": "active",
-      "next": "Compile actual __thread caller to observe target helper requirements; reuse verified existing GCC emutls implementation in explicitly single-context build if appropriate, without proprietary sysroot or QNX TLS claims.",
+      "state": "done",
+      "next": "Verified unchanged GNU emutls sources now execute actual compiler __thread variables, constructors, alignment and cross-translation-unit access; true allocation failure exits without atexit; single context only.",
       "dependencies": [
         "R14"
       ],
       "acceptance": "Actual initialized/zero/aligned compiler TLS values and bounded allocation failure; preserve unsupported thread creation",
-      "evidence": "Pending actual compiler and guest execution"
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R16",
+      "state": "active",
+      "next": "Execute independently authored large DSOs across actual retained QtCore size/symbol/relocation bounds; qualify opt-in loader expansion without executing original factory code.",
+      "dependencies": [
+        "R15"
+      ],
+      "acceptance": "Same frozen large ARM objects initialize, relocate, execute checked code/data and finalize; bounds violations refuse before execution."
     }
   ],
   "history": [
