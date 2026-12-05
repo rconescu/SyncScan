@@ -193,6 +193,22 @@ static uintptr_t symbol(const char *s,int function,int weak){
 #endif
  (void)function;text(s);fail("unsupported import");return 0;
 }
+/* Larger owned-code loader experiment, driven by observed QtCore file sizes
+ * and dynamic tables. The existing production reference keeps its small bounds.
+ * Expanded process RAM is disjoint from raw staging, media and graphics RAM. */
+#ifdef SS_COMPAT_LARGE_LOADER
+#define SS_IMAGE_LIMIT 0x800000u
+#define SS_PROCESS_END 0x1f00000u
+#define SS_SYMBOL_LIMIT 16384u
+#define SS_RELOCATION_LIMIT 262144u
+#define SS_STACK_BASE 0x1fff000u
+#else
+#define SS_IMAGE_LIMIT 1048576u
+#define SS_PROCESS_END 0x300000u
+#define SS_SYMBOL_LIMIT 4096u
+#define SS_RELOCATION_LIMIT 8192u
+#define SS_STACK_BASE 0x3ff000u
+#endif
 static u32 table[4096] __attribute__((aligned(16384)));
 static void mmu(void){u32 i,base=(u32)table,domain=1;
  /* ARMv7 short descriptors: TEX=1,C=B=0 is Normal noncacheable RAM.
@@ -200,8 +216,11 @@ static void mmu(void){u32 i,base=(u32)table,domain=1;
   * unaligned VLD1.64 of the media epoch. MMIO remains ordered and XN. */
  u32 ram=0x11c02;
  memset(table,0,sizeof(table));for(i=0x800;i<0x900;i++)table[i]=(i<<20)|ram;for(i=0x400;i<0x500;i++)table[i]=(i<<20)|0xc12;for(i=1;i<4;i++)table[i]=((0x80f+i)<<20)|ram;table[0x580]=0x58000c12;
+#ifdef SS_COMPAT_LARGE_LOADER
+ for(i=4;i<32;i++)table[i]=((0x840+i-4)<<20)|ram;
+#endif
  __asm__ volatile("dsb sy;mcr p15,0,%0,c2,c0,0;mcr p15,0,%1,c3,c0,0;mov r0,#0;mcr p15,0,r0,c8,c7,0;mrc p15,0,r2,c1,c0,0;orr r2,r2,#1;mcr p15,0,r2,c1,c0,0;isb"::"r"(base),"r"(domain):"r0","r2","memory");}
-static int process_address(u32 p,u32 n){return p>=0x100000 && n<=0x200000 && p<=0x300000-n;}
+static int process_address(u32 p,u32 n){return p>=0x100000 && n<=SS_PROCESS_END-0x100000 && p<=SS_PROCESS_END-n;}
 struct segment {u32 address,size,flags;};
 static struct segment segments[8];static unsigned segment_count;
 static int loaded(u32 p,u32 n,unsigned flags){unsigned i;if(!process_address(p,n))return 0;for(i=0;i<segment_count;i++)if((segments[i].flags&flags)==flags && p>=segments[i].address && n<=segments[i].size && p-segments[i].address<=segments[i].size-n)return 1;return 0;}
@@ -274,7 +293,7 @@ static u32 symbol_value(u32 index){
 static void relocate(u32 address,u32 bytes){
     u32 i;
     if(!bytes)return;
-    if(bytes%8||bytes>8192||!loaded(address,bytes,4))fail("relocation table");
+    if(bytes%8||bytes>SS_RELOCATION_LIMIT||!loaded(address,bytes,4))fail("relocation table");
     for(i=0;i<bytes/8;i++){
         const u32 *rel=(const u32 *)address+i*2;
         u32 target=rel[0]+load_bias,type=rel[1]&255,index=rel[1]>>8;
@@ -301,9 +320,9 @@ static void parse_image(const unsigned char *image,u32 image_size,u32 requested_
 #ifdef SS_COMPAT_MULTI
     dso_init=dso_fini=dso_init_array=dso_init_bytes=dso_fini_array=dso_fini_bytes=needed_count=soname=0;
 #endif
-    /* The actual pinned SDL software client is 521232 bytes. Allow at most
-     * 1MiB file data; mapped PT_LOADs remain independently bounded to 2MiB. */
-    if(image_size<52||image_size>1048576)fail("image length");
+    /* File size, mapped process ranges and dynamic tables remain independently
+     * bounded. A larger file never grants access to staging or runtime RAM. */
+    if(image_size<52||image_size>SS_IMAGE_LIMIT)fail("image length");
     elf_type=h[4]&0xffff;
     if(h[0]!=0x464c457f||h[1]!=0x10101||(h[4]>>16)!=40||(elf_type!=2&&elf_type!=3))fail("ELF identity");
     load_bias=elf_type==3?requested_bias:0;
@@ -362,13 +381,13 @@ static void parse_image(const unsigned char *image,u32 image_size,u32 requested_
     if(hash){u32 *words=(u32 *)hash,buckets,count,total,j;
         if(!loaded(hash,8,4))fail("ELF hash header");
         buckets=words[0];count=words[1];
-        if(!buckets||buckets>4096||!count||count>4096)fail("ELF hash counts");
+        if(!buckets||buckets>SS_SYMBOL_LIMIT||!count||count>SS_SYMBOL_LIMIT)fail("ELF hash counts");
         total=2+buckets+count;if(!loaded(hash,total*4,4))fail("ELF hash bounds");
         for(j=2;j<total;j++)if(words[j]>=count)fail("ELF hash symbol index");
         if(symbol_count&&symbol_count!=count)fail("ELF symbol count disagreement");
         symbol_count=count;
     }
-    if(syment!=16||!symbol_count||symbol_count>4096||!loaded(symbols,symbol_count*16,4)||!loaded(strings,string_bytes,4)||!string_bytes)fail("dynamic tables");
+    if(syment!=16||!symbol_count||symbol_count>SS_SYMBOL_LIMIT||!loaded(symbols,symbol_count*16,4)||!loaded(strings,string_bytes,4)||!string_bytes)fail("dynamic tables");
     if(relsz&&pltsz&&rel<plt+pltsz&&plt<rel+relsz)fail("overlapping relocations");
     image_entry=entry;image_type=elf_type;image_phoff=phoff;image_phnum=phnum;
     rel_address=rel;rel_bytes=relsz;plt_address=plt;plt_bytes=pltsz;
@@ -459,9 +478,9 @@ int probe_main(void){
         }
         destroy(app);text("\nSS_COMPAT_SHARED_ENGINE_EXECUTED\n");exit(0);
     }else{
-        u32 *stack=(u32 *)0x3ff000;
+        u32 *stack=(u32 *)SS_STACK_BASE;
         if(!loaded(entry,4,1))fail("entry bounds");
-        memset(stack,0,256);stack[0]=1;stack[1]=0x3ff100;strcpy((char *)0x3ff100,"SyncScan");
+        memset(stack,0,256);stack[0]=1;stack[1]=SS_STACK_BASE+0x100;strcpy((char *)(SS_STACK_BASE+0x100),"SyncScan");
         stack[4]=3;stack[5]=0x100000+phoff;stack[6]=4;stack[7]=32;stack[8]=5;stack[9]=phnum;
         stack[10]=6;stack[11]=4096;stack[12]=9;stack[13]=entry;
         __asm__ volatile("dsb sy;isb":::"memory");enter(entry,(u32)stack,

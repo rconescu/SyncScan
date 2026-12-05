@@ -29,9 +29,15 @@ static void module_visit(unsigned i){struct module *m=modules+i;unsigned j;if(m-
  }
  m->visited=2;if(i)order[order_count++]=i;
 }
-static void modules_load(void){unsigned i,j,k;const char *names[2]={"libssmiddle.so.1","libssleaf.so.1"};u32 addresses[2]={0x82400000,0x82600000},sizes[2]={*(volatile u32 *)0x81fff100,*(volatile u32 *)0x81fff104},biases[2]={0x200000,0x280000};
+static void modules_load(void){unsigned i,j,k;const char *names[2]={"libssmiddle.so.1","libssleaf.so.1"};
+#ifdef SS_COMPAT_LARGE_LOADER
+ u32 addresses[2]={0x88000000,0x88800000},biases[2]={0x400000,0x1800000},limit=SS_IMAGE_LIMIT;
+#else
+ u32 addresses[2]={0x82400000,0x82600000},biases[2]={0x200000,0x280000},limit=131072;
+#endif
+ u32 sizes[2]={*(volatile u32 *)0x81fff100,*(volatile u32 *)0x81fff104};
  module_save(0,"SyncScan");module_count=1;
- for(i=0;i<2;i++){if(!sizes[i])continue;if(sizes[i]>131072)fail("module image limit");parse_image((const unsigned char *)addresses[i],sizes[i],biases[i]);if(image_type!=3)fail("dependency must be shared object");module_save(module_count,names[i]);module_count++;}
+ for(i=0;i<2;i++){if(!sizes[i])continue;if(sizes[i]>limit)fail("module image limit");parse_image((const unsigned char *)addresses[i],sizes[i],biases[i]);if(image_type!=3)fail("dependency must be shared object");module_save(module_count,names[i]);module_count++;}
  for(i=1;i<module_count;i++){struct module *m=modules+i;if(!m->soname||strcmp(module_string(m,m->soname),m->name))fail("dependency soname mismatch");}
  for(i=0;i<module_count;i++)for(j=i+1;j<module_count;j++)for(k=0;k<modules[i].count;k++){unsigned n;for(n=0;n<modules[j].count;n++)if(modules[i].segments[k].address<modules[j].segments[n].address+modules[j].segments[n].size&&modules[j].segments[n].address<modules[i].segments[k].address+modules[i].segments[k].size)fail("module segment overlap");}
  module_visit(0);

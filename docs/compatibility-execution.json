@@ -4312,6 +4312,61 @@
         }
       }
     },
+    "large_ARM_libraries": {
+      "QNX": false,
+      "Qt": false,
+      "actual_large_ELF_metrics": {
+        "PLT_REL_bytes": 16,
+        "REL_bytes": 9616,
+        "dynamic_symbols": 7015,
+        "file_bytes": 5820872,
+        "mapped_bytes": 5588813
+      },
+      "before": {
+        "QNX": false,
+        "Qt": false,
+        "kind": "actual-own-large-ARM-DSO-loader-failure",
+        "objects": {
+          "large-leaf.so.1": {
+            "bytes": 3208,
+            "sha256": "b695bbcb6c2aec0271d47e6d395a6d4eb8949e3720543a8ad8c8cac4d3bc482d"
+          },
+          "large-middle.so.1": {
+            "bytes": 5820872,
+            "sha256": "7146e50b8ee2d49a2b2cab78c550e7b77476ec739a0204578d583139d4e17325"
+          },
+          "large-module-client.elf": {
+            "bytes": 4292,
+            "sha256": "ccc9386469e5b9c1d84e263f24a3b433dd9089b7d8766184f3adeda458248359"
+          }
+        },
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_REJECT:module image limit\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      },
+      "factory_SYNC": false,
+      "kind": "actual-own-large-ARM-DSO-loader-execution",
+      "negative_controls": {
+        "range": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_REJECT:ELF segment\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "relocations": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_REJECT:relocation table\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "symbols": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_REJECT:ELF hash counts\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      },
+      "outputs": [
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nLEAF_INIT\nMIDDLE_INIT\nMAIN_INIT\nSS_DSO_REAL_CODE_AND_DATA_PASS\nMAIN_FINI\nMIDDLE_FINI\nLEAF_FINI\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nLEAF_INIT\nMIDDLE_INIT\nMAIN_INIT\nSS_DSO_REAL_CODE_AND_DATA_PASS\nMAIN_FINI\nMIDDLE_FINI\nLEAF_FINI\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nLEAF_INIT\nMIDDLE_INIT\nMAIN_INIT\nSS_DSO_REAL_CODE_AND_DATA_PASS\nMAIN_FINI\nMIDDLE_FINI\nLEAF_FINI\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      ],
+      "runtime_sha256": "7c8abd54efba6d77b0550f2e28195e785a91832792df805a421a52c8c65a39e2",
+      "same_original_failing_objects": true,
+      "source_sha256": {
+        "emulation/compat/modules.c": "ce5c6bb1f7a37517f6928301dc0dc7da496b02747bb921b54b4e3e7982c9caf2",
+        "emulation/compat/runtime.c": "496f2a4f747e7d5588d4671c9ba0cce6c80e8f9b254b426fe76075ec3c8b07df",
+        "tools/qualify_large_modules.py": "d99974915097120caa25a2f607b4849f734ee170364229326324ed325a530327"
+      },
+      "workload": {
+        "exported_functions": 7000,
+        "function_pointer_relocations": 1200,
+        "initialized_data_bytes": 5242880
+      }
+    },
     "monotonic_timing_and_target_errors": {
       "QNX": false,
       "Qt_executed": false,

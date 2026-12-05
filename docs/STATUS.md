@@ -9,10 +9,16 @@ Three runs validate initialized/zero/aligned values, constructor access and two
 translation units. A separate oversized TLS allocation actually fails and exits134.
 This is one-context GNU emulated TLS, not QNX __tls or a thread scheduler.
 
-NextR16 addresses concrete loader bounds below the observed3.4–5MB QtCore size
-and symbol counts using owned execution tests. No proprietary Ford/Qt code has
-executed, no genuine QNX has booted and factory screens remain absent. Independent
-engineering remains; this is not emulator completion. Manager and media preserved.
+R16 now executes the identical previously failing5,820,872-byte own ARM DSO
+three times. Its7015 dynamic symbols,9616 REL bytes,1200 checked function
+pointers and5MiB initialized data cross the prior bounds. Constructors and reverse
+finalizers execute; malformed memory ranges/hash counts/relocation lengths refuse
+before constructors. Larger bounds are opt-in; the small production reference
+retains its previous limits. Existing dependent-DSO, TLS and production GLES/input
+regressions pass. NextR17 has an actual eight-library dependency-count failure.
+No proprietary Ford/Qt code has executed, no genuine QNX has booted and factory
+screens remain absent. Independent engineering remains; not emulator completion.
+Manager and returned media remain protected.
 
 # Current EGL platform progress —0.8.0(27), continued engineering
 

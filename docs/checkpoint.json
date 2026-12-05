@@ -325,7 +325,7 @@
     "Full OMAP boot/clock/reset/DMA/multiblock/graphics/audio/CIP-VIP remains incomplete. Add behavior against concrete guest accesses and public documentation; do not implement blanket register success.",
     "Physical native startup/SDL/touch/factory priority/homebrew and independent recovery remain unqualified. No deployable native qualification package is enabled."
   ],
-  "next_task": "R16: actual own large DSOs test loader bounds required by observed3.4-5MB QtCore. GNU compiler emutls now executes real TLS in one context; no QNX/Qt/Ford/FMods execution. Independent work remains.",
+  "next_task": "R17: actual eight-DSO ARM caller fails dependency count; implement bounded dependency table then follow its next failure. R16 large-object execution and narrow-default regressions pass; independent work remains, no Qt/Ford/QNX execution.",
   "owner_actions": [
     "Keep returned USB unchanged. No repeat full Ford scan, vehicle modification, QNX registration, vendor correspondence, purchase or physical installation is requested."
   ],
@@ -363,7 +363,7 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "R16",
+    "active_task": "R17",
     "status": "continuing-independent-implementation",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
@@ -394,7 +394,7 @@
       "Snapshot-resistant hardware anti-rollback",
       "Actual FMods installer execution"
     ],
-    "next_source_task": "R16: actual own large DSOs test loader bounds required by observed3.4-5MB QtCore. GNU compiler emutls now executes real TLS in one context; no QNX/Qt/Ford/FMods execution. Independent work remains.",
+    "next_source_task": "R17: actual eight-DSO ARM caller fails dependency count; implement bounded dependency table then follow its next failure. R16 large-object execution and narrow-default regressions pass; independent work remains, no Qt/Ford/QNX execution.",
     "independent_work_remaining": [
       "EGL/context/window lifecycle and broader guest GLES dispatch",
       "Existing SDL QNX GL backend integration",
@@ -590,6 +590,19 @@
       "main_context_only": true,
       "native_QNX_TLS": false,
       "SIGABRT_delivery": false
+    },
+    "R16": {
+      "receipt": "docs/compatibility-execution.json",
+      "actual_ELF_metrics": {
+        "file_bytes": 5820872,
+        "dynamic_symbols": 7015,
+        "REL_bytes": 9616,
+        "PLT_REL_bytes": 16,
+        "mapped_bytes": 5588813
+      },
+      "larger_bounds_opt_in": true,
+      "default_runtime_bounds_preserved": true,
+      "Qt_executed": false
     }
   }
 }

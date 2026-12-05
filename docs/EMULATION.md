@@ -631,3 +631,13 @@ compiler-generated __thread access executes initialized/zero/aligned storage and
 constructor/cross-translation-unit access. This GNU single-context facility does
 not implement QNX __tls, ELF PT_TLS, scheduling or cross-thread isolation. The
 abnormal exit subset performs no signal delivery and never calls atexit.
+
+`qualify_large_modules.py --after` executes the same frozen own5.8MB ARM DSO
+whose original attempt failed the module image limit. Actual7015 dynamic symbols,
+9616 REL bytes,1200 code pointers and5MiB initialized data exercise larger bounds.
+SS_COMPAT_LARGE_LOADER is an opt-in research configuration:8MiB file,30MiB mapped
+process area,16384 symbols and256KiB relocation table, with a separate stack and
+staging ranges. Small reference bounds remain unchanged. Out-of-range segments,
+excessive hash counts and relocation lengths fail before constructors. This
+removes concrete loader obstacles observed from QtCore sizes, without executing
+Qt or claiming QNX ABI compatibility.

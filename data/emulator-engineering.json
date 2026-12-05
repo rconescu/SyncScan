@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "R16",
+  "active": "R17",
   "tasks": [
     {
       "id": "F01",
@@ -260,12 +260,23 @@
     },
     {
       "id": "R16",
-      "state": "active",
-      "next": "Execute independently authored large DSOs across actual retained QtCore size/symbol/relocation bounds; qualify opt-in loader expansion without executing original factory code.",
+      "state": "done",
+      "next": "Identical5,820,872-byte ARM DSO now executes7015 symbols,9616 REL bytes,1200 real function pointers and5MiB initialized data; range/hash/relocation bounds still refuse.",
       "dependencies": [
         "R15"
       ],
-      "acceptance": "Same frozen large ARM objects initialize, relocate, execute checked code/data and finalize; bounds violations refuse before execution."
+      "acceptance": "Same frozen large ARM objects initialize, relocate, execute checked code/data and finalize; bounds violations refuse before execution.",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R17",
+      "state": "active",
+      "next": "Actual eight-library caller fails dependency count; expand bounded dependency handling and replace fixed two-name staging with a validated owned-image descriptor.",
+      "dependencies": [
+        "R16"
+      ],
+      "acceptance": "Same frozen own library chain executes dependency-first constructors, real calls/data and reverse destruction; invalid descriptors fail before constructors.",
+      "before_evidence": "private module-table-before.json"
     }
   ],
   "history": [
