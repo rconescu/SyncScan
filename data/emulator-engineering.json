@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "R21",
+  "active": "R23",
   "tasks": [
     {
       "id": "F01",
@@ -314,13 +314,33 @@
     },
     {
       "id": "R21",
-      "state": "active",
-      "next": "Actual caller opens approved but uninitialized resident library and receives a truthful refusal. Add bounded dependency preflight and on-demand constructors, with pinned lifetime until shutdown.",
+      "state": "done",
+      "next": "Same non-startup-linked caller now runs real dependency constructors on demand; missing dependencies/cycles refuse before new constructors. Images remain pinned until shutdown.",
       "dependencies": [
         "R20"
       ],
       "acceptance": "Same non-startup-linked library caller initializes dependencies once, calls real code, reopens safely and finalizes at shutdown; missing dependencies/cycles refuse before new constructors.",
-      "before_evidence": "private dlopen-init-before.json"
+      "before_evidence": "private dlopen-init-before.json",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R22",
+      "state": "done",
+      "next": "Actual startup constructor opened another library; original runtime initialized it twice and finalized in wrong order. Separate planned order from completed initialization; same frozen ELF now reads9 instead of11, initializes once and finalizes in reverse completion order.",
+      "dependencies": [
+        "R21"
+      ],
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R23",
+      "state": "active",
+      "next": "Frozen own ARM caller actually fails pthread_create. Implement bounded cooperative contexts/stacks and per-context keys/errno, with VFP/FPSCR preservation; keep preemption, QNX TCB, graphics/C++ threading unsupported.",
+      "dependencies": [
+        "R22"
+      ],
+      "acceptance": "Same caller creates real ARM contexts, yields, joins and validates stack/VFP/errno/key isolation and resource reclamation; capacity/detach/stale/error controls.",
+      "before_evidence": "private threads-before.json"
     }
   ],
   "history": [

@@ -47,12 +47,25 @@ pinned; closing a reference does not claim memory unmapping. New files and
 unsupported modes refuse. The private mode value2 is not a qualified QNX header
 constant; error storage supports only the existing single context.
 
-NextR21 has a concrete approved-but-uninitialized resident library refusal. Its
-caller links neither catalog library at startup. Dependency preflight and actual
-on-demand constructors remain independently implementable. No proprietary
-Ford/Qt code has executed, no genuine QNX has booted and factory screens remain
-absent. Independent work remains; not emulator completion. Manager and returned
-media remain protected.
+R21 now initializes approved catalog libraries on demand, even though the
+caller links neither at startup. Dependency preflight refuses missing files and
+cycles before new constructors. Real calls and pinned reopen behavior pass three
+runs. Images are already parsed/relocated, remain pinned until shutdown and are
+not newly read from files or unmapped on close.
+
+R22's actual startup-constructor caller exposed duplicate initialization and
+wrong shutdown order: the guest read11 instead of9. Recording actual completed
+initialization separately from the immutable startup plan fixes both defects.
+The identical frozen ELF now reads9, initializes once and finalizes in correct
+reverse completion order in three runs. Existing C++ DSOs,8-library table,large
+objects,resident lookup and production GLES/input regressions pass. Required
+check passes536Python/15native C suites.
+
+NextR23 has an actual pthread_create import failure. Cooperative ARM contexts,
+per-context keys/errno and callee/VFP preservation remain independently
+implementable. No proprietary Ford/Qt code has executed, no genuine QNX has
+booted and factory screens remain absent. Independent work remains; not emulator
+completion. Manager and returned media remain protected.
 
 # Current EGL platform progress —0.8.0(27), continued engineering
 

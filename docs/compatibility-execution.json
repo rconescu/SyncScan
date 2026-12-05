@@ -120,6 +120,99 @@
         "tools/qualify_runtime_services.py": "716c499d2f4db0b36aff5805dfe7997d4c6901da17a238476ae59414f5f254c2"
       }
     },
+    "ARM_constructor_time_dynamic_initialization": {
+      "QNX": false,
+      "Qt": false,
+      "before": {
+        "QNX": false,
+        "factory_SYNC": false,
+        "kind": "actual-own-ARM-constructor-time-load-order-failure",
+        "objects": {
+          "startup-dl-client.elf": {
+            "bytes": 3852,
+            "sha256": "ba758013939d96ce3dfce99711c46b6d2857701e758f639a6c3a5f6195fd7388"
+          },
+          "startup-dl-leaf.so.1": {
+            "bytes": 3208,
+            "sha256": "b695bbcb6c2aec0271d47e6d395a6d4eb8949e3720543a8ad8c8cac4d3bc482d"
+          },
+          "startup-dl-middle.so.1": {
+            "bytes": 3272,
+            "sha256": "baa56d49f4aacb6efa6a799f3dc92171cb9e80aec8607cfc8fdf379b68890117"
+          }
+        },
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nLEAF_INIT\nSTARTUP_MIDDLE_INIT\nLEAF_INIT\nSS_STARTUP_DYNAMIC_CONSTRUCTOR_VALUE:11\nLEAF_FINI\nSTARTUP_MIDDLE_FINI\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "runtime_sha256": "001e3a091248c9a29fd67a6ec949c2d7aabad3ead0eacabb76e1540c727cdcf4",
+        "source_sha256": {
+          "emulation/compat/dl.c": "c993cf3ffa501594247d6c83197128e00eed403790d95a61f9479a32ef211a93",
+          "emulation/compat/modules.c": "0b87296bbb718fb2cea226e95682bada780a18953eeb43c88756a217d042b8fa"
+        }
+      },
+      "factory_SYNC": false,
+      "kind": "actual-own-ARM-constructor-time-dynamic-initialization",
+      "outputs": [
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nLEAF_INIT\nSTARTUP_MIDDLE_INIT\nSS_STARTUP_DYNAMIC_CONSTRUCTOR_VALUE:9\nSS_STARTUP_DYNAMIC_CONSTRUCTOR_PASS\nSTARTUP_MIDDLE_FINI\nLEAF_FINI\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nLEAF_INIT\nSTARTUP_MIDDLE_INIT\nSS_STARTUP_DYNAMIC_CONSTRUCTOR_VALUE:9\nSS_STARTUP_DYNAMIC_CONSTRUCTOR_PASS\nSTARTUP_MIDDLE_FINI\nLEAF_FINI\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nLEAF_INIT\nSTARTUP_MIDDLE_INIT\nSS_STARTUP_DYNAMIC_CONSTRUCTOR_VALUE:9\nSS_STARTUP_DYNAMIC_CONSTRUCTOR_PASS\nSTARTUP_MIDDLE_FINI\nLEAF_FINI\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      ],
+      "runtime_sha256": "83f318fe45ea59862a4db8acf420ffc1713c74f679842352a4b12392798b20a5",
+      "same_original_failing_objects": true,
+      "source_sha256": {
+        "emulation/compat/dl.c": "5b3fb4653a2af5da6fe40d243ac3bcc83c141fe3b02b6fd1b21166e16bef663c",
+        "emulation/compat/modules.c": "1f4af1617daf3ba4ca0792bb3d33dca03f873a1454b2e61e552b51afe75e9ddb",
+        "tools/qualify_dlopen_init.py": "4f1fda4eb5831fec9c2f65d4dfa2d8c98bc38bc98609c0eb4e553337b2067f0a",
+        "tools/qualify_startup_dlopen.py": "706888f7662a6a10e716212762c804091af931f59ba9b74036cd7537291a6680"
+      }
+    },
+    "ARM_on_demand_catalog_initialization": {
+      "QNX": false,
+      "Qt": false,
+      "before": {
+        "QNX": false,
+        "factory_SYNC": false,
+        "kind": "actual-own-ARM-uninitialized-catalog-library-refusal",
+        "objects": {
+          "dl-init-client.elf": {
+            "bytes": 4368,
+            "sha256": "2f48f80b2601514b528e206c0816b013d747f054bc08a8caaaba1db90c6c3d4d"
+          },
+          "dl-init-leaf.so.1": {
+            "bytes": 3208,
+            "sha256": "b695bbcb6c2aec0271d47e6d395a6d4eb8949e3720543a8ad8c8cac4d3bc482d"
+          },
+          "dl-init-middle.so.1": {
+            "bytes": 3152,
+            "sha256": "d49eb0e3f0f3f53723c238782772ab254db717e3b28ec9ead9272c8599bb578d"
+          }
+        },
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nSS_ON_DEMAND_INIT_REFUSED:Library is not initialized\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "source_sha256": "82692c1e5c1bccbc362582206a205c993208695a4f800abe874aabf9e8d76a0b"
+      },
+      "factory_SYNC": false,
+      "images_remain_pinned_until_shutdown": true,
+      "kind": "actual-own-on-demand-resident-ARM-library-initialization",
+      "main_dynamic_entries": "\nDynamic section at offset 0x7ac contains 13 entries:\n  Tag        Type                         Name/Value\n 0x00000001 (NEEDED)                     Shared library: [libscreen.so.1]\n 0x00000001 (NEEDED)                     Shared library: [libc.so.3]\n 0x00000004 (HASH)                       0x100160\n 0x00000005 (STRTAB)                     0x10033c\n 0x00000006 (SYMTAB)                     0x1001fc\n 0x0000000a (STRSZ)                      169 (bytes)\n 0x0000000b (SYMENT)                     16 (bytes)\n 0x00000015 (DEBUG)                      0x0\n 0x00000003 (PLTGOT)                     0x10183c\n 0x00000002 (PLTRELSZ)                   72 (bytes)\n 0x00000014 (PLTREL)                     REL\n 0x00000017 (JMPREL)                     0x1003e8\n 0x00000000 (NULL)                       0x0\n",
+      "memory_unmapping": false,
+      "negative_controls": {
+        "dependency-cycle": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nSS_ON_DEMAND_INIT_REFUSED:Library dependency cycle is unsupported\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "missing-dependency": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nSS_ON_DEMAND_INIT_REFUSED:Library dependency is unavailable\n\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      },
+      "new_ELF_file_loading": false,
+      "outputs": [
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nLEAF_INIT\nMIDDLE_INIT\nSS_ON_DEMAND_REAL_CONSTRUCTORS_DEPENDENCY_AND_PINNED_REOPEN_PASS\nMIDDLE_FINI\nLEAF_FINI\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nLEAF_INIT\nMIDDLE_INIT\nSS_ON_DEMAND_REAL_CONSTRUCTORS_DEPENDENCY_AND_PINNED_REOPEN_PASS\nMIDDLE_FINI\nLEAF_FINI\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nLEAF_INIT\nMIDDLE_INIT\nSS_ON_DEMAND_REAL_CONSTRUCTORS_DEPENDENCY_AND_PINNED_REOPEN_PASS\nMIDDLE_FINI\nLEAF_FINI\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      ],
+      "runtime_sha256": "9f6e841647630919c983efe9681ce3ca5c0ee254dcd8157a66d6774c0538e709",
+      "same_original_failing_objects": true,
+      "source_sha256": {
+        "emulation/compat/dl.c": "5b3fb4653a2af5da6fe40d243ac3bcc83c141fe3b02b6fd1b21166e16bef663c",
+        "emulation/compat/dlopen_init_probe.c": "82692c1e5c1bccbc362582206a205c993208695a4f800abe874aabf9e8d76a0b",
+        "emulation/compat/modules.c": "1f4af1617daf3ba4ca0792bb3d33dca03f873a1454b2e61e552b51afe75e9ddb",
+        "emulation/compat/runtime.c": "1f36661760f774d591ca5e62cadff89a08aa8c0a91403b5e71819b7cbe28b026",
+        "tools/qualify_dlopen_init.py": "4f1fda4eb5831fec9c2f65d4dfa2d8c98bc38bc98609c0eb4e553337b2067f0a"
+      }
+    },
     "ARM_resident_dynamic_lookup": {
       "QNX": false,
       "QNX_flag_values_qualified": false,

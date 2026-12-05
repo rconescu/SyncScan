@@ -678,3 +678,13 @@ this resident subset. Startup DT_NEEDED references keep the objects pinned; no
 new file loading, unmapping, host dlopen, QNX numeric-mode qualification or
 thread-local dlerror is claimed. Unsupported modes/paths/libraries are errors.
 The original missing import was dlerror, not dlclose.
+
+`qualify_dlopen_init.py --after` initializes already parsed/relocated approved
+catalog libraries absent from the main executable's DT_NEEDED list. Full closure
+preflight rejects missing dependencies/cycles before new constructors; images
+remain pinned through shutdown. `qualify_startup_dlopen.py --after` reproduces and
+fixes a real constructor-time load defect: planned startup order was mutated,
+causing two constructors and reversed finalization. The startup plan and actual
+completion sequence are now separate; the same ELF reads9 instead of11, runs
+once and finalizes in reverse completion order. No new ELF file loading,
+unmapping, QNX or Qt execution is claimed.

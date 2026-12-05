@@ -8,6 +8,35 @@
 static struct dl_reference {unsigned generation,references;} dl_references[MODULE_LIMIT];
 static const char *dl_last_error;
 static void *dl_failure(const char *message){dl_last_error=message;return 0;}
+#ifdef SS_COMPAT_DLOPEN_INIT
+/* All approved images have already been parsed/relocated. Preflight the entire
+ * new initialization closure before running a constructor; missing dependencies
+ * and cycles never manufacture success or leave partially initialized groups. */
+static int dl_plan(unsigned index,unsigned *state,unsigned *plan,unsigned *count){struct module *m=modules+index;unsigned i;
+ if(m->initialized)return 1;
+ if(m->initializing){dl_failure("Library initialization is already in progress");return 0;}
+ if(state[index]==2)return 1;if(state[index]==1){dl_failure("Library dependency cycle is unsupported");return 0;}state[index]=1;
+ for(i=0;i<m->needed_count;i++){const char *name=module_string(m,m->needed[i]);int dependency=module_index(name);
+  if(dependency<0){if(strcmp(name,"libc.so.3")&&strcmp(name,"libscreen.so.1")
+#ifdef SS_COMPAT_CXX
+      &&strcmp(name,"libsyncscan-cxx.so.1")
+#endif
+     ){dl_failure("Library dependency is unavailable");return 0;}}
+  else if(!dl_plan((unsigned)dependency,state,plan,count))return 0;
+ }
+ if(*count==MODULE_LIMIT-1){dl_failure("Library initialization limit reached");return 0;}plan[(*count)++]=index;state[index]=2;return 1;
+}
+static int dl_initialize(unsigned index){unsigned state[MODULE_LIMIT]={0},plan[MODULE_LIMIT],count=0,i;
+ if(!dl_plan(index,state,plan,&count))return 0;
+ if(count>MODULE_LIMIT-1-completed_count){dl_failure("Library initialization limit reached");return 0;}
+ for(i=0;i<count;i++){unsigned current=plan[i];struct module *m=modules+current;
+  if(m->initialized)continue;
+  if(completed_count==MODULE_LIMIT-1){dl_failure("Library initialization limit reached");return 0;}
+  m->initializing=1;module_call(current,m->init);module_array(current,m->init_array,m->init_bytes,0);module_complete(current);
+ }
+ return 1;
+}
+#endif
 char *dlerror(void){const char *message=dl_last_error;dl_last_error=0;return (char *)message;}
 static int dl_index(void *handle){u32 value=(u32)(uintptr_t)handle,slot=(value&15u);unsigned index;
  if((value&0xff000000u)!=0x5d000000u||!slot)return -1;index=slot-1;
@@ -16,13 +45,20 @@ static int dl_index(void *handle){u32 value=(u32)(uintptr_t)handle,slot=(value&1
 void *dlopen(const char *name,int mode){unsigned i=0,n;struct dl_reference *ref;
  if(mode!=2)return dl_failure("This library mode is unsupported");
  if(!modules_ready)return dl_failure("Library initialization is unavailable");
+ if(modules_stopping)return dl_failure("Library shutdown has begun");
  if(name){
   for(n=0;n<64&&name[n];n++)if(name[n]=='/'||name[n]=='\\')return dl_failure("Only approved resident library names are supported");
   if(!n||n==64)return dl_failure("Invalid library name");
   for(i=1;i<module_count;i++)if(!strcmp(name,modules[i].name))break;
   if(i==module_count)return dl_failure("Library is not already loaded");
  }
- if(!modules[i].initialized)return dl_failure("Library is not initialized");
+ if(!modules[i].initialized){
+#ifdef SS_COMPAT_DLOPEN_INIT
+  if(!dl_initialize(i))return 0;
+#else
+  return dl_failure("Library is not initialized");
+#endif
+ }
  ref=dl_references+i;if(ref->references==256)return dl_failure("Library reference limit reached");
  if(!ref->references){if(ref->generation==0xfffffu)return dl_failure("Library handle generations exhausted");ref->generation++;}
  ref->references++;return (void *)(uintptr_t)(0x5d000000u|(ref->generation<<4)|(i+1));
