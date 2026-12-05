@@ -4519,6 +4519,42 @@
       },
       "thread_local_error_and_context_reuse": true
     },
+    "cooperative_thread_attributes": {
+      "QNX": false,
+      "alignment": 8,
+      "before": {
+        "QNX": false,
+        "kind": "actual-ARM-attributes-first-import-failure",
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\npthread_attr_destroySS_COMPAT_REJECT:unsupported import\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "program_sha256": "df9f02b131de7067d64fc7498adb218ff12fced677e10496ea34ee9a1daf81e2",
+        "source_sha256": "73de5f773662fe7763858212384d636e66da56e44ae551a80ee9944ade6ed445"
+      },
+      "guard_request_refused": true,
+      "hardware_guard_pages": false,
+      "kind": "actual-ARM-thread-attributes-stack-execution",
+      "native_QNX_layout_or_scheduling": false,
+      "opaque_registry_limit": 16,
+      "outputs": [
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_THREAD_ATTRIBUTES_REAL_STACK_SIZES_ALIGNMENT_SNAPSHOT_DETACH_REUSE_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_THREAD_ATTRIBUTES_REAL_STACK_SIZES_ALIGNMENT_SNAPSHOT_DETACH_REUSE_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_ARM_THREAD_ATTRIBUTES_REAL_STACK_SIZES_ALIGNMENT_SNAPSHOT_DETACH_REUSE_PASS\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      ],
+      "program_sha256": "df9f02b131de7067d64fc7498adb218ff12fced677e10496ea34ee9a1daf81e2",
+      "runtime_sha256": "7fd128899840df4a03088501d8c6aaf8845f5aee2580e69f6896dfc2ea2c01dc",
+      "same_original_failing_caller": true,
+      "source_sha256": {
+        "emulation/compat/modules.c": "3470c285ef5b8de05af66b7a78e013a7182b3b130e5ff292fac7461fedebb899",
+        "emulation/compat/runtime.c": "98667e9ba5d1620a026dda87e6f00ddc444aa128185e090451b2dd1875ef7745",
+        "emulation/compat/thread_attr_probe.c": "73de5f773662fe7763858212384d636e66da56e44ae551a80ee9944ade6ed445",
+        "emulation/compat/thread_attributes.c": "e6ae09164a28438bd79e671d2863676a5c73e935c1e2a4f31c031b68a7a9b453",
+        "emulation/compat/threads.c": "e0dc15f84a08c7253f8938b681d93251bd69fbd673f1abbdcc854e938712e835",
+        "tools/qualify_thread_attributes.py": "5376b069ead2d8caf3694b0ed37fa85fb38ef942a119f450f88a18df1deb52d7"
+      },
+      "stack_limits_bytes": [
+        65536,
+        1048576
+      ]
+    },
     "current_runtime_compiler_TLS_requalification": {
       "CXX_thread_local_destructors": false,
       "GNU_emutls_source_unchanged": true,
@@ -9487,6 +9523,20 @@
           "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
         ]
       ]
+    },
+    "thread_attributes_regression": {
+      "GNU_current_pair": "var/R33-GNU-current-after.json",
+      "Python": 545,
+      "actual_guest_reports": [
+        "var/R33-qualify_threads.json",
+        "var/R33-qualify_mutexes.json",
+        "var/R33-qualify_conditions.json",
+        "var/R33-qualify_once.json",
+        "var/R33-qualify_cxx_threads.json",
+        "var/R33-qualify_dlopen_init_threads.json"
+      ],
+      "native_C_suites": 15,
+      "required_check": "var/R33-check.log"
     },
     "updated_memory_control": {
       "Ford_executed": false,

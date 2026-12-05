@@ -869,5 +869,14 @@
       "wrapper_removed_after_preserving_hash_and_log": true,
       "ASAN_UBSAN_existing_qualification_unchanged": true
     }
+  },
+  "active_engineering": {
+    "task": "R35",
+    "previous_completed": "R33",
+    "evidence": "docs/compatibility-execution.json reports.cooperative_thread_attributes",
+    "next_action": "Freeze actual __tls caller using observed QtCore cleanup-chain offset48, then implement real context-local lifetime.",
+    "QNX": false,
+    "factory_HMI": false,
+    "independent_work_remaining": true
   }
 }

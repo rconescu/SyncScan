@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "R33",
+  "active": "R35",
   "tasks": [
     {
       "id": "F01",
@@ -489,13 +489,20 @@
     },
     {
       "id": "R33",
-      "state": "queued",
-      "next": "Compile actual ARM caller using initialized pthread attributes and a non-NULL pthread_create attribute pointer. Capture current refusal, then implement only checked stack sizing/detachment/reference attributes required by observed QtCore imports. Keep unknown native layouts/scheduling unsupported.",
+      "state": "done",
+      "next": "Same frozen ARM executable passes three real runs: actual64KiB..1MiB stacks,80KiB frame,8-byte alignment, attribute snapshot/detachment,24allocation/reclamation cycles,16-object registry and invalid-address/capacity refusals. Nonzero protected guards refuse48; native layout/scheduling remain unqualified.",
       "dependencies": [
         "R31",
         "R32"
       ],
-      "acceptance": "Actual bounded stacks/contexts, join/detach behavior, invalid/stale/oversized attributes refuse; no QNX layout or scheduler-policy equivalence inferred."
+      "acceptance": "Actual bounded stacks/contexts, join/detach behavior, invalid/stale/oversized attributes refuse; no QNX layout or scheduler-policy equivalence inferred.",
+      "evidence": "docs/compatibility-execution.json reports.cooperative_thread_attributes",
+      "source_files": [
+        "emulation/compat/thread_attributes.c",
+        "emulation/compat/threads.c",
+        "tools/qualify_thread_attributes.py"
+      ],
+      "regression": "var/R33-after.json; six affected guest suites; current GNU TLS paired experiment;545Python/15C suites"
     },
     {
       "id": "G12",
@@ -526,6 +533,22 @@
         "G11"
       ],
       "acceptance": "Only an explicitly reviewed owned instrumentation build may execute; preserve isolation, identity, exact library scope and truthful failed-attempt evidence."
+    },
+    {
+      "id": "R35",
+      "state": "active",
+      "dependencies": [
+        "R33"
+      ],
+      "implementation": "Native per-context TLS storage and actual observed Qt cleanup-chain access",
+      "failure_evidence": "Retained Qt5Core SHA9f0befbf static call0x97534 to actual __tls PLT0x6988c loads/stores offset48. Runtime currently does not export __tls. No Qt instructions executed.",
+      "acceptance": "Same owned ARM caller first refuses actual missing __tls import; actual contexts preserve separate TLS cleanup chains, errno and slot-reuse lifetime; no unsupported native ABI equivalence.",
+      "next": "Compile and freeze owned caller reproducing the observed offset48 access and per-context lifetime. Implement checked per-context storage, then qualify native ELF TLS separately.",
+      "source_files": [
+        "emulation/compat/threads.c",
+        "emulation/compat/runtime.c"
+      ],
+      "regression": "Pending actual guest before/after"
     }
   ],
   "history": [
@@ -599,7 +622,7 @@
     }
   ],
   "physical_operations_authorized": false,
-  "continuation_note": "Session continuation checkpoint; R33 and further runtime/IPC/Qt/factory work remain independently actionable. No completion, exhaustion or autonomous background execution is claimed.",
+  "continuation_note": "R33 completed; continuing immediately into native TLS. Independent work remains; factory/QNX execution not established.",
   "tested_source_milestone": "ee7f9085f6195b58229454a0874b7432bc37ef7b",
   "remote_CI": {
     "id": 47524088107,

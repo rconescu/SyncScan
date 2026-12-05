@@ -1,3 +1,9 @@
+R33 completed: identical ARM caller passes three runs with real variable stacks,
+attribute snapshots/detachment and bounded lifetime/refusal checks. Actual affected
+thread/mutex/condition/once/C++/loader regressions and current GNU TLS pair pass;
+required check545Python/15C suites. Protected guard pages and native attribute
+layout remain unsupported. Continuing R35 native TLS, not product completion.
+
 # Current compiler runtime progress —0.8.0(27), continued engineering
 
 Actual compiler-generated __thread access first failed to link without

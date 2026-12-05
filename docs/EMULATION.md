@@ -837,3 +837,22 @@ R33 is the next concrete task: actual pthread attributes, permitted stack sizing
 and join/detach semantics required by the observed Qt imports. QNX-native TLS/TCB,
 IPC/resource-manager behavior and lawful factory startup are still separate gaps.
 Independent work is not exhausted; no genuine factory screen has been produced.
+
+### R33 checked thread attributes
+
+`python3 tools/qualify_thread_attributes.py` freezes an owned ARM caller and its
+actual missing-import failure; `--after` executes the identical ELF three times.
+Opt-in `SS_COMPAT_THREAD_ATTR` keeps a16-entry opaque-address registry with
+generation tokens. Real child stacks range64KiB..1MiB, aligned8, with lower/upper
+canaries checked at context transitions. Attributes are snapshotted at creation;
+destruction does not affect an existing child. These are reference limits, not
+QNX layout, PTHREAD_STACK_MIN or scheduler qualification. Reference detach values
+are0/1. Nonzero protected guard requests return ENOTSUP48, never fake guard pages.
+Public behavior references: [stack size](https://www.qnx.com/developers/docs/6.6.0.update/com.qnx.doc.neutrino.lib_ref/topic/p/pthread_attr_setstacksize.html),
+[detach state](https://www.qnx.com/developers/docs/6.6.0.update/com.qnx.doc.neutrino.lib_ref/topic/p/pthread_attr_setdetachstate.html),
+[protected guards](https://www.qnx.com/developers/docs/6.6.0.update/com.qnx.doc.neutrino.lib_ref/topic/p/pthread_attr_setguardsize.html).
+
+The default compiled runtime changed, so the previous GNU TLS pairing was
+preserved and a fresh current-runtime before/after pairing was executed using
+the same owned caller; the unadapted helper still fails42 and the adapted GNU
+helper passes three runs. No source-identity check was weakened.

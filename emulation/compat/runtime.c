@@ -35,6 +35,9 @@
 #if defined(SS_COMPAT_THREAD_COND) && !defined(SS_COMPAT_THREAD_MUTEX)
 #error Condition waits require the qualified mutex subset
 #endif
+#if defined(SS_COMPAT_THREAD_ATTR) && !defined(SS_COMPAT_THREADS)
+#error Thread attributes require actual thread contexts
+#endif
 typedef __UINTPTR_TYPE__ uintptr_t;
 typedef __UINT64_TYPE__ uint64_t;
 typedef __INT64_TYPE__ int64_t;
@@ -130,8 +133,11 @@ void *malloc(size_t n){return calloc(1,n);}
 void *realloc(void *p,size_t n){Block *b;void *q;if(!p)return malloc(n);if(!n){free(p);return 0;}b=allocation(p);q=malloc(n);if(!q)return 0;memcpy(q,p,n<b->size?n:b->size);free(p);return q;}
 void *memmove(void *out,const void *in,size_t n){unsigned char *d=out;const unsigned char *v=in;if((uintptr_t)d<(uintptr_t)v)return memcpy(out,in,n);while(n){n--;d[n]=v[n];}return out;}
 void abort(void) __attribute__((noreturn));
-#if defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_ONCE)
+#if defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR)
 static int ss_user_writable(u32,u32);
+#ifdef SS_COMPAT_THREAD_ATTR
+static int ss_user_access(u32,u32,unsigned);
+#endif
 #ifdef SS_COMPAT_THREAD_COND
 static int ss_user_readable(u32,u32);
 #endif
@@ -229,6 +235,9 @@ void *dlopen(const char *,int);void *dlsym(void *,const char *);int dlclose(void
 #endif
 static uintptr_t symbol(const char *s,int function,int weak){
 #define BIND(x) if(!strcmp(s,#x))return (uintptr_t)x
+#ifdef SS_COMPAT_THREAD_ATTR
+ BIND(pthread_attr_init);BIND(pthread_attr_destroy);BIND(pthread_attr_setstacksize);BIND(pthread_attr_getstacksize);BIND(pthread_attr_setdetachstate);BIND(pthread_attr_getdetachstate);BIND(pthread_attr_setguardsize);BIND(pthread_attr_getguardsize);
+#endif
 #ifdef SS_COMPAT_THREAD_ONCE
  BIND(pthread_once);
 #endif
@@ -321,7 +330,7 @@ static int process_address(u32 p,u32 n){return p>=0x100000 && n<=SS_PROCESS_END-
 struct segment {u32 address,size,flags;};
 static struct segment segments[8];static unsigned segment_count;
 static int loaded(u32 p,u32 n,unsigned flags){unsigned i;if(!process_address(p,n))return 0;for(i=0;i<segment_count;i++)if((segments[i].flags&flags)==flags && p>=segments[i].address && n<=segments[i].size && p-segments[i].address<=segments[i].size-n)return 1;return 0;}
-#if defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_ONCE)
+#if defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR)
 #ifdef SS_COMPAT_MULTI
 static int module_access(u32,u32,unsigned);
 #endif
