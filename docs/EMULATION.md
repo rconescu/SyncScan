@@ -1,3 +1,24 @@
+# Original Qt window and raster execution —0.8.0(27), continuing
+
+Unmodified retained QtCore/QtGui/QNX QPA now create/show/destroy an actual window
+and render via original QBackingStore/QPainter into real Screen buffers and the
+OMAP-addressed scanout. Three current runs verify all384000 pixels and enabled
+800x480 scanout, then original worker/application/module shutdown. These are
+open-source Qt components producing an owned test image, not a Ford HMI screen,
+genuine QNX, actual FMods or fresh consumer desktop acceptance. No consumer mode
+or app build was added; installed apps remain0.8.0(27).
+
+R52-R59 provide real UTC/counter time, named groups, buffer properties, RGBA/
+transparency, global opacity/z ordering/cadence, GNU division and bounded native
+software fills. A real presentation-timestamp defect was fixed without changing
+its caller. Thirteen affected profiles pass after strict GNU TLS pair renewal;
+the original stale-pair rejection and all earlier failures remain preserved.
+The required545Python/15C check passes. Private USB remains untouched.
+
+F14 partial repaint/buffer preservation is next, then F15 original Qt USB input.
+The exact action/source/failure queue is data/emulator-engineering.json. Meaningful
+independent engineering remains; this checkpoint is not product completion.
+
 R47-R51 now qualify reference panel/mode data, actual self-USER event delivery,
 per-context cancellation-control state and self-only thread names. Reused native
 TLS permits original Qt worker initialization. Original retained Core/Gui/QNX QPA

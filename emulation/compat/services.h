@@ -33,6 +33,10 @@ enum {SCREEN_PROPERTY_BUFFER_SIZE=5,SCREEN_PROPERTY_FORMAT=14,SCREEN_PROPERTY_PO
  SCREEN_PROPERTY_STRIDE=44,SCREEN_PROPERTY_USAGE=48,SCREEN_PROPERTY_VISIBLE=51};
 enum {SCREEN_FORMAT_RGBX8888=9,SCREEN_USAGE_READ=2,SCREEN_USAGE_WRITE=4};
 int screen_create_window(screen_window_t *,screen_context_t);
+int screen_create_window_group(screen_window_t,const char *);
+int screen_get_window_property_cv(screen_window_t,int,int,char *);
+enum {SCREEN_PROPERTY_GROUP=18,SCREEN_PROPERTY_ALPHA_MODE=1,SCREEN_PROPERTY_GLOBAL_ALPHA=16,SCREEN_PROPERTY_SWAP_INTERVAL=45,SCREEN_PROPERTY_DISPLAY=11,SCREEN_PROPERTY_ZORDER=54,SCREEN_PROPERTY_RENDER_BUFFER_COUNT=53,SCREEN_PROPERTY_TRANSPARENCY=46};
+int screen_set_window_property_pv(screen_window_t,int,void **);
 int screen_destroy_window(screen_window_t);
 int screen_set_window_property_iv(screen_window_t,int,const int *);
 int screen_get_window_property_iv(screen_window_t,int,int *);
@@ -42,6 +46,8 @@ int screen_get_buffer_property_pv(screen_buffer_t,int,void **);
 int screen_get_buffer_property_iv(screen_buffer_t,int,int *);
 int screen_post_window(screen_window_t,screen_buffer_t,int,const int *,int);
 int screen_flush_context(screen_context_t,int);
+int screen_fill(screen_context_t,screen_buffer_t,const int *);
+int screen_flush_blits(screen_context_t,int);
 unsigned delay(unsigned);
 int *__get_errno_ptr(void);
 /* Independently declared ARM32 timing subset. Retained Qt's QElapsedTimer

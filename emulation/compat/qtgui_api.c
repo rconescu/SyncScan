@@ -43,6 +43,34 @@ static void ss_qtgui_apis(void){
  text("SS_ORIGINAL_QWINDOW_CONSTRUCTOR_ENTER\n");window_construct(window,0);window_resize(window,800,480);
  text("SS_ORIGINAL_QWINDOW_SHOW_ENTER\n");window_show(window);text("SS_ORIGINAL_QWINDOW_SHOW_RETURN\n");
  for(n=1024;n<2048;n++)if(((unsigned char *)window)[n]!=0x6b)fail("Qt window object bound");
+#ifdef SS_COMPAT_QTGUI_PAINT
+ {void (*backing_construct)(void *,void *)=(void *)exported("_ZN13QBackingStoreC1EP7QWindow");
+ void (*backing_destroy)(void *)=(void *)exported("_ZN13QBackingStoreD1Ev");
+ void (*backing_resize)(void *,const void *)=(void *)exported("_ZN13QBackingStore6resizeERK5QSize");
+ void (*region_construct)(void *,int,int,int,int,int)=(void *)exported("_ZN7QRegionC1EiiiiNS_10RegionTypeE");
+ void (*region_destroy)(void *)=(void *)exported("_ZN7QRegionD1Ev");
+ void (*begin)(void *,const void *)=(void *)exported("_ZN13QBackingStore10beginPaintERK7QRegion");
+ void *(*paint_device)(void *)=(void *)exported("_ZN13QBackingStore11paintDeviceEv");
+ void (*end_paint)(void *)=(void *)exported("_ZN13QBackingStore8endPaintEv");
+ void (*flush)(void *,const void *,void *,const void *)=(void *)exported("_ZN13QBackingStore5flushERK7QRegionP7QWindowRK6QPoint");
+ void (*painter_construct)(void *,void *)=(void *)exported("_ZN8QPainterC1EP12QPaintDevice");
+ int (*painter_end)(void *)=(void *)exported("_ZN8QPainter3endEv");
+ void (*painter_destroy)(void *)=(void *)exported("_ZN8QPainterD1Ev");
+ void (*fill_rectangle)(void *,const void *,const void *)=(void *)exported("_ZN8QPainter8fillRectERK5QRectRK6QColor");
+ void (*color_construct)(void *,unsigned)=(void *)exported("_ZN6QColorC1Ej");
+ void *store=calloc(1,256),*region=calloc(1,128),*painter=calloc(1,2048),*color=calloc(1,128),*device;int size[2]={800,480},rectangle[4]={0,0,799,479},point[2]={0,0};
+ if(!store||!region||!painter||!color)fail("Qt backing-store caller storage");
+ text("SS_ORIGINAL_QBACKINGSTORE_CONSTRUCTOR_ENTER\n");backing_construct(store,window);backing_resize(store,size);region_construct(region,0,0,800,480,0);
+ text("SS_ORIGINAL_QBACKINGSTORE_BEGIN_PAINT_ENTER\n");begin(store,region);device=paint_device(store);if(!device)fail("Qt original backing paint device");
+ text("SS_ORIGINAL_QPAINTER_CONSTRUCTOR_ENTER\n");painter_construct(painter,device);color_construct(color,0xff204080u);fill_rectangle(painter,rectangle,color);
+ if(!painter_end(painter))fail("Qt actual painter end");painter_destroy(painter);end_paint(store);
+ text("SS_ORIGINAL_QBACKINGSTORE_FLUSH_ENTER\n");flush(store,region,window,point);text("SS_ORIGINAL_QBACKINGSTORE_FLUSH_RETURN\n");
+ {volatile u32 *scanout=(volatile u32 *)0x83000000;unsigned pixel;
+ if((*(volatile u32 *)0x58001040&0x21)!=0x21||*(volatile u32 *)0x58001080!=0x83000000)fail("Original Qt scanout not active");
+ for(pixel=0;pixel<800u*480u;pixel++)if(scanout[pixel]!=0xff204080u){printf("SS_ORIGINAL_QT_SCANOUT_PIXEL_MISMATCH:%u VALUE:%08X\n",pixel,scanout[pixel]);fail("Original Qt backing pixels mismatch");}
+ text("SS_ORIGINAL_QT_QPAINTER_BACKING_STORE_800X480_ACTUAL_SCANOUT_PIXELS_PASS\n");}
+ region_destroy(region);backing_destroy(store);free(color);free(painter);free(region);free(store);}
+#endif
  window_destroy(window);free(window);text("SS_ORIGINAL_QWINDOW_CONSTRUCT_SHOW_DESTROY_PASS\n");}
 #endif
  app_destroy(app);free(app);

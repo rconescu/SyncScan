@@ -53,6 +53,41 @@
       "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/plugins/platforms/qnx/qqnxscreen.h",
       "sha256": "78f0882ab11753547e0d1648022432e94d7adc2598ce527626edb0214fda423d",
       "bytes": 5556
+    },
+    "quuid.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/plugin/quuid.cpp",
+      "sha256": "f155c593b508a2c6d9dd0cdee6cb22917f7099123548f82955a134fc16cc033e",
+      "bytes": 27960
+    },
+    "qdatetime.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/tools/qdatetime.cpp",
+      "sha256": "5988120df19496fcc6b809044ccf8b866fd1aaf6442d3fa8246c3ecc626fddb3",
+      "bytes": 156063
+    },
+    "qbackingstore.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/gui/painting/qbackingstore.cpp",
+      "sha256": "1a7e941100ecff02e7a12d51629e9f35b02cb568ddde3c9adfc04d41c8f97f1e",
+      "bytes": 10465
+    },
+    "qpainter.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/gui/painting/qpainter.cpp",
+      "sha256": "1b79777dd5afb8a99ed8cd4d2c87d7256d4ea65e3736476a3ec53e21e4860fb5",
+      "bytes": 261165
+    },
+    "qcolor.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/gui/painting/qcolor.cpp",
+      "sha256": "5f1d1e47a1e3a384b1a7c6ced8763a9e71d6763cecf8008ef3428aea34620256",
+      "bytes": 79589
+    },
+    "qqnxbuffer.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/plugins/platforms/qnx/qqnxbuffer.cpp",
+      "sha256": "8d12caa198d24a7a48742351833522ea9bd9f8037e3cacf7324073cb3b3eef78",
+      "bytes": 4517
+    },
+    "qqnxrasterbackingstore.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/plugins/platforms/qnx/qqnxrasterbackingstore.cpp",
+      "sha256": "b22bb6812f93a83a27aad9354472e0cda4def85fc1af32d47c33fac598fce46c",
+      "bytes": 5795
     }
   },
   "permitted_entrypoints": [

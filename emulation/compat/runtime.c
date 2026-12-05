@@ -38,6 +38,9 @@
 #if defined(SS_COMPAT_THREAD_ATTR) && !defined(SS_COMPAT_THREADS)
 #error Thread attributes require actual thread contexts
 #endif
+#if defined(SS_COMPAT_WINDOW_RGBA) && !defined(SS_COMPAT_WINDOW_PRESENT)
+#error RGBA window compositor requires real presentation profile
+#endif
 #if defined(SS_COMPAT_THREAD_NATIVE_TLS) && !defined(SS_COMPAT_THREADS)
 #error Observed native TLS access requires real per-context lifetime
 #endif
@@ -154,12 +157,12 @@ void *malloc(size_t n){return calloc(1,n);}
 void *realloc(void *p,size_t n){Block *b;void *q;if(!p)return malloc(n);if(!n){free(p);return 0;}b=allocation(p);q=malloc(n);if(!q)return 0;memcpy(q,p,n<b->size?n:b->size);free(p);return q;}
 void *memmove(void *out,const void *in,size_t n){unsigned char *d=out;const unsigned char *v=in;if((uintptr_t)d<(uintptr_t)v)return memcpy(out,in,n);while(n){n--;d[n]=v[n];}return out;}
 void abort(void) __attribute__((noreturn));
-#if defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES) || defined(SS_COMPAT_SCREEN_DISPLAY) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES)
+#if defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES) || defined(SS_COMPAT_SCREEN_DISPLAY) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES) || defined(SS_COMPAT_REFERENCE_RTC) || defined(SS_COMPAT_WINDOW_GROUP) || defined(SS_COMPAT_WINDOW_PRESENT) || defined(SS_COMPAT_GNU_DIVMOD) || defined(SS_COMPAT_WINDOW_BUFFER_INFO) || defined(SS_COMPAT_SCREEN_FILL)
 static int ss_user_writable(u32,u32);
 #if defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES)
 static int ss_user_access(u32,u32,unsigned);
 #endif
-#if defined(SS_COMPAT_THREAD_COND) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES)
+#if defined(SS_COMPAT_THREAD_COND) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES) || defined(SS_COMPAT_REFERENCE_RTC) || defined(SS_COMPAT_WINDOW_GROUP) || defined(SS_COMPAT_WINDOW_PRESENT) || defined(SS_COMPAT_GNU_DIVMOD) || defined(SS_COMPAT_WINDOW_BUFFER_INFO) || defined(SS_COMPAT_SCREEN_FILL)
 static int ss_user_readable(u32,u32);
 #endif
 #endif
@@ -231,6 +234,11 @@ int snprintf(char *out,size_t cap,const char *format,...){int n;va_list ap;va_st
 int puts(const char *s){size_t n=strlen(s);if(n>65535||write(1,s,n)!=(ptrdiff_t)n||write(1,"\n",1)!=1)return -1;return (int)n+1;}
 int printf(const char *format,...){char out[2048];int n;va_list ap;va_start(ap,format);n=vsnprintf(out,sizeof(out),format,ap);va_end(ap);if(n<0||n>=(int)sizeof(out))return -1;return (int)write(1,out,(size_t)n);}
 uint64_t ss_udivrem(uint64_t a,uint64_t b,uint64_t *remainder){uint64_t q=0,r=0;int i;if(remainder&&((uintptr_t)remainder&7))fail("unaligned division remainder");if(!b)fail("division by zero");for(i=63;i>=0;i--){unsigned carry=(unsigned)(r>>63);r=(r<<1)|((a>>i)&1);if(carry||r>=b){r-=b;q|=(uint64_t)1<<i;}}if(remainder)*remainder=r;return q;}
+#ifdef SS_COMPAT_GNU_DIVMOD
+/* Public GCC BPABI helper calling convention, independently backed by the
+ * existing checked unsigned division implementation; no GCC source copied. */
+static uint64_t ss_gnu_uldivmod(uint64_t a,uint64_t b,uint64_t *remainder){if(!remainder||((u32)remainder&7)||!ss_user_writable((u32)remainder,8))fail("GNU division helper remainder range");return ss_udivrem(a,b,remainder);}
+#endif
 int64_t ss_sdivrem(int64_t a,int64_t b,uint64_t *remainder){uint64_t r,q=ss_udivrem(a<0?0-(uint64_t)a:(uint64_t)a,b<0?0-(uint64_t)b:(uint64_t)b,&r);if(remainder)*remainder=a<0?0-r:r;return (int64_t)(((a<0)!=(b<0))?0-q:q);}
 long long __divdi3(long long a,long long b){return ss_sdivrem(a,b,0);}
 unsigned long long __udivdi3(unsigned long long a,unsigned long long b){return ss_udivrem(a,b,0);}
@@ -256,6 +264,9 @@ unsigned __umodsi3(unsigned a,unsigned b){uint64_t r;ss_udivrem(a,b,&r);return (
 #endif
 #ifdef SS_COMPAT_SERVICES
 #include "services.c"
+#ifdef SS_COMPAT_REFERENCE_RTC
+#include "reference_rtc.c"
+#endif
 #ifdef SS_COMPAT_PIPES
 #include "pipes.c"
 #endif
@@ -296,6 +307,9 @@ static void unsupported_called(const char *name){text(name);fail("unsupported im
 #endif
 #if defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_PROCESS_ENV)
 #include "environment.c"
+#endif
+#if defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_QTGUI_WINDOW)
+#include "component_prng.c"
 #endif
 #ifdef SS_COMPAT_LIBXML_LIBC
 #if !defined(SS_COMPAT_LIBXML_API) || defined(SS_COMPAT_FS)
@@ -344,11 +358,22 @@ static int ss_qt_inherit_default_policy(void *attribute,int mode){if(!ss_attr_fi
 static int ss_qnx_display_query_trace(void *display,int property,int *out){int result=screen_get_display_property_iv(display,property,out);
  if(result&&*__get_errno_ptr()==48){printf("SS_ORIGINAL_QNX_DISPLAY_PROPERTY:%d DISPLAY:%08X\n",property,(unsigned)display);fail("native display property not yet qualified");}return result;
 }
+#ifdef SS_COMPAT_QTGUI_WINDOW
+static int ss_qt_window_get_observe(void *window,int property,int *value){int result=screen_get_window_property_iv(window,property,value);if(result){printf("SS_ORIGINAL_QNX_WINDOW_GET_PROPERTY:%d ERROR:%d\n",property,*__get_errno_ptr());fail("native window getter not yet qualified");}return result;}
+static int ss_qt_buffer_get_observe(void *buffer,int property,int *value){int result=screen_get_buffer_property_iv(buffer,property,value);if(result){printf("SS_ORIGINAL_QNX_BUFFER_GET_PROPERTY:%d ERROR:%d\n",property,*__get_errno_ptr());fail("native buffer getter not yet qualified");}return result;}
+static int ss_qt_window_property_observe(void *window,int property,const int *value){int result=screen_set_window_property_iv(window,property,value);
+ if(result&&*__get_errno_ptr()==48){printf("SS_ORIGINAL_QNX_WINDOW_PROPERTY:%d VALUE:%d\n",property,value&&ss_user_readable((u32)value,4)?*value:-999);fail("native window property not yet qualified");}return result;}
+#endif
 static int ss_qt_native_detach_observe(void *attribute,int state){int result=pthread_attr_setdetachstate(attribute,state);printf("SS_ORIGINAL_QT_ATTR_DETACH_STATE:%d RESULT:%d\n",state,result);return result;}
 #endif
 static uintptr_t symbol(const char *s,int function,int weak){
 #define BIND(x) if(!strcmp(s,#x))return (uintptr_t)x
 #if defined(SS_COMPAT_QT_QNX_PLUGIN) && defined(SS_COMPAT_THREAD_ATTR)
+#ifdef SS_COMPAT_QTGUI_WINDOW
+ if(!strcmp(s,"screen_get_window_property_iv"))return (uintptr_t)ss_qt_window_get_observe;
+ if(!strcmp(s,"screen_get_buffer_property_iv"))return (uintptr_t)ss_qt_buffer_get_observe;
+ if(!strcmp(s,"screen_set_window_property_iv"))return (uintptr_t)ss_qt_window_property_observe;
+#endif
  if(!strcmp(s,"pthread_attr_setdetachstate"))return (uintptr_t)ss_qt_native_detach_observe;
  if(!strcmp(s,"pthread_attr_setinheritsched"))return (uintptr_t)ss_qt_inherit_default_policy;
  if(!strcmp(s,"screen_get_display_property_iv"))return (uintptr_t)ss_qnx_display_query_trace;
@@ -410,6 +435,9 @@ static uintptr_t symbol(const char *s,int function,int weak){
  BIND(ChannelCreate);BIND(ChannelCreate_r);BIND(ChannelDestroy);BIND(ChannelDestroy_r);BIND(ConnectAttach);BIND(ConnectAttach_r);BIND(ConnectDetach);BIND(ConnectDetach_r);
  BIND(MsgSend);BIND(MsgSend_r);BIND(MsgSendnc);BIND(MsgSendnc_r);BIND(MsgReceive);BIND(MsgReceive_r);BIND(MsgReply);BIND(MsgReply_r);BIND(MsgRead);BIND(MsgRead_r);BIND(MsgError);BIND(MsgError_r);
 #endif
+#ifdef SS_COMPAT_QTGUI_WINDOW
+ BIND(rand_r);
+#endif
 #ifdef SS_COMPAT_LIBXML_LIBC
  BIND(getenv);BIND(time);BIND(rand_r);BIND(__aeabi_uidivmod);
  if(!strcmp(s,"_Touptab"))return (uintptr_t)&ss_component_upper;
@@ -462,6 +490,9 @@ static uintptr_t symbol(const char *s,int function,int weak){
  #endif
  BIND(malloc);BIND(realloc);BIND(memmove);BIND(strchr);
  BIND(puts);BIND(printf);
+#ifdef SS_COMPAT_GNU_DIVMOD
+ if(!strcmp(s,"__gnu_uldivmod_helper"))return (uintptr_t)ss_gnu_uldivmod;
+#endif
  BIND(__udivsi3);BIND(__divsi3);BIND(__umodsi3);BIND(__modsi3);BIND(__umoddi3);
 #ifdef SS_COMPAT_FS
  BIND(open);BIND(openat);BIND(mkdirat);BIND(close);BIND(fsync);BIND(fstat);BIND(fstatat);BIND(read);BIND(lseek);BIND(fcntl);BIND(renameat);BIND(unlinkat);BIND(getuid);BIND(time);BIND(fopen);BIND(fclose);BIND(fprintf);BIND(ss_fs_format_owned);BIND(ss_fs_programmed_sectors);
@@ -474,9 +505,21 @@ static uintptr_t symbol(const char *s,int function,int weak){
 #endif
 #endif
 #ifdef SS_COMPAT_SERVICES
+ #ifdef SS_COMPAT_REFERENCE_RTC
+ BIND(gettimeofday);
+ #endif
  BIND(clock_gettime);BIND(clock_getres);BIND(nanosleep);
  #ifdef SS_COMPAT_SCREEN_USER_EVENTS
  BIND(screen_set_event_property_iv);BIND(screen_send_event);BIND(getpid);
+ #endif
+ #ifdef SS_COMPAT_WINDOW_GROUP
+ BIND(screen_create_window_group);BIND(screen_get_window_property_cv);
+ #endif
+ #if defined(SS_COMPAT_WINDOW_PRESENT) && defined(SS_COMPAT_SCREEN_DISPLAY)
+ BIND(screen_set_window_property_pv);
+ #endif
+ #ifdef SS_COMPAT_SCREEN_FILL
+ BIND(screen_fill);BIND(screen_flush_blits);
  #endif
  BIND(screen_create_event);BIND(screen_destroy_event);BIND(screen_get_event);BIND(screen_get_event_property_iv);BIND(ss_compat_milliseconds);
 #endif
@@ -558,7 +601,7 @@ static int process_address(u32 p,u32 n){return p>=0x100000 && n<=SS_PROCESS_END-
 struct segment {u32 address,size,flags;};
 static struct segment segments[8];static unsigned segment_count;
 static int loaded(u32 p,u32 n,unsigned flags){unsigned i;if(!process_address(p,n))return 0;for(i=0;i<segment_count;i++)if((segments[i].flags&flags)==flags && p>=segments[i].address && n<=segments[i].size && p-segments[i].address<=segments[i].size-n)return 1;return 0;}
-#if defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES) || defined(SS_COMPAT_SCREEN_DISPLAY) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES)
+#if defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES) || defined(SS_COMPAT_SCREEN_DISPLAY) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES) || defined(SS_COMPAT_REFERENCE_RTC) || defined(SS_COMPAT_WINDOW_GROUP) || defined(SS_COMPAT_WINDOW_PRESENT) || defined(SS_COMPAT_GNU_DIVMOD) || defined(SS_COMPAT_WINDOW_BUFFER_INFO) || defined(SS_COMPAT_SCREEN_FILL)
 #ifdef SS_COMPAT_MULTI
 static int module_access(u32,u32,unsigned);
 #endif
@@ -574,7 +617,7 @@ static int ss_user_access(u32 p,u32 n,unsigned flags){Block *b;unsigned steps=0;
  }return 0;
 }
 static int ss_user_writable(u32 p,u32 n){return ss_user_access(p,n,2);}
-#if defined(SS_COMPAT_THREAD_COND) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES)
+#if defined(SS_COMPAT_THREAD_COND) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES) || defined(SS_COMPAT_REFERENCE_RTC) || defined(SS_COMPAT_WINDOW_GROUP) || defined(SS_COMPAT_WINDOW_PRESENT) || defined(SS_COMPAT_GNU_DIVMOD) || defined(SS_COMPAT_WINDOW_BUFFER_INFO) || defined(SS_COMPAT_SCREEN_FILL)
 static int ss_user_readable(u32 p,u32 n){return ss_user_access(p,n,4);}
 #endif
 #endif
@@ -795,6 +838,9 @@ int probe_main(void){
     text("SS_COMPAT_UNCONFIGURED_RAM_CONTROL\n");unaligned_ram_probe();
 #endif
     mmu();text("SS_COMPAT_MMU_ON\n");
+#ifdef SS_COMPAT_REFERENCE_RTC
+    ss_reference_rtc_initialize();
+#endif
 #ifdef SS_COMPAT_EMMC
     media_boot();image_size=*(volatile u32 *)0x81fff000;
 #endif

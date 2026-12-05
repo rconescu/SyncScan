@@ -1,55 +1,15 @@
 # Current execution checkpoint —0.8.0(27)
 
-The three-hour resource window closed before heavyweight execution resumed at
-18:56:15UTC. Its one-time continuation was removed. R38 vectors, R39 FIFO/select
-and R40 mixed persistent-file/pipe ownership have actual ARM receipts.
+Original retained Qt now creates a real window and renders384000 verified pixels
+through its original painter/backing store/QNX plugin to the actual800x480
+scanout. Three lifecycle runs pass. This is independent compatibility execution,
+not QNX boot or a Ford screen. Apps and returned physical USB are unchanged.
 
-Original retained QtCore5.6.3 now executes its version/CRC/timer APIs, Unicode
-string allocation/conversion/reclamation, QCoreApplication class lifecycle,
-16posted-event cycles per run and a real7ms timer-driven event loop/quit. All
-five profiles pass three actual runs. This is independent compatibility execution,
-not genuine QNX, original module startup, a graphical Qt application or Ford HMI.
-Selected OpenSource-build/LGPL evidence is hash-bound; it grants no unrelated
-proprietary execution authority. Native file operations remain explicit ENOSYS.
-
-The legitimate sectionless-ELF loader defect is fixed with two positive and five
-malformed guest controls. C++ allocation now executes real compiler lifetimes,
-nothrow failure and throwing OOM refusal; the optimized-away original OOM fixture
-and nonPIC copy-relocation refusal are retained and explicitly corrected.
-Eleven focused guest profiles pass; the required check passes545Python/15C
-suites. Original EGL and actual production GLES/DMA/input pass with ASAN/UBSAN;
-actual619176-byte production USB installation/update/recovery and failure refusals
-pass on owned virtual media. Original physical USB remains untouched. Apps remain0.8.0(27), unchanged. No fresh installed GUI
-acceptance, factory screen, QNX boot or physical qualification is claimed.
-
-Original QtGui now also creates/fills/verifies an800x480 QImage and frees its
-pixel storage in three runs. The first real primaryScreen null-list fault was
-resolved by executing original QtCore/QtGui module initialization, with actual
-reverse finalization. These are library-generated image bytes, not a factory
-interface or displayed GUI window. Core timer, eight-library table/negative and
-GNU TLS regressions pass; the new required check passes545Python/15C suites.
-
-Original QNX Qt platform-plugin registration now executes through Qt's public
-static-plugin API, using the exact retained plugin metadata/functions. Its GUI
-constructor reaches real threaded Mesa calls and original thread/display setup.
-R43-R46 qualify actual display enumeration/handles/geometry/identity and measured
-root/worker stack space. All nine affected guest profiles pass; the required
-check passes545Python/15C suites. No plugin metadata or device success is forged.
-Native file operations remain explicit ENOSYS. Contexts/workers are reaped after
-failed attempts; no consumer Simulator mode was added.
-
-R47-R51 now qualify reference panel/mode data, actual self-USER event delivery,
-per-context cancellation-control state and self-only thread names. Reused native
-TLS permits original Qt worker initialization. Original retained Core/Gui/QNX QPA
-now complete application construction, worker shutdown, destruction and reverse
-module finalization in three runs. Nine affected guest profiles and the required545Python/15C check pass. No
-cancellation request/delivery, GUI pixels, genuine QNX or Ford HMI is claimed.
-
-F12/R52 continues: original QWindow constructor/show reach gettimeofday. A real
-reference wall clock is next; no fabricated epoch or silent successful stub.
-All consumer apps remain unchanged0.8.0(27); physical USB remains untouched.
-The exact queue and evidence are in emulator-engineering.json and
-compatibility-execution.json. This is an engineering checkpoint, not completion.
+The required545Python/15C check and thirteen affected profiles pass, including
+a newly matched GNU TLS control pair. Detailed evidence and scope are in
+EMULATION.md and compatibility-execution.json. F14 partial repaint and F15 Qt
+USB input remain actionable; emulator-engineering.json gives the exact next step.
+No Owner or vendor action is needed for that work. Product completion is false.
 
 # Current compiler runtime progress —0.8.0(27), continued engineering
 

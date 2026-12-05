@@ -199,23 +199,78 @@ int screen_send_event(screen_context_t handle,screen_event_t event,int pid){
 /* Bounded software windows. No GPU/protected-buffer successes.
  * Numeric property facts from public QNX6.5/6.6 documentation; actual legacy
  * service ABI/protocol is not inferred. Token generations prevent stale reuse. */
-struct ss_window {unsigned generation,order;struct ss_screen_context *owner;int width,height,x,y,format,usage,visible,buffers,front;void *pixels[2];};
+struct ss_window {unsigned generation,order;struct ss_screen_context *owner;int width,height,x,y,format,usage,visible,buffers,front;void *pixels[2];
+#ifdef SS_COMPAT_WINDOW_PRESENT
+ int alpha_mode,global_alpha,swap_interval,z_order;
+#ifdef SS_COMPAT_WINDOW_TRANSPARENCY
+ int transparency;
+#endif
+ uint64_t last_post_ns;
+#endif
+#ifdef SS_COMPAT_WINDOW_GROUP
+ unsigned group_exists;char group_name[64];
+#endif
+};
 static struct ss_window windows[4];static unsigned window_order;
+static int ss_window_above(const struct ss_window *a,const struct ss_window *b){
+#ifdef SS_COMPAT_WINDOW_PRESENT
+ if(a->z_order!=b->z_order)return a->z_order>b->z_order;
+#endif
+ return a->order>b->order;
+}
 static struct ss_window *pointer_capture;static unsigned capture_generation;
 static struct ss_screen_context *pointer_context(int x,int y,int buttons){struct ss_window *target=0;unsigned i;
  if(pointer_capture&&pointer_capture->owner&&pointer_capture->generation==capture_generation)target=pointer_capture;
- else {pointer_capture=0;for(i=0;i<4;i++){struct ss_window *w=windows+i;if(w->owner&&w->visible&&w->front>=0&&x>=w->x&&y>=w->y&&x-w->x<w->width&&y-w->y<w->height&&(!target||w->order>target->order))target=w;}}
+ else {pointer_capture=0;for(i=0;i<4;i++){struct ss_window *w=windows+i;if(w->owner&&w->visible&&w->front>=0&&x>=w->x&&y>=w->y&&x-w->x<w->width&&y-w->y<w->height&&(!target||ss_window_above(w,target)))target=w;}}
  if((buttons&1)&&target&&!pointer_capture){pointer_capture=target;capture_generation=target->generation;}
  if(!(buttons&1))pointer_capture=0;
  return target?target->owner:0;
 }
-static void compose_windows(void){volatile u32 *display=(volatile u32 *)0x58001000;u32 *output=(u32 *)0x83000000;unsigned last=0,pass;int any=0;
+#ifdef SS_COMPAT_WINDOW_PRESENT
+static uint64_t clock_nanoseconds(void);
+/* Supported RGBX pixels are opaque in either alpha interpretation. Global
+ * window opacity still blends their actual RGB against the existing underlay. */
+static u32 ss_blend_pixel(u32 source,u32 destination,unsigned opacity,int format,int mode){u32 result=0xff000000;unsigned shift,alpha=opacity;
+#ifdef SS_COMPAT_WINDOW_RGBA
+ if(format==8)alpha=(((source>>24)&255)*opacity+127)/255;
+#else
+ (void)format;(void)mode;
+#endif
+ for(shift=0;shift<24;shift+=8){unsigned s=(source>>shift)&255,d=(destination>>shift)&255,c;
+#ifdef SS_COMPAT_WINDOW_RGBA
+  if(format==8&&mode==1)c=(s*opacity+127)/255+(d*(255-alpha)+127)/255;
+  else
+#endif
+  c=(s*alpha+d*(255-alpha)+127)/255;if(c>255)c=255;result|=c<<shift;
+ }return result;
+}
+#endif
+static void compose_windows(void){volatile u32 *display=(volatile u32 *)0x58001000;u32 *output=(u32 *)0x83000000;struct ss_window *last=0;unsigned pass;int any=0;
  memset(output,0,800*480*4);
  for(pass=0;pass<4;pass++){struct ss_window *w=0;unsigned i;int left,top,right,bottom,y;
-  for(i=0;i<4;i++)if(windows[i].owner&&windows[i].visible&&windows[i].front>=0&&windows[i].order>last&&(!w||windows[i].order<w->order))w=windows+i;
-  if(!w)break;last=w->order;left=w->x<0?0:w->x;top=w->y<0?0:w->y;right=w->x+w->width;bottom=w->y+w->height;if(right>800)right=800;if(bottom>480)bottom=480;
+  for(i=0;i<4;i++)if(windows[i].owner&&windows[i].visible&&windows[i].front>=0&&(!last||ss_window_above(windows+i,last))&&(!w||ss_window_above(w,windows+i)))w=windows+i;
+  if(!w)break;last=w;
+#ifdef SS_COMPAT_WINDOW_TRANSPARENCY
+  if(w->transparency==5)continue;
+#endif
+  left=w->x<0?0:w->x;top=w->y<0?0:w->y;right=w->x+w->width;bottom=w->y+w->height;if(right>800)right=800;if(bottom>480)bottom=480;
   if(left>=right||top>=bottom)continue;
-  for(y=top;y<bottom;y++)memcpy(output+y*800+left,(u32 *)w->pixels[w->front]+(y-w->y)*w->width+left-w->x,(size_t)(right-left)*4);any=1;
+  for(y=top;y<bottom;y++){
+#ifdef SS_COMPAT_WINDOW_TRANSPARENCY
+   if(w->transparency==4){int x;for(x=left;x<right;x++)output[y*800+x]=0xff000000|(((u32 *)w->pixels[w->front])[(y-w->y)*w->width+x-w->x]&0xffffff);}
+   else if(w->transparency==0)memcpy(output+y*800+left,(u32 *)w->pixels[w->front]+(y-w->y)*w->width+left-w->x,(size_t)(right-left)*4);
+   else
+#endif
+#ifdef SS_COMPAT_WINDOW_PRESENT
+   if(w->global_alpha!=255
+#ifdef SS_COMPAT_WINDOW_RGBA
+    ||w->format==8
+#endif
+   ){int x;for(x=left;x<right;x++)output[y*800+x]=ss_blend_pixel(((u32 *)w->pixels[w->front])[(y-w->y)*w->width+x-w->x],output[y*800+x],w->global_alpha,w->format,w->alpha_mode);}
+   else
+#endif
+   memcpy(output+y*800+left,(u32 *)w->pixels[w->front]+(y-w->y)*w->width+left-w->x,(size_t)(right-left)*4);
+  }any=1;
  }
  if(!any){display[0x40/4]=0;return;}
  display[0x7c/4]=display[0x8c/4]=(479<<16)|799;display[0x80/4]=0x83000000;display[0xac/4]=display[0xb0/4]=1;display[0xa0/4]=17;__asm__ volatile("dsb sy":::"memory");display[0x40/4]=0x21;
@@ -237,11 +292,37 @@ int screen_create_window(screen_window_t *out,screen_context_t context){
  for(i=0;i<4;i++)if(!windows[i].owner){
   struct ss_window *w=&windows[i];if(w->generation>=0x7fffff)return service_fail(79);
   if(window_order==0xffffffffu)return service_fail(79);
+  #ifdef SS_COMPAT_WINDOW_GROUP
+  w->group_exists=0;memset(w->group_name,0,sizeof(w->group_name));
+#endif
+#ifdef SS_COMPAT_WINDOW_PRESENT
+  w->z_order=0;w->alpha_mode=0;w->global_alpha=255;w->swap_interval=0;w->last_post_ns=0;
+#ifdef SS_COMPAT_WINDOW_TRANSPARENCY
+  w->transparency=3;
+#endif
+#endif
   w->generation++;w->order=++window_order;w->owner=c;w->width=800;w->height=480;w->x=w->y=0;w->format=9;w->usage=6;w->visible=1;w->buffers=0;w->front=-1;c->count++;
   *out=(void *)(uintptr_t)((w->generation<<8)|(i+17));return 0;
  }
  return service_fail(12);
 }
+#ifdef SS_COMPAT_WINDOW_GROUP
+/* Named, single-process application groups. No foreign window acquisition,
+ * child membership, focus authority or generated-name API is claimed yet.
+ * A real reservation lives exactly as long as its owning window generation. */
+int screen_create_window_group(screen_window_t h,const char *name){struct ss_window *w=window_for(h);unsigned n,i;
+ if(!w)return service_fail(22);if(w->group_exists)return service_fail(17);if(!name)return service_fail(48);
+ for(n=0;n<sizeof(w->group_name);n++){if(!ss_user_readable((u32)(name+n),1))return service_fail(14);if(!name[n])break;}
+ if(n==sizeof(w->group_name))return service_fail(7);
+ for(i=0;i<4;i++)if(windows[i].owner&&windows[i].group_exists&&!strcmp(windows[i].group_name,name))return service_fail(17);
+ memcpy(w->group_name,name,n+1);w->group_exists=1;return 0;
+}
+int screen_get_window_property_cv(screen_window_t h,int property,int length,char *out){struct ss_window *w=window_for(h);unsigned n;
+ if(!w)return service_fail(22);if(property!=SCREEN_PROPERTY_GROUP)return service_fail(48);if(!w->group_exists)return service_fail(2);
+ if(length<=0)return service_fail(22);n=strlen(w->group_name)+1;if((unsigned)length<n)return service_fail(34);
+ if(!out||!ss_user_writable((u32)out,n))return service_fail(14);memcpy(out,w->group_name,n);return 0;
+}
+#endif
 int screen_destroy_window(screen_window_t h){
  struct ss_window *w=window_for(h);int i;if(!w)return service_fail(22);
  /* Scanout owns a separate fixed framebuffer: no DMA from freed heap. */
@@ -250,15 +331,34 @@ int screen_destroy_window(screen_window_t h){
 }
 int screen_set_window_property_iv(screen_window_t h,int property,const int *p){
  struct ss_window *w=window_for(h);if(!w||!p)return service_fail(22);
+#ifdef SS_COMPAT_WINDOW_PRESENT
+#ifdef SS_COMPAT_WINDOW_TRANSPARENCY
+ if(property==SCREEN_PROPERTY_TRANSPARENCY){if(((u32)p&3)||!ss_user_readable((u32)p,4))return service_fail(14);if(*p!=0&&*p!=3&&*p!=4&&*p!=5)return service_fail(48);w->transparency=*p;compose_windows();return 0;}
+#endif
+ if(property==SCREEN_PROPERTY_ALPHA_MODE||property==SCREEN_PROPERTY_GLOBAL_ALPHA||property==SCREEN_PROPERTY_SWAP_INTERVAL||property==SCREEN_PROPERTY_ZORDER){
+  if(((u32)p&3)||!ss_user_readable((u32)p,4))return service_fail(14);
+  if(property==SCREEN_PROPERTY_ZORDER){w->z_order=*p;compose_windows();return 0;}
+  if(property==SCREEN_PROPERTY_ALPHA_MODE){if(*p!=0&&*p!=1)return service_fail(48);w->alpha_mode=*p;return 0;}
+  if(property==SCREEN_PROPERTY_GLOBAL_ALPHA){if(*p<0||*p>255)return service_fail(22);w->global_alpha=*p;compose_windows();return 0;}
+  if(*p!=0&&*p!=1)return service_fail(48);w->swap_interval=*p;return 0;
+ }
+#endif
  if(property==SCREEN_PROPERTY_BUFFER_SIZE||property==SCREEN_PROPERTY_SIZE||property==SCREEN_PROPERTY_SOURCE_SIZE){
   if(w->buffers)return service_fail(16);
   if(p[0]<1||p[1]<1||p[0]>800||p[1]>480)return service_fail(22);
   w->width=p[0];w->height=p[1];return 0;
  }
- if(property==SCREEN_PROPERTY_FORMAT){if(w->buffers)return service_fail(16);if(*p!=9)return service_fail(48);w->format=*p;return 0;}
+ if(property==SCREEN_PROPERTY_FORMAT){if(w->buffers)return service_fail(16);if(*p!=9
+#ifdef SS_COMPAT_WINDOW_RGBA
+ &&*p!=8
+#endif
+ )return service_fail(48);w->format=*p;return 0;}
  if(property==SCREEN_PROPERTY_USAGE){unsigned supported=6;if(w->buffers)return service_fail(16);
 #ifdef SS_COMPAT_GRAPHICS
  supported|=32; /* Real host-renderer backing, not general CPU write access. */
+#endif
+#ifdef SS_COMPAT_WINDOW_PRESENT
+ supported|=8; /* SCREEN_USAGE_NATIVE: actual linear software-native buffers; no protected/contiguous/GPU guarantee. */
 #endif
  if(*p&~supported)return service_fail(48);w->usage=*p;return 0;}
  if(property==SCREEN_PROPERTY_POSITION){if(p[0]<-799||p[0]>799||p[1]<-479||p[1]>479)return service_fail(22);w->x=p[0];w->y=p[1];compose_windows();return 0;}
@@ -267,6 +367,17 @@ int screen_set_window_property_iv(screen_window_t h,int property,const int *p){
 }
 int screen_get_window_property_iv(screen_window_t h,int property,int *p){
  struct ss_window *w=window_for(h);if(!w||!p)return service_fail(22);
+#ifdef SS_COMPAT_WINDOW_BUFFER_INFO
+ if(property==SCREEN_PROPERTY_RENDER_BUFFER_COUNT){if(((u32)p&3)||!ss_user_writable((u32)p,4))return service_fail(14);*p=w->buffers;return 0;}
+#endif
+#ifdef SS_COMPAT_WINDOW_PRESENT
+#ifdef SS_COMPAT_WINDOW_TRANSPARENCY
+ if(property==SCREEN_PROPERTY_TRANSPARENCY){if(((u32)p&3)||!ss_user_writable((u32)p,4))return service_fail(14);*p=w->transparency;return 0;}
+#endif
+ if(property==SCREEN_PROPERTY_ALPHA_MODE||property==SCREEN_PROPERTY_GLOBAL_ALPHA||property==SCREEN_PROPERTY_SWAP_INTERVAL||property==SCREEN_PROPERTY_ZORDER){
+  if(((u32)p&3)||!ss_user_writable((u32)p,4))return service_fail(14);*p=property==SCREEN_PROPERTY_ALPHA_MODE?w->alpha_mode:property==SCREEN_PROPERTY_GLOBAL_ALPHA?w->global_alpha:property==SCREEN_PROPERTY_ZORDER?w->z_order:w->swap_interval;return 0;
+ }
+#endif
  if(property==SCREEN_PROPERTY_BUFFER_SIZE||property==SCREEN_PROPERTY_SIZE||property==SCREEN_PROPERTY_SOURCE_SIZE){p[0]=w->width;p[1]=w->height;return 0;}
  if(property==SCREEN_PROPERTY_FORMAT){*p=w->format;return 0;}
  if(property==SCREEN_PROPERTY_USAGE){*p=w->usage;return 0;}
@@ -279,8 +390,22 @@ int screen_create_window_buffers(screen_window_t h,int count){
  for(i=0;i<count;i++)if(!(w->pixels[i]=calloc((size_t)w->width*w->height,4))){while(i)free(w->pixels[--i]);return service_fail(12);}
  w->buffers=count;return 0;
 }
+#if defined(SS_COMPAT_WINDOW_PRESENT) && defined(SS_COMPAT_SCREEN_DISPLAY)
+int screen_set_window_property_pv(screen_window_t h,int property,void **value){struct ss_window *w=window_for(h);struct ss_screen_context *target;
+ if(!w)return service_fail(22);if(property!=SCREEN_PROPERTY_DISPLAY)return service_fail(48);
+ if(!value||((u32)value&3)||!ss_user_readable((u32)value,4))return service_fail(14);
+ target=*value?display_context(*value):w->owner;if(!target)return service_fail(22);if(target!=w->owner)return service_fail(1);
+ /* Exactly one output per owning context; accepted assignment selects that
+  * actual output. No external/foreign display or pipeline authority exists. */return 0;
+}
+#endif
 int screen_get_window_property_pv(screen_window_t h,int property,void **p){
- struct ss_window *w=window_for(h);int i;if(!w||!p||!w->buffers)return service_fail(22);
+ struct ss_window *w=window_for(h);int i;if(!w||!p)return service_fail(22);
+#if defined(SS_COMPAT_WINDOW_PRESENT) && defined(SS_COMPAT_SCREEN_DISPLAY)
+ if(property==SCREEN_PROPERTY_DISPLAY){u32 index=(u32)(w->owner-screen_contexts)+1;
+  if(((u32)p&3)||!ss_user_writable((u32)p,4))return service_fail(14);*p=(void *)((w->owner->generation<<8)|(index+112));return 0;}
+#endif
+ if(!w->buffers)return service_fail(22);
  if(property!=SCREEN_PROPERTY_RENDER_BUFFERS)return service_fail(48);
  for(i=0;i<w->buffers;i++)p[i]=buffer_handle(w,(w->front+1+i)%w->buffers);return 0;
 }
@@ -291,15 +416,54 @@ int screen_get_buffer_property_pv(screen_buffer_t h,int property,void **p){
 }
 int screen_get_buffer_property_iv(screen_buffer_t h,int property,int *p){
  unsigned index;struct ss_window *w=buffer_for(h,&index);if(!w||!p)return service_fail(22);
+#ifdef SS_COMPAT_WINDOW_BUFFER_INFO
+ if(property==SCREEN_PROPERTY_BUFFER_SIZE||property==SCREEN_PROPERTY_FORMAT||property==SCREEN_PROPERTY_STRIDE){unsigned bytes=property==SCREEN_PROPERTY_BUFFER_SIZE?8:4;
+  if(((u32)p&3)||!ss_user_writable((u32)p,bytes))return service_fail(14);
+  if(property==SCREEN_PROPERTY_BUFFER_SIZE){p[0]=w->width;p[1]=w->height;}else *p=property==SCREEN_PROPERTY_FORMAT?w->format:w->width*4;return 0;
+ }
+#endif
  if(property!=SCREEN_PROPERTY_STRIDE)return service_fail(48);*p=w->width*4;return 0;
 }
+#ifdef SS_COMPAT_SCREEN_FILL
+/* Synchronous independent linear-buffer fill. Attribute parsing/ownership is
+ * completed before changing any pixel. No hardware blitter/GPU or protected
+ * buffer authority is claimed; unsupported blending remains observable. */
+int screen_fill(screen_context_t handle,screen_buffer_t buffer,const int *attributes){
+ struct ss_screen_context *c=screen_context(handle);unsigned index,n,seen=0;struct ss_window *w=buffer_for(buffer,&index);int x=0,y=0,width,height,alpha=255;u32 color=0xffffffff;
+ if(!c||!w)return service_fail(22);if(w->owner!=c)return service_fail(13);if(!(w->usage&8))return service_fail(13);width=w->width;height=w->height;
+ if(attributes){if((u32)attributes&3)return service_fail(14);
+  for(n=0;;n+=2){int key,value;if(n>24)return service_fail(22);if(!ss_user_readable((u32)(attributes+n),4))return service_fail(14);key=attributes[n];if(!key)break;
+   if(!ss_user_readable((u32)(attributes+n+1),4))return service_fail(14);value=attributes[n+1];
+   if(key!=5&&key!=6&&key!=7&&key!=8&&key!=9&&key!=12)return service_fail(48);if(seen&(1u<<key))return service_fail(22);seen|=1u<<key;
+   switch(key){case 5:x=value;break;case 6:y=value;break;case 7:width=value;break;case 8:height=value;break;case 9:alpha=value;break;case 12:color=(u32)value;break;}
+  }
+ }
+ if(alpha!=255)return service_fail(48);if(x<0||y<0||width<0||height<0||x>w->width||y>w->height||width>w->width-x||height>w->height-y)return service_fail(22);
+ {int row,column;u32 *pixels=w->pixels[index];for(row=y;row<y+height;row++)for(column=x;column<x+width;column++)pixels[row*w->width+column]=color;}
+ return 0;
+}
+int screen_flush_blits(screen_context_t handle,int flags){if(!screen_context(handle))return service_fail(22);if(flags&~1)return service_fail(48);__asm__ volatile("dsb sy":::"memory");return 0;}
+#endif
 int screen_post_window(screen_window_t h,screen_buffer_t buffer,int count,const int *rects,int flags){
  struct ss_window *w=window_for(h),*owner;unsigned index,i;
  if(!w||flags||count<0||count>64||(count&&!rects))return service_fail(22);
  owner=buffer_for(buffer,&index);if(owner!=w)return service_fail(22);
  for(i=0;i<(unsigned)count;i++){const int *r=rects+i*4;if(r[0]<0||r[1]<0||r[2]<0||r[3]<0||r[0]>w->width-r[2]||r[1]>w->height-r[3])return service_fail(22);}
+#ifdef SS_COMPAT_WINDOW_PRESENT
+ if(w->swap_interval&&w->last_post_ns){uint64_t target=w->last_post_ns+16666667u;while(clock_nanoseconds()<target){
+#ifdef SS_COMPAT_THREADS
+  sched_yield();
+#else
+  __asm__ volatile("yield");
+#endif
+ }}
+#endif
  /* Every displayed window pixel comes from an actual client render buffer. */
- w->front=(int)index;compose_windows();return 0;
+ w->front=(int)index;compose_windows();
+#ifdef SS_COMPAT_WINDOW_PRESENT
+ w->last_post_ns=clock_nanoseconds(); /* Timestamp actual completed publication, not pre-compose work. */
+#endif
+ return 0;
 }
 int screen_flush_context(screen_context_t c,int flags){if(!screen_context(c)||flags)return service_fail(22);return 0;}
 static uint64_t clock_ticks(void){unsigned lo,hi;__asm__ volatile("mrrc p15,0,%0,%1,c14":"=r"(lo),"=r"(hi));return (uint64_t)hi<<32|lo;}
