@@ -120,6 +120,54 @@
         "tools/qualify_runtime_services.py": "716c499d2f4db0b36aff5805dfe7997d4c6901da17a238476ae59414f5f254c2"
       }
     },
+    "ARM_resident_dynamic_lookup": {
+      "QNX": false,
+      "QNX_flag_values_qualified": false,
+      "before": {
+        "QNX": false,
+        "factory_SYNC": false,
+        "kind": "actual-resident-ARM-dynamic-lookup-import-failure",
+        "objects": {
+          "dl-leaf.so.1": {
+            "bytes": 3208,
+            "sha256": "b695bbcb6c2aec0271d47e6d395a6d4eb8949e3720543a8ad8c8cac4d3bc482d"
+          },
+          "dl-middle.so.1": {
+            "bytes": 3152,
+            "sha256": "d49eb0e3f0f3f53723c238782772ab254db717e3b28ec9ead9272c8599bb578d"
+          },
+          "resident-dlopen.elf": {
+            "bytes": 5620,
+            "sha256": "eb86b2d35d127ed0ec2a1eb2d8cd084a784ae78bbbd06215a48b7dad9aafffd7"
+          }
+        },
+        "output": "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\ndlerrorSS_COMPAT_REJECT:unsupported import\nSS_COMPAT_FAILURE\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "source_sha256": "10d14678606eff7fcbf1fe0f6dcd178b3f44af8350649df623b7a1bd3a40dd9f"
+      },
+      "factory_SYNC": false,
+      "kind": "actual-own-resident-ARM-dlopen-dlsym-execution",
+      "new_library_file_loading": false,
+      "outputs": [
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nLEAF_INIT\nMIDDLE_INIT\nSS_RESIDENT_DLOPEN_REAL_CODE_DATA_SCOPE_REFERENCES_ERRORS_PASS\nMIDDLE_FINI\nLEAF_FINI\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nLEAF_INIT\nMIDDLE_INIT\nSS_RESIDENT_DLOPEN_REAL_CODE_DATA_SCOPE_REFERENCES_ERRORS_PASS\nMIDDLE_FINI\nLEAF_FINI\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+        "SS_COMPAT_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_UNALIGNED_NEON_NORMAL_RAM_PASS\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_ELF_LINKED\nSS_COMPAT_MODULES_LINKED\nLEAF_INIT\nMIDDLE_INIT\nSS_RESIDENT_DLOPEN_REAL_CODE_DATA_SCOPE_REFERENCES_ERRORS_PASS\nMIDDLE_FINI\nLEAF_FINI\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n"
+      ],
+      "resident_startup_libraries_only": true,
+      "runtime_sha256": "fd7d55fdb0dbe3f339c63d0cd399c034ffec9f96181c4b81faade499f846b00e",
+      "same_original_failing_objects": true,
+      "source_sha256": {
+        "emulation/compat/cxx.c": "9d03a7e9973997b8a696ec48cc12b6d401c1e74102d6cb8bce49089c4a608d55",
+        "emulation/compat/dl.c": "057bf3b260cc59b5a502e5fab8d26cae0d481999f3436c3b7c907b316568eddd",
+        "emulation/compat/dlopen_probe.c": "10d14678606eff7fcbf1fe0f6dcd178b3f44af8350649df623b7a1bd3a40dd9f",
+        "emulation/compat/modules.c": "4c1ca21211e66ef82bc74bf1e7db0f36042972ad0427baf463ff7ea292ec4917",
+        "emulation/compat/pthread_keys.c": "73de6b41189fb3afb9f1734bd5a3821a1557ec52298a98817e431ee6a31eef50",
+        "emulation/compat/runtime.c": "1f36661760f774d591ca5e62cadff89a08aa8c0a91403b5e71819b7cbe28b026",
+        "emulation/compat/services.c": "2b8adeebd2718f0f84d1a9fffa32271a97ff5d545b17d3256bb97fc7b994b114",
+        "tools/qualify_dlopen.py": "59f21d19cac21252135bd5fe4061b3dd0e56d8f3d282817f7cd263611d86d373",
+        "tools/qualify_runtime_services.py": "89b9fcf0a6e0c1efa841b8f5d8739296c71d0e45835e5b058f62f7f8d58eea75"
+      },
+      "thread_local_dlerror": false
+    },
     "ARM_standard_EGL": {
       "EGL_library_sha256": "86300cbce62461103efcac3eab7d42970e30bfc1060bef5745a7f03f0de41f19",
       "QNX": false,

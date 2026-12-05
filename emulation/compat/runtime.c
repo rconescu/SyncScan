@@ -159,8 +159,17 @@ static void unsupported_called(const char *name){text(name);fail("unsupported im
 #ifdef SS_COMPAT_SERVICES
 #include "pthread_keys.c"
 #endif
+#ifdef SS_COMPAT_DLOPEN
+#ifndef SS_COMPAT_MULTI
+#error Resident dynamic lookup requires the actual dependency loader
+#endif
+void *dlopen(const char *,int);void *dlsym(void *,const char *);int dlclose(void *);char *dlerror(void);
+#endif
 static uintptr_t symbol(const char *s,int function,int weak){
 #define BIND(x) if(!strcmp(s,#x))return (uintptr_t)x
+#ifdef SS_COMPAT_DLOPEN
+ BIND(dlopen);BIND(dlsym);BIND(dlclose);BIND(dlerror);
+#endif
 #ifdef SS_COMPAT_CXX
  BIND(__aeabi_atexit);BIND(__cxa_atexit);BIND(__cxa_finalize);BIND(__cxa_guard_acquire);BIND(__cxa_guard_release);BIND(__cxa_guard_abort);BIND(__cxa_pure_virtual);
 #endif

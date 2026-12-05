@@ -670,3 +670,11 @@ subset only, never a supplied proprietary C++ runtime. `qualify_cxx_sanitizers.p
 checks the registry/guard C logic under host ASAN/UBSAN with exactly four ARM DMB
 operations adapted to atomic host fences and symbols prefixed. Those host checks
 do not instrument ARM guest code, QEMU, Mesa or Qt.
+
+`qualify_dlopen.py --after` executes real code/data lookup within initialized
+owned startup libraries, including dependency scope, generation-tagged handles,
+reference limits and clear-on-read error state. SS_COMPAT_DLOPEN implements only
+this resident subset. Startup DT_NEEDED references keep the objects pinned; no
+new file loading, unmapping, host dlopen, QNX numeric-mode qualification or
+thread-local dlerror is claimed. Unsupported modes/paths/libraries are errors.
+The original missing import was dlerror, not dlclose.

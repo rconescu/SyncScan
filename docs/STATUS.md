@@ -40,11 +40,19 @@ Host ASAN/UBSAN also validates registry/guard capacity/reentry/refusal edges, wi
 only ARM barriers adapted to host fences and APIs prefixed. ARM/QEMU/Mesa were
 not instrumented by that host test. Required check passes536Python/15C suites.
 
-NextR20 has an actual resident-library dlclose import failure. Public Ford Qt
-disclosures name LGPL Qt5.2.1 while retained Qt5Core reports5.6.3; that mismatch
-remains explicit. No proprietary Ford/Qt code has executed, no genuine QNX has
-booted and factory screens remain absent. Independent work remains; not emulator
-completion. Manager and returned media remain protected.
+R20 now executes the identical ARM caller that rejected dlerror. Real code/data
+lookup, dependency scope, repeated opens, stale-handle rejection, error clearing
+and the256-reference bound pass three runs. Startup-required libraries remain
+pinned; closing a reference does not claim memory unmapping. New files and
+unsupported modes refuse. The private mode value2 is not a qualified QNX header
+constant; error storage supports only the existing single context.
+
+NextR21 has a concrete approved-but-uninitialized resident library refusal. Its
+caller links neither catalog library at startup. Dependency preflight and actual
+on-demand constructors remain independently implementable. No proprietary
+Ford/Qt code has executed, no genuine QNX has booted and factory screens remain
+absent. Independent work remains; not emulator completion. Manager and returned
+media remain protected.
 
 # Current EGL platform progress —0.8.0(27), continued engineering
 

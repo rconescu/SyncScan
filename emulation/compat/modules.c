@@ -13,7 +13,7 @@ enum {MODULE_LIMIT=3};
 struct module {
  struct segment segments[8];u32 count,strings,symbols,string_bytes,symbol_count,bias;
  u32 entry,type,phoff,phnum,rel,relsz,plt,pltsz,init,fini,init_array,init_bytes,fini_array,fini_bytes,needed[SS_NEEDED_LIMIT],needed_count,soname;
- const char *name;unsigned visited;
+ const char *name;unsigned visited,initialized;
 };
 static struct module modules[MODULE_LIMIT];static unsigned module_count,order[MODULE_LIMIT],order_count,modules_ready;
 static void module_save(unsigned i,const char *name){struct module *m=modules+i;memset(m,0,sizeof(*m));memcpy(m->segments,segments,sizeof(segments));m->count=segment_count;m->strings=strings;m->symbols=symbols;m->string_bytes=string_bytes;m->symbol_count=symbol_count;m->bias=load_bias;
@@ -79,5 +79,8 @@ static void modules_load(void){unsigned i,j,k,count=2;const char *names[MODULE_L
 }
 static void module_call(unsigned index,u32 fn){if(!fn)return;if(!module_loaded(modules+index,fn&~1u,1,1))fail("module lifecycle address");((void(*)(void))fn)();}
 static void module_array(unsigned index,u32 address,u32 bytes,int reverse){struct module *m=modules+index;u32 i;if(!bytes)return;if(bytes%4||bytes>512||!module_loaded(m,address,bytes,4))fail("module lifecycle array");for(i=0;i<bytes/4;i++){u32 n=reverse?bytes/4-i-1:i;module_call(index,((u32 *)address)[n]);}}
-static void module_initializers(void){unsigned j;if(modules_ready)fail("module initialization repeated");modules_ready=1;for(j=0;j<order_count;j++){unsigned i=order[j];struct module *m=modules+i;module_call(i,m->init);module_array(i,m->init_array,m->init_bytes,0);}module_select(0);}
-static void module_finalizers(void){unsigned j;if(!modules_ready)fail("module finalization before initialization");for(j=order_count;j;j--){unsigned i=order[j-1];struct module *m=modules+i;module_array(i,m->fini_array,m->fini_bytes,1);module_call(i,m->fini);}modules_ready=0;}
+static void module_initializers(void){unsigned j;if(modules_ready)fail("module initialization repeated");modules_ready=1;for(j=0;j<order_count;j++){unsigned i=order[j];struct module *m=modules+i;module_call(i,m->init);module_array(i,m->init_array,m->init_bytes,0);m->initialized=1;}modules[0].initialized=1;module_select(0);}
+static void module_finalizers(void){unsigned j;if(!modules_ready)fail("module finalization before initialization");for(j=order_count;j;j--){unsigned i=order[j-1];struct module *m=modules+i;module_array(i,m->fini_array,m->fini_bytes,1);module_call(i,m->fini);m->initialized=0;}modules[0].initialized=0;modules_ready=0;}
+#ifdef SS_COMPAT_DLOPEN
+#include "dl.c"
+#endif

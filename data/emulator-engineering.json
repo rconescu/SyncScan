@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "R20",
+  "active": "R21",
   "tasks": [
     {
       "id": "F01",
@@ -303,13 +303,24 @@
     },
     {
       "id": "R20",
-      "state": "active",
-      "next": "Frozen ARM caller actually fails dlclose import. Implement actual lookup/reference/error behavior for already-initialized startup libraries; refuse new files and unsupported modes.",
+      "state": "done",
+      "next": "Same caller that rejected dlerror now invokes actual exported code/data, validates dependency scope,256-reference bound, stale handles and errors; startup libraries remain pinned.",
       "dependencies": [
         "R19"
       ],
       "acceptance": "Same caller invokes real code/data via dlsym, validates dependency scope, handles reference limits/stale handles and preserves constructor lifetime.",
-      "before_evidence": "private dlopen-before.json"
+      "before_evidence": "private dlopen-before.json",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R21",
+      "state": "active",
+      "next": "Actual caller opens approved but uninitialized resident library and receives a truthful refusal. Add bounded dependency preflight and on-demand constructors, with pinned lifetime until shutdown.",
+      "dependencies": [
+        "R20"
+      ],
+      "acceptance": "Same non-startup-linked library caller initializes dependencies once, calls real code, reopens safely and finalizes at shutdown; missing dependencies/cycles refuse before new constructors.",
+      "before_evidence": "private dlopen-init-before.json"
     }
   ],
   "history": [
