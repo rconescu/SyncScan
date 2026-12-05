@@ -71,11 +71,24 @@ int screen_get_display_property_cv(screen_display_t display,int property,int len
  if(length<=0)return service_fail(22);if(length>4096)return service_fail(48);if((unsigned)length<sizeof(identity))return service_fail(34);
  if(!out||!ss_user_writable((u32)out,sizeof(identity)))return service_fail(14);memcpy(out,identity,sizeof(identity));return 0;
 }
+/* Independently declared documented legacy6.6 mode ABI, not a copied SDK.
+ * Public _screen_mode reference:14uint32 words. The actual DISPC output is
+ * progressive800x480 and its timer schedules16666667ns (rounded60Hz).
+ * https://www.qnx.com/developers/docs/6.6.0.update/com.qnx.doc.screen/topic/struct__screen__mode.html
+ */
+struct ss_reference_display_mode {u32 width,height,refresh,interlaced,aspect[2],flags,index,reserved[6];};
+typedef char ss_reference_mode_layout[sizeof(struct ss_reference_display_mode)==56&&__builtin_offsetof(struct ss_reference_display_mode,refresh)==8&&__builtin_offsetof(struct ss_reference_display_mode,flags)==24?1:-1];
+int screen_get_display_property_pv(screen_display_t display,int property,void **out){
+ static const struct ss_reference_display_mode mode={800,480,60,0,{5,3},1,0,{0,0,0,0,0,0}};
+ if(!display_context(display))return service_fail(22);if(property!=SCREEN_PROPERTY_MODE)return service_fail(48);
+ if(!out||((u32)out&3)||!ss_user_writable((u32)out,sizeof(mode)))return service_fail(14);memcpy(out,&mode,sizeof(mode));return 0;
+}
 int screen_get_display_property_iv(screen_display_t display,int property,int *out){
- unsigned bytes=property==SCREEN_PROPERTY_SIZE?8:4;
- if(!display_context(display))return service_fail(22);if(property!=SCREEN_PROPERTY_SIZE&&property!=SCREEN_PROPERTY_ROTATION)return service_fail(48);
+ unsigned bytes=(property==SCREEN_PROPERTY_SIZE||property==SCREEN_PROPERTY_PHYSICAL_SIZE)?8:4;
+ if(!display_context(display))return service_fail(22);if(property!=SCREEN_PROPERTY_SIZE&&property!=SCREEN_PROPERTY_ROTATION&&property!=SCREEN_PROPERTY_PHYSICAL_SIZE)return service_fail(48);
  if(!out||((u32)out&3)||!ss_user_writable((u32)out,bytes))return service_fail(14);
  if(property==SCREEN_PROPERTY_ROTATION){*out=0;return 0;} /* actual unrotated scanout */
+ if(property==SCREEN_PROPERTY_PHYSICAL_SIZE){/* Defined virtual panel: approx8-inch5:3, rounded mm. Not an Owner APIM measurement. */out[0]=174;out[1]=104;return 0;}
  out[0]=800;out[1]=480;return 0;
 }
 int screen_get_context_property_iv(screen_context_t handle,int property,int *out){
@@ -155,6 +168,34 @@ int screen_get_event_property_iv(screen_event_t h,int property,int *out){
  if(e->data[0]==SCREEN_EVENT_POINTER&&property==SCREEN_PROPERTY_BUTTONS){*out=e->data[3];return 0;}
  return service_fail(48);
 }
+#ifdef SS_COMPAT_SCREEN_USER_EVENTS
+/* Independently scoped in-process USER notifications. Not privileged Screen
+ * input injection or interprocess transport. The single process namespace is1;
+ * no host PID, input-provider permission or cross-process authority is exposed.
+ * TYPE47/USER8 corroborated by actual retained Qt shutdown call. */
+int getpid(void){return 1;}
+int screen_set_event_property_iv(screen_event_t handle,int property,const int *value){
+ struct ss_event *e=event_for(handle);if(!e)return service_fail(22);
+#ifdef SS_COMPAT_THREAD_EVENTS
+ if(e->waiting)return service_fail(16);
+#endif
+ if(property!=SCREEN_PROPERTY_TYPE)return service_fail(48);
+ if(!value||((u32)value&3)||!ss_user_readable((u32)value,4))return service_fail(14);
+ if(*value!=SCREEN_EVENT_NONE&&*value!=SCREEN_EVENT_USER)return service_fail(48);
+ memset(e->data,0,16*sizeof(int));e->data[0]=*value;return 0;
+}
+int screen_send_event(screen_context_t handle,screen_event_t event,int pid){
+ struct ss_screen_context *c=screen_context(handle);struct ss_event *e=event_for(event);unsigned next;int *row;
+ if(!c||!e)return service_fail(22);
+#ifdef SS_COMPAT_THREAD_EVENTS
+ if(e->waiting)return service_fail(16);
+#endif
+ if(pid!=getpid())return service_fail(3);
+ if(e->data[0]!=SCREEN_EVENT_USER)return service_fail(48);
+ next=(c->head+1)%64;if(next==c->tail)return service_fail(11);
+ row=(int *)c->events+c->head*8;memcpy(row,e->data,8*sizeof(int));c->head=next;return 0;
+}
+#endif
 /* Bounded software windows. No GPU/protected-buffer successes.
  * Numeric property facts from public QNX6.5/6.6 documentation; actual legacy
  * service ABI/protocol is not inferred. Token generations prevent stale reuse. */

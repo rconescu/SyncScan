@@ -1,3 +1,14 @@
+R47-R51 now qualify reference panel/mode data, actual self-USER event delivery,
+per-context cancellation-control state and self-only thread names. Reused native
+TLS permits original Qt worker initialization. Original retained Core/Gui/QNX QPA
+now complete application construction, worker shutdown, destruction and reverse
+module finalization in three runs. Nine affected guest profiles pass. No
+cancellation request/delivery, GUI pixels, genuine QNX or Ford HMI is claimed.
+
+F12/R52 continues: original QWindow constructor/show reach gettimeofday. A real
+reference wall clock is next; no fabricated epoch or silent successful stub.
+All consumer apps remain unchanged0.8.0(27); physical USB remains untouched.
+
 # Native radio product and functional OMAP5 reference
 
 ## Current independent execution integration

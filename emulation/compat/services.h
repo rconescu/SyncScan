@@ -9,20 +9,24 @@ typedef void *screen_context_t;
 int screen_create_context(screen_context_t *, int);
 int screen_destroy_context(screen_context_t);
 typedef void *screen_display_t;
-enum {SCREEN_PROPERTY_DISPLAY_COUNT=59,SCREEN_PROPERTY_DISPLAYS=60,SCREEN_PROPERTY_ROTATION=38,SCREEN_PROPERTY_ID_STRING=20};
+enum {SCREEN_PROPERTY_DISPLAY_COUNT=59,SCREEN_PROPERTY_DISPLAYS=60,SCREEN_PROPERTY_ROTATION=38,SCREEN_PROPERTY_ID_STRING=20,SCREEN_PROPERTY_PHYSICAL_SIZE=69,SCREEN_PROPERTY_MODE=90};
 int screen_get_context_property_iv(screen_context_t,int,int *);
 int screen_get_context_property_pv(screen_context_t,int,void **);
 int screen_get_display_property_iv(screen_display_t,int,int *);
 int screen_get_display_property_cv(screen_display_t,int,int,char *);
+int screen_get_display_property_pv(screen_display_t,int,void **);
 typedef void *screen_window_t;
 typedef void *screen_buffer_t;
 typedef void *screen_event_t;
 enum {SCREEN_PROPERTY_TYPE=47,SCREEN_PROPERTY_POSITION=35,SCREEN_PROPERTY_BUTTONS=6,
- SCREEN_EVENT_NONE=0,SCREEN_EVENT_POINTER=6,SCREEN_EVENT_KEYBOARD=7};
+ SCREEN_EVENT_NONE=0,SCREEN_EVENT_POINTER=6,SCREEN_EVENT_KEYBOARD=7,SCREEN_EVENT_USER=8};
 int screen_create_event(screen_event_t *);
 int screen_destroy_event(screen_event_t);
 int screen_get_event(screen_context_t,screen_event_t,__UINT64_TYPE__);
 int screen_get_event_property_iv(screen_event_t,int,int *);
+int screen_set_event_property_iv(screen_event_t,int,const int *);
+int screen_send_event(screen_context_t,screen_event_t,int);
+int getpid(void);
 __UINT64_TYPE__ ss_compat_milliseconds(void);
 enum {SCREEN_PROPERTY_BUFFER_SIZE=5,SCREEN_PROPERTY_FORMAT=14,SCREEN_PROPERTY_POINTER=34,
  SCREEN_PROPERTY_RENDER_BUFFERS=37,SCREEN_PROPERTY_SIZE=40,SCREEN_PROPERTY_SOURCE_SIZE=42,

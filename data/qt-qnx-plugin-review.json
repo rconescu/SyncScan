@@ -23,6 +23,36 @@
       "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/plugins/platforms/qnx/qqnxintegration.cpp",
       "sha256": "ae053b3111d5ab376911e0e448ef6667db74b6fb2a98214e1ca41cea752abe30",
       "bytes": 18662
+    },
+    "qqnxscreen.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/plugins/platforms/qnx/qqnxscreen.cpp",
+      "sha256": "0e92731b17b58d8970ee8874821a5abd7d316b2c472578097286a030a9a52f24",
+      "bytes": 30973
+    },
+    "qqnxscreeneventthread.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/plugins/platforms/qnx/qqnxscreeneventthread.cpp",
+      "sha256": "63289b27e7783e97c12d9eaa112f5ddfb5e718ecbe643256b25ab0af14835aa4",
+      "bytes": 5479
+    },
+    "qwindow.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/gui/kernel/qwindow.cpp",
+      "sha256": "a44d730f3a816aa609cd81cce2401495a8ea3eb8129b3ca78b1a68926405b87d",
+      "bytes": 72849
+    },
+    "qqnxwindow.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/plugins/platforms/qnx/qqnxwindow.cpp",
+      "sha256": "67aee65fb236125ed783bc5d1eb4704184acd59d2eb133bac5eaf13015e609ac",
+      "bytes": 29027
+    },
+    "qqnxrasterwindow.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/plugins/platforms/qnx/qqnxrasterwindow.cpp",
+      "sha256": "69e1805de34ecafb810b621b132466125959900420c98fff0ffcdd618ed31703",
+      "bytes": 9656
+    },
+    "qqnxscreen.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/plugins/platforms/qnx/qqnxscreen.h",
+      "sha256": "78f0882ab11753547e0d1648022432e94d7adc2598ce527626edb0214fda423d",
+      "bytes": 5556
     }
   },
   "permitted_entrypoints": [

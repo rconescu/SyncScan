@@ -154,12 +154,12 @@ void *malloc(size_t n){return calloc(1,n);}
 void *realloc(void *p,size_t n){Block *b;void *q;if(!p)return malloc(n);if(!n){free(p);return 0;}b=allocation(p);q=malloc(n);if(!q)return 0;memcpy(q,p,n<b->size?n:b->size);free(p);return q;}
 void *memmove(void *out,const void *in,size_t n){unsigned char *d=out;const unsigned char *v=in;if((uintptr_t)d<(uintptr_t)v)return memcpy(out,in,n);while(n){n--;d[n]=v[n];}return out;}
 void abort(void) __attribute__((noreturn));
-#if defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES) || defined(SS_COMPAT_SCREEN_DISPLAY)
+#if defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES) || defined(SS_COMPAT_SCREEN_DISPLAY) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES)
 static int ss_user_writable(u32,u32);
 #if defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES)
 static int ss_user_access(u32,u32,unsigned);
 #endif
-#ifdef SS_COMPAT_THREAD_COND
+#if defined(SS_COMPAT_THREAD_COND) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES)
 static int ss_user_readable(u32,u32);
 #endif
 #endif
@@ -241,6 +241,12 @@ unsigned __udivsi3(unsigned a,unsigned b){return (unsigned)ss_udivrem(a,b,0);}
 unsigned __umodsi3(unsigned a,unsigned b){uint64_t r;ss_udivrem(a,b,&r);return (unsigned)r;}
 #ifdef SS_COMPAT_THREADS
 #include "threads.c"
+#ifdef SS_COMPAT_THREAD_NAMES
+#include "thread_names.c"
+#endif
+#ifdef SS_COMPAT_CANCEL_STATE
+#include "cancel_state.c"
+#endif
 #ifdef SS_COMPAT_THREAD_ONCE
 #include "once.c"
 #endif
@@ -348,6 +354,7 @@ static uintptr_t symbol(const char *s,int function,int weak){
  if(!strcmp(s,"screen_get_display_property_iv"))return (uintptr_t)ss_qnx_display_query_trace;
 
 
+
 #endif
 #ifdef SS_COMPAT_QTCORE_APPLICATION
  if(!strcmp(s,"ucnv_getStandardName"))return (uintptr_t)ss_charset_standard_name;
@@ -391,7 +398,7 @@ static uintptr_t symbol(const char *s,int function,int weak){
  BIND(__stackavail);
 #endif
 #ifdef SS_COMPAT_SCREEN_DISPLAY
- BIND(screen_get_context_property_iv);BIND(screen_get_context_property_pv);BIND(screen_get_display_property_iv);BIND(screen_get_display_property_cv);
+ BIND(screen_get_context_property_iv);BIND(screen_get_context_property_pv);BIND(screen_get_display_property_iv);BIND(screen_get_display_property_cv);BIND(screen_get_display_property_pv);
 #endif
 #ifdef SS_COMPAT_PIPES
  BIND(pipe);BIND(select);BIND(read);BIND(close);BIND(fcntl);
@@ -406,6 +413,12 @@ static uintptr_t symbol(const char *s,int function,int weak){
 #ifdef SS_COMPAT_LIBXML_LIBC
  BIND(getenv);BIND(time);BIND(rand_r);BIND(__aeabi_uidivmod);
  if(!strcmp(s,"_Touptab"))return (uintptr_t)&ss_component_upper;
+#endif
+#ifdef SS_COMPAT_THREAD_NAMES
+ BIND(pthread_setname_np);BIND(pthread_getname_np);
+#endif
+#ifdef SS_COMPAT_CANCEL_STATE
+ BIND(pthread_setcancelstate);BIND(pthread_testcancel);
 #endif
 #ifdef SS_COMPAT_THREAD_NATIVE_TLS
  BIND(__tls);
@@ -462,6 +475,9 @@ static uintptr_t symbol(const char *s,int function,int weak){
 #endif
 #ifdef SS_COMPAT_SERVICES
  BIND(clock_gettime);BIND(clock_getres);BIND(nanosleep);
+ #ifdef SS_COMPAT_SCREEN_USER_EVENTS
+ BIND(screen_set_event_property_iv);BIND(screen_send_event);BIND(getpid);
+ #endif
  BIND(screen_create_event);BIND(screen_destroy_event);BIND(screen_get_event);BIND(screen_get_event_property_iv);BIND(ss_compat_milliseconds);
 #endif
  BIND(abort);BIND(_exit);BIND(_init_libc);BIND(atexit);BIND(calloc);BIND(exit);BIND(free);BIND(memcmp);BIND(memcpy);BIND(memset);BIND(snprintf);BIND(strcmp);BIND(strcpy);BIND(strlen);BIND(strncmp);BIND(vsnprintf);BIND(write);BIND(__divdi3);BIND(__udivdi3);
@@ -542,7 +558,7 @@ static int process_address(u32 p,u32 n){return p>=0x100000 && n<=SS_PROCESS_END-
 struct segment {u32 address,size,flags;};
 static struct segment segments[8];static unsigned segment_count;
 static int loaded(u32 p,u32 n,unsigned flags){unsigned i;if(!process_address(p,n))return 0;for(i=0;i<segment_count;i++)if((segments[i].flags&flags)==flags && p>=segments[i].address && n<=segments[i].size && p-segments[i].address<=segments[i].size-n)return 1;return 0;}
-#if defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES) || defined(SS_COMPAT_SCREEN_DISPLAY)
+#if defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES) || defined(SS_COMPAT_SCREEN_DISPLAY) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES)
 #ifdef SS_COMPAT_MULTI
 static int module_access(u32,u32,unsigned);
 #endif
@@ -558,7 +574,7 @@ static int ss_user_access(u32 p,u32 n,unsigned flags){Block *b;unsigned steps=0;
  }return 0;
 }
 static int ss_user_writable(u32 p,u32 n){return ss_user_access(p,n,2);}
-#ifdef SS_COMPAT_THREAD_COND
+#if defined(SS_COMPAT_THREAD_COND) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES)
 static int ss_user_readable(u32 p,u32 n){return ss_user_access(p,n,4);}
 #endif
 #endif

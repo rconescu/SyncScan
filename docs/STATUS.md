@@ -38,10 +38,16 @@ check passes545Python/15C suites. No plugin metadata or device success is forged
 Native file operations remain explicit ENOSYS. Contexts/workers are reaped after
 failed attempts; no consumer Simulator mode was added.
 
-Continuing F11/R47: actual QQnxScreen requests unsupported physical-size
-property69. The next implementation defines a virtual panel, without recording
-its dimensions as an Owner hardware measurement. GUI constructor return, native
-window/input, Ford HMI and genuine QNX boot remain unachieved.
+R47-R51 now qualify reference panel/mode data, actual self-USER event delivery,
+per-context cancellation-control state and self-only thread names. Reused native
+TLS permits original Qt worker initialization. Original retained Core/Gui/QNX QPA
+now complete application construction, worker shutdown, destruction and reverse
+module finalization in three runs. Nine affected guest profiles and the required545Python/15C check pass. No
+cancellation request/delivery, GUI pixels, genuine QNX or Ford HMI is claimed.
+
+F12/R52 continues: original QWindow constructor/show reach gettimeofday. A real
+reference wall clock is next; no fabricated epoch or silent successful stub.
+All consumer apps remain unchanged0.8.0(27); physical USB remains untouched.
 The exact queue and evidence are in emulator-engineering.json and
 compatibility-execution.json. This is an engineering checkpoint, not completion.
 

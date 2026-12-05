@@ -33,7 +33,19 @@ static void ss_qtgui_apis(void){
 #endif
  char name[]="SyncScan-original-Qt-platform-lab",flag[]="-platform",platform[]="qnx";char *argv[]={name,flag,platform,0};int argc=3;void *app=calloc(1,2048);
  if(!app)fail("QtGui application opaque storage");text("SS_ORIGINAL_QGUIAPPLICATION_CONSTRUCTOR_ENTER\n");app_construct(app,&argc,argv,0x050603);
- text("SS_ORIGINAL_QGUIAPPLICATION_CONSTRUCTOR_RETURN\n");app_destroy(app);free(app);
+ text("SS_ORIGINAL_QGUIAPPLICATION_CONSTRUCTOR_RETURN\n");
+#ifdef SS_COMPAT_QTGUI_WINDOW
+ {void (*window_construct)(void *,void *)=(void *)exported("_ZN7QWindowC1EPS_");
+ void (*window_resize)(void *,int,int)=(void *)exported("_ZN7QWindow6resizeEii");
+ void (*window_show)(void *)=(void *)exported("_ZN7QWindow4showEv");
+ void (*window_destroy)(void *)=(void *)exported("_ZN7QWindowD1Ev");
+ void *window=calloc(1,2048);unsigned n;if(!window)fail("Qt window opaque storage");memset((char *)window+1024,0x6b,1024);
+ text("SS_ORIGINAL_QWINDOW_CONSTRUCTOR_ENTER\n");window_construct(window,0);window_resize(window,800,480);
+ text("SS_ORIGINAL_QWINDOW_SHOW_ENTER\n");window_show(window);text("SS_ORIGINAL_QWINDOW_SHOW_RETURN\n");
+ for(n=1024;n<2048;n++)if(((unsigned char *)window)[n]!=0x6b)fail("Qt window object bound");
+ window_destroy(window);free(window);text("SS_ORIGINAL_QWINDOW_CONSTRUCT_SHOW_DESTROY_PASS\n");}
+#endif
+ app_destroy(app);free(app);
  text("SS_ORIGINAL_QGUIAPPLICATION_CONSTRUCT_DESTROY_PASS\n");}
 #endif
 }
