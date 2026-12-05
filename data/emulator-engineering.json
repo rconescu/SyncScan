@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "F04",
+  "active": "R38",
   "tasks": [
     {
       "id": "F01",
@@ -571,7 +571,7 @@
     },
     {
       "id": "F04",
-      "state": "active",
+      "state": "done",
       "dependencies": [
         "Z01",
         "R36"
@@ -579,29 +579,68 @@
       "implementation": "Execute next license-reviewed retained factory dependency: libxml2 2.9.0 CPU/XML memory APIs",
       "failure_evidence": "Actual1046407-byte retained libxml2.so.1 identifies version20900; actual import graph includes missing stdio/ctype/math services. No libxml2 instructions executed yet.",
       "acceptance": "Exact retained bytes/hash and MIT source review, isolated execution of real memory APIs, actual unsupported accesses refuse; no factory HMI claim.",
-      "next": "Review exact2.9.0 xmlstring license and scope, freeze initial runtime refusal, then resolve only observed memory-API dependencies.",
+      "next": "Original1046407-byte MIT libxml2 2.9.0 executes in three ARM runs: string/UTF8/allocation plus13valid memory parses, malformed-input failure and subsequent recovery. Actual error callbacks; cleanup live payload0->0. No module constructors/QNX/Ford startup.",
       "source_files": [
-        "tools/qualify_retained_zlib.py",
-        "emulation/compat/runtime.c"
+        "emulation/compat/xml_api.c",
+        "emulation/compat/xml_libc.c",
+        "tools/qualify_retained_xml.py",
+        "data/libxml2-component-review.json"
       ],
-      "regression": "Pending actual retained component execution"
+      "regression": "var/F04-qualify_retained_xml.json; retained zlib/native TLS/attributes/GNU TLS;545Python/15C",
+      "evidence": "docs/compatibility-execution.json reports.retained_libxml2_actual_parser"
     },
     {
       "id": "R37",
-      "state": "queued",
+      "state": "done",
       "dependencies": [
         "R36"
       ],
       "implementation": "Real local Neutrino-style IPC channels/connections/message/reply behavior for observed service imports",
       "failure_evidence": "Runtime has no MsgSend/Receive/Reply/Channel/Connect imports; retained graphics/resource services require IPC.",
       "acceptance": "Actual ARM sender/server payload transfer/blocking/reply/error/destruction/stale-ID/refusal behavior; not a QNX kernel or fabricated resource service.",
-      "next": "Freeze own ARM request/reply caller and actual first missing-import failure.",
+      "next": "Three actual ARM runs of corrected caller:40two-client requests/replies, real truncation and readback, error replies, channel-loss wakeup and stale IDs. Original wrong ChannelDestroy errno fixture preserved and actually fails9; corrected to documented EINVAL22.",
+      "source_files": [
+        "emulation/compat/ipc.c",
+        "emulation/compat/ipc_probe.c",
+        "tools/qualify_ipc.py"
+      ],
+      "regression": "var/R37-after.json;545Python/15C suites; fresh current-source guest rerun deferred during temporary resource window",
+      "evidence": "docs/compatibility-execution.json reports.local_message_IPC"
+    },
+    {
+      "id": "R38",
+      "state": "implemented-awaiting-execution",
+      "dependencies": [
+        "R37"
+      ],
+      "implementation": "Positive-count scatter/gather IPC, descriptor snapshots, actual reply-length accounting, nc entry points",
+      "failure_evidence": "Static retained libipc_client.so.1 imports MsgSendv; retained Screen imports MsgSend and MsgSendnc. Vector first-import guest failure not yet collected because of Owner temporary emulator-run deferral.",
+      "acceptance": "Actual ARM sender/server gather/scatter, different boundaries, truncation, short reply preserving tail, descriptor mutation during wait, bounds/address refusals; existing IPC and production regressions stay valid.",
+      "next": "After2026-12-05T18:56:02Z: python3 tools/qualify_ipc_vectors.py > var/R38-before.json, then python3 tools/qualify_ipc_vectors.py --after > var/R38-after.json. Resolve the actual first failure; do not claim syntax-only evidence as behavior.",
+      "source_files": [
+        "emulation/compat/ipc_vectors.c",
+        "emulation/compat/ipc_vector_probe.c",
+        "emulation/compat/ipc.c",
+        "tools/qualify_ipc_vectors.py"
+      ],
+      "regression": "var/R38-lightweight-syntax.json only; runtime and probe pass bounded syntax checks; no guest execution."
+    },
+    {
+      "id": "R39",
+      "state": "queued",
+      "dependencies": [
+        "R38"
+      ],
+      "implementation": "Observed QtCore pipe/select and bounded descriptor readiness integration",
+      "failure_evidence": "Retained QtCore imports pipe/select/mmap/mmap64; current runtime lacks pipe/select and arbitrary resource-manager connection semantics. Original Qt execution basis remains separate.",
+      "acceptance": "Owned ARM caller exposes actual missing imports, transfers real bounded pipe data, wakes select on readiness/EOF, refuses unsupported descriptor and signal behavior; no fake resource replies.",
+      "next": "After current-source qualification, freeze actual owned pipe/select caller and implement only observed readiness requirements.",
       "source_files": [
         "emulation/compat/runtime.c",
-        "emulation/compat/services.c",
-        "emulation/compat/threads.c"
+        "emulation/compat/filesystem.c",
+        "emulation/compat/services.c"
       ],
-      "regression": "Pending actual guest execution"
+      "regression": "Pending actual guest before/after"
     }
   ],
   "history": [
@@ -675,7 +714,7 @@
     }
   ],
   "physical_operations_authorized": false,
-  "continuation_note": "R33/R35/R36 complete. Continuing actual reviewed factory dependency execution and local IPC; not project completion or exhaustion.",
+  "continuation_note": "R33/R35/R36/F04/R37 execution milestones achieved. R38 source implemented but guest qualification deliberately deferred for the three-hour Owner resource window. One future continuation scheduled. Independent work remains; no product completion or engineering exhaustion claimed.",
   "tested_source_milestone": "ee7f9085f6195b58229454a0874b7432bc37ef7b",
   "remote_CI": {
     "id": 47524088107,
@@ -698,5 +737,28 @@
       }
     ],
     "ARM_scope": "Actual ARM Linux production-core reference, not QNX/APIM/factory execution. New compatibility/graphics/USB tests were demonstrated locally and separately."
+  },
+  "resource_coordination": {
+    "status": "temporary-heavyweight-deferral-lightweight-engineering-permitted",
+    "reason": "Owner-authorized Aetherion shared-Mac qualification window",
+    "not_before_UTC": "2026-12-05T18:56:02Z",
+    "not_before_America_New_York": "2026-12-05T13:56:02-05:00",
+    "deferred": [
+      "resource-intensive builds",
+      "emulator runs",
+      "broad test campaigns"
+    ],
+    "permitted": [
+      "source implementation and review",
+      "bounded syntax checks",
+      "documentation",
+      "Git synchronization"
+    ],
+    "inflight_check": "R37 check started before the window and completed safely:545Python/15C suites",
+    "active_emulator_or_bridge_processes": 0,
+    "continuation_automation": "resume-syncscan-after-aetherion-qualification",
+    "scheduled_continuation_UTC": "2026-12-05T18:56:59Z",
+    "future_scheduled_occurrences_verified": 1,
+    "permanent_restriction": false
   }
 }

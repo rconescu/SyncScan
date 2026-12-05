@@ -1,6 +1,18 @@
 {
   "candidate_executables": 291,
   "edges": 3651,
+  "executed_open_source_dependency_APIs": [
+    {
+      "component": "zlib1.2.3",
+      "evidence": "docs/compatibility-execution.json reports.retained_zlib"
+    },
+    {
+      "component": "libxml2 2.9.0",
+      "evidence": "docs/compatibility-execution.json reports.retained_libxml2_actual_parser",
+      "scope": "Original memory APIs and in-memory XML parser/tree/error/recovery/cleanup; no module constructors or proprietary libc. Not Ford process startup or factory HMI.",
+      "sha256": "328297f7194f32c2d23d2b93c9a22651b5278ffefd89aeb544e3a6d8c4844c8e"
+    }
+  ],
   "factory_executed": false,
   "first_graphics_target": {
     "bytes": 7536,

@@ -876,3 +876,36 @@ controls refuse. No GNU emutls helper, proprietary headers or runtime execute.
 Main ET_EXEC/local-exec only; DSO/DTV TLS and C++ thread-local destruction remain
 unsupported. Public references: [ARM ELF ABI](https://github.com/ARM-software/abi-aa/blob/main/aaelf32/aaelf32.rst),
 [GNU ARM TLS options](https://gcc.gnu.org/onlinedocs/gcc/ARM-Options.html).
+
+### Retained libxml2 and local message IPC
+
+`data/libxml2-component-review.json` pins the original1046407-byte2.9.0 object,
+actual version20900 and corresponding permissive upstream source/license hashes.
+`tools/qualify_retained_xml.py --after --parser` executes that exact object, not
+a recompiled replacement: string/UTF8/allocation,13valid in-memory parses, tree
+content/entity decoding, malformed-input error callbacks, subsequent recovery
+and cleanup0->0live payload bytes. Real failures drove the required large REL
+table profile, C-locale uppercase pointer table and ARM quotient/remainder bridge.
+`time(NULL)` explicitly returns failure/ENOSYS; no wall clock is invented. Seeded
+PRNG is non-cryptographic. File/network/entity loading is not enabled. Unused
+stdio data imports remain unmapped guard addresses, not counterfeit FILE objects.
+No original module constructors or proprietary runtime/HMI execute.
+
+`tools/qualify_ipc.py --after` executes real local request/reply transfer under
+cooperative ARM contexts. Channel/connection/message handles are generation-bound;
+buffers are bounded and checked. Errors, truncation, MsgRead, destruction and
+stale replies are real state transitions. The original fixture incorrectly
+expected ESRCH for ChannelDestroy of an invalid ID; it is preserved, actually
+fails9 with corrected behavior, and the corrected caller checks documented
+EINVAL22. This is a single-process equal-priority subset, not Neutrino kernel,
+remote IPC, pulse, priority-inheritance, cancellation or resource-manager ABI
+qualification. [Channel destruction](https://www.qnx.com/developers/docs/6.6.0.update/com.qnx.doc.neutrino.lib_ref/topic/c/channeldestroy.html)
+and [message errors](https://www.qnx.com/developers/docs/6.6.0.update/com.qnx.doc.neutrino.lib_ref/topic/m/msgsendnc.html)
+anchor those error distinctions.
+
+R38 vector operations are opt-in source only during the temporary shared-Mac
+resource window. After the recorded cutoff, run `tools/qualify_ipc_vectors.py`
+and `--after`, then existing IPC/TLS/component/graphics/production regressions and
+`./tools/check.sh`. Do not describe its syntax-only check as execution. Preserve
+the original before fixtures and source guards. Public vector semantics:
+[MsgSendv](https://www.qnx.com/developers/docs/6.6.0.update/com.qnx.doc.neutrino.lib_ref/topic/m/msgsendv.html).

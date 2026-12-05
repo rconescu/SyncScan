@@ -44,6 +44,12 @@
 #if defined(SS_COMPAT_ELF_TLS) && (!defined(SS_COMPAT_THREADS) || defined(SS_COMPAT_MULTI))
 #error Native ELF TLS qualification currently requires single executable and contexts
 #endif
+#if defined(SS_COMPAT_IPC) && !defined(SS_COMPAT_THREADS)
+#error Local message passing requires actual cooperative contexts
+#endif
+#if defined(SS_COMPAT_IPC_VECTORS) && !defined(SS_COMPAT_IPC)
+#error Vector messages require local IPC
+#endif
 typedef __UINTPTR_TYPE__ uintptr_t;
 typedef __UINT64_TYPE__ uint64_t;
 typedef __INT64_TYPE__ int64_t;
@@ -139,9 +145,9 @@ void *malloc(size_t n){return calloc(1,n);}
 void *realloc(void *p,size_t n){Block *b;void *q;if(!p)return malloc(n);if(!n){free(p);return 0;}b=allocation(p);q=malloc(n);if(!q)return 0;memcpy(q,p,n<b->size?n:b->size);free(p);return q;}
 void *memmove(void *out,const void *in,size_t n){unsigned char *d=out;const unsigned char *v=in;if((uintptr_t)d<(uintptr_t)v)return memcpy(out,in,n);while(n){n--;d[n]=v[n];}return out;}
 void abort(void) __attribute__((noreturn));
-#if defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR)
+#if defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC)
 static int ss_user_writable(u32,u32);
-#ifdef SS_COMPAT_THREAD_ATTR
+#if defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_IPC)
 static int ss_user_access(u32,u32,unsigned);
 #endif
 #ifdef SS_COMPAT_THREAD_COND
@@ -216,6 +222,9 @@ unsigned __umodsi3(unsigned a,unsigned b){uint64_t r;ss_udivrem(a,b,&r);return (
 #endif
 #ifdef SS_COMPAT_SERVICES
 #include "services.c"
+#ifdef SS_COMPAT_IPC
+#include "ipc.c"
+#endif
 #ifdef SS_COMPAT_THREAD_COND
 #include "condition.c"
 #endif
@@ -226,12 +235,23 @@ unsigned __umodsi3(unsigned a,unsigned b){uint64_t r;ss_udivrem(a,b,&r);return (
 #include "egl.c"
 #endif
 #endif
-#ifdef SS_COMPAT_ZLIB_API
+#if defined(SS_COMPAT_ZLIB_API) || defined(SS_COMPAT_LIBXML_API)
+#ifdef SS_COMPAT_LIBXML_API
+static u32 import_traps[64][4] __attribute__((aligned(4)));static unsigned trap_count,unsupported_data_count;
+#else
 static u32 import_traps[32][4] __attribute__((aligned(4)));static unsigned trap_count;
+#endif
 static void unsupported_called(const char *name){text(name);fail("unsupported import called");}
 #endif
 #ifdef SS_COMPAT_SERVICES
 #include "pthread_keys.c"
+#endif
+#ifdef SS_COMPAT_LIBXML_LIBC
+#if !defined(SS_COMPAT_LIBXML_API) || defined(SS_COMPAT_FS)
+#error Narrow component libc services require isolated component profile
+#endif
+#include "xml_libc.c"
+extern unsigned __aeabi_uidivmod(unsigned,unsigned);
 #endif
 #ifdef SS_COMPAT_DLOPEN
 #ifndef SS_COMPAT_MULTI
@@ -241,6 +261,17 @@ void *dlopen(const char *,int);void *dlsym(void *,const char *);int dlclose(void
 #endif
 static uintptr_t symbol(const char *s,int function,int weak){
 #define BIND(x) if(!strcmp(s,#x))return (uintptr_t)x
+#ifdef SS_COMPAT_IPC_VECTORS
+ BIND(MsgSendv);BIND(MsgSendv_r);BIND(MsgSendvnc);BIND(MsgSendvnc_r);BIND(MsgReceivev);BIND(MsgReceivev_r);BIND(MsgReplyv);BIND(MsgReplyv_r);
+#endif
+#ifdef SS_COMPAT_IPC
+ BIND(ChannelCreate);BIND(ChannelCreate_r);BIND(ChannelDestroy);BIND(ChannelDestroy_r);BIND(ConnectAttach);BIND(ConnectAttach_r);BIND(ConnectDetach);BIND(ConnectDetach_r);
+ BIND(MsgSend);BIND(MsgSend_r);BIND(MsgSendnc);BIND(MsgSendnc_r);BIND(MsgReceive);BIND(MsgReceive_r);BIND(MsgReply);BIND(MsgReply_r);BIND(MsgRead);BIND(MsgRead_r);BIND(MsgError);BIND(MsgError_r);
+#endif
+#ifdef SS_COMPAT_LIBXML_LIBC
+ BIND(getenv);BIND(time);BIND(rand_r);BIND(__aeabi_uidivmod);
+ if(!strcmp(s,"_Touptab"))return (uintptr_t)&ss_component_upper;
+#endif
 #ifdef SS_COMPAT_THREAD_NATIVE_TLS
  BIND(__tls);
 #endif
@@ -301,8 +332,13 @@ static uintptr_t symbol(const char *s,int function,int weak){
  BIND(abort);BIND(_exit);BIND(_init_libc);BIND(atexit);BIND(calloc);BIND(exit);BIND(free);BIND(memcmp);BIND(memcpy);BIND(memset);BIND(snprintf);BIND(strcmp);BIND(strcpy);BIND(strlen);BIND(strncmp);BIND(vsnprintf);BIND(write);BIND(__divdi3);BIND(__udivdi3);
 #undef BIND
  if(weak)return 0; /* ELF undefined weak: absence is null, never fabricated success. */
-#ifdef SS_COMPAT_ZLIB_API
- if(function && trap_count<32){u32 *v=import_traps[trap_count++];v[0]=0xe59f0000;v[1]=0xe59ff000;v[2]=(u32)s;v[3]=(u32)unsupported_called;return (uintptr_t)v;}
+#if defined(SS_COMPAT_ZLIB_API) || defined(SS_COMPAT_LIBXML_API)
+ if(function && trap_count<sizeof(import_traps)/sizeof(import_traps[0])){u32 *v=import_traps[trap_count++];v[0]=0xe59f0000;v[1]=0xe59ff000;v[2]=(u32)s;v[3]=(u32)unsupported_called;return (uintptr_t)v;}
+#ifdef SS_COMPAT_LIBXML_API
+ /* These exact unresolved data imports remain inaccessible. No fabricated
+  * stdio/ctype structures: an attempted use produces a real MMU fault. */
+ if(!function&&unsupported_data_count<4&&(!strcmp(s,"_Stdout")||!strcmp(s,"_Stdin")||!strcmp(s,"_Stderr")||!strcmp(s,"_Touptab"))){text("SS_UNSUPPORTED_DATA_GUARD:");text(s);text("\n");return 0x60000000u+4*unsupported_data_count++;}
+#endif
 #endif
  (void)function;text(s);fail("unsupported import");return 0;
 }
@@ -339,7 +375,7 @@ static int process_address(u32 p,u32 n){return p>=0x100000 && n<=SS_PROCESS_END-
 struct segment {u32 address,size,flags;};
 static struct segment segments[8];static unsigned segment_count;
 static int loaded(u32 p,u32 n,unsigned flags){unsigned i;if(!process_address(p,n))return 0;for(i=0;i<segment_count;i++)if((segments[i].flags&flags)==flags && p>=segments[i].address && n<=segments[i].size && p-segments[i].address<=segments[i].size-n)return 1;return 0;}
-#if defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR)
+#if defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC)
 #ifdef SS_COMPAT_MULTI
 static int module_access(u32,u32,unsigned);
 #endif
@@ -507,7 +543,7 @@ static void parse_image(const unsigned char *image,u32 image_size,u32 requested_
                 else if(tag==28)dso_fini_bytes=v;
 #endif
                 else if(elf_type==3&&(tag==12||tag==13||tag==25||tag==26)&&v){
-#ifndef SS_COMPAT_ZLIB_API
+#if !defined(SS_COMPAT_ZLIB_API) && !defined(SS_COMPAT_LIBXML_API)
                     fail("unsupported DSO lifecycle");
 #endif
                 }
@@ -544,6 +580,9 @@ static void link_image(void){relocate(rel_address,rel_bytes);relocate(plt_addres
 #ifdef SS_COMPAT_MULTI
 #include "modules.c"
 #endif
+#ifdef SS_COMPAT_LIBXML_API
+#include "xml_api.c"
+#endif
 int probe_main(void){
 #ifdef SS_COMPAT_EMBEDDED_PROGRAM
     extern const unsigned char ss_program_start[],ss_program_end[];
@@ -579,6 +618,13 @@ int probe_main(void){
     link_image();
 #endif
     entry=image_entry;phoff=image_phoff;phnum=image_phnum;elf_type=image_type;
+#ifdef SS_COMPAT_LIBXML_API
+    if(elf_type==3){
+#ifdef SS_COMPAT_LIBXML_LIBC
+     ss_xml_libc_initialize();
+#endif
+     ss_xml_memory_apis();}
+#endif
 #ifdef SS_COMPAT_ELF_TLS
     if(ss_elf_tls_prepare(0))fail("main ELF TLS allocation");ss_elf_tls_activate(0);
 #endif

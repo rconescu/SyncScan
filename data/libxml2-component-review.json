@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "scope": "Narrow component review, not Ford/QNX execution authority; bounded owned in-memory XML only, non-network option, no external files/entities",
+  "component": "libxml2 2.9.0 string/UTF-8 memory APIs",
+  "source_package": "NU5T-14G381-AD_1689364279000.TAR.GZ",
+  "container": "ifs/renderer-ifs",
+  "sha256": "328297f7194f32c2d23d2b93c9a22651b5278ffefd89aeb544e3a6d8c4844c8e",
+  "observed_version_data": "xmlParserVersion points to20900",
+  "license": "MIT-style libxml2 permissive license",
+  "license_source": "https://raw.githubusercontent.com/GNOME/libxml2/v2.9.0/Copyright",
+  "upstream_review": {
+    "Copyright": {
+      "url": "https://raw.githubusercontent.com/GNOME/libxml2/v2.9.0/Copyright",
+      "sha256": "013556ff1aa847ac0e365337321c200eee1c69051db8870db37002c852a4e98d",
+      "bytes": 1498
+    },
+    "xmlstring.c": {
+      "url": "https://raw.githubusercontent.com/GNOME/libxml2/v2.9.0/xmlstring.c",
+      "sha256": "637bf4674afe36d30e5a9d4332894735b608a9afce99655d9d6c5bf714786d5e",
+      "bytes": 25033
+    },
+    "parser.c": {
+      "url": "https://raw.githubusercontent.com/GNOME/libxml2/v2.9.0/parser.c",
+      "sha256": "8927225e4ce1b80a4f26ddbbc1c831ade376269f37b8cec88676d3a305d5805c",
+      "bytes": 429362
+    },
+    "tree.c": {
+      "url": "https://raw.githubusercontent.com/GNOME/libxml2/v2.9.0/tree.c",
+      "sha256": "7e56941a3cbbd70c64c90e6571caa70b62741e64bde796168fbaa04a2dd744d5",
+      "bytes": 259572
+    },
+    "error.c": {
+      "url": "https://raw.githubusercontent.com/GNOME/libxml2/v2.9.0/error.c",
+      "sha256": "0ff9d9cab538c93b5986a8c955b29d5f20d83042ff012a71816d8354fc8009a9",
+      "bytes": 27298
+    },
+    "globals.c": {
+      "url": "https://raw.githubusercontent.com/GNOME/libxml2/v2.9.0/globals.c",
+      "sha256": "1a5f1bd3db43c84666a90d6f57f0fb4c5560282ed2a2e8fecb8ca54bd484cfa0",
+      "bytes": 29598
+    },
+    "dict.c": {
+      "url": "https://raw.githubusercontent.com/GNOME/libxml2/v2.9.0/dict.c",
+      "sha256": "a1caf997e3796a39036e828dc8244ca86a88018f4f363e8649a2926bad90cd2a",
+      "bytes": 30011
+    },
+    "tree.h": {
+      "url": "https://raw.githubusercontent.com/GNOME/libxml2/v2.9.0/include/libxml/tree.h",
+      "sha256": "dc8010958a96eeff8fa9be5050ac93e9aa74af83b0a97300ed4d2bf70580aa90",
+      "bytes": 37837
+    }
+  },
+  "basis": "Lawfully retained component; actual version/export identity and corresponding upstream xmlstring.c permissive notice reviewed. Use only memory API code; no redistribution of the retained object, no proprietary runtime or module constructors.",
+  "permitted_entrypoints": [
+    "xmlStrcmp",
+    "xmlStrlen",
+    "xmlStrcasecmp",
+    "xmlStrcasestr",
+    "xmlCheckUTF8",
+    "xmlUTF8Strlen",
+    "xmlStrdup",
+    "xmlReadMemory",
+    "xmlDocGetRootElement",
+    "xmlNodeGetContent",
+    "xmlFreeDoc",
+    "xmlCleanupParser",
+    "xmlSetGenericErrorFunc"
+  ],
+  "module_constructors_executed": false,
+  "network": false,
+  "private_filesystem_access": false,
+  "physical_devices": false,
+  "authority_for_other_Ford_or_QNX_components": false,
+  "unsupported_imports": "Stop on invocation; unsupported data references target unmapped guard region, not fake FILE/ctype values.",
+  "independent_services": "Real C-locale uppercase table, non-cryptographic seeded PRNG, explicit empty reference environment; time(NULL) reports failure/ENOSYS, never invented epoch. Error callbacks use real bounded UART output, not counterfeit native FILE objects."
+}

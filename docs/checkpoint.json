@@ -86,7 +86,7 @@
   "hardware_validated": false,
   "full_forscan_parity": false,
   "base_commit": "96880d2cd77b6c17709e43ce5700cf01305539a7",
-  "implementation_commit": "ee7f9085f6195b58229454a0874b7432bc37ef7b",
+  "implementation_commit": "b2cb5fb",
   "installed_build": "27",
   "previous_checkpoint": {
     "git_commit": "96880d2cd77b6c17709e43ce5700cf01305539a7",
@@ -103,7 +103,7 @@
     "docs/EMULATION.md",
     "docs/QNX-ACCESS.md"
   ],
-  "source_revision_method": "Code/source milestone ee7f908 and explicit per-receipt source hashes; following commit contains qualification/checkpoint documentation only.",
+  "source_revision_method": "Committed R33/TLS milestones plus following component/IPC source checkpoint; per-receipt hashes identify the actual executed stage. Vector IPC has syntax-only evidence until the scheduled continuation.",
   "qualification": {
     "host": "passed",
     "sources_unchanged": true,
@@ -370,8 +370,8 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "R33",
-    "status": "session-continuation-checkpoint-independent-work-remains",
+    "active_task": "R38",
+    "status": "temporary-heavyweight-deferral-with-source-work-and-scheduled-continuation",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
     "implemented_and_executed": [
@@ -389,7 +389,12 @@
       "Actual targeted USB events queued per Screen context; same original cross-context leak client now passes through native pixel/input bridge",
       "Concurrent actual HS hub HID/MSC read, authenticated production install, unplug, reset, production touch and new-process cold boot; three repetitions; explicit QCOW2 no-flush=false; actual qTD retirement race corrected",
       "Same actual ARM clock client first rejects missing clock_gettime, then passes real architectural monotonic clock/resolution and bounded sleep three times; same error client reproduces95 before and48 after target errno correction",
-      "Pinned Mesa actual GLES/desktop software shaders and contexts; own ARM UART command bridge returns real pixels to DISPC/nativeCGImage and consumes USB touch, three host-ASAN/UBSAN repetitions, actual unsupported opcode stop, owned child cleanup"
+      "Pinned Mesa actual GLES/desktop software shaders and contexts; own ARM UART command bridge returns real pixels to DISPC/nativeCGImage and consumes USB touch, three host-ASAN/UBSAN repetitions, actual unsupported opcode stop, owned child cleanup",
+      "R33 actual thread attributes and variable stacks",
+      "R35 actual observed __tls cleanup-chain subset",
+      "R36 actual compiler native ELF TLS in separate contexts",
+      "F04 original retained libxml2 memory parser/tree/error/recovery/cleanup",
+      "R37 actual local IPC payload/reply/lifetime behavior"
     ],
     "still_false": [
       "genuine QNX boot",
@@ -401,12 +406,13 @@
       "Snapshot-resistant hardware anti-rollback",
       "Actual FMods installer execution"
     ],
-    "next_source_task": "Compile actual ARM caller using initialized pthread attributes and a non-NULL pthread_create attribute pointer. Capture current refusal, then implement only checked stack sizing/detachment/reference attributes required by observed QtCore imports. Keep unknown native layouts/scheduling unsupported.",
+    "next_source_task": "Honor three-hour resource window; then execute tools/qualify_ipc_vectors.py before/after and refresh current-source affected guest/production qualification.",
     "independent_work_remaining": [
-      "Compile actual ARM caller using initialized pthread attributes and a non-NULL pthread_create attribute pointer. Capture current refusal, then implement only checked stack sizing/detachment/reference attributes required by observed QtCore imports. Keep unknown native layouts/scheduling unsupported.",
-      "QNX-native __tls/TCB ABI, process/IPC/resource-manager and signal behavior needed by observed Qt dependencies",
-      "Actual Qt startup, lawful factory execution basis and exact missing normal-radio runtime files",
-      "Genuine QNX boot and correct OMAP5/APIM boot peripherals remain separate from compatibility execution"
+      "R38 actual vector IPC execution and current-source qualification",
+      "R39 observed Qt pipe/select descriptor readiness",
+      "Complete native TCB/DSO TLS, signal and resource-manager behavior as required by actual callers",
+      "Actual Qt/factory startup, exact missing normal-radio files and lawful execution basis",
+      "Genuine QNX/OMAP5 boot remains distinct from compatibility execution"
     ],
     "host_regression": {
       "python": 545,
@@ -868,19 +874,67 @@
       "execution_log_sha256": "93453abd62c8aca2a1e4821f5a0a625f89e061aa94a6b6942c26485119b987f9",
       "wrapper_removed_after_preserving_hash_and_log": true,
       "ASAN_UBSAN_existing_qualification_unchanged": true
+    },
+    "resource_coordination": {
+      "status": "temporary-heavyweight-deferral-lightweight-engineering-permitted",
+      "reason": "Owner-authorized Aetherion shared-Mac qualification window",
+      "not_before_UTC": "2026-12-05T18:56:02Z",
+      "not_before_America_New_York": "2026-12-05T13:56:02-05:00",
+      "deferred": [
+        "resource-intensive builds",
+        "emulator runs",
+        "broad test campaigns"
+      ],
+      "permitted": [
+        "source implementation and review",
+        "bounded syntax checks",
+        "documentation",
+        "Git synchronization"
+      ],
+      "inflight_check": "R37 check started before the window and completed safely:545Python/15C suites",
+      "active_emulator_or_bridge_processes": 0,
+      "continuation_automation": "resume-syncscan-after-aetherion-qualification",
+      "scheduled_continuation_UTC": "2026-12-05T18:56:59Z",
+      "future_scheduled_occurrences_verified": 1,
+      "permanent_restriction": false
     }
   },
   "active_engineering": {
-    "task": "F04",
+    "task": "R38",
     "completed_this_campaign": [
       "R33",
       "R35",
-      "R36"
+      "R36",
+      "F04",
+      "R37"
     ],
-    "next_action": "Execute exact reviewed retained libxml2 2.9.0 memory APIs; independent local IPC follows.",
+    "next_action": "Honor three-hour resource window; then execute tools/qualify_ipc_vectors.py before/after and refresh current-source affected guest/production qualification.",
     "evidence": "docs/compatibility-execution.json",
     "QNX": false,
     "factory_HMI": false,
-    "independent_work_remaining": true
+    "independent_work_remaining": true,
+    "resource_coordination": {
+      "status": "temporary-heavyweight-deferral-lightweight-engineering-permitted",
+      "reason": "Owner-authorized Aetherion shared-Mac qualification window",
+      "not_before_UTC": "2026-12-05T18:56:02Z",
+      "not_before_America_New_York": "2026-12-05T13:56:02-05:00",
+      "deferred": [
+        "resource-intensive builds",
+        "emulator runs",
+        "broad test campaigns"
+      ],
+      "permitted": [
+        "source implementation and review",
+        "bounded syntax checks",
+        "documentation",
+        "Git synchronization"
+      ],
+      "inflight_check": "R37 check started before the window and completed safely:545Python/15C suites",
+      "active_emulator_or_bridge_processes": 0,
+      "continuation_automation": "resume-syncscan-after-aetherion-qualification",
+      "scheduled_continuation_UTC": "2026-12-05T18:56:59Z",
+      "future_scheduled_occurrences_verified": 1,
+      "permanent_restriction": false
+    }
   }
 }

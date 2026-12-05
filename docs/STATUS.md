@@ -1,3 +1,19 @@
+Current engineering checkpoint: R33, R35, R36, F04 and R37 have actual ARM
+execution evidence. Original retained MIT libxml2 now parses UTF8 XML, builds
+trees, reports malformed input, recovers and returns live allocations0->0.
+Local IPC transfers real two-client requests/replies, truncates safely and
+wakes on channel destruction; the original wrong ChannelDestroy errno fixture
+is preserved and corrected against public documentation.
+
+Owner coordination: no resource-intensive builds, emulator runs or broad tests
+until **2026-12-05 18:56:02 UTC (1:56 PM Eastern)**. The existing host check
+finished safely:545Python/15C suites. R38 vector IPC is implemented with only
+lightweight syntax evidence; actual execution remains pending. One continuation
+is scheduled for18:56:59UTC. No new VM/renderer is running. The original11USB
+and archive files are hash-verified unchanged. Apps remain0.8.0(27); no fresh
+desktop acceptance or factory/QNX execution is claimed. This is a temporary
+resource checkpoint; independent engineering is not exhausted.
+
 R35/R36 completed: actual ARM per-context __tls cleanup-chain access and compiler
 native ELF TLS now execute, including initialization before constructors,32-byte
 alignment, separate child data, reuse and six malformed-template refusals.
@@ -1000,9 +1016,9 @@ need actual hardware evidence. Account creation is not a prerequisite for that p
 or for continued independent engineering. No credentials or private VIN data are in Git.
 
 
-Latest source milestone: **ee7f908** (0.8.0 build27, no release increment).
+Historical source milestone: **ee7f908** (0.8.0 build27, no release increment).
 CI [47524088107](https://github.com/rconescu/SyncScan/actions/runs/47524088107)
 passes Linux/macOS host checks and the actual ARM Linux reference. This is not
 QNX or factory execution. Native GUI acceptance remains blocked by Mac lock.
-The following Git checkpoint changes documentation only. NextR33 remains queued;
-independent engineering is not exhausted and no background continuation is claimed.
+That historical checkpoint changed documentation only. Current execution and
+continuation state is recorded at the top of this file and in checkpoint.json.
