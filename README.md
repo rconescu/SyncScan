@@ -1,3 +1,5 @@
+> Emulator engineering update: Simulator build27 fixes the custom-board loader and USB backend. The internal OMAP-addressed reference now boots free Linux and executes unchanged own ARM/QNX ELF files through an independent compatibility runtime. Genuine QNX/Ford execution remains unavailable; the installed display has no simulation fallback. See [execution evidence](docs/omap5-functional-qualification.json). Manager remains build26.
+
 # SyncScan
 
 An independent Ford diagnostic, configuration, service and instrumentation

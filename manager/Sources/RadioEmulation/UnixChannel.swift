@@ -1,7 +1,7 @@
 import Foundation
 import Darwin
 
-public enum GuestChannelError: Error { case invalid, closed, timedOut, protocolError }
+public enum GuestChannelError: Error { case invalid, closed, timedOut, protocolError, commandRejected(String) }
 /// Private local sockets only. No TCP, DNS, clipboard, file transfer or host device forwarding.
 public final class UnixChannel {
     private var fd: Int32 = -1

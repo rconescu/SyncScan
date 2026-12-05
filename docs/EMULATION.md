@@ -1,45 +1,66 @@
-# Installed radio product and execution gates
+# Native radio product and functional OMAP5 reference
 
-The installed SYNC 3 Simulator is a minimal SwiftUI/AppKit window: native
-800x480-aspect display, power/retry, restart and virtual USB controls. The display
-accepts actual guest framebuffer pixels only. It has no WebKit, Python runtime,
-application/vehicle mocks, ARM Linux modes, fixture selectors, licensing panels,
-research reports or qualification dashboards. Missing operating environment means
-black display and a concise boot error. Process launch/display pixels never imply
-that QNX or Ford has booted. No compatible normal-radio boot profile is qualified.
+The installed Simulator remains a minimal native800x480-aspect radio window:
+actual guest display, power/retry, restart and virtual USB. No browser, mock
+factory screens, Linux demo modes or development dashboard. Without a qualified
+normal-radio environment it stays black and reports a concise boot error.
 
-Internal tools remain in SyncScanEngineeringHarness, apps/simulator and
- tools/development. They are not installed or selectable consumer modes. The
-legacy root Start Simulator shortcut now opens the installed radio product only.
-Old executable build/installation rollbacks are retained as verified ZIPs rather
-than competing launchable apps; source and regression history remain intact.
+The new internal reference machine now does substantially more than a paused VM.
+A single Cortex-A15 executes through RAM/SRAM, GIC, UART, a functioning DMTIMER2,
+PIO eMMC storage, an XRGB8888 DISPC plane and reused QEMU EHCI. Public Linux/TI
+register descriptions guide the independent wrappers; QEMU supplies CPU, MMU,
+interrupt and card/USB implementations. This is an OMAP-addressed functional
+reference, not a complete APIM or a claimed match to the personal radio.
 
-The native RFB3.8 client consumes bounded raw/resize rectangles over private UNIX
-sockets and maps pointer positions after aspect-preserving letterboxing. QMP
-owns reset, device attachment/removal and process control. macOS deny-default
-isolation confines temporary files to the owned guest directory; no physical
-volume is forwarded. The internal test uses authored ARM code and QEMU ramfb,
-not Ford software or QNX. It paints a known non-Ford pattern through actual guest
-memory; native decoding verifies those bytes and creates a CGImage. It exercises
-pointer packets, actual QMP USB attachment/DEVICE_DELETED, reset and process exit.
-This demonstrates the bridge, not guest touchscreen-driver or filesystem safety.
-[Receipt](radio-bridge-qualification.json).
+One serial source-bound loop, `python3 tools/qualify_omap5_lab.py`, now:
 
-| Gate | Current evidence | Missing requirement |
+1. Tests actual guest instructions, timer interrupt/acknowledge/stop and negative
+   missing-interrupt controls, plus deterministic QTest MMIO/clock cases.
+2. Boots independently authored startup from private eMMC and executes unchanged
+   own ARM/QNX console, production-entry and shared-engine ELF files through an
+   independent C/ELF compatibility subset. Actual constructors, MMU/VFP,
+   relocations21/22/23, bounded allocation/formatting, API calls and exit run.
+3. Tests real sector write/read/restore and an interrupted write against disposable
+   overlays; source disk hashes remain unchanged. This is not QNX recovery.
+4. Sends actual guest DISPC pixels through the production RFB/CGImage bridge;
+   a guest boot counter proves re-execution after reset. Private USB attachment
+   and confirmed removal exercise actual QEMU devices.
+5. Boots a pinned free Alpine ARMv7 kernel/userspace on this machine. USB payload
+   reads match, and the native RFB client's press/release reaches Linux evdev with
+   actual absolute coordinates16383,16383. The guest powers off and is reaped.
+
+The Linux DT intentionally uses generic ARM/8250/EHCI bindings at OMAP addresses
+and standard QEMU PSCI. It does not implement Linux OMAP PRCM/BSP, TI ROM or secure
+boot. Only the same verified ISO's missing evdev module is extracted; no new SDK,
+firmware, container or guest download. The compatibility runtime runs privileged
+in a single owned context: no Neutrino kernel/libc, threads, TLS, IPC, filesystem,
+Screen or security-isolation equivalence. Its ELF SHA allowlist admits only our
+reviewed binaries and malformed own refusal controls. No Ford code is executed.
+
+The actual failures drove corrections: missing VFP enabled a real undefined
+instruction; the launcher used an ignored `-kernel` path on the custom board;
+the Linux initramfs lacked evdev. Bounded trace summaries preserve the first
+exception/unsupported access and deduplicate repeats. Unsupported hardware and
+imports remain visible/refused. Traces are64KiB-bounded. Runtime images, source
+packages and execution logs stay outside Git. The private VM recipe and sparse
+baseline survive between runs; disposable overlays are discarded. Whole-machine
+migration/live snapshots remain unsupported and are not presented as working.
+
+[Source-bound receipts and separated dependency matrix](omap5-functional-qualification.json).
+No reference guest or authored test image is an installed consumer fallback.
+
+| Gate | Demonstrated | Still missing |
 |---|---|---|
-| A: native product correction | Installed build26 native window, blank failure, retry, disabled unavailable controls, scaling, close/relaunch/quit observed | No claim of a working emulated radio |
-| B: genuine QNX execution | Independent native ELF startup/link work and earlier OMAP component probe | Lawfully usable ARM32 QNX runtime/startup/BSP and actual boot/execution evidence |
-| C: genuine factory SYNC | Retained23188 analyzed; framebuffer/control bridge works with own guest | Normal-radio services, storage/graphics/input/CIP-VIP, suitable execution rights and genuine factory process/frame evidence |
-| D: native SyncScan | Console and production-entry executables link with own startup and actual libc exports; shared production engine retained | Actual QNX initialization/execution, Screen/SDL/input/factory priority, homebrew and independent recovery qualification |
-| E: Manager | Native four-area workflow and private real scan records; installed worker/signature checks | Physical install/update/recovery and factory-provider account connection remain gated; host GUI results do not qualify the radio |
+| A: product shell | Native minimal window, real framebuffer bridge, truthful blank failure, owned shutdown | Working factory environment is separate |
+| B: genuine QNX | Own ARM/QNX ELF startup runs under independent compatibility; free Linux OS boots on functional reference | Genuine lawful QNX kernel/startup/services and actual execution |
+| C: factory SYNC | Actual23188 ARM/loader/library evidence; native guest pixel/input path | Normal-radio OS/services, Screen/EGL/Qt/IPC, board dependencies and established off-device execution rights; no factory process or screen yet |
+| D: SyncScan | Unchanged console/production entry and62,168-byte shared engine execute under independent compatibility | QNX acceptance, SDL/Screen/touch/factory priority, real homebrew installation and independent recovery |
+| E: Manager | Existing four-area workflow and preserved private scan records | Physical install/update/recovery remain gated; unchanged Manager host acceptance does not qualify the radio |
 
-QNX updater materials are retained for inert analysis, not presumed licensed for
-standalone execution or equivalent to a complete normal-radio environment. No
-vendor registration, purchase or licensing correspondence is an Owner action.
-Alternative review: Qine targets QNX4 and still needs its Slib; it does not supply
-ARM32 Neutrino6.5/IPC. Historical QEMU nto-user appears as proposed work, not a
-complete available ARM Neutrino implementation. The community generic-virt BSP
-still has separately licensed runtime components. See QNX-ACCESS.md.
+Missing SDK access does not prohibit independent hardware/runtime engineering.
+No account, vendor correspondence, purchase, repeat full Ford scan or physical
+installation is requested. Hardware behavior, runtime files, OS service coverage
+and execution authority are distinct dependencies, itemized in the receipt.
 
 ---
 
@@ -70,7 +91,7 @@ windows, a custom GL bridge and secure-monitor stub assumptions. No firmware or
 that emulator/boot shim was executed or copied into SyncScan. Its peripheral-base
 assumptions also differ from the Linux/TI OMAP5 map; it is not APIM evidence.
 
-`emulation/qemu/syncscan-omap5.c` instead wires **existing QEMU components** at
+At the earlier component-only baseline, `emulation/qemu/syncscan-omap5.c` wired **existing QEMU components** at
 Linux/TI-documented OMAP5 RAM/SRAM/GIC/UART addresses. It has no catch-all register
 successes, secure-monitor shim, ROM, eMMC, USB, WiLink, PowerVR/DSS/FPD-Link or
 CIP/VIP implementation. One core only is deliberate: ROM-mediated SMP startup is

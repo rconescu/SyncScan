@@ -1,30 +1,44 @@
-# Independent startup and native executable link update
+# Independent executable execution — current zero-cost route
 
-The SDK is not the only implementation route. SyncScan now has independently
-written ARM entry/C99 startup in platforms/qnx/startup.S and startup.c. It decodes
-the initial argument/environment/auxiliary vectors, calls the actual exported
-_init_libc interface, invokes preinit/init arrays, registers reverse-order fini
-handling and calls real exit. Invalid input vectors trap rather than loop forever.
-No vendor CRT or Free Pascal implementation was copied. Public interface research
-was corroborated against retained runtime exports. This remains an interoperability
-hypothesis until runtime execution, not a claim of a qualified CRT.
+The existing native Apple Silicon GNU/QNX compiler and independently authored
+startup are retained. The unchanged3,952-byte console,56,908-byte production
+entry and62,168-byte shared production engine now **execute** on the functional
+OMAP-addressed reference through an independently implemented C/ELF runtime.
+The console's constructor runs; the original process _start initializes its
+argument vectors, calls the independent _init_libc interface, executes the real
+production entry and exits. The DSO relocates actual RELATIVE/GLOB_DAT/JUMP_SLOT
+entries and calls create/snapshot/destroy from the unchanged shared engine.
+Both production routes report the same unidentified, non-simulated APIM-only
+state without modules, vehicle identity, live provider or physical writes.
 
-The ordinary _start entry now links a 3,952-byte constructor-dependent console
-and a 56,908-byte production-engine entry executable. Both resolve actual libc
-imports and request /usr/lib/ldqnx.so.2; the production program uses the unmodified
-shared C99 core with no live provider, fabricated vehicle identity or physical
-writes. The ELF contains a QNX stack note:128KiB reservation/4KiB preallocation,
-which is a research budget, not a physical APIM limit. Native graphics and
-filesystem/lifecycle ABI remain unqualified. Outputs stay private, non-executable
-on the host and absent from deployment media.
-[Source-bound link receipt](qnx-executable-qualification.json).
+This is **compatibility execution, not QNX**. No original Neutrino kernel,
+proprietary libc, Ford code or FMods application was run. The implementation
+contains a bounded allocator/formatter, MMU setup, VFP enable and ARM arithmetic;
+unsupported imports and ELF layouts fail closed. It is not a general hosted
+runtime: threads/TLS/process separation, MsgSend/resource managers, filesystems,
+Screen/EGL/Qt and graphics lifecycle are absent. The first real production fault
+was a VFP load with CP10/11 disabled; the corrected initialization passes and the
+missing-VFP negative control still exposes the original instruction exception.
 
-The source entry is also compiled under host and ARM Linux for production-logic
-checks; Linux CRT execution is not evidence that the independent QNX startup ran.
-No genuine QNX kernel, factory application, Screen service or FMods component was
-executed. Current gap: a lawful usable runtime/board environment, runtime ABI
-acceptance and native graphics/input integration, rather than another compiler
-or source-only CRT declaration. No vendor acquisition route is proposed.
+Actual eMMC reads load the own ELF; single-block writes/read-back/restoration
+and interrupted-write overlay discard pass. Native RFB/DISPC output and actual
+USB HID event consumption are independently qualified with free reference code,
+not a native graphical QNX SyncScan or factory interface.
+[Source-bound execution and dependency evidence](omap5-functional-qualification.json).
+
+The retained updater runtime/kernel6.5.0 marker does not establish normal-radio
+boot contents, compatible OS services or off-device execution rights. The four
+base dependencies absent from the established normal-radio namespace are
+libsocket.so.3,libm.so.2,libcpp.so.4,libc.so.3; updater copies were observed but
+not assumed interchangeable. First-layer RCN libraries are present. The exact
+factory HMI SHA and22 direct dependencies remain preserved in static evidence.
+
+Budget remains$0. No SDK download, account, vendor request or purchase is needed
+for this independent path, and none is proposed. Genuine QNX execution remains a
+separate unmet goal. Physical qualification packages remain disabled until
+runtime, factory priority and independent recovery requirements are satisfied.
+
+Earlier source/link and community-license findings follow as historical context.
 
 ---
 

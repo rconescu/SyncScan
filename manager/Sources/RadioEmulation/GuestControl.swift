@@ -27,7 +27,8 @@ public final class GuestControl {
         for _ in 0..<128 {
             guard let row=try JSONSerialization.jsonObject(with:channel.line()) as? [String:Any] else{throw GuestChannelError.protocolError}
             if row["event"] != nil {guard events.count<128 else{throw GuestChannelError.invalid};events.append(row);continue}
-            guard row["id"] as? String==id,row["error"]==nil else{throw GuestChannelError.protocolError}
+            guard row["id"] as? String==id else{throw GuestChannelError.protocolError}
+            if let error=row["error"] as? [String:Any] { throw GuestChannelError.commandRejected(String((error["desc"] as? String ?? "Guest command failed").prefix(256))) }
             return row
         };throw GuestChannelError.invalid
     }

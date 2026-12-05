@@ -18,24 +18,31 @@
     "architectural counter advances",
     "GICv2 SGI interrupt delivery",
     "UART3 common register subset output",
+    "DMTIMER2 overflow IRQ, acknowledge and stop",
     "bounded semihost shutdown"
   ],
-  "emulator_sha256": "32a059daebf7245b38c3c7b4958d02bdc288a5a9c3d62473a340505ff4aea868",
+  "emulator_sha256": "9a19b7f0dc35588cfc11485993ee36a9d6ba29e0399d865cbdb3036a32395136",
   "executed": "own bare-metal ARM code only; NOT QNX",
   "factory_executed": false,
   "firmware_loaded": false,
   "inputs": {
-    "emulation/qemu/omap5-probe.S": "9291684e360c516bb47e6684ab63817fbbbaea854513af7a20c785bc3274942d",
-    "emulation/qemu/omap5-probe.c": "32e1ea05bd66e2ee03d340030ee96ffd1ed261200ed62c4ab17a5753e686792d",
+    "emulation/qemu/omap5-dispc.c": "ff0d61eafd71b783385a50ff354ea5eca676bee9f8fdaf150ba607cf59fd2b58",
+    "emulation/qemu/omap5-ehci.c": "2769679b00da9a2d962a05d0ea9fdec8a608bfab8058eb8c3e8e2c4da0d7e1b3",
+    "emulation/qemu/omap5-hsmmc.c": "f3c3525d51befb333e9d8ed61304d00ec5d17b5cad975a5c6051d6fb54b2a5b3",
+    "emulation/qemu/omap5-probe.S": "5196591391a48876aa370399f332051de3e95be749065311020e1363d5a1b737",
+    "emulation/qemu/omap5-probe.c": "575323a87c0588e05116d0d69929c51dd5e302fbae3bdce588cff15602157356",
     "emulation/qemu/omap5-probe.ld": "99b99b50fb7a398a3ea070f15b1370a2f573ac583e02d7bbaf5342def0964a5a",
-    "emulation/qemu/syncscan-omap5.c": "442f9d41359b1622c823d93e7738baf5d43b3c47473986f12dbf51d8d1f2177d",
-    "tools/qualify_omap5_components.py": "7d470065305279077044b46c5b7936a274647a5be09b543f5747d5de00ee9cd7"
+    "emulation/qemu/omap5-timer.c": "1a115e09598bc8620487e766f36c08041ac01681d3dc84ad7483ff4579704a67",
+    "emulation/qemu/syncscan-omap5.c": "af49fd2099a3a6ce6994d8a5f7219595df672c123f5e6bb8300aa9b27962bd61",
+    "tools/qualify_omap5_components.py": "28291c90d05588539dfa2815b64d9c5dfe2a378b3bc89794f9f361447d295c7e"
   },
   "interrupt_failure_control": {
     "SGI_omitted": true,
     "false_success": false,
     "guest_exit_code": 4,
-    "shutdown_confirmed": true
+    "shutdown_confirmed": true,
+    "timer_false_success": false,
+    "timer_start_omitted_exit_code": 5
   },
   "kind": "actual-OMAP5-addressed-component-execution",
   "memory_mib": 256,
@@ -45,13 +52,13 @@
   "not_implemented": [
     "OMAP ROM/DDR/PRCM/wakeupgen",
     "second-core ROM startup",
-    "eMMC/SD/DMA",
-    "USB/WiLink8Q",
-    "PowerVR/DSS/FPD-Link/touch",
+    "MMC DMA/multiblock/erase/tuning/migration",
+    "USB PHY/TLL/UHH/WiLink8Q",
+    "PowerVR/DSS overlays/scaling/FPD-Link/physical touch",
     "Ford CIP/VIP/services"
   ],
   "physical_qualified": false,
-  "probe_sha256": "990a05a3d47270e6785fc5bc90e3a313ea61efbabd308d9543feee9bbe18dfdf",
+  "probe_sha256": "e28c5788645db67a7cc6a17c3c6b5e9be8d7093865cb65477944690c94ead054",
   "source": {
     "archive": "qemu-10.1.2.tar.xz",
     "bytes": 142050300,

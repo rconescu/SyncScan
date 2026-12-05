@@ -3583,16 +3583,17 @@
         "id": "S02",
         "product": "Simulator",
         "required": "Actual guest framebuffer/input/control bridge",
-        "state": "partial",
+        "state": "demonstrated",
         "implementation": [
           "manager/Sources/RadioEmulation/GuestDisplay.swift",
           "manager/Sources/RadioEmulation/GuestFramebuffer.swift",
           "manager/Sources/RadioEmulation/EmulatorProcess.swift"
         ],
         "execution": [
+          "docs/omap5-functional-qualification.json",
           "docs/radio-bridge-qualification.json"
         ],
-        "remaining": "Own ARM/QEMU framebuffer and pointer packets demonstrated internally; no QNX graphics, guest touchscreen driver or factory screen",
+        "remaining": "Guest-generated DISPC/RFB pixels, reset re-execution, real USB device lifecycle and Linux HID event consumption demonstrated. No factory or QNX screen.",
         "dependencies": [
           "Compatible factory graphics/runtime/peripherals"
         ],
@@ -3611,7 +3612,7 @@
         "execution": [
           "docs/verification.json"
         ],
-        "remaining": "No QNX equivalence",
+        "remaining": "Internal engineering only; new OMAP-addressed reference OS execution is separate from existing generic virt lab and is never a consumer fallback.",
         "dependencies": [
           "Managed QEMU, Alpine reference and Zig"
         ],
@@ -3636,12 +3637,9 @@
           "tools/qualify_qnx_executable.py"
         ],
         "execution": [
-          "docs/QNX-ACCESS.md",
-          "docs/qnx-engine-link-qualification.json",
-          "docs/community-toolchain-review.json",
-          "docs/qnx-executable-qualification.json"
+          "docs/omap5-functional-qualification.json"
         ],
-        "remaining": "Independent startup and real console/production-engine executables link; runtime ABI and execution are unqualified. No compatible lawful boot environment established.",
+        "remaining": "Independent own-ELF compatibility execution demonstrated, not genuine QNX. Genuine normal OS boot/services and established off-device runtime rights remain unavailable.",
         "dependencies": [
           "Freely and lawfully usable matching ARM32 startup/runtime/BSP and hosted interfaces; no vendor acquisition workflow"
         ],
@@ -3718,9 +3716,10 @@
         ],
         "execution": [
           "docs/verification.json",
-          "docs/radio-bridge-qualification.json"
+          "docs/radio-bridge-qualification.json",
+          "docs/omap5-functional-qualification.json"
         ],
-        "remaining": "Embedded timing remains provisional",
+        "remaining": "Owned bounded reference execution/shutdown and COW source protection demonstrated. Full-machine migration/live snapshots and factory environment remain unavailable.",
         "dependencies": [
           "Actual APIM measurement for physical budgets"
         ],

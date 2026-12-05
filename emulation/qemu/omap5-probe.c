@@ -37,6 +37,23 @@ int probe_main(void)
     for (n = 0; n < 1000000 && !interrupt_seen; ++n) __asm__ volatile("nop");
     __asm__ volatile("cpsid i" ::: "memory");
     if (!interrupt_seen) return 4;
+    interrupt_seen=0;
+    write32(0x48211844,0x00010000); /* target SPI38/ID70 to CPU0 */
+    write32(0x48211108,1u<<6);
+    write32(0x48032010,1); /* synchronous soft reset */
+    write32(0x4803202c,2);write32(0x48032040,0xfffff000u);
+    write32(0x4803203c,0xfffff000u);
+    __asm__ volatile("cpsie i" ::: "memory");
+#ifndef SS_OMAP5_NO_TIMER
+    write32(0x48032038,3); /* start + real autoreload */
+#endif
+    for(n=0;n<1000000 && interrupt_seen!=2;n++)__asm__ volatile("nop");
+    __asm__ volatile("cpsid i" ::: "memory");
+    if(interrupt_seen!=2)return 5;
+    write32(0x48032038,0);lo=*(volatile u32 *)0x4803203c;
+    for(n=0;n<10000;n++)__asm__ volatile("nop");
+    if(lo!=*(volatile u32 *)0x4803203c)return 6;
+    text("SS_OMAP5_TIMER_IRQ_STOP_PASS\n");
     text("SS_OMAP5_RAM_SRAM_COUNTER_IRQ_PASS\n");
     return 0;
 }

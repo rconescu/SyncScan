@@ -22,4 +22,19 @@ final class RadioTests:XCTestCase {
         XCTAssertThrowsError(try EmulatorConfiguration(executable:URL(fileURLWithPath:"/usr/bin/true"),kernel:URL(fileURLWithPath:"/dev/disk0"),directory:URL(fileURLWithPath:"/tmp"),machine:"virt-7.2"))
         XCTAssertThrowsError(try UnixChannel(path:"/dev/disk0"))
     }
+    func testUSBStagingFailurePreservesOriginalAndCleansOnlyItsCopy() throws {
+        let root=FileManager.default.temporaryDirectory.appendingPathComponent("radio-stage-"+UUID().uuidString).resolvingSymlinksInPath()
+        try FileManager.default.createDirectory(at:root,withIntermediateDirectories:true)
+        defer{try? FileManager.default.removeItem(at:root)}
+        let kernel=root.appendingPathComponent("own-kernel.elf"),source=root.appendingPathComponent("own-test.raw")
+        try Data([1]).write(to:kernel);let bytes=Data(repeating:42,count:512);try bytes.write(to:source)
+        let config=try EmulatorConfiguration(executable:URL(fileURLWithPath:"/opt/local/bin/qemu-system-arm"),kernel:kernel,directory:root,machine:"syncscan-omap5-components")
+        let child=EmulatorProcess(configuration:config)
+        XCTAssertTrue(child.supportsVirtualUSB)
+        XCTAssertThrowsError(try child.stageAndInsertUSB(source:source))
+        XCTAssertEqual(try Data(contentsOf:source),bytes)
+        XCTAssertFalse(FileManager.default.fileExists(atPath:root.appendingPathComponent("inserted-usb.raw").path))
+        XCTAssertFalse(child.running)
+    }
+
 }

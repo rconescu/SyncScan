@@ -125,7 +125,7 @@ def build_radio(install=False):
     shutil.copy2(binaries/executable,contents/"MacOS"/executable)
     run(["/usr/bin/xcrun","swift","manager/Icon.swift",str(resources/"ManagerIcon.icns"),str(ROOT/"assets/syncscan-truck.svg"),"simulator"])
     with (contents/"Info.plist").open("wb") as f:
-        plistlib.dump({"CFBundleIdentifier":"com.syncscan.simulator","CFBundleExecutable":executable,"CFBundleName":name,"CFBundleDisplayName":name,"CFBundlePackageType":"APPL","CFBundleShortVersionString":"0.8.0","CFBundleVersion":"26","LSMinimumSystemVersion":"14.0","NSHighResolutionCapable":True,"CFBundleIconFile":"ManagerIcon"},f)
+        plistlib.dump({"CFBundleIdentifier":"com.syncscan.simulator","CFBundleExecutable":executable,"CFBundleName":name,"CFBundleDisplayName":name,"CFBundlePackageType":"APPL","CFBundleShortVersionString":"0.8.0","CFBundleVersion":"27","LSMinimumSystemVersion":"14.0","NSHighResolutionCapable":True,"CFBundleIconFile":"ManagerIcon"},f)
     sources=[ROOT/"manager/Package.swift",ROOT/"manager/Sources/SyncScanSimulator/App.swift",*sorted((ROOT/"manager/Sources/RadioEmulation").glob("*.swift"))]
     receipt={"kind":"native-radio-shell","source_sha256":{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},"guest_display":"RFB actual pixels only; no factory reconstruction","reference":"SYNC3.4.23188","operating_environment_available":False,"QNX_booted":False,"factory_SYNC_booted":False}
     (resources/"source-receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")

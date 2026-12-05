@@ -43,5 +43,12 @@ irq_handler:
     ldreq r2, =interrupt_seen
     moveq r3, #1
     streq r3, [r2]
-    str r1, [r0, #4]
+    cmp r2, #70
+    bne 2f
+    ldr r2,=0x48032028
+    mov r3,#2
+    str r3,[r2]
+    ldr r2,=interrupt_seen
+    str r3,[r2]
+2:  str r1, [r0, #4]
     ldmia sp!, {r0-r3, r12, pc}^

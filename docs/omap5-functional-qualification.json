@@ -1,0 +1,850 @@
+{
+  "FMods_executed": false,
+  "Ford_application_executed": false,
+  "QNX_booted": false,
+  "emulator_finished": false,
+  "execution_dependencies": [
+    {
+      "category": "hardware",
+      "implemented": "One Cortex-A15, RAM/SRAM, GIC, UART, DMTIMER2, single-block PIO HSMMC/eMMC, one XRGB8888 DISPC plane, reused EHCI/HID/storage",
+      "personal_APIM_exact_chipset": "unknown",
+      "remaining": "OMAP ROM/DDR/PRCM/wakeupgen, second-core startup, DMA/multiblock/tuning, USB PHY/TLL/UHH, PowerVR/window services, audio, CIP/VIP; only implement when a real guest requires them"
+    },
+    {
+      "category": "compatibility_runtime",
+      "implemented": "Own ET_EXEC process entry/constructors/exit and ET_DYN shared engine, ARM relocations21/22/23, bounded C subset, MMU and VFP",
+      "remaining": "General Neutrino syscall/process/thread/TLS/signal/timer/resource-manager/filesystem interfaces, MsgSend/receive IPC, Screen/EGL/Qt services; no fake-success replacements"
+    },
+    {
+      "category": "runtime_files",
+      "normal_radio_namespace_not_established": [
+        "libsocket.so.3",
+        "libm.so.2",
+        "libcpp.so.4",
+        "libc.so.3"
+      ],
+      "observed": "Factory fordhmi/bin/fordhmi is ARM32LE EABI5, requests /usr/lib/ldqnx.so.2 and22 direct libraries; updater contains kernel6.5.0 marker and separate base libraries",
+      "remaining": "Normal-radio boot image, board startup and OS service configuration have not been established. Updater copies do not prove interchangeable normal-radio runtime. libRCN_AnalyticsLib and libRCN_DiagnosticsLib exist in first-layer APPS; they are not missing merely because absent from nested IFS list."
+    },
+    {
+      "category": "execution_authority",
+      "remaining": "Standalone/off-device use permission for retained proprietary QNX and Ford runtime has not been established. Static inspection and local possession are not execution authority. Independent own-code/free-guest paths do not require those components."
+    }
+  ],
+  "factory_screens": false,
+  "factory_static_observation": {
+    "bytes": 382456,
+    "direct_dependencies": 22,
+    "executed": false,
+    "package": "NU5T-14G381-AD_1689364279000.TAR.GZ",
+    "path": "fordhmi/bin/fordhmi",
+    "provenance": "Existing private nested-analysis.json plus preserved first-layer analysis; no proprietary contents redistributed",
+    "release": "3.4.23188",
+    "sha256": "c5e32326acbb6dd89df4a20707601aa0bfa65c57da04afcbde17ab96a15c4652"
+  },
+  "kind": "source-bound-functional-OMAP5-reference-qualification",
+  "passed": true,
+  "physical_qualified": false,
+  "policy": {
+    "consumer_reference_fallback": false,
+    "physical_deployment_authorized": false,
+    "vendor_registration_or_purchase_required": false,
+    "zero_cost": true
+  },
+  "source_sha256": {
+    "emulation/compat/runtime.c": "1e3aa2294a7be5dab56aa7c79872566c78782f0aa95785a8c663eb18fdd73c7f",
+    "emulation/compat/runtime.ld": "dffc4293568f0e5cac7021fc414065610fa8f08ccf9f261cdf38096312471516",
+    "emulation/compat/start.S": "8791029b1c18a059f9d153b9422f325567bc95ed8b97d33fcdd794483b07c99c",
+    "emulation/qemu/COPYING": "dd3ce02338c3a48abb6ba59b48809f7108a8bd242cb0cc8be90daafa30707c28",
+    "emulation/qemu/NOTICE.md": "f077b2b9b2c61333603bc6c4e4d04d9ae110ac8e658779758845a5119bc42e2e",
+    "emulation/qemu/input-probe.c": "bbdd8d8d23325977fd41ef0c1a3a4e397d98bd7336d26fa415a11486a88eed34",
+    "emulation/qemu/omap5-dispc.c": "ff0d61eafd71b783385a50ff354ea5eca676bee9f8fdaf150ba607cf59fd2b58",
+    "emulation/qemu/omap5-display.c": "4d53ac25f02eb6ec0e50ecc1386fe6bef7ae4fec26f60a3bd3f2caf2cfaa9d8b",
+    "emulation/qemu/omap5-ehci.c": "2769679b00da9a2d962a05d0ea9fdec8a608bfab8058eb8c3e8e2c4da0d7e1b3",
+    "emulation/qemu/omap5-hsmmc.c": "f3c3525d51befb333e9d8ed61304d00ec5d17b5cad975a5c6051d6fb54b2a5b3",
+    "emulation/qemu/omap5-probe.S": "5196591391a48876aa370399f332051de3e95be749065311020e1363d5a1b737",
+    "emulation/qemu/omap5-probe.c": "575323a87c0588e05116d0d69929c51dd5e302fbae3bdce588cff15602157356",
+    "emulation/qemu/omap5-probe.ld": "99b99b50fb7a398a3ea070f15b1370a2f573ac583e02d7bbaf5342def0964a5a",
+    "emulation/qemu/omap5-timer.c": "1a115e09598bc8620487e766f36c08041ac01681d3dc84ad7483ff4579704a67",
+    "emulation/qemu/reference.dts": "207845cabc2e12509dcc0e0d9ecde21a6c8fdbb2bec903bd6161dca1f7a6172c",
+    "emulation/qemu/syncscan-omap5.c": "af49fd2099a3a6ce6994d8a5f7219595df672c123f5e6bb8300aa9b27962bd61",
+    "manager/Sources/RadioBridgeProbe/main.swift": "5bf9126aa0a99d8737867d6cb7cfc45e677f06f3b3c075673291393b504f1b7e",
+    "manager/Sources/RadioEmulation/EmulatorProcess.swift": "15fe3e1acc8bc3885902fc1bebdd40d10fea1eeae6945adf60cad3f6f676cb9a",
+    "manager/Sources/RadioEmulation/GuestControl.swift": "8ef9183187222ba4d483cd9bed6c6a1ac7fd12af977033d8d948503b5a99a777",
+    "manager/Sources/RadioEmulation/GuestDisplay.swift": "9d64a48e937b4840419872bcadb32262c0a270958d2298e5d452460d464cc458",
+    "manager/Sources/RadioEmulation/GuestFramebuffer.swift": "ad6feb8b8f1418c33385d51f92d7683b500e896ffdb797b62085615bfb21730a",
+    "manager/Sources/RadioEmulation/RadioSession.swift": "600fbfeb455e7bb4f010ef9dca5144689803369cb417bc83a385fb47bf864995",
+    "manager/Sources/RadioEmulation/UnixChannel.swift": "014318495424c57b633f16de7ac285a203a5395d9711c966044213e580e8d57d",
+    "tools/qualify_compat_execution.py": "d8914fab223648f20cc7bc358b340b37b498985091e91f2082924de9d93d7308",
+    "tools/qualify_omap5_components.py": "28291c90d05588539dfa2815b64d9c5dfe2a378b3bc89794f9f361447d295c7e",
+    "tools/qualify_omap5_display.py": "7682b1f07cdd737cab60253c25e873e2b50ce1c0282617193803c9e01b5eb8a8",
+    "tools/qualify_omap5_lab.py": "6083128a7d7ae9a58fd01684b92e332bfff4195bd9185a963a55366b556cd640",
+    "tools/qualify_omap5_linux_boot.py": "a6e0872f515675e92722681343bd3a7eb276e6b6b329741fc9719bf686b30fd6",
+    "tools/qualify_omap5_qtest.py": "108e7375f21332fbc72646431ff5bfd99734aead30536d3c502d76ef6271e397",
+    "tools/syncscan/boot_trace.py": "32a60fe414596694d5ee65eabb17c0d8eadf194123e64422bcb920f94de55a2e"
+  },
+  "source_unchanged": true,
+  "stages": {
+    "Linux_reference": {
+      "passed": true,
+      "receipt": {
+        "CPU_scheduler_MMU_GIC_timer_UART_userspace": true,
+        "QNX": false,
+        "RFB_to_Linux_HID_actual_event_consumption": true,
+        "USB_HID_enumeration_observed": true,
+        "USB_guest_mass_storage_read_verified": true,
+        "emulator_sha256": "9a19b7f0dc35588cfc11485993ee36a9d6ba29e0399d865cbdb3036a32395136",
+        "evdev_same_ISO_sha256": "ddaaf77095fe206ff1b1383cd4d7b177e4ea79bcbcf9216463017f51a17b44ab",
+        "factory_SYNC": false,
+        "guest": "Alpine3.23.8 ARMv7; NOT QNX or Ford",
+        "guest_boot_seconds": 6.04,
+        "guest_clean_shutdown_qualified": true,
+        "kind": "actual-OMAP-addressed-Linux-reference-boot",
+        "limitations": [
+          "Generic ARM/8250/EHCI bindings at documented OMAP addresses; not full Linux OMAP machine/PRCM/BSP",
+          "No endurance rerun, Internet, external ECUs or factory process",
+          "Standard QEMU PSCI power for free reference guest only; not OMAP ROM/secure-boot emulation or recovery qualification"
+        ],
+        "owned_process_reaped": true,
+        "physical_qualification": false,
+        "source_sha256": {
+          "emulation/qemu/input-probe.c": "bbdd8d8d23325977fd41ef0c1a3a4e397d98bd7336d26fa415a11486a88eed34",
+          "emulation/qemu/reference.dts": "207845cabc2e12509dcc0e0d9ecde21a6c8fdbb2bec903bd6161dca1f7a6172c",
+          "manager/Sources/RadioBridgeProbe/main.swift": "5bf9126aa0a99d8737867d6cb7cfc45e677f06f3b3c075673291393b504f1b7e",
+          "tools/qualify_omap5_linux_boot.py": "a6e0872f515675e92722681343bd3a7eb276e6b6b329741fc9719bf686b30fd6"
+        },
+        "trace": {
+          "QNX_or_Ford_boot_proven": false,
+          "deduplicated_events": [],
+          "first_failure": null,
+          "first_unsupported_access": null,
+          "stages_observed": [
+            "SS_OMAP_USB_MD5:8dad2a81423f833138cd52bb1ec4f2c1",
+            "SS_OMAP_LINUX_USERSPACE",
+            "SS_OMAP_USB_DEVICES",
+            "SS_INPUT_READY",
+            "SS_INPUT_DOWN",
+            "SS_INPUT_PASS",
+            "SS_OMAP_LINUX_READY"
+          ],
+          "trace_bytes": 1245
+        }
+      },
+      "seconds": 22.145
+    },
+    "QTest": {
+      "passed": true,
+      "receipt": {
+        "DISPC_invalid_configuration_error_and_reset": true,
+        "EHCI_capabilities_and_disconnected_port": true,
+        "QNX": false,
+        "commands": 38,
+        "factory_SYNC": false,
+        "guest_OS_executed": false,
+        "kind": "actual-QTest-OMAP5-device-execution",
+        "process_reaped": true,
+        "source_sha256": {
+          "emulation/qemu/input-probe.c": "bbdd8d8d23325977fd41ef0c1a3a4e397d98bd7336d26fa415a11486a88eed34",
+          "emulation/qemu/omap5-dispc.c": "ff0d61eafd71b783385a50ff354ea5eca676bee9f8fdaf150ba607cf59fd2b58",
+          "emulation/qemu/omap5-display.c": "4d53ac25f02eb6ec0e50ecc1386fe6bef7ae4fec26f60a3bd3f2caf2cfaa9d8b",
+          "emulation/qemu/omap5-ehci.c": "2769679b00da9a2d962a05d0ea9fdec8a608bfab8058eb8c3e8e2c4da0d7e1b3",
+          "emulation/qemu/omap5-hsmmc.c": "f3c3525d51befb333e9d8ed61304d00ec5d17b5cad975a5c6051d6fb54b2a5b3",
+          "emulation/qemu/omap5-probe.c": "575323a87c0588e05116d0d69929c51dd5e302fbae3bdce588cff15602157356",
+          "emulation/qemu/omap5-timer.c": "1a115e09598bc8620487e766f36c08041ac01681d3dc84ad7483ff4579704a67",
+          "emulation/qemu/syncscan-omap5.c": "af49fd2099a3a6ce6994d8a5f7219595df672c123f5e6bb8300aa9b27962bd61",
+          "tools/qualify_omap5_qtest.py": "108e7375f21332fbc72646431ff5bfd99734aead30536d3c502d76ef6271e397"
+        },
+        "timer_overflow_mask_ack_stop_reload_reset": true,
+        "trace": [
+          {
+            "command": "readl 0x48032038",
+            "reply": "OK 0x0000000000000000"
+          },
+          {
+            "command": "writel 0x4803203c 0xffffff00",
+            "reply": "OK"
+          },
+          {
+            "command": "writel 0x4803202c 2",
+            "reply": "OK"
+          },
+          {
+            "command": "writel 0x48032038 1",
+            "reply": "OK"
+          },
+          {
+            "command": "clock_step 20000",
+            "reply": "OK 20000"
+          },
+          {
+            "command": "readl 0x48032024",
+            "reply": "OK 0x0000000000000002"
+          },
+          {
+            "command": "readl 0x48032028",
+            "reply": "OK 0x0000000000000002"
+          },
+          {
+            "command": "writel 0x48032028 2",
+            "reply": "OK"
+          },
+          {
+            "command": "readl 0x48032024",
+            "reply": "OK 0x0000000000000000"
+          },
+          {
+            "command": "readl 0x48032038",
+            "reply": "OK 0x0000000000000000"
+          },
+          {
+            "command": "writel 0x48032040 0xffff0000",
+            "reply": "OK"
+          },
+          {
+            "command": "writel 0x48032044 0",
+            "reply": "OK"
+          },
+          {
+            "command": "readl 0x4803203c",
+            "reply": "OK 0x00000000ffff0000"
+          },
+          {
+            "command": "writel 0x48032038 3",
+            "reply": "OK"
+          },
+          {
+            "command": "clock_step 10000000",
+            "reply": "OK 10020000"
+          },
+          {
+            "command": "readl 0x48032024",
+            "reply": "OK 0x0000000000000002"
+          },
+          {
+            "command": "writel 0x48032038 0",
+            "reply": "OK"
+          },
+          {
+            "command": "readl 0x4803203c",
+            "reply": "OK 0x00000000ffffedff"
+          },
+          {
+            "command": "clock_step 1000000",
+            "reply": "OK 11020000"
+          },
+          {
+            "command": "readl 0x4803203c",
+            "reply": "OK 0x00000000ffffedff"
+          },
+          {
+            "command": "writel 0x48032010 1",
+            "reply": "OK"
+          },
+          {
+            "command": "readl 0x48032024",
+            "reply": "OK 0x0000000000000000"
+          },
+          {
+            "command": "readl 0x4803202c",
+            "reply": "OK 0x0000000000000000"
+          },
+          {
+            "command": "writel 0x480b4208 0",
+            "reply": "OK"
+          },
+          {
+            "command": "writel 0x480b420c 0x26020000",
+            "reply": "OK"
+          },
+          {
+            "command": "readl 0x480b4230",
+            "reply": "OK 0x0000000000018000"
+          },
+          {
+            "command": "writel 0x480b4230 0xffffffff",
+            "reply": "OK"
+          },
+          {
+            "command": "readl 0x480b4230",
+            "reply": "OK 0x0000000000000000"
+          },
+          {
+            "command": "readl 0x4a064c00",
+            "reply": "OK 0x0000000001000010"
+          },
+          {
+            "command": "readl 0x4a064c04",
+            "reply": "OK 0x0000000000000003"
+          },
+          {
+            "command": "readl 0x4a064c54",
+            "reply": "OK 0x0000000000001000"
+          },
+          {
+            "command": "writel 0x5800107c 0xffffffff",
+            "reply": "OK"
+          },
+          {
+            "command": "writel 0x580010a0 31",
+            "reply": "OK"
+          },
+          {
+            "command": "writel 0x58001040 1",
+            "reply": "OK"
+          },
+          {
+            "command": "clock_step 20000000",
+            "reply": "OK 31020000"
+          },
+          {
+            "command": "readl 0x58001018",
+            "reply": "OK 0x0000000000000040"
+          },
+          {
+            "command": "writel 0x58001010 2",
+            "reply": "OK"
+          },
+          {
+            "command": "readl 0x58001018",
+            "reply": "OK 0x0000000000000000"
+          }
+        ],
+        "trace_bytes": 3019,
+        "unsupported_MMC_erase_rejected": true,
+        "unsupported_deduplicated": [
+          "SS_MMIO_UNSUPPORTED DISPC scanout configuration",
+          "SS_MMIO_UNSUPPORTED hsmmc command/DMA refused"
+        ],
+        "virtual_clock_control": true
+      },
+      "seconds": 2.032
+    },
+    "components": {
+      "passed": true,
+      "receipt": {
+        "APIM_emulated": false,
+        "FMods_executed": false,
+        "QNX_executed": false,
+        "addresses": {
+          "GICC": "0x48212000",
+          "GICD": "0x48211000",
+          "RAM": "0x80000000",
+          "SRAM": "0x40300000",
+          "UART3": "0x48020000"
+        },
+        "compiler_sha256": "4e20c94981aff1346c6c940fd906d4b2ccad969e860ba5f41e8f60cb3845d607",
+        "cpus": 1,
+        "demonstrated": [
+          "Cortex-A15 instruction execution",
+          "16KiB RAM write/read",
+          "SRAM write/read",
+          "architectural counter advances",
+          "GICv2 SGI interrupt delivery",
+          "UART3 common register subset output",
+          "DMTIMER2 overflow IRQ, acknowledge and stop",
+          "bounded semihost shutdown"
+        ],
+        "emulator_sha256": "9a19b7f0dc35588cfc11485993ee36a9d6ba29e0399d865cbdb3036a32395136",
+        "executed": "own bare-metal ARM code only; NOT QNX",
+        "factory_executed": false,
+        "firmware_loaded": false,
+        "inputs": {
+          "emulation/qemu/omap5-dispc.c": "ff0d61eafd71b783385a50ff354ea5eca676bee9f8fdaf150ba607cf59fd2b58",
+          "emulation/qemu/omap5-ehci.c": "2769679b00da9a2d962a05d0ea9fdec8a608bfab8058eb8c3e8e2c4da0d7e1b3",
+          "emulation/qemu/omap5-hsmmc.c": "f3c3525d51befb333e9d8ed61304d00ec5d17b5cad975a5c6051d6fb54b2a5b3",
+          "emulation/qemu/omap5-probe.S": "5196591391a48876aa370399f332051de3e95be749065311020e1363d5a1b737",
+          "emulation/qemu/omap5-probe.c": "575323a87c0588e05116d0d69929c51dd5e302fbae3bdce588cff15602157356",
+          "emulation/qemu/omap5-probe.ld": "99b99b50fb7a398a3ea070f15b1370a2f573ac583e02d7bbaf5342def0964a5a",
+          "emulation/qemu/omap5-timer.c": "1a115e09598bc8620487e766f36c08041ac01681d3dc84ad7483ff4579704a67",
+          "emulation/qemu/syncscan-omap5.c": "af49fd2099a3a6ce6994d8a5f7219595df672c123f5e6bb8300aa9b27962bd61",
+          "tools/qualify_omap5_components.py": "28291c90d05588539dfa2815b64d9c5dfe2a378b3bc89794f9f361447d295c7e"
+        },
+        "interrupt_failure_control": {
+          "SGI_omitted": true,
+          "false_success": false,
+          "guest_exit_code": 4,
+          "shutdown_confirmed": true,
+          "timer_false_success": false,
+          "timer_start_omitted_exit_code": 5
+        },
+        "kind": "actual-OMAP5-addressed-component-execution",
+        "memory_mib": 256,
+        "network_enabled": false,
+        "no_register_success_stubs": true,
+        "no_secure_monitor_shim": true,
+        "not_implemented": [
+          "OMAP ROM/DDR/PRCM/wakeupgen",
+          "second-core ROM startup",
+          "MMC DMA/multiblock/erase/tuning/migration",
+          "USB PHY/TLL/UHH/WiLink8Q",
+          "PowerVR/DSS overlays/scaling/FPD-Link/physical touch",
+          "Ford CIP/VIP/services"
+        ],
+        "physical_qualified": false,
+        "probe_sha256": "e28c5788645db67a7cc6a17c3c6b5e9be8d7093865cb65477944690c94ead054",
+        "source": {
+          "archive": "qemu-10.1.2.tar.xz",
+          "bytes": 142050300,
+          "id": "qemu-10.1.2",
+          "license": "QEMU GPL-2.0-or-later and per-file notices",
+          "prefix": "qemu-10.1.2",
+          "provenance": "https://github.com/macports/macports-ports/blob/aefe9f960ee3130d7d18d2dc3f7f5470ebc6c751/emulators/qemu/Portfile",
+          "sha256": "9d75f331c1a5cb9b6eb8fd9f64f563ec2eab346c822cb97f8b35cd82d3f11479",
+          "url": "https://download.qemu.org/qemu-10.1.2.tar.xz"
+        }
+      },
+      "seconds": 2.906
+    },
+    "native_display_bridge": {
+      "passed": true,
+      "receipt": {
+        "EHCI_QMP_USB_attach_remove": true,
+        "OMAP_DISPC_guest_pixels": true,
+        "QEMU_keymap_sha256": "52cf4c523e686078699ed58761c7e1443080305237a5f67a3716832570c5c8e5",
+        "QMP_reset_guest_reexecuted": true,
+        "QNX": false,
+        "RFB_pointer_delivered_to_USB_HID_model": true,
+        "USB_guest_installation_qualified": false,
+        "emulator_sha256": "9a19b7f0dc35588cfc11485993ee36a9d6ba29e0399d865cbdb3036a32395136",
+        "factory_SYNC": false,
+        "height": 480,
+        "native_CGImage": true,
+        "owned_process_stopped": true,
+        "source_sha256": {
+          "emulation/qemu/omap5-display.c": "4d53ac25f02eb6ec0e50ecc1386fe6bef7ae4fec26f60a3bd3f2caf2cfaa9d8b",
+          "manager/Sources/RadioBridgeProbe/main.swift": "5bf9126aa0a99d8737867d6cb7cfc45e677f06f3b3c075673291393b504f1b7e",
+          "manager/Sources/RadioEmulation/EmulatorProcess.swift": "15fe3e1acc8bc3885902fc1bebdd40d10fea1eeae6945adf60cad3f6f676cb9a",
+          "manager/Sources/RadioEmulation/GuestControl.swift": "8ef9183187222ba4d483cd9bed6c6a1ac7fd12af977033d8d948503b5a99a777",
+          "manager/Sources/RadioEmulation/GuestDisplay.swift": "9d64a48e937b4840419872bcadb32262c0a270958d2298e5d452460d464cc458",
+          "manager/Sources/RadioEmulation/GuestFramebuffer.swift": "ad6feb8b8f1418c33385d51f92d7683b500e896ffdb797b62085615bfb21730a",
+          "manager/Sources/RadioEmulation/RadioSession.swift": "600fbfeb455e7bb4f010ef9dca5144689803369cb417bc83a385fb47bf864995",
+          "manager/Sources/RadioEmulation/UnixChannel.swift": "014318495424c57b633f16de7ac285a203a5395d9711c966044213e580e8d57d",
+          "tools/qualify_omap5_display.py": "7682b1f07cdd737cab60253c25e873e2b50ce1c0282617193803c9e01b5eb8a8"
+        },
+        "touch_driver_qualified": false,
+        "width": 800
+      },
+      "seconds": 5.367
+    },
+    "own_ELF_compatibility": {
+      "passed": true,
+      "receipt": {
+        "Ford_executed": false,
+        "QNX_booted": false,
+        "QNX_libc_executed": false,
+        "compat_runtime_sha256": "72dcb99b8701f10e62e7de7cb0149ea6db01cfe581460f50b3eb868cfd034718",
+        "emulator_sha256": "9a19b7f0dc35588cfc11485993ee36a9d6ba29e0399d865cbdb3036a32395136",
+        "kind": "actual-own-ARM-ELF-compatibility-execution",
+        "limits": [
+          "Only exact own executable SHA256 allowlist; malformed own derivatives are refusal controls",
+          "No general Neutrino IPC/TLS/threads/filesystem or Screen services",
+          "Privileged single-process reference; no QNX security or APIM compatibility claim",
+          "Bounded integer/string/fixed-decimal formatter; unsupported formats fail",
+          "HSMMC single-block PIO subset with real QEMU eMMC state and disposable overlay; no DMA/multiblock/secure boot emulation",
+          "No physical transport, deployment, proprietary firmware or factory code executed"
+        ],
+        "negative_controls": {
+          "interrupted-storage-write": {
+            "false_success": false,
+            "guest_exit_code": 42,
+            "source_disk_SHA_unchanged_after_overlay_discard": true,
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_INTERRUPTED_STORAGE_WRITE"
+              ],
+              "trace_bytes": 155
+            },
+            "unrestored_guest_write_occurred": true
+          },
+          "missing-vfp": {
+            "actual_CPU_exception": true,
+            "false_success": false,
+            "guest_exit_code": 91,
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [
+                {
+                  "count": 1,
+                  "event": "Taking exception 1 [Undefined Instruction] on CPU 0"
+                },
+                {
+                  "count": 1,
+                  "event": "SS_COMPAT_EXCEPTION pc=00101E5C instruction=EDDF2B61 psr=200001D3"
+                }
+              ],
+              "first_failure": "Taking exception 1 [Undefined Instruction] on CPU 0",
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_COMPAT_FAILURE"
+              ],
+              "trace_bytes": 390
+            }
+          },
+          "out-of-range-segment": {
+            "false_success": false,
+            "guest_exit_code": 80,
+            "reason": "ELF segment",
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [
+                {
+                  "count": 1,
+                  "event": "SS_COMPAT_REJECT:ELF segment"
+                }
+              ],
+              "first_failure": "SS_COMPAT_REJECT:ELF segment",
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+                "SS_COMPAT_EMMC_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_FAILURE"
+              ],
+              "trace_bytes": 277
+            }
+          },
+          "unsupported-import": {
+            "false_success": false,
+            "guest_exit_code": 80,
+            "reason": "unsupported import",
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [
+                {
+                  "count": 1,
+                  "event": "SS_COMPAT_REJECT:unsupported import"
+                }
+              ],
+              "first_failure": "SS_COMPAT_REJECT:unsupported import",
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+                "SS_COMPAT_EMMC_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_FAILURE"
+              ],
+              "trace_bytes": 294
+            }
+          },
+          "wrong-class": {
+            "false_success": false,
+            "guest_exit_code": 80,
+            "reason": "ELF identity",
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [
+                {
+                  "count": 1,
+                  "event": "SS_COMPAT_REJECT:ELF identity"
+                }
+              ],
+              "first_failure": "SS_COMPAT_REJECT:ELF identity",
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+                "SS_COMPAT_EMMC_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_FAILURE"
+              ],
+              "trace_bytes": 278
+            }
+          }
+        },
+        "physical_qualified": false,
+        "records": {
+          "console": {
+            "DSO_API_execution": false,
+            "EMMC_boot": true,
+            "QNX": false,
+            "exit_code": 0,
+            "guest_output": "SS_COMPAT_BOOT\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\nSyncScan native C startup\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "immutable_disk_unchanged": true,
+            "original_ELF_sha256": "2d424e7b7c458087bb75cd11d8bcc564f0a8eb6ba586c748655d0baa846ddcfa",
+            "original_ELF_unchanged": true,
+            "repeated_cold_boot": true,
+            "runtime": "independent single-process C/ELF compatibility subset",
+            "single_block_write_read_restore": true,
+            "snapshot": null,
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+                "SS_COMPAT_EMMC_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_COMPAT_PROCESS_EXIT"
+              ],
+              "trace_bytes": 301
+            }
+          },
+          "shared-engine": {
+            "DSO_API_execution": true,
+            "EMMC_boot": true,
+            "QNX": false,
+            "exit_code": 0,
+            "guest_output": "SS_COMPAT_BOOT\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\n{\"application_abi\":2,\"engine\":\"shared-C99\",\"hardware_validated\":false,\"live_execution\":false,\"simulated\":false,\"definition_revision\":\"913cefec3c11ac4d03773fe32855ec2df238dea49b64c6983daa536509aa55bc\",\"profile_id\":\"unidentified\",\"apim_only\":true,\"environment\":\"stock-restrictions-model\",\"external_ecus_simulated\":false,\"tick\":0,\"revision\":0,\"scenario\":\"parked\",\"menu\":\"Gauges\",\"menus\":[\"Home\",\"Configuration\",\"Services\",\"Diagnostics\",\"Gauges\",\"Radio Enhancements\"],\"conditions\":{\"connected\":false,\"voltage\":null,\"stationary\":false,\"ignition\":false,\"stable\":false},\"sensors\":{\"available\":false,\"reason\":\"APIM-only mode; no external vehicle telemetry\",\"rpm\":null,\"speed\":null,\"coolant\":null,\"voltage\":null},\"modules\":[],\"dtcs\":[],\"config_values\":[],\"vehicle_state\":{\"gear\":0,\"speed\":null,\"fresh_park\":false,\"surface\":1,\"factory_priority\":0},\"storage_policy\":{\"total\":null,\"available\":null,\"minimum_free\":null,\"recovery_reserve\":null,\"status\":\"unmeasured; physical policy unqualified\",\"fixture_only\":false},\"audio\":{\"bands\":0,\"sources\":0,\"qualified_fixture\":false,\"preamp\":0.00,\"gains\":[],\"frequencies\":[],\"q\":[]},\"warnings\":[],\"virtual_bus_exchanges\":[0,0,0,0],\"configuration_mask\":0,\"pid_mask\":0,\"transaction_state\":0,\"blocked\":false,\"service\":{\"id\":\"virtual-indicator-check\",\"phase\":-1,\"completed\":0,\"total\":3,\"result\":0,\"simulated\":true},\"recorded_samples\":0,\"retained_samples\":0,\"provider_exchanges\":0,\"events\":0}\nSS_COMPAT_SHARED_ENGINE_EXECUTED\n\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "immutable_disk_unchanged": true,
+            "original_ELF_sha256": "53af75f5f6203081495b438c491cb3e1f9e592fa01d513822dd504f7fbcf060e",
+            "original_ELF_unchanged": true,
+            "repeated_cold_boot": true,
+            "runtime": "independent single-process C/ELF compatibility subset",
+            "single_block_write_read_restore": true,
+            "snapshot": {
+              "apim_only": true,
+              "application_abi": 2,
+              "audio": {
+                "bands": 0,
+                "frequencies": [],
+                "gains": [],
+                "preamp": 0.0,
+                "q": [],
+                "qualified_fixture": false,
+                "sources": 0
+              },
+              "blocked": false,
+              "conditions": {
+                "connected": false,
+                "ignition": false,
+                "stable": false,
+                "stationary": false,
+                "voltage": null
+              },
+              "config_values": [],
+              "configuration_mask": 0,
+              "definition_revision": "913cefec3c11ac4d03773fe32855ec2df238dea49b64c6983daa536509aa55bc",
+              "dtcs": [],
+              "engine": "shared-C99",
+              "environment": "stock-restrictions-model",
+              "events": 0,
+              "external_ecus_simulated": false,
+              "hardware_validated": false,
+              "live_execution": false,
+              "menu": "Gauges",
+              "menus": [
+                "Home",
+                "Configuration",
+                "Services",
+                "Diagnostics",
+                "Gauges",
+                "Radio Enhancements"
+              ],
+              "modules": [],
+              "pid_mask": 0,
+              "profile_id": "unidentified",
+              "provider_exchanges": 0,
+              "recorded_samples": 0,
+              "retained_samples": 0,
+              "revision": 0,
+              "scenario": "parked",
+              "sensors": {
+                "available": false,
+                "coolant": null,
+                "reason": "APIM-only mode; no external vehicle telemetry",
+                "rpm": null,
+                "speed": null,
+                "voltage": null
+              },
+              "service": {
+                "completed": 0,
+                "id": "virtual-indicator-check",
+                "phase": -1,
+                "result": 0,
+                "simulated": true,
+                "total": 3
+              },
+              "simulated": false,
+              "storage_policy": {
+                "available": null,
+                "fixture_only": false,
+                "minimum_free": null,
+                "recovery_reserve": null,
+                "status": "unmeasured; physical policy unqualified",
+                "total": null
+              },
+              "tick": 0,
+              "transaction_state": 0,
+              "vehicle_state": {
+                "factory_priority": 0,
+                "fresh_park": false,
+                "gear": 0,
+                "speed": null,
+                "surface": 1
+              },
+              "virtual_bus_exchanges": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "warnings": []
+            },
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+                "SS_COMPAT_EMMC_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_COMPAT_SHARED_ENGINE_EXECUTED",
+                "SS_COMPAT_PROCESS_EXIT"
+              ],
+              "trace_bytes": 1723
+            }
+          },
+          "syncscan": {
+            "DSO_API_execution": false,
+            "EMMC_boot": true,
+            "QNX": false,
+            "exit_code": 0,
+            "guest_output": "SS_COMPAT_BOOT\nSS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS\nSS_COMPAT_EMMC_BOOT\nSS_COMPAT_MMU_ON\nSS_COMPAT_RUNTIME_SELFTEST_PASS\nSS_COMPAT_ELF_LINKED\n{\"application_abi\":2,\"engine\":\"shared-C99\",\"hardware_validated\":false,\"live_execution\":false,\"simulated\":false,\"definition_revision\":\"913cefec3c11ac4d03773fe32855ec2df238dea49b64c6983daa536509aa55bc\",\"profile_id\":\"unidentified\",\"apim_only\":true,\"environment\":\"stock-restrictions-model\",\"external_ecus_simulated\":false,\"tick\":0,\"revision\":0,\"scenario\":\"parked\",\"menu\":\"Gauges\",\"menus\":[\"Home\",\"Configuration\",\"Services\",\"Diagnostics\",\"Gauges\",\"Radio Enhancements\"],\"conditions\":{\"connected\":false,\"voltage\":null,\"stationary\":false,\"ignition\":false,\"stable\":false},\"sensors\":{\"available\":false,\"reason\":\"APIM-only mode; no external vehicle telemetry\",\"rpm\":null,\"speed\":null,\"coolant\":null,\"voltage\":null},\"modules\":[],\"dtcs\":[],\"config_values\":[],\"vehicle_state\":{\"gear\":0,\"speed\":null,\"fresh_park\":false,\"surface\":1,\"factory_priority\":0},\"storage_policy\":{\"total\":null,\"available\":null,\"minimum_free\":null,\"recovery_reserve\":null,\"status\":\"unmeasured; physical policy unqualified\",\"fixture_only\":false},\"audio\":{\"bands\":0,\"sources\":0,\"qualified_fixture\":false,\"preamp\":0.00,\"gains\":[],\"frequencies\":[],\"q\":[]},\"warnings\":[],\"virtual_bus_exchanges\":[0,0,0,0],\"configuration_mask\":0,\"pid_mask\":0,\"transaction_state\":0,\"blocked\":false,\"service\":{\"id\":\"virtual-indicator-check\",\"phase\":-1,\"completed\":0,\"total\":3,\"result\":0,\"simulated\":true},\"recorded_samples\":0,\"retained_samples\":0,\"provider_exchanges\":0,\"events\":0}\nSS_COMPAT_PROCESS_EXIT\nTaking exception 16 [Semihosting call] on CPU 0\n...from EL3 to EL0\n...handling as semihosting call 0x20\n",
+            "immutable_disk_unchanged": true,
+            "original_ELF_sha256": "18809f337d13259c573fafdffbb8ab31568d5c7a184ec29411eaa0e22929fad7",
+            "original_ELF_unchanged": true,
+            "repeated_cold_boot": true,
+            "runtime": "independent single-process C/ELF compatibility subset",
+            "single_block_write_read_restore": true,
+            "snapshot": {
+              "apim_only": true,
+              "application_abi": 2,
+              "audio": {
+                "bands": 0,
+                "frequencies": [],
+                "gains": [],
+                "preamp": 0.0,
+                "q": [],
+                "qualified_fixture": false,
+                "sources": 0
+              },
+              "blocked": false,
+              "conditions": {
+                "connected": false,
+                "ignition": false,
+                "stable": false,
+                "stationary": false,
+                "voltage": null
+              },
+              "config_values": [],
+              "configuration_mask": 0,
+              "definition_revision": "913cefec3c11ac4d03773fe32855ec2df238dea49b64c6983daa536509aa55bc",
+              "dtcs": [],
+              "engine": "shared-C99",
+              "environment": "stock-restrictions-model",
+              "events": 0,
+              "external_ecus_simulated": false,
+              "hardware_validated": false,
+              "live_execution": false,
+              "menu": "Gauges",
+              "menus": [
+                "Home",
+                "Configuration",
+                "Services",
+                "Diagnostics",
+                "Gauges",
+                "Radio Enhancements"
+              ],
+              "modules": [],
+              "pid_mask": 0,
+              "profile_id": "unidentified",
+              "provider_exchanges": 0,
+              "recorded_samples": 0,
+              "retained_samples": 0,
+              "revision": 0,
+              "scenario": "parked",
+              "sensors": {
+                "available": false,
+                "coolant": null,
+                "reason": "APIM-only mode; no external vehicle telemetry",
+                "rpm": null,
+                "speed": null,
+                "voltage": null
+              },
+              "service": {
+                "completed": 0,
+                "id": "virtual-indicator-check",
+                "phase": -1,
+                "result": 0,
+                "simulated": true,
+                "total": 3
+              },
+              "simulated": false,
+              "storage_policy": {
+                "available": null,
+                "fixture_only": false,
+                "minimum_free": null,
+                "recovery_reserve": null,
+                "status": "unmeasured; physical policy unqualified",
+                "total": null
+              },
+              "tick": 0,
+              "transaction_state": 0,
+              "vehicle_state": {
+                "factory_priority": 0,
+                "fresh_park": false,
+                "gear": 0,
+                "speed": null,
+                "surface": 1
+              },
+              "virtual_bus_exchanges": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "warnings": []
+            },
+            "trace": {
+              "QNX_or_Ford_boot_proven": false,
+              "deduplicated_events": [],
+              "first_failure": null,
+              "first_unsupported_access": null,
+              "stages_observed": [
+                "SS_COMPAT_BOOT",
+                "SS_COMPAT_STORAGE_WRITE_READ_RESTORE_PASS",
+                "SS_COMPAT_EMMC_BOOT",
+                "SS_COMPAT_MMU_ON",
+                "SS_COMPAT_RUNTIME_SELFTEST_PASS",
+                "SS_COMPAT_ELF_LINKED",
+                "SS_COMPAT_PROCESS_EXIT"
+              ],
+              "trace_bytes": 1689
+            }
+          }
+        },
+        "runtime_bytes": 19156,
+        "source_sha256": {
+          "core/include/syncscan/safety.h": "36133c538c9a34c24372f7b20198588af7ba57ded8117f38cbed7073aa9e6f51",
+          "emulation/compat/runtime.c": "1e3aa2294a7be5dab56aa7c79872566c78782f0aa95785a8c663eb18fdd73c7f",
+          "emulation/compat/runtime.ld": "dffc4293568f0e5cac7021fc414065610fa8f08ccf9f261cdf38096312471516",
+          "emulation/compat/start.S": "8791029b1c18a059f9d153b9422f325567bc95ed8b97d33fcdd794483b07c99c",
+          "tools/qualify_compat_execution.py": "d8914fab223648f20cc7bc358b340b37b498985091e91f2082924de9d93d7308",
+          "tools/syncscan/boot_trace.py": "32a60fe414596694d5ee65eabb17c0d8eadf194123e64422bcb920f94de55a2e"
+        }
+      },
+      "seconds": 8.061
+    }
+  }
+}

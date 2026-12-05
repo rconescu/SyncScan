@@ -32,7 +32,7 @@ public struct InstalledRadioEnvironment {
     private var generation=UUID()
     private var watchdog:Task<Void,Never>?
     @Published public private(set) var usbAttached=false
-    public var usbAvailable:Bool { emulator?.running == true && image != nil }
+    public var usbAvailable:Bool { emulator?.running == true && emulator?.supportsVirtualUSB == true && image != nil }
     public let displayWidth = 800
     public let displayHeight = 480
     public init() {}

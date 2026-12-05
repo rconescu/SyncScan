@@ -38,6 +38,8 @@ public final class EmulatorProcess {
     public var frame:((GuestPixels)->Void)?
     public var failed:((Error)->Void)?
     public init(configuration:EmulatorConfiguration){self.configuration=configuration}
+    private var genericReference:Bool { configuration.machine == "virt-7.2" }
+    public var supportsVirtualUSB:Bool { ["virt-7.2","syncscan-omap5-components"].contains(configuration.machine) }
     public var running:Bool { lock.lock();let p=process,ready=started;lock.unlock();return ready && p?.isRunning == true }
     public func launch()throws {
         lock.lock();let available=process==nil && !stopped;lock.unlock();guard available else{throw GuestChannelError.invalid}
@@ -51,10 +53,13 @@ public final class EmulatorProcess {
         let profile="(version 1)(deny default)(allow process* sysctl-read mach-lookup)(allow file-read-metadata)(allow file-read* (literal \"/\") "+reads.map{"(subpath "+quoted($0)+")"}.joined(separator:" ")+")(allow file-write* (literal \"/dev/null\") (subpath "+quoted(root.path)+"))(allow network* (local unix-socket))"
         let sandbox=root.appendingPathComponent("guest.sb");try profile.write(to:sandbox,atomically:true,encoding:.utf8)
         task.executableURL=URL(fileURLWithPath:"/usr/bin/sandbox-exec")
-        task.arguments=["-f",sandbox.path,configuration.executable.path,"-M",configuration.machine,"-cpu","cortex-a15","-m","256","-smp","1","-nodefaults","-net","none","-display","none","-serial","null","-monitor","none","-device","ramfb","-device","qemu-xhci,id=usb","-device","usb-tablet,bus=usb.0","-vnc","unix:"+root.appendingPathComponent("rfb.sock").path,"-qmp","unix:"+root.appendingPathComponent("qmp.sock").path+",server=on,wait=off","-kernel",configuration.kernel.path]
+        task.arguments=["-f",sandbox.path,configuration.executable.path,"-M",configuration.machine,"-cpu","cortex-a15","-m","256","-smp","1","-nodefaults","-net","none","-display","none","-serial",genericReference ? "null" : "stdio","-monitor","none","-vnc","unix:"+root.appendingPathComponent("rfb.sock").path,"-qmp","unix:"+root.appendingPathComponent("qmp.sock").path+",server=on,wait=off"]
+        if genericReference { task.arguments! += ["-kernel",configuration.kernel.path] } else { task.arguments! += ["-L",root.path,"-device","loader,file="+configuration.kernel.path+",cpu-num=0","-device","usb-tablet,bus=usb-bus.0,usb_version=2"] }
+        if genericReference { task.arguments! += ["-device","ramfb","-device","qemu-xhci,id=usb","-device","usb-tablet,bus=usb.0"] }
         task.environment=["PATH":"/usr/bin:/bin","TMPDIR":root.path]
         task.standardInput=FileHandle.nullDevice;task.standardOutput=FileHandle.nullDevice
         let errors=Pipe();errorPipe=errors;task.standardError=errors
+        if !genericReference { task.standardOutput=errors.fileHandleForWriting }
         errors.fileHandleForReading.readabilityHandler={ [weak self] handle in
             let bytes=handle.availableData
             if bytes.isEmpty{handle.readabilityHandler=nil;try? handle.close();return}
@@ -86,10 +91,10 @@ public final class EmulatorProcess {
             }catch{self.lock.lock();let report = !self.stopped;self.lock.unlock();if report{self.failed?(error)};self.stop()}
         }
     }
-    public func touch(x:UInt16,y:UInt16,down:Bool)throws {guard let framebuffer else{throw GuestChannelError.closed};try framebuffer.touch(x:x,y:y,down:down)}
+    public func touch(x:UInt16,y:UInt16,down:Bool)throws {guard supportsVirtualUSB,let framebuffer else{throw GuestChannelError.invalid};try framebuffer.touch(x:x,y:y,down:down)}
     public func restart()throws {guard let control else{throw GuestChannelError.closed};_ = try control.command("system_reset")}
     public func stageAndInsertUSB(source:URL)throws {
-        guard source.isFileURL,!source.path.hasPrefix("/dev/"),source.standardizedFileURL==source.resolvingSymlinksInPath(),["img","raw"].contains(source.pathExtension.lowercased()) else{throw GuestChannelError.invalid}
+        guard supportsVirtualUSB,source.isFileURL,!source.path.hasPrefix("/dev/"),source.standardizedFileURL==source.resolvingSymlinksInPath(),["img","raw"].contains(source.pathExtension.lowercased()) else{throw GuestChannelError.invalid}
         var info=stat();guard lstat(source.path,&info)==0,info.st_mode&S_IFMT==S_IFREG,info.st_size>0,info.st_size<=2*1024*1024*1024 else{throw GuestChannelError.invalid}
         let free=try configuration.directory.resourceValues(forKeys:[.volumeAvailableCapacityKey]).volumeAvailableCapacity ?? 0
         guard Int64(free)>info.st_size+8*1024*1024 else{throw GuestChannelError.invalid}
@@ -102,7 +107,7 @@ public final class EmulatorProcess {
         // Only a disposable private copy is writable. Never a source image,
         // mounted removable volume or physical device. Results remain private.
         let root=configuration.directory
-        guard copy.path.hasPrefix(root.path+"/"),copy.standardizedFileURL==copy.resolvingSymlinksInPath(),let control else{throw GuestChannelError.invalid}
+        guard supportsVirtualUSB,copy.path.hasPrefix(root.path+"/"),copy.standardizedFileURL==copy.resolvingSymlinksInPath(),let control else{throw GuestChannelError.invalid}
         var info=stat();guard lstat(copy.path,&info)==0,info.st_mode&S_IFMT==S_IFREG,info.st_size>0,info.st_size<=2*1024*1024*1024 else{throw GuestChannelError.invalid}
         _ = try control.command("blockdev-add",arguments:["driver":"raw","node-name":"radio-media","file":["driver":"file","filename":copy.path]])
         do{_ = try control.command("device_add",arguments:["driver":"usb-storage","drive":"radio-media","id":"radio-usb"])}

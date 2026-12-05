@@ -55,9 +55,13 @@ def qualify():
     if source.is_symlink() or not receipt.is_file() or json.loads(receipt.read_text())['sha256']!=SOURCE['sha256']:
         raise ValueError('Interrupted/unidentified QEMU source preserved for review')
     board=ROOT/'emulation/qemu/syncscan-omap5.c';shutil.copyfile(board,source/'hw/arm/syncscan-omap5.c')
+    shutil.copyfile(ROOT/'emulation/qemu/omap5-timer.c',source/'hw/arm/omap5-timer.c')
+    shutil.copyfile(ROOT/'emulation/qemu/omap5-hsmmc.c',source/'hw/arm/omap5-hsmmc.c')
+    shutil.copyfile(ROOT/'emulation/qemu/omap5-dispc.c',source/'hw/arm/omap5-dispc.c')
+    shutil.copyfile(ROOT/'emulation/qemu/omap5-ehci.c',source/'hw/arm/omap5-ehci.c')
     config=source/'hw/arm/Kconfig';text=config.read_text();marker='config SYNCSCAN_OMAP5\n'
     if marker in text:text=text[:text.index(marker)]
-    config.write_text(text+'\n'+marker+'    bool\n    select A15MPCORE\n    select SERIAL_MM\n    select GENERIC_LOADER\n')
+    config.write_text(text+'\n'+marker+'    bool\n    select A15MPCORE\n    select SERIAL_MM\n    select GENERIC_LOADER\n    select SD\n    select USB_EHCI_SYSBUS\n    select USB_HID\n    select USB_STORAGE_CLASSIC\n')
     meson=source/'hw/arm/meson.build';text=meson.read_text();line="arm_ss.add(when: 'CONFIG_SYNCSCAN_OMAP5', if_true: files('syncscan-omap5.c'))\n"
     if line not in text:meson.write_text(text+line)
     (source/'configs/devices/arm-softmmu/default.mak').write_text('CONFIG_SYNCSCAN_OMAP5=y\n')
@@ -70,13 +74,13 @@ def qualify():
     version.write_text(text[:begin] + '\nprintf \'#define QEMU_PKGVERSION "%s"\\n#define QEMU_FULL_VERSION "%s"\\n\' "$pkgversion" "$fullversion"\n')
     build=t.root/'build/qemu';build.mkdir(exist_ok=True)
     t.env.update(PYTHONNOUSERSITE='1',PKG_CONFIG='/opt/homebrew/bin/pkg-config',PKG_CONFIG_PATH='/opt/homebrew/opt/glib/lib/pkgconfig:/opt/homebrew/opt/pixman/lib/pkgconfig')
-    inputs={str(p.relative_to(ROOT)):digest_file(p) for p in [board,*sorted((ROOT/'emulation/qemu').glob('omap5-probe.*')),ROOT/'tools/qualify_omap5_components.py']}
+    inputs={str(p.relative_to(ROOT)):digest_file(p) for p in [board,ROOT/'emulation/qemu/omap5-timer.c',ROOT/'emulation/qemu/omap5-hsmmc.c',ROOT/'emulation/qemu/omap5-dispc.c',ROOT/'emulation/qemu/omap5-ehci.c',*sorted((ROOT/'emulation/qemu').glob('omap5-probe.*')),ROOT/'tools/qualify_omap5_components.py']}
     binary=build/'qemu-system-arm';stamp=t.root/'component-build.json'
     if not binary.is_file() or not stamp.is_file() or json.loads(stamp.read_text()).get('inputs')!=inputs:
         t.command([source/'configure','--python='+sys.executable,'--cc='+t.env['CC'],'--cxx='+t.env['CXX'],
                    '--target-list=arm-softmmu','--without-default-features','--without-default-devices',
                    '--disable-download','--disable-install-blobs','--disable-docs','--disable-user','--disable-tools',
-                   '--enable-tcg','--disable-cocoa','--disable-slirp','--enable-fdt=system',
+                   '--enable-tcg','--enable-vnc','--enable-pixman','--disable-cocoa','--disable-slirp','--enable-fdt=system',
                    '--extra-cflags=-I/opt/local/include','--extra-ldflags=-L/opt/local/lib'],build,'omap5-configure',seconds=180)
         t.command(['/opt/homebrew/bin/ninja','-j2','qemu-system-arm'],build,'omap5-build',seconds=900)
         atomic_json(stamp,{'inputs':inputs,'binary_sha256':digest_file(binary),'source':SOURCE})
@@ -106,15 +110,20 @@ def qualify():
     negative_command=[*command[:-1], 'loader,file='+str(negative)+',cpu-num=0']
     failed=t.command(negative_command,own,'omap5-negative-execution',seconds=20,expected=4)
     if 'SS_OMAP5_RAM_SRAM_COUNTER_IRQ_PASS' in failed:raise ValueError('Interrupted component test fabricated success')
+    t.command([compiler['path'],'-march=armv7-a','-marm','-O2','-DSS_OMAP5_NO_TIMER',
+               '-ffreestanding','-fno-stack-protector','-fno-unwind-tables','-nostdlib','-static',
+               '-Wl,--build-id=none','-Wl,-T,omap5-probe.ld','omap5-probe.S','omap5-probe.c','-o','negative-timer.elf'],own,'omap5-negative-timer-build',seconds=30)
+    timer_failed=t.command([*command[:-1],'loader,file='+str(own/'negative-timer.elf')+',cpu-num=0'],own,'omap5-negative-timer-execution',seconds=20,expected=5)
+    if 'SS_OMAP5_TIMER_IRQ_STOP_PASS' in timer_failed:raise ValueError('Missing timer falsely passed')
     report={'kind':'actual-OMAP5-addressed-component-execution','source':SOURCE,'inputs':inputs,
             'emulator_sha256':digest_file(binary),'probe_sha256':digest_file(probe),'compiler_sha256':compiler['sha256'],
             'executed':'own bare-metal ARM code only; NOT QNX','memory_mib':256,'cpus':1,
-            'demonstrated':['Cortex-A15 instruction execution','16KiB RAM write/read','SRAM write/read','architectural counter advances','GICv2 SGI interrupt delivery','UART3 common register subset output','bounded semihost shutdown'],
+            'demonstrated':['Cortex-A15 instruction execution','16KiB RAM write/read','SRAM write/read','architectural counter advances','GICv2 SGI interrupt delivery','UART3 common register subset output','DMTIMER2 overflow IRQ, acknowledge and stop','bounded semihost shutdown'],
             'addresses':{'RAM':'0x80000000','SRAM':'0x40300000','GICD':'0x48211000','GICC':'0x48212000','UART3':'0x48020000'},
             'QNX_executed':False,'factory_executed':False,'FMods_executed':False,'APIM_emulated':False,'physical_qualified':False,
-            'not_implemented':['OMAP ROM/DDR/PRCM/wakeupgen','second-core ROM startup','eMMC/SD/DMA','USB/WiLink8Q','PowerVR/DSS/FPD-Link/touch','Ford CIP/VIP/services'],
+            'not_implemented':['OMAP ROM/DDR/PRCM/wakeupgen','second-core ROM startup','MMC DMA/multiblock/erase/tuning/migration','USB PHY/TLL/UHH/WiLink8Q','PowerVR/DSS overlays/scaling/FPD-Link/physical touch','Ford CIP/VIP/services'],
             'no_register_success_stubs':True,'no_secure_monitor_shim':True,'firmware_loaded':False,'network_enabled':False,
-            'interrupt_failure_control':{'SGI_omitted':True,'guest_exit_code':4,'false_success':False,'shutdown_confirmed':True}}
+            'interrupt_failure_control':{'timer_start_omitted_exit_code':5,'timer_false_success':False,'SGI_omitted':True,'guest_exit_code':4,'false_success':False,'shutdown_confirmed':True}}
     atomic_json(t.root/'component-qualification.json',report)
     return report
 
