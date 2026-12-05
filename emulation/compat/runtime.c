@@ -58,17 +58,37 @@ static void finish(int code){
 #endif
  text(code?"\nSS_COMPAT_FAILURE\n":"\nSS_COMPAT_PROCESS_EXIT\n");halt(code);}
 static void fail(const char *reason){text("SS_COMPAT_REJECT:");text(reason);finish(80);}
-/* A real free-list allocator: split/coalesce, capacity/overflow/double-free checks. */
-typedef struct block {size_t size;struct block *next;u32 free,pad;} Block;
+/* Single-context bounded heap. Separate free nodes avoid scanning every live
+ * SDL draw command on each allocation; physical neighbours permit O(1)
+ * coalescing. Checked headers retain foreign/interior/double-free refusal.
+ * No concurrent allocator or protected process-isolation claim. */
+typedef struct block {size_t size;struct block *next,*previous;u32 free;struct block *free_next,*free_previous;u32 magic,pad;} Block;
 static union {uint64_t align;unsigned char bytes[8388608];} heap;
-static Block *blocks;
-void *calloc(size_t n,size_t size){Block *b;size_t needed;if(size && n>SIZE_MAX/size)return 0;needed=n*size;if(needed>sizeof(heap.bytes)-sizeof(Block)-7)return 0;needed=(needed+7)&~7u;if(!needed)needed=8;
- if(!blocks){blocks=(Block *)heap.bytes;blocks->size=sizeof(heap.bytes)-sizeof(Block);blocks->next=0;blocks->free=1;}
- for(b=blocks;b;b=b->next)if(b->free && b->size>=needed){if(b->size>=needed+sizeof(Block)+8){Block *r=(Block *)((unsigned char *)(b+1)+needed);r->size=b->size-needed-sizeof(Block);r->next=b->next;r->free=1;b->next=r;b->size=needed;}b->free=0;return memset(b+1,0,b->size);}return 0;
+static Block *blocks,*free_blocks;
+static u32 block_magic(Block *b){return (u32)(uintptr_t)b^0x5353424cu;}
+static int block_address(Block *b){uintptr_t p=(uintptr_t)b,base=(uintptr_t)heap.bytes;return p>=base&&p<=base+sizeof(heap.bytes)-sizeof(Block)&&!(p&7);}
+static void free_unlink(Block *b){if(b->free_previous)b->free_previous->free_next=b->free_next;else free_blocks=b->free_next;if(b->free_next)b->free_next->free_previous=b->free_previous;b->free_next=b->free_previous=0;}
+static void free_insert(Block *b){b->free_previous=0;b->free_next=free_blocks;if(free_blocks)free_blocks->free_previous=b;free_blocks=b;}
+static Block *allocation(void *p){uintptr_t a=(uintptr_t)p,base=(uintptr_t)heap.bytes;Block *b;
+ if(a<base+sizeof(Block)||a>=base+sizeof(heap.bytes)||(a&7))fail("invalid free");b=(Block *)(a-sizeof(Block));
+ if(!block_address(b)||b->magic!=block_magic(b)||b->free||!b->size||(b->size&7)||b->size>base+sizeof(heap.bytes)-a)fail("invalid free");
+ if(b->next&&(!block_address(b->next)||b->next->magic!=block_magic(b->next)||(uintptr_t)b->next!=a+b->size||b->next->previous!=b))fail("invalid free");
+ if(b->previous&&(!block_address(b->previous)||b->previous->magic!=block_magic(b->previous)||b->previous->next!=b||(uintptr_t)(b->previous+1)+b->previous->size!=(uintptr_t)b))fail("invalid free");
+ if(!b->previous&&b!=blocks)fail("invalid free");return b;
 }
-void free(void *p){Block *b;if(!p)return;for(b=blocks;b;b=b->next)if(b+1==p)break;if(!b||b->free)fail("invalid free");b->free=1;for(b=blocks;b&&b->next;)if(b->free&&b->next->free){b->size+=sizeof(Block)+b->next->size;b->next=b->next->next;}else b=b->next;}
+void *calloc(size_t n,size_t size){Block *b;size_t needed;if(size&&n>SIZE_MAX/size)return 0;needed=n*size;if(needed>sizeof(heap.bytes)-sizeof(Block)-7)return 0;needed=(needed+7)&~7u;if(!needed)needed=8;
+ if(!blocks){blocks=(Block *)heap.bytes;blocks->size=sizeof(heap.bytes)-sizeof(Block);blocks->next=blocks->previous=0;blocks->free=1;blocks->magic=block_magic(blocks);free_insert(blocks);}
+ for(b=free_blocks;b;b=b->free_next)if(b->size>=needed)break;if(!b)return 0;free_unlink(b);
+ if(b->size>=needed+sizeof(Block)+8){Block *tail=(Block *)((unsigned char *)(b+1)+needed);tail->size=b->size-needed-sizeof(Block);tail->next=b->next;tail->previous=b;tail->free=1;tail->magic=block_magic(tail);tail->pad=0;if(tail->next)tail->next->previous=tail;b->next=tail;b->size=needed;free_insert(tail);}
+ b->free=0;memset(b+1,0,b->size);return b+1;
+}
+void free(void *p){Block *b,*other;if(!p)return;b=allocation(p);b->free=1;
+ if(b->next&&b->next->free){other=b->next;free_unlink(other);b->size+=sizeof(Block)+other->size;b->next=other->next;if(b->next)b->next->previous=b;other->magic=0;}
+ if(b->previous&&b->previous->free){other=b->previous;free_unlink(other);other->size+=sizeof(Block)+b->size;other->next=b->next;if(other->next)other->next->previous=other;b->magic=0;b=other;}
+ free_insert(b);
+}
 void *malloc(size_t n){return calloc(1,n);}
-void *realloc(void *p,size_t n){Block *b;void *q;if(!p)return malloc(n);if(!n){free(p);return 0;}for(b=blocks;b;b=b->next)if(b+1==p)break;if(!b||b->free)fail("invalid realloc");q=malloc(n);if(!q)return 0;memcpy(q,p,n<b->size?n:b->size);free(p);return q;}
+void *realloc(void *p,size_t n){Block *b;void *q;if(!p)return malloc(n);if(!n){free(p);return 0;}b=allocation(p);q=malloc(n);if(!q)return 0;memcpy(q,p,n<b->size?n:b->size);free(p);return q;}
 void *memmove(void *out,const void *in,size_t n){unsigned char *d=out;const unsigned char *v=in;if((uintptr_t)d<(uintptr_t)v)return memcpy(out,in,n);while(n){n--;d[n]=v[n];}return out;}
 static void (*finalizers[32])(void);static unsigned finalizer_count;
 int atexit(void(*f)(void)){if(!f||finalizer_count==32)return -1;finalizers[finalizer_count++]=f;return 0;}

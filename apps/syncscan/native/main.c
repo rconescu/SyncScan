@@ -22,7 +22,7 @@ enum { BACKUP=10, PREVIEW, APPLY, CANCEL, UNDO, RECONCILE, STORAGE, HISTORY,
  NIGHT, SAVE, LAYOUT, WARNING, SCENARIO=100 };
 typedef struct {SDL_Rect rect;int action,enabled;} button;
 typedef struct {
- SDL_Window *window;SDL_Renderer *renderer;ss_app *app;ss_runtime runtime;
+ SDL_Window *window;SDL_Renderer *renderer;SDL_Texture *font;ss_app *app;ss_runtime runtime;
  ss_native_journal journal;ss_app_view view;button buttons[MAX_BUTTONS];int count;
  int running,simulated,page,dialog,pending[SS_MAX_CONFIG],owned,dirty;
  uint64_t token;unsigned selected,events;char notice[161];
@@ -30,8 +30,23 @@ typedef struct {
 } ui;
 static void color(ui *u,uint32_t c){SDL_SetRenderDrawColor(u->renderer,(c>>16)&255,(c>>8)&255,c&255,255);}
 static void box(ui *u,int x,int y,int w,int h,uint32_t c){SDL_Rect r={x,y,w,h};color(u,c);SDL_RenderFillRect(u->renderer,&r);}
+#ifdef SS_NATIVE_GLES2
+static int font_texture(ui *u){
+ uint8_t pixels[128*64*4];unsigned ch,row,col;memset(pixels,0,sizeof(pixels));
+ for(ch=0;ch<128;ch++)for(row=0;row<8;row++)for(col=0;col<8;col++){
+  unsigned offset=(((ch/16)*8+row)*128+(ch%16)*8+col)*4;
+  pixels[offset]=pixels[offset+1]=pixels[offset+2]=255;pixels[offset+3]=(font8x8_basic[ch][row]&(1u<<col))?255:0;
+ }
+ u->font=SDL_CreateTexture(u->renderer,SDL_PIXELFORMAT_RGBA32,SDL_TEXTUREACCESS_STATIC,128,64);
+ return u->font&&SDL_UpdateTexture(u->font,NULL,pixels,128*4)==0&&SDL_SetTextureBlendMode(u->font,SDL_BLENDMODE_BLEND)==0;
+}
+#endif
 static void text(ui *u,int x,int y,const char *s,int scale,uint32_t c){
  size_t n=0;int row,col;color(u,c);
+ if(u->font){
+  SDL_SetTextureColorMod(u->font,(uint8_t)(c>>16),(uint8_t)(c>>8),(uint8_t)c);
+  while(*s&&n++<100){unsigned ch=(unsigned char)*s++;SDL_Rect source,destination;if(ch>=128)ch='?';source=(SDL_Rect){(int)(ch%16)*8,(int)(ch/16)*8,8,8};destination=(SDL_Rect){x,y,8*scale,8*scale};if(SDL_RenderCopy(u->renderer,u->font,&source,&destination))return;x+=8*scale;}return;
+ }
  while(*s&&n++<100){unsigned ch=(unsigned char)*s++;if(ch>=128)ch='?';
   for(row=0;row<8;row++)for(col=0;col<8;col++)if(font8x8_basic[ch][row]&(1u<<col)){SDL_Rect r={x+col*scale,y+row*scale,scale,scale};SDL_RenderFillRect(u->renderer,&r);}
   x+=8*scale;
@@ -225,7 +240,21 @@ int main(int argc,char **argv){
  if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_EVENTS)<0){fprintf(stderr,"Native display unavailable: %s\n",SDL_GetError());goto done;}
  u.window=SDL_CreateWindow(u.simulated?"SyncScan - Native Application Simulation":"SyncScan",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,WIDTH,u.simulated?WINDOW_HEIGHT:HEIGHT,SDL_WINDOW_ALLOW_HIGHDPI);
  if(!u.window)goto done;
- u.renderer=SDL_CreateRenderer(u.window,-1,SDL_RENDERER_SOFTWARE);if(!u.renderer)goto done;
+#ifdef SS_NATIVE_GLES2
+ /* Explicit platform build choice; reuses the same UI and production engine.
+  * Does not qualify QNX display priority or enable any physical operation. */
+ SDL_SetHint(SDL_HINT_RENDER_DRIVER,"opengles2");
+ SDL_SetHint(SDL_HINT_RENDER_BATCHING,"1");
+ u.renderer=SDL_CreateRenderer(u.window,-1,SDL_RENDERER_ACCELERATED);
+#else
+ u.renderer=SDL_CreateRenderer(u.window,-1,SDL_RENDERER_SOFTWARE);
+#endif
+ if(!u.renderer)goto done;
+#ifdef SS_NATIVE_GLES2
+ /* Immutable glyph atlas reduces repeated vertex transfers, with the same
+  * licensed font and actual SDL texture/shader rendering. No factory assets. */
+ if(!font_texture(&u))goto done;
+#endif
  SDL_RenderSetLogicalSize(u.renderer,WIDTH,u.simulated?WINDOW_HEIGHT:HEIGHT);memset(&platform,0,sizeof(platform));platform.context=&u;platform.render=render;platform.release_display=release_display;
  memset(&hooks,0,sizeof(hooks));hooks.context=&u;hooks.save=save_preferences;
  if(ss_runtime_boot(&u.runtime,u.app,platform,hooks,WIDTH,HEIGHT,0x53534e41)!=SS_COMPLETE)goto done;
@@ -244,5 +273,5 @@ int main(int argc,char **argv){
  result=0;
 done:
  if(u.runtime.started)(void)ss_runtime_stop(&u.runtime);
- ss_native_journal_close(&u.journal);if(u.renderer)SDL_DestroyRenderer(u.renderer);if(u.window)SDL_DestroyWindow(u.window);SDL_Quit();ss_app_destroy(u.app);return result;
+ ss_native_journal_close(&u.journal);if(u.font)SDL_DestroyTexture(u.font);if(u.renderer)SDL_DestroyRenderer(u.renderer);if(u.window)SDL_DestroyWindow(u.window);SDL_Quit();ss_app_destroy(u.app);return result;
 }

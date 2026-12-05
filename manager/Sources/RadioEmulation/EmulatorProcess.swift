@@ -26,8 +26,9 @@ public struct EmulatorConfiguration {
     public let executable:URL, kernel:URL, directory:URL
     public let ownedMedia:URL?
     public let highSpeedHub:Bool,startupUSB:URL?
+    public let sharedGraphicsRAM:Bool
     public let machine:String
-    public init(executable:URL,kernel:URL,directory:URL,machine:String,ownedMedia:URL? = nil,highSpeedHub:Bool = false,startupUSB:URL? = nil)throws {
+    public init(executable:URL,kernel:URL,directory:URL,machine:String,ownedMedia:URL? = nil,highSpeedHub:Bool = false,startupUSB:URL? = nil,sharedGraphicsRAM:Bool = false)throws {
         guard ["virt-7.2","syncscan-omap5-components"].contains(machine),
               executable.path.hasPrefix("/opt/local/") || executable.path.hasPrefix("/opt/homebrew/") || executable.path.contains("/Library/Caches/SyncScanEngineering/"),
               !kernel.path.hasPrefix("/Volumes/"),!kernel.path.hasPrefix("/dev/"),
@@ -41,7 +42,11 @@ public struct EmulatorConfiguration {
         if highSpeedHub && machine != "syncscan-omap5-components" {throw GuestChannelError.invalid}
         if let usb=startupUSB {guard highSpeedHub,usb==directory.appendingPathComponent("owned-usb.raw"),usb.standardizedFileURL==usb.resolvingSymlinksInPath(),lstat(usb.path,&info)==0,info.st_mode&S_IFMT==S_IFREG,info.st_uid==getuid(),info.st_nlink==1,info.st_size==64*1024*1024 else{throw GuestChannelError.invalid}}
         self.executable=executable;self.kernel=kernel;self.directory=directory;self.machine=machine;self.ownedMedia=ownedMedia
-        self.highSpeedHub=highSpeedHub;self.startupUSB=startupUSB
+        if sharedGraphicsRAM {
+            let bridge=FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Caches/SyncScanEngineering/software-graphics/build/bridge/syncscan-graphics-bridge")
+            guard machine=="syncscan-omap5-components",executable==bridge,directory.path.hasPrefix("/private/tmp/ss-") else{throw GuestChannelError.invalid}
+        }
+        self.highSpeedHub=highSpeedHub;self.startupUSB=startupUSB;self.sharedGraphicsRAM=sharedGraphicsRAM
     }
 }
 
@@ -105,7 +110,18 @@ public final class EmulatorProcess {
             let node:[String:Any]=["driver":"raw","node-name":"radio-media","read-only":true,"file":["driver":"file","filename":usb.path]]
             task.arguments! += ["-blockdev",String(data:try JSONSerialization.data(withJSONObject:node),encoding:.utf8)!,"-device","usb-storage,id=radio-usb,drive=radio-media,bus=usb-bus.0,port=1.2"]
         }
+        var graphicsRAM:URL?
+        if configuration.sharedGraphicsRAM {
+            let path=root.appendingPathComponent("owned-graphics-ram.bin")
+            let fd=Darwin.open(path.path,O_RDWR|O_CREAT|O_EXCL|O_NOFOLLOW|O_CLOEXEC,0o600)
+            guard fd>=0 else{throw GuestChannelError.invalid}
+            let truncated=ftruncate(fd,256*1024*1024)==0;_ = Darwin.close(fd)
+            guard truncated else{throw GuestChannelError.invalid}
+            task.arguments! += ["-object","memory-backend-file,id=graphics-ram,size=268435456,mem-path="+path.path+",share=on","-machine","memory-backend=graphics-ram"]
+            graphicsRAM=path
+        }
         task.environment=["PATH":"/usr/bin:/bin","TMPDIR":root.path,"GALLIUM_DRIVER":"softpipe","MESA_SHADER_CACHE_DISABLE":"true","MESA_GLTHREAD":"false","ASAN_OPTIONS":"detect_leaks=0:abort_on_error=1:halt_on_error=1","UBSAN_OPTIONS":"halt_on_error=1:print_stacktrace=0"]
+        if let graphicsRAM{task.environment!["SS_OWNED_GRAPHICS_RAM"]=graphicsRAM.path}
         task.standardInput=FileHandle.nullDevice;task.standardOutput=FileHandle.nullDevice
         let errors=Pipe();errorPipe=errors;task.standardError=errors
         if !genericReference { task.standardOutput=errors.fileHandleForWriting }

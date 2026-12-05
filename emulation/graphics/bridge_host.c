@@ -15,6 +15,10 @@
 #include <signal.h>
 #include <sys/wait.h>
 #include <time.h>
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <stdatomic.h>
 #include "bridge_protocol.h"
 #ifndef SS_QEMU_PATH
 #error Reviewed owned QEMU identity must be supplied by build recipe
@@ -23,6 +27,14 @@ static volatile sig_atomic_t stopping,guest_pid;
 static OSMesaContext context;
 static unsigned char *framebuffer;
 static unsigned sequence;
+static void *graphics_ram;
+static int map_graphics_ram(void){const char *path=getenv("SS_OWNED_GRAPHICS_RAM");struct stat before,opened;char actual[4096];int fd;if(!path)return 0;
+ if(strncmp(path,"/private/tmp/ss-",16)||!strrchr(path,'/')||strcmp(strrchr(path,'/'),"/owned-graphics-ram.bin")||!realpath(path,actual)||strcmp(actual,path)||lstat(path,&before)||!S_ISREG(before.st_mode)||before.st_uid!=getuid()||before.st_nlink!=1||(before.st_mode&077)||before.st_size!=268435456)return -1;
+ fd=open(path,O_RDWR|O_NOFOLLOW|O_CLOEXEC);if(fd<0)return -1;
+ if(fstat(fd,&opened)||opened.st_dev!=before.st_dev||opened.st_ino!=before.st_ino){close(fd);return -1;}
+ graphics_ram=mmap(NULL,SS_GL_RAM_BYTES,PROT_READ|PROT_WRITE,MAP_SHARED,fd,SS_GL_RAM_OFFSET);close(fd);if(graphics_ram==MAP_FAILED){graphics_ram=NULL;return -1;}
+ fprintf(stderr,"SS_HOST_OWNED_GRAPHICS_RAM_MAPPED bytes=%u\n",SS_GL_RAM_BYTES);return 0;
+}
 static void terminate_guest(int signal_number){(void)signal_number;stopping=1;if(guest_pid>0)kill(guest_pid,SIGTERM);}
 static int exact(int fd,void *data,unsigned size,int writing){unsigned char *p=data;while(size){ssize_t count=writing?write(fd,p,size):read(fd,p,size);if(count<0&&errno==EINTR&&!stopping)continue;if(count<=0)return -1;p+=count;size-=(unsigned)count;}return 0;}
 static int words(const unsigned char *request,unsigned size,unsigned count){(void)request;return size==count*4;}
@@ -30,10 +42,16 @@ static unsigned get(const unsigned char *p,unsigned index){unsigned n;memcpy(&n,
 static void put(unsigned char *p,unsigned n){memcpy(p,&n,4);}
 #ifdef SS_HAVE_EGL_ADAPTER
 #include "egl_bridge_host.c"
+#ifdef SS_HAVE_GLES_ADAPTER
+#include "gles_bridge_host.c"
+#endif
 #endif
 static int process(unsigned operation,const unsigned char *p,unsigned n,unsigned char *out,unsigned *size){
  GLint result;unsigned a,b;*size=0;
 #ifdef SS_HAVE_EGL_ADAPTER
+#ifdef SS_HAVE_GLES_ADAPTER
+ if(operation>=512)return process_gles(operation,p,n,out,size);
+#endif
  if(operation>=SS_EGL_DISPLAY)return process_egl(operation,p,n,out,size);
 #endif
  if(operation!=SS_GL_INIT&&!OSMesaGetCurrentContext())return -1;
@@ -75,7 +93,7 @@ static int process(unsigned operation,const unsigned char *p,unsigned n,unsigned
 }
 int main(int argc,char **argv){
  int input[2],output[2],status=80,code=0;struct sigaction action={0};char **arguments;unsigned requests=0;pid_t pid;
- if(argc<2||argc>96||pipe(input)||pipe(output))return 64;
+ if(argc<2||argc>96||map_graphics_ram()||pipe(input)||pipe(output))return 64;
  arguments=calloc((unsigned)argc+1,sizeof(char *));if(!arguments)return 65;arguments[0]=(char *)SS_QEMU_PATH;for(int i=1;i<argc;i++)arguments[i]=argv[i];
  action.sa_handler=terminate_guest;sigemptyset(&action.sa_mask);sigaction(SIGTERM,&action,NULL);sigaction(SIGINT,&action,NULL);signal(SIGPIPE,SIG_IGN);
  pid=fork();if(pid<0)return 66;
@@ -88,6 +106,7 @@ int main(int argc,char **argv){
   if(get(first,0)!=SS_GL_MAGIC){if(exact(STDOUT_FILENO,first,4,1)){code=67;break;}continue;}
   header.magic=SS_GL_MAGIC;if(exact(output[0],((unsigned char *)&header)+4,sizeof(header)-4,0)){code=68;break;}
   if(header.bytes>SS_GL_MAX_PAYLOAD||header.sequence!=++sequence||++requests>20000||exact(output[0],payload,header.bytes,0)||ss_gl_checksum(payload,header.bytes)!=header.checksum){code=69;break;}
+  memset(result,0,sizeof(result));
   if(process(header.operation,payload,header.bytes,result,&length)){fprintf(stderr,"SS_HOST_GL_UNSUPPORTED operation=%u bytes=%u\n",header.operation,header.bytes);code=70;break;}
   header.bytes=length;header.checksum=ss_gl_checksum(result,length);if(exact(input[1],&header,sizeof(header),1)||exact(input[1],result,length,1)){code=71;break;}
  }
@@ -97,7 +116,7 @@ int main(int argc,char **argv){
 #ifdef SS_HAVE_EGL_ADAPTER
  if(cleanup_egl()&&!code)code=73;
 #endif
- if(context)OSMesaDestroyContext(context);free(framebuffer);free(arguments);
+ if(context)OSMesaDestroyContext(context);free(framebuffer);free(arguments);if(graphics_ram)munmap(graphics_ram,SS_GL_RAM_BYTES);
  fprintf(stderr,"SS_HOST_GL_BRIDGE_REAPED requests=%u code=%d\n",requests,code);
  return code?code:WIFEXITED(status)?WEXITSTATUS(status):stopping?0:72;
 }

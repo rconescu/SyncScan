@@ -325,7 +325,7 @@
     "Full OMAP boot/clock/reset/DMA/multiblock/graphics/audio/CIP-VIP remains incomplete. Add behavior against concrete guest accesses and public documentation; do not implement blanket register success.",
     "Physical native startup/SDL/touch/factory priority/homebrew and independent recovery remain unqualified. No deployable native qualification package is enabled."
   ],
-  "next_task": "Execute the existing SDL QNX EGL/GLES2 renderer in the independent runtime; implement actual required bindings from observed failures. Genuine QNX/Ford execution remains false; do not stop or declare all paths exhausted.",
+  "next_task": "G05: actual virtual USB installation, reset/cold boot, update and recovery of the current production GLES ELF with real pixel/input output. build_compat_fs.py has a new optional graphics path, not yet executed. Continue independent work; do not claim all paths exhausted.",
   "owner_actions": [
     "Keep returned USB unchanged. No repeat full Ford scan, vehicle modification, QNX registration, vendor correspondence, purchase or physical installation is requested."
   ],
@@ -363,7 +363,7 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "G04",
+    "active_task": "G05",
     "status": "continuing-independent-implementation",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
@@ -394,7 +394,7 @@
       "Snapshot-resistant hardware anti-rollback",
       "Actual FMods installer execution"
     ],
-    "next_source_task": "Unchanged explicit-renderer SDL GLES caller fails at glActiveTexture: implement bounded actual Mesa GLES bindings, then rerun that ELF. G04 remains active.",
+    "next_source_task": "G05: actual virtual USB installation, reset/cold boot, update and recovery of the current production GLES ELF with real pixel/input output. build_compat_fs.py has a new optional graphics path, not yet executed. Continue independent work; do not claim all paths exhausted.",
     "independent_work_remaining": [
       "EGL/context/window lifecycle and broader guest GLES dispatch",
       "Existing SDL QNX GL backend integration",
@@ -496,6 +496,37 @@
       "Swift": 36,
       "check": "var/EGL-check.log",
       "Swift_log": "var/EGL-swift.log"
+    },
+    "GLES_production": {
+      "actual_runs": 3,
+      "first_frame_seconds": [
+        1.6624,
+        1.4019,
+        0.8209
+      ],
+      "input_repaint_seconds": [
+        0.3885,
+        0.3886,
+        0.3755
+      ],
+      "normal_application_exit": true,
+      "actual_native_pixels_and_USB_touch": true,
+      "fresh_desktop_CUA": "blocked: Mac locked",
+      "QNX_Ford_FMods": false,
+      "evidence": "docs/compatibility-execution.json"
+    },
+    "GLES_regression": {
+      "Python": 536,
+      "native_C_suites": 15,
+      "Swift": 37,
+      "actual_standard_EGL_repetitions": 3,
+      "actual_production_GLES_repetitions": 3,
+      "host_decoder_ASAN_UBSAN": true,
+      "same_caller_heap_workload_before_after_ms": [
+        956,
+        18
+      ],
+      "preservation": "var/GLES-preservation.json"
     }
   }
 }

@@ -82,4 +82,19 @@ final class RadioTests:XCTestCase {
         XCTAssertEqual(try Data(contentsOf:source),original)
     }
 
+    func testSharedGraphicsRAMCannotOverwriteAnExistingFileOrUseAnUnreviewedBackend()throws {
+        let root=URL(fileURLWithPath:"/private/tmp/ss-graphics-test-"+UUID().uuidString)
+        try FileManager.default.createDirectory(at:root,withIntermediateDirectories:false)
+        defer{try? FileManager.default.removeItem(at:root)}
+        let kernel=root.appendingPathComponent("own.elf"),ram=root.appendingPathComponent("owned-graphics-ram.bin")
+        try Data([1]).write(to:kernel);let original=Data("existing file must survive".utf8);try original.write(to:ram)
+        let reviewed=FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Caches/SyncScanEngineering/software-graphics/build/bridge/syncscan-graphics-bridge")
+        XCTAssertThrowsError(try EmulatorConfiguration(executable:reviewed,kernel:kernel,directory:root,machine:"virt-7.2",sharedGraphicsRAM:true))
+        XCTAssertThrowsError(try EmulatorConfiguration(executable:URL(fileURLWithPath:"/opt/local/bin/qemu-system-arm"),kernel:kernel,directory:root,machine:"syncscan-omap5-components",sharedGraphicsRAM:true))
+        let config=try EmulatorConfiguration(executable:reviewed,kernel:kernel,directory:root,machine:"syncscan-omap5-components",sharedGraphicsRAM:true)
+        let child=EmulatorProcess(configuration:config)
+        XCTAssertThrowsError(try child.launch())
+        XCTAssertEqual(try Data(contentsOf:ram),original);XCTAssertFalse(child.running);child.stopAndWait()
+    }
+
 }

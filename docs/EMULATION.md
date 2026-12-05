@@ -582,3 +582,20 @@ The internal `--sdl` path advances the existing SDL QNX GL backend. These tools
 are never consumer Simulator modes, Ford screen reconstructions or permission to
 execute proprietary applications. Current genuine QNX/Qt/Ford/FMods gates remain
 false. Independent graphics/loader/IPC work remains actionable.
+
+The production EGL build reuses SDL's marked derived VBO path, existing glyph
+font and actual shader/texture renderer. `--after --production --dma --sanitize`
+executes the production ELF three times with real native pixels, USB input,
+normal quit and cleanup. The optional shared transfer uses QEMU's existing
+file-backed main RAM, not a fabricated device reply or TI GPU claim. Only a
+fresh private256MiB sparse RAM file is permitted; the host maps a fixed2MiB slot,
+validates dimensions, and returns a checksum which guest code checks before
+presentation. Existing files are never truncated. No physical media is mapped.
+
+`tools/qualify_gles_decoder.py` exercises the real Mesa decoder's bounded errors
+under host ASAN/UBSAN; it is expressly host-only. `qualify_runtime_heap.py` uses
+one frozen ARM caller with the pinned own previous allocator and the current
+allocator, plus actual invalid-free callers. Neither test is genuine QNX/Ford
+execution. G05 advances real USB installation and persistent boot of this new
+GLES executable; the earlier software-rendered installation receipt is not
+relabelled as that qualification.

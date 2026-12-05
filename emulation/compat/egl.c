@@ -45,10 +45,16 @@ EGLBoolean eglTerminate(EGLDisplay d){unsigned in=egl_id(d),result=egl_value(SS_
 void glClearColor(GLfloat r,GLfloat g,GLfloat b,GLfloat a){GLfloat in[4]={r,g,b,a};unsigned n=0;if(!egl_bound){egl_connection_error=EGL_BAD_CONTEXT;return;}if(ss_gl_call(SS_GL_CLEAR_COLOR,in,16,0,0,&n))egl_connection_error=EGL_CONTEXT_LOST;}
 void glClear(GLbitfield mask){unsigned n=0;if(!egl_bound){egl_connection_error=EGL_BAD_CONTEXT;return;}if(ss_gl_call(SS_GL_CLEAR_MASK,&mask,4,0,0,&n))egl_connection_error=EGL_CONTEXT_LOST;}
 GLenum glGetError(void){unsigned out=0;if(!egl_bound)return GL_INVALID_OPERATION;return egl_rpc(SS_GL_ERROR,0,0,&out,1)==1?out:GL_INVALID_OPERATION;}
+#ifdef SS_COMPAT_GLES
+#include "gles.c"
+#endif
 __eglMustCastToProperFunctionPointerType eglGetProcAddress(const char *name){unsigned out,n;if(!name||(n=(unsigned)strlen(name))>256||!n)return 0;
  if(egl_rpc(SS_EGL_PROC,name,n,&out,1)!=1||!out)return 0;
  if(!strcmp(name,"glClearColor"))return (__eglMustCastToProperFunctionPointerType)glClearColor;
  if(!strcmp(name,"glClear"))return (__eglMustCastToProperFunctionPointerType)glClear;
  if(!strcmp(name,"glGetError"))return (__eglMustCastToProperFunctionPointerType)glGetError;
+#ifdef SS_COMPAT_GLES
+ {__eglMustCastToProperFunctionPointerType pointer=gles_lookup(name);if(pointer)return pointer;}
+#endif
  text("SS_EGL_UNSUPPORTED_PROC:");text(name);text("\n");return 0; /* Unknown backend calls are never assigned a success stub. */
 }

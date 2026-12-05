@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "G04",
+  "active": "G05",
   "tasks": [
     {
       "id": "F01",
@@ -208,12 +208,23 @@
     },
     {
       "id": "G04",
-      "state": "active",
-      "next": "Build existing upstream SDL QNX EGL/GLES2 renderer, execute it in the compatibility lab, implement the first actually required missing GLES binding",
+      "state": "done",
+      "next": "Actual upstream SDL QNX EGL/GLES renderer and real production frontend execute with checked Mesa transport; three native pixel/USB-touch/natural-exit/cleanup repetitions",
       "dependencies": [
         "G03"
       ],
-      "acceptance": "Actual SDL source and production frontend use real Mesa graphics and guest input; no factory/QNX claim"
+      "acceptance": "Actual SDL source and production frontend use real Mesa graphics and guest input; no factory/QNX claim",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "G05",
+      "state": "active",
+      "next": "Install current authenticated GLES production ELF via actual FAT32/USB MSC alongside HID, then reset and cold-boot it from littlefs with the shared pixel adapter; advance same-package update/recovery",
+      "dependencies": [
+        "G04",
+        "R12"
+      ],
+      "acceptance": "Actual installed production ELF produces real GLES pixels and consumes USB input; verified source images unchanged; separately distinguish generic compatibility from QNX/Ford/FMods"
     }
   ],
   "history": [

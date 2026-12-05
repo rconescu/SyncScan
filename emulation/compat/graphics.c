@@ -2,26 +2,45 @@
  * Unknown operations or invalid replies fail visibly; no device success stubs.
  */
 #include "graphics_api.h"
-static unsigned graphics_sequence;
+static unsigned graphics_sequence,graphics_uart_initialized;
 static int graphics_receive(void *out,unsigned bytes,uint64_t end){unsigned char *p=out;
  while(bytes--){while(!(*(volatile u32 *)0x48020014&1)){if(ss_compat_milliseconds()>end)return -1;__asm__ volatile("yield");}
   if(*(volatile u32 *)0x48020014&0x1e)return -1;*p++=(unsigned char)*(volatile u32 *)0x48020000;}return 0;}
 int ss_gl_call(unsigned operation,const void *request,unsigned bytes,void *response,unsigned capacity,unsigned *size){
  struct ss_gl_message message;unsigned i;uint64_t end=ss_compat_milliseconds()+3000;
  if(bytes>SS_GL_MAX_PAYLOAD||capacity>SS_GL_MAX_PAYLOAD||(bytes&&!request)||(capacity&&!response)||!size)return service_fail(22);
+ if(!graphics_uart_initialized){
+  /* Public 16550 FCR: enable and initially clear FIFOs before any RPC. The
+   * disabled one-byte RBR forced one chardev wakeup for each reply byte. */
+  *(volatile u32 *)0x48020008=7;graphics_uart_initialized=1;
+  text("SS_GRAPHICS_UART_FIFO_ENABLED\n");
+ }
  message=(struct ss_gl_message){SS_GL_MAGIC,++graphics_sequence,operation,bytes,ss_gl_checksum(request,bytes)};
  for(i=0;i<sizeof(message);i++)uart_byte(((unsigned char *)&message)[i]);for(i=0;i<bytes;i++)uart_byte(((const unsigned char *)request)[i]);
  if(graphics_receive(&message,sizeof(message),end)||message.magic!=SS_GL_MAGIC||message.sequence!=graphics_sequence||message.operation!=operation||message.bytes>capacity||graphics_receive(response,message.bytes,end)||ss_gl_checksum(response,message.bytes)!=message.checksum){text("SS_GRAPHICS_PROTOCOL_FAILURE\n");return service_fail(5);}
  *size=message.bytes;return 0;
 }
+static int graphics_unpack(struct ss_window *w,unsigned index,unsigned y,const unsigned *row,unsigned size){unsigned x=0,i;u32 *pixels=(u32 *)w->pixels[index]+y*w->width;
+ if(!size||size%8)return service_fail(5);for(i=0;i<size/4;i+=2){unsigned count=row[i],pixel=row[i+1];if(!count||count>(unsigned)w->width-x||pixel&0xff000000)return service_fail(5);while(count--)pixels[x++]=pixel;}return x==(unsigned)w->width?0:service_fail(5);
+}
 static int graphics_present(screen_window_t window,unsigned operation,unsigned display,unsigned surface){
- struct ss_window *w=window_for(window);unsigned row[1600],y,index;screen_buffer_t buffer;
+ struct ss_window *w=window_for(window);unsigned row[SS_GL_MAX_PAYLOAD/4],y=0,index;screen_buffer_t buffer;
  if(!w||!w->buffers||(!(w->usage&38))||(operation==SS_GL_ROW&&(w->width!=800||w->height!=480)))return service_fail(22);
  index=(unsigned)(w->front+1)%(unsigned)w->buffers;buffer=buffer_handle(w,index);
- for(y=0;y<(unsigned)w->height;y++){unsigned size,x=0,i,args[3]={display,surface,y};u32 *pixels=(u32 *)w->pixels[index]+y*w->width;
-  if(ss_gl_call(operation,operation==SS_GL_ROW?(const void *)&y:(const void *)args,operation==SS_GL_ROW?4:12,row,sizeof(row),&size)||!size||size%8)return -1;
-  for(i=0;i<size/4;i+=2){unsigned count=row[i],pixel=row[i+1];if(!count||count>(unsigned)w->width-x||pixel&0xff000000)return service_fail(5);while(count--)pixels[x++]=pixel;}
-  if(x!=(unsigned)w->width)return service_fail(5);
+#ifdef SS_COMPAT_GRAPHICS_DMA
+ if(operation!=SS_GL_ROW){unsigned args[5]={display,surface,SS_GL_RAM_ADDRESS,(unsigned)w->width,(unsigned)w->height},result[2]={0},bytes=0;
+  if(ss_gl_call(SS_EGL_RAM,args,20,result,8,&bytes)||bytes!=8||result[0]!=(unsigned)w->width*(unsigned)w->height*4)return service_fail(5);
+  __asm__ volatile("dsb sy":::"memory");if(ss_gl_checksum((const unsigned char *)SS_GL_RAM_ADDRESS,result[0])!=result[1])return service_fail(5);memcpy(w->pixels[index],(const void *)SS_GL_RAM_ADDRESS,result[0]);
+  return screen_post_window(window,buffer,0,0,0);
+ }
+#endif
+ while(y<(unsigned)w->height){unsigned size;
+  if(operation==SS_GL_ROW){if(ss_gl_call(operation,&y,4,row,sizeof(row),&size)||graphics_unpack(w,index,y,row,size))return -1;y++;}
+  else {unsigned count=(unsigned)w->height-y,args[4]={display,surface,y,count>32?32:count},offset=4,done;
+   if(ss_gl_call(SS_EGL_ROWS,args,16,row,sizeof(row),&size)||size<4||size%4||!(done=row[0])||done>args[3])return service_fail(5);
+   for(unsigned i=0;i<done;i++){if(offset+4>size)return service_fail(5);unsigned bytes=row[offset/4];offset+=4;if(bytes>size-offset||graphics_unpack(w,index,y+i,row+offset/4,bytes))return service_fail(5);offset+=bytes;}
+   if(offset!=size)return service_fail(5);y+=done;
+  }
  }
  return screen_post_window(window,buffer,0,0,0);
 }

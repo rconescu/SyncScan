@@ -78,10 +78,18 @@ def build(production=False,window=False,gles=False):
  'src/loadso/dummy/*.c','src/filesystem/dummy/*.c','src/locale/*.c','src/locale/dummy/*.c','src/misc/*.c','src/misc/dummy/*.c','src/power/*.c']
  if gles:patterns+=['src/render/opengles2/*.c']
  files=sorted({p for pattern in patterns for p in source.glob(pattern) if p.name!='SDL_steam_virtual_gamepad.c'})+[folder/'qnx_software.c',folder/'platform.c']+([folder/'qnx_gl.c'] if gles else [])
+ if gles:
+  # Reuse upstream's existing VBO path (also used for WebGL), so cross-process
+  # drawing transports checked offsets instead of dereferencing guest pointers.
+  original=source/'src/render/opengles2/SDL_render_gles2.c'
+  renderer=original.read_text().replace('#if defined(__EMSCRIPTEN__)','#if defined(__EMSCRIPTEN__) || defined(SS_GLES_WIRE_VBO)').replace('#include "../SDL_sysrender.h"','#include "render/SDL_sysrender.h"').replace('#include "../../video/SDL_blit.h"','#include "video/SDL_blit.h"')
+  derived=folder/'SDL_render_gles2_wire.c';derived.write_text('/* ALTERED for bounded cross-process VBO transport; original notices retained. */\n'+renderer);files=[derived if p==original else p for p in files]
+
  flags=[*ex.flags,'-U__QNXNTO__','-DDYNAPI_NEEDS_DLOPEN=1','-DSYNCSCAN_INERT_LINK_ANALYSIS=1',
  '-I',inc,'-I',folder,'-I',source/'src','-I',source/'include','-ffunction-sections','-fdata-sections']
  # The copied SDL include/config precedes independent ISO declarations.
  flags[flags.index('-I'):flags.index('-I')]=['-I',inc]
+ if gles:flags+=['-DSS_GLES_WIRE_VBO','-I',source/'src/render/opengles2']
  objects=[]
  for i,p in enumerate(files):
   obj=folder/('sdl-'+str(i)+'.o');objects.append(obj)
@@ -106,7 +114,7 @@ def build(production=False,window=False,gles=False):
   from generate_catalog import generate
   catalog=generate(folder/'catalog.c')
   shutil.copyfile(ROOT/'emulation/compat/unavailable_fs.c',folder/'unavailable_fs.c')
-  flags+=['-DSYNCSCAN_COMPAT_RUNTIME=1','-I',ROOT/'core/include','-I',ROOT/'platforms/simulation','-I',ROOT/'platforms/native']
+  flags+=([ '-DSS_NATIVE_GLES2' ] if gles else [])+['-DSYNCSCAN_COMPAT_RUNTIME=1','-I',ROOT/'core/include','-I',ROOT/'platforms/simulation','-I',ROOT/'platforms/native']
   # Preserve real native frontend and engine source; keep default physical
   # capabilities unknown and writes locked. No --simulate flag or fake profile.
   inputs=[ROOT/p for p in CORE+['platforms/native/journal.c','apps/syncscan/native/main.c']]+[catalog,folder/'unavailable_fs.c']
@@ -122,7 +130,9 @@ def build(production=False,window=False,gles=False):
  [*sorted((ROOT/'emulation/compat/include').rglob('*')),
  *[ROOT/'emulation/compat'/p for p in ['services.h','sdl_config.h','sdl_platform.c','compiler_support.c','unavailable_fs.c' if production else 'sdl_probe.c']],
  ROOT/'platforms/qnx/startup.S',ROOT/'platforms/qnx/startup.c',ROOT/'tools/build_compat_sdl.py',ROOT/'tools/generate_catalog.py',ROOT/'data/application.json',ROOT/'data/knowledge.json',*([ROOT/p for p in CORE+['platforms/native/journal.c','apps/syncscan/native/main.c']] if production else [])] if p.is_file()},
- 'derived_upstream_backend_sha256':digest_file(folder/'qnx_software.c')}
+ 'derived_upstream_backend_sha256':digest_file(folder/'qnx_software.c'),
+ 'derived_GLES_renderer_sha256':digest_file(folder/'SDL_render_gles2_wire.c') if gles else None,
+ 'QNX_GL_backend_sha256':digest_file(folder/'qnx_gl.c') if gles else None}
  atomic_json(folder/('production-window-build.json' if window else 'production-build.json' if production else 'build.json'),report);return report
 if __name__=='__main__':
  parser=argparse.ArgumentParser();parser.add_argument('--production',action='store_true');parser.add_argument('--window',action='store_true');parser.add_argument('--gles',action='store_true');args=parser.parse_args()

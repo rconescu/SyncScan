@@ -59,6 +59,12 @@ static int process_egl(unsigned op,const unsigned char *p,unsigned n,unsigned ch
  case SS_EGL_TERMINATE:if(!words(p,n,1))return -1;result=eglTerminate(egl_display_for(get(p,0)));if(result){memset(egl_objects,0,sizeof(egl_objects));egl_initialized=0;}put(out,result);return 0;
  case SS_EGL_PROC:{char name[257];if(n>256||!n)return -1;memcpy(name,p,n);name[n]=0;put(out,eglGetProcAddress(name)!=NULL);return 0;}
  case SS_EGL_ROW:{uint32_t row[800];unsigned width;if(!words(p,n,3)||!ss_egl_copy_row(egl_display_for(get(p,0)),egl_object(get(p,1),REMOTE_SURFACE),get(p,2),row,800,&width))return -1;*size=egl_row(row,width,out);return 0;}
+ case SS_EGL_ROWS:{uint32_t row[800];unsigned char encoded[6400];unsigned width,count,used=4,completed=0;if(!words(p,n,4)||(count=get(p,3))<1||count>32||get(p,2)>479||count>480-get(p,2))return -1;
+  while(completed<count){if(!ss_egl_copy_row(egl_display_for(get(p,0)),egl_object(get(p,1),REMOTE_SURFACE),get(p,2)+completed,row,800,&width))return -1;unsigned bytes=egl_row(row,width,encoded);if(bytes+4>SS_GL_MAX_PAYLOAD-used)break;put(out+used,bytes);memcpy(out+used+4,encoded,bytes);used+=4+bytes;completed++;}
+  if(!completed)return -1;put(out,completed);*size=used;return 0;}
+ case SS_EGL_RAM:{uint32_t row[800];unsigned width,height,bytes;if(!words(p,n,5)||!graphics_ram||get(p,2)!=SS_GL_RAM_ADDRESS||(width=get(p,3))<1||width>800||(height=get(p,4))<1||height>480)return -1;
+  for(unsigned y=0;y<height;y++){unsigned actual;if(!ss_egl_copy_row(egl_display_for(get(p,0)),egl_object(get(p,1),REMOTE_SURFACE),y,row,800,&actual)||actual!=width)return -1;memcpy((unsigned char *)graphics_ram+y*width*4,row,width*4);}
+  bytes=width*height*4;atomic_thread_fence(memory_order_seq_cst);put(out,bytes);put(out+4,ss_gl_checksum(graphics_ram,bytes));*size=8;return 0;}
  case SS_EGL_SET_ERROR:if(!words(p,n,1)||get(p,0)<EGL_NOT_INITIALIZED||get(p,0)>EGL_CONTEXT_LOST)return -1;ss_egl_adapter_error((EGLint)get(p,0));put(out,0);return 0;
  default:return -1;
  }

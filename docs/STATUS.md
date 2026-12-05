@@ -1,29 +1,36 @@
 # Current graphics execution —0.8.0(27), continued engineering
 
-The **unchanged** own linked ARM EGL caller that stopped at an unsupported import
-now passes three actual execution runs: standard EGL display/config/context/window
-surface calls reach Mesa's real EGL core and CPU GLES renderer; returned pixels
-travel through guest Screen/DISPC into the native CGImage bridge. Actual USB
-press/release causes a green repaint. Invalid/stale surfaces return real EGL
-errors, graphics lifetimes end with zero live contexts/surfaces, and owned QEMU
-processes are reaped. The host UART bridge is ASAN/UBSAN instrumented in this test;
-QEMU and renderer dependencies are not.
+The actual SyncScan production frontend and shared engine now execute through
+upstream SDL's QNX EGL/GLES renderer, stock Mesa EGL validation and CPU rendering.
+Three native image/USB-input runs pass with normal application exit, zero live
+EGL contexts/surfaces and owned-child cleanup. First frames measured0.82–1.66s;
+USB-triggered repaint measured0.376–0.389s in this instrumented reference lab.
+These are not APIM/QNX measurements or fresh desktop visual acceptance.
 
-Thirteen unchanged upstream MIT Mesa EGL core files provide API validation,
-opaque handles, thread binding and deferred destruction. A narrow own offscreen
-backend reuses the existing OSMesa GLES implementation. A separate serialized host
-caller passes with core/backend/caller ASAN/UBSAN instrumentation: invalid handles,
-allocation budgets, actual pixels and pending-resource release. One observed pixel
-failure was corrected by flushing actual rendering before readback; pbuffer swap
-alone did not imply completion. This is a bounded independent platform adapter,
-not general EGL conformance, multithreaded qualification or QNX.
+Actual failures drove the integration: missing glActiveTexture binding; unsafe
+client-array pointers (reuse SDL's existing VBO path); disabled batching causing
+first-frame timeout; and SDL's actual unpack alignment1 rejected by an overly
+strict adapter. The same allocator workload now takes18ms versus956ms, with
+foreign/interior/double-free refusals. A glyph atlas reuses the same existing font
+and real SDL texture operations. No factory image or synthetic vehicle is used.
+The engine stays non-simulated, unknown Park, zero modules and locked operations.
 
-**Genuine QNX, Qt execution, Ford startup/screens and FMods remain false.**
-The consumer Simulator retains its minimal blank/error gate; the engineering
-caller is not a consumer mode or factory UI. The next task is the existing SDL
-QNX EGL/GLES renderer and its actual required calls. The Mac is locked, blocking
-fresh desktop graphical acceptance; headless native pixel/input receipts do not
-replace it. Manager, returned USB and original private archive remain preserved.
+The independent graphics adapter transports bounded calls to actual Mesa; host
+pointers never cross into guest data. Optional pixel transfer uses a fixed2MiB
+slot in newly created sparse, private guest RAM. Actual pixels are checksum-checked
+and presented by guest Screen/DISPC; this is not a TI GPU/QNX driver. The existing
+bounded UART/FIFO/row path is retained. Host decoder ASAN/UBSAN negatives reject
+invalid ranges, oversized transfers and handles; actual Mesa errors remain real.
+The unchanged original ARM EGL caller also still passes three runs after the
+GLES/allocator changes. Dependencies are verified and retained sources immutable.
+
+**Genuine QNX, Qt, Ford startup/screens and FMods execution remain false.**
+The consumer Simulator keeps its minimal blank/error gate. There is no consumer
+compatibility mode, fake factory UI or newly enabled vehicle operation. Mac lock
+blocks fresh desktop graphical acceptance. The next active taskG05 installs and
+boots this actual GLES production ELF through virtual USB/persistent storage,
+then advances update/recovery. Independent implementation remains actionable.
+Manager, the returned USB and original private archive remain protected.
 
 # Current runtime progress —0.8.0(27), no new release
 

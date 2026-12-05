@@ -58,7 +58,9 @@ let sdl = args.count == 4 && (args[3] == "--sdl-software" || sdlGLES)
 let guestEGL = args.count == 4 && args[3] == "--guest-egl"
 let guestGraphics = args.count == 4 && (args[3] == "--guest-graphics" || guestEGL)
 let hubCold = args.count == 4 && args[3] == "--hub-cold-boot"
-let productionInput = args.count == 4 && (args[3] == "--production-input" || hubCold)
+let graphicsDMA = args.count == 4 && args[3] == "--production-gles-dma"
+let productionGLES = args.count == 4 && (args[3] == "--production-gles" || graphicsDMA)
+let productionInput = args.count == 4 && (args[3] == "--production-input" || hubCold || productionGLES)
 let production = args.count == 4 && (args[3] == "--production-software" || productionInput)
 let windowRouting = args.count == 4 && args[3] == "--window-routing"
 let hubDisconnect = args.count == 4 && args[3] == "--hub-disconnect"
@@ -69,7 +71,7 @@ let omap = args.count == 4 && (args[3] == "--omap-dispc" || sdl || production ||
 var active:EmulatorProcess?
 do {
     let root=URL(fileURLWithPath:args[1]),qemu=URL(fileURLWithPath:args[2])
-    let child=EmulatorProcess(configuration:try EmulatorConfiguration(executable:qemu,kernel:root.appendingPathComponent("display.elf"),directory:root,machine:omap ? "syncscan-omap5-components" : "virt-7.2",ownedMedia:(hubInstall || hubCold) ? root.appendingPathComponent("owned-emmc.raw") : nil,highSpeedHub:hubInstall || hubCold,startupUSB:hubInstall ? root.appendingPathComponent("owned-usb.raw") : nil))
+    let child=EmulatorProcess(configuration:try EmulatorConfiguration(executable:qemu,kernel:root.appendingPathComponent("display.elf"),directory:root,machine:omap ? "syncscan-omap5-components" : "virt-7.2",ownedMedia:(hubInstall || hubCold) ? root.appendingPathComponent("owned-emmc.raw") : nil,highSpeedHub:hubInstall || hubCold,startupUSB:hubInstall ? root.appendingPathComponent("owned-usb.raw") : nil,sharedGraphicsRAM:graphicsDMA))
     active=child
     DispatchQueue.global().asyncAfter(deadline:.now()+60){child.stopAndWait();fputs("Bounded internal guest acceptance deadline\n",stderr);exit(124)}
     let ready=DispatchSemaphore(value:0);let lock=NSLock();var found:GuestPixels?,failure:Error?;var expectedBoot:UInt8=1;var observedFrames=0;var previousNotice:Data?
@@ -78,6 +80,10 @@ do {
     child.frame={p in
         lock.lock();defer{lock.unlock()}
         if omap && observedFrames<3 {fputs("Actual DISPC frame \(p.width)x\(p.height): \(Array(p.bytes.prefix(4))) last=\(Array(p.bytes.suffix(4)))\n",stderr);observedFrames+=1}
+        if productionGLES && p.width==800 && p.height==480 {
+            if Array(p.bytes.prefix(3))==[250,247,244],let image=p.image(),let png=NSBitmapImageRep(cgImage:image).representation(using:.png,properties:[:]) {try? png.write(to:root.appendingPathComponent("owned-production.png"),options:.atomic)}
+            if observedFrames<=3 {let lower=(420*800+540)*4,upper=(59*800+540)*4;fputs("Actual GLES button samples lower=\(Array(p.bytes[lower..<lower+3])) upper=\(Array(p.bytes[upper..<upper+3]))\n",stderr)}
+        }
         if guestGraphics {
             let center=(240*800+400)*4
             if p.width==800 && p.height==480 && Array(p.bytes.prefix(3))==(guestEGL ? (graphicsTouched ? [0,255,0] : [0,0,255]) : [255,0,0]) && Array(p.bytes[center..<center+3])==(graphicsTouched ? [0,255,0] : [0,0,255]) {found=p;ready.signal()}
@@ -106,7 +112,7 @@ do {
         if p.width==800 && p.height==480 && p.bytes[2]==255 && p.bytes[400*4+1]==255 && p.bytes[799*4]==255 && (!omap || p.bytes[(479*800+799)*4]==expectedBoot) {found=p;ready.signal()}
     }
     child.failed={e in lock.lock();failure=e;lock.unlock();ready.signal()}
-    try child.launch();defer{child.stopAndWait()}
+    let executionStart=Date();try child.launch();defer{child.stopAndWait()}
     guard ready.wait(timeout:.now()+15) == .success else{throw GuestChannelError.timedOut}
     lock.lock();let pixels=found,error=failure;lock.unlock()
     if let error {throw error};guard let pixels,pixels.image() != nil else{throw GuestChannelError.invalid}
@@ -130,6 +136,8 @@ do {
         }
         print("{\"actual_ARM_shader_commands\":true,\"actual_host_Mesa_rendering\":true,\"actual_guest_DISPC_and_native_CGImage\":true,\"actual_USB_touch_repaint\":true,\"graphics_context_destroyed\":true,\"owned_emulator_reaped\":true,\"QNX\":false,\"factory_SYNC\":false,\"EGL\":false}");exit(0)
     }
+    let firstFrameSeconds=Date().timeIntervalSince(executionStart)
+    var repaintSeconds=0.0
     if sdl || production {
         if productionInput {
             let deadline=Date().addingTimeInterval(5)
@@ -137,17 +145,28 @@ do {
             guard child.diagnostic.contains("SS_USB_ACTUAL_TABLET_ENUMERATED") else{fputs("CPU: \((try? child.engineeringCPUState()) ?? "unavailable")\n",stderr);throw GuestChannelError.timedOut}
             lock.lock();previousNotice=pixels.bytes.subdata(in:366*800*4..<409*800*4);found=nil;lock.unlock()
             while ready.wait(timeout:.now()) == .success {}
+            let inputStart=Date()
             try child.touch(x:598,y:440,down:true);Thread.sleep(forTimeInterval:0.15);try child.touch(x:598,y:440,down:false)
-            guard ready.wait(timeout:.now()+3) == .success else{throw GuestChannelError.timedOut}
+            if ready.wait(timeout:.now()+3) != .success {
+                fputs("Actual repaint after3s CPU: \((try? child.engineeringCPUState()) ?? "unavailable")\n",stderr)
+                guard productionGLES,ready.wait(timeout:.now()+12) == .success else{throw GuestChannelError.timedOut}
+            }
+            repaintSeconds=Date().timeIntervalSince(inputStart)
             let actionDeadline=Date().addingTimeInterval(1)
             while !child.diagnostic.contains("SS_NATIVE_GRAPHICS_ACTION action=204 result=1 menu=4 simulated=0") && Date()<actionDeadline {Thread.sleep(forTimeInterval:0.02)}
             guard child.diagnostic.contains("SS_NATIVE_GRAPHICS_ACTION action=204 result=1 menu=4 simulated=0") else{throw GuestChannelError.invalid}
         }
         if hubCold {guard child.diagnostic.contains("SS_COMPAT_VERIFIED_INSTALLED_BOOT") else{throw GuestChannelError.invalid};fputs(child.diagnostic+"\n",stderr)}
-        child.stop()
+        if sdlGLES || productionGLES {
+            let end=Date().addingTimeInterval(12)
+            while !child.diagnostic.contains("SS_COMPAT_PROCESS_EXIT") && Date()<end {Thread.sleep(forTimeInterval:0.02)}
+            guard child.diagnostic.contains("SS_COMPAT_PROCESS_EXIT"),!child.diagnostic.contains("SS_COMPAT_FAILURE") else{throw GuestChannelError.timedOut}
+            child.stopAndWait();fputs(child.diagnostic+"\n",stderr)
+            guard child.diagnostic.contains("SS_HOST_EGL_RESOURCES contexts=0 surfaces=0"),child.diagnostic.contains("SS_HOST_GL_BRIDGE_REAPED") else{throw GuestChannelError.invalid}
+        } else {child.stop()}
         for _ in 0..<60 {if !child.running{break};Thread.sleep(forTimeInterval:0.05)}
         guard !child.running else{throw GuestChannelError.timedOut}
-        print("{\"actual_SDL_guest_pixels\":true,\"production_SyncScan\":\(production),\"cold_boot_from_authenticated_COW_filesystem\":\(hubCold),\"native_CGImage\":true,\"width\":800,\"height\":480,\"owned_process_stopped\":true,\"QNX\":false,\"factory_SYNC\":false,\"touch_consumed\":\(productionInput)}")
+        print("{\"actual_SDL_guest_pixels\":true,\"production_SyncScan\":\(production),\"actual_Mesa_GLES_renderer\":\(sdlGLES || productionGLES),\"owned_shared_pixel_transfer\":\(graphicsDMA),\"first_frame_seconds\":\(firstFrameSeconds),\"input_repaint_seconds\":\(repaintSeconds),\"cold_boot_from_authenticated_COW_filesystem\":\(hubCold),\"native_CGImage\":true,\"width\":800,\"height\":480,\"owned_process_stopped\":true,\"QNX\":false,\"factory_SYNC\":false,\"touch_consumed\":\(productionInput)}")
         exit(0)
     }
     // Own ARM code paints three non-Ford colour bars through real QEMU ramfb.
