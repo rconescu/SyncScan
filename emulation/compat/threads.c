@@ -32,6 +32,9 @@ int ss_compat_heap_statistics(unsigned *out,unsigned capacity){unsigned data[4+S
 }
 unsigned pthread_self(void){ss_thread_setup();return (ss_threads[ss_current].generation<<3)|ss_current;}
 static int ss_thread_index(unsigned id){unsigned slot=id&7u;return ss_threads[slot].state!=SS_THREAD_FREE&&ss_threads[slot].generation==(id>>3)?(int)slot:-1;}
+#if defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_ONCE)
+static int ss_thread_live(unsigned id){int i=ss_thread_index(id);return i>=0&&ss_threads[i].state!=SS_THREAD_EXITED;}
+#endif
 static void ss_thread_stack_check(unsigned slot){struct ss_thread *t=ss_threads+slot;if(t->stack&&(((u32 *)t->stack)[0]!=0x53535448||((u32 *)t->stack)[1]!=0x52454631))fail("cooperative stack guard");}
 static void ss_thread_release(unsigned slot){struct ss_thread *t=ss_threads+slot;if(slot==ss_current||t->state!=SS_THREAD_EXITED)fail("thread reclamation state");ss_thread_stack_check(slot);free(t->stack);t->stack=0;t->state=SS_THREAD_FREE;}
 static void ss_thread_collect(void){unsigned i;for(i=1;i<SS_THREAD_LIMIT;i++)if(i!=ss_current&&ss_threads[i].state==SS_THREAD_EXITED&&ss_threads[i].detached)ss_thread_release(i);}

@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "R27",
+  "active": "G07",
   "tasks": [
     {
       "id": "F01",
@@ -376,12 +376,53 @@
     },
     {
       "id": "R27",
-      "state": "active",
-      "next": "Establish actual compiler-generated C++ function-static initialization across cooperative contexts. Current combination is unqualified; create isolated opt-in qualification profile, capture the old single-context guard failure, then implement owner-aware guard waiting.",
+      "state": "done",
+      "next": "Same frozen C++ caller now initializes/destroys shared static once across contexts; recursive, abandoned, wrong-owner, capacity, readonly/MMIO and abort/retry controls pass.",
       "dependencies": [
         "R26"
       ],
-      "acceptance": "Same C++ caller initializes shared static once under contention and destroys once at process exit; recursive or abandoned initialization refuses, default profiles preserved."
+      "acceptance": "Same C++ caller initializes shared static once under contention and destroys once at process exit; recursive or abandoned initialization refuses, default profiles preserved.",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R28",
+      "state": "done",
+      "next": "Same frozen ARM condition caller now passes32 producer/consumer rounds, single wake/broadcast/reacquisition, actual monotonic timeout, default realtime refusal and32-object capacity/reuse.",
+      "dependencies": [
+        "R27"
+      ],
+      "acceptance": "Actual cooperative waits release/reacquire the mutex; no false wall clock, static initializer, cancellation or vendor layout claim.",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R29",
+      "state": "done",
+      "next": "Same frozen ARM once caller now executes one nested initializer under contention; recursive/abandoned/invalid/address controls refuse.",
+      "dependencies": [
+        "R28"
+      ],
+      "acceptance": "Own explicit word profile only; real callbacks and completion ordering, no QNX layout or preemption claim.",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R30",
+      "state": "done",
+      "next": "Same frozen three-ELF ARM caller fails42 with global loader error, then passes actual code lookup, context-local pending errors and generation-safe reuse three times.",
+      "dependencies": [
+        "R29"
+      ],
+      "acceptance": "Real resident DSO references/code/lifetimes and distinct loader errors; constructor concurrency remains disabled.",
+      "evidence": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "G07",
+      "state": "active",
+      "next": "G07: qualify independent ARM contexts against actual Mesa EGL thread-local current state, pending errors and context ownership; implement actual host execution contexts rather than swapping fabricated state.",
+      "dependencies": [
+        "R30",
+        "G06"
+      ],
+      "acceptance": "Same real ARM contexts observe isolated current/error state and actual rendered colors, cross-context ownership violations fail, lifecycle/resources clean; no QNX/Qt/Ford claim."
     }
   ],
   "history": [

@@ -721,3 +721,40 @@ application stacks. No device address is registered successfully.
 Reproducible runtime builds let the frozen GNU TLS comparison accept unrelated
 excluded-feature edits only after a fresh complete runtime rebuild matches its
 whole SHA256; no relaxed loadable-only comparison is used.
+
+
+### Cooperative compiler and library services (R27–R30)
+
+`qualify_cxx_threads.py --after` reuses a frozen compiler-generated C++ caller.
+An independent64-entry owner table distinguishes recursion from another live
+initializer; the latter actually yields until completion. Abort/retry, ownership,
+readonly/MMIO refusal and capacity controls execute on ARM. No exceptions, RTTI,
+C++ thread_local destructors or preemption are supplied. Single-context host
+ASAN/UBSAN first preprocesses that branch, then adapts exactly four ARM barriers;
+it does not claim to instrument cooperative ARM execution.
+
+`qualify_conditions.py --after` uses actual cooperative contexts and the real
+mutex registry. Publication/unlock is atomic with respect to this scheduler;
+notifications wake queued waiters, and return requires mutex reacquisition.
+The32-condvar/16-attribute reference limits are bounded. Explicit-init opaque
+addresses do not implement QNX layouts/static initializers. Monotonic timed waits
+use the architectural counter and refuse deadlines more than5s ahead. Default
+realtime waits refuse because there is no qualified wall clock. Cancellation,
+signals, priorities and process-shared attributes remain unsupported. Behavioral
+references: [wait](https://www.qnx.com/developers/docs/6.6.0.update/com.qnx.doc.neutrino.lib_ref/topic/p/pthread_cond_wait.html),
+[timed wait](https://www.qnx.com/developers/docs/6.6.0.update/com.qnx.doc.neutrino.lib_ref/topic/p/pthread_cond_timedwait.html),
+[errno](https://www.qnx.com/developers/docs/6.6.0.update/com.qnx.doc.neutrino.lib_ref/topic/e/errno.html).
+
+`qualify_once.py --after` qualifies a private zero/in-progress/complete32-bit word
+profile, real initializer callbacks, nested calls, contention and explicit unsafe
+initialization refusals. It does not assert proprietary PTHREAD_ONCE_INIT bytes.
+`qualify_dlopen_threads.py --after` qualifies real resident-library code lookup,
+reference changes and generation-tagged context-local pending errors. The
+THREAD_DL opt-in still rejects DLOPEN_INIT: on-demand constructor concurrency is
+not established. No new library files are loaded, no memory unmapping is claimed,
+and private eager/local mode2 is not a verified QNX header constant.
+
+The retained Qt5Core binary imports these service names; interface-name coverage
+is not Qt execution. The next graphics task is actual per-context EGL state and
+context ownership through real renderer execution threads. The installed consumer
+Simulator remains gated, and no engineering mode was added to it.

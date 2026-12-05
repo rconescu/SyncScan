@@ -325,7 +325,7 @@
     "Full OMAP boot/clock/reset/DMA/multiblock/graphics/audio/CIP-VIP remains incomplete. Add behavior against concrete guest accesses and public documentation; do not implement blanket register success.",
     "Physical native startup/SDL/touch/factory priority/homebrew and independent recovery remain unqualified. No deployable native qualification package is enabled."
   ],
-  "next_task": "R27: qualify compiler-generated C++ shared-static initialization across actual cooperative contexts; owner-aware guards needed, currently combination disabled. R26 real mutex contention and memory/refusal checks pass. Independent work remains; no QNX/Qt/Ford execution.",
+  "next_task": "G07: qualify independent ARM contexts against actual Mesa EGL thread-local current state, pending errors and context ownership; implement actual host execution contexts rather than swapping fabricated state.",
   "owner_actions": [
     "Keep returned USB unchanged. No repeat full Ford scan, vehicle modification, QNX registration, vendor correspondence, purchase or physical installation is requested."
   ],
@@ -363,7 +363,7 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "R27",
+    "active_task": "G07",
     "status": "continuing-independent-implementation",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
@@ -394,7 +394,7 @@
       "Snapshot-resistant hardware anti-rollback",
       "Actual FMods installer execution"
     ],
-    "next_source_task": "R27: qualify compiler-generated C++ shared-static initialization across actual cooperative contexts; owner-aware guards needed, currently combination disabled. R26 real mutex contention and memory/refusal checks pass. Independent work remains; no QNX/Qt/Ford execution.",
+    "next_source_task": "G07: qualify independent ARM contexts against actual Mesa EGL thread-local current state, pending errors and context ownership; implement actual host execution contexts rather than swapping fabricated state.",
     "independent_work_remaining": [
       "EGL/context/window lifecycle and broader guest GLES dispatch",
       "Existing SDL QNX GL backend integration",
@@ -402,7 +402,7 @@
       "Lawful factory execution basis and exact missing normal-radio files"
     ],
     "host_regression": {
-      "python": 536,
+      "python": 537,
       "native_C": 15,
       "swift": 36,
       "failures": 0,
@@ -457,14 +457,7 @@
       "QNX": false
     },
     "implementation_before_installed_native_window": "4d5d3c5",
-    "last_actual_progress": {
-      "HID_and_MSC_behind_HS_hub": true,
-      "authenticated_production_installs_reset_touch_and_cold_boot_repetitions": 3,
-      "actual_USB_removal_mid_read_refused_zero_filesystem_writes": true,
-      "original_USB_and_emmc_hashes_unchanged": true,
-      "QNX": false,
-      "factory_SYNC": false
-    },
+    "last_actual_progress": "R27\u2013R30: actual cooperative C++ guards, condition variables, once initialization and resident dynamic lookup with generation-tagged context-local errors. Production GLES/input regression passes. Still no QNX, Qt or factory startup.",
     "installed_current": {
       "installed_source_resources_and_signature_verified": true,
       "version": "0.8.0(27)",
@@ -680,6 +673,31 @@
       "readonly_MMIO_addresses_refused": true,
       "reference_mutex_limit": 64,
       "regressions": "537Python/15C suites; actual contexts, GNU TLS with byte-identical runtime rebuild, C++ DSOs and production GLES/input"
+    },
+    "R27": {
+      "receipt": "docs/compatibility-execution.json reports.cooperative_CXX_guards",
+      "same_original_failing_caller": true,
+      "actual_pass_repetitions": 3,
+      "QNX_Qt_factory": false
+    },
+    "R28": {
+      "receipt": "docs/compatibility-execution.json reports.cooperative_conditions",
+      "same_original_failing_caller": true,
+      "actual_pass_repetitions": 3,
+      "QNX_Qt_factory": false
+    },
+    "R29": {
+      "receipt": "docs/compatibility-execution.json reports.cooperative_once",
+      "same_original_failing_caller": true,
+      "actual_pass_repetitions": 3,
+      "QNX_Qt_factory": false
+    },
+    "R30": {
+      "receipt": "docs/compatibility-execution.json reports.cooperative_resident_lookup",
+      "same_original_failing_caller": true,
+      "actual_pass_repetitions": 3,
+      "QNX_Qt_factory": false,
+      "regressions": "Required check:537Python/15C suites. Same actual C++ guards, condition/once, mutex, frozen-runtime GNU TLS and production GLES/input pass. Host C++ registry/guard sanitizer subset passes."
     }
   }
 }

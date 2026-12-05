@@ -1,4 +1,4 @@
-/* Independent resident-library dynamic lookup, ONE execution context.
+/* Independent resident-library dynamic lookup; optional cooperative error isolation.
  * Startup-required libraries remain pinned by the executable's DT_NEEDED graph.
  * No new file loading, search paths, host dlopen, ELF TLS or lazy relocation.
  * Mode2 is the private reference ABI's eager/local mode; QNX header numeric
@@ -6,7 +6,18 @@
  * Public behavioral references: QNX dlopen/dlsym/dlclose/dlerror library docs.
  */
 static struct dl_reference {unsigned generation,references;} dl_references[MODULE_LIMIT];
+#ifdef SS_COMPAT_THREAD_DL
+/* Generation-tag the error slot so a recycled stack/context cannot inherit an
+ * earlier caller's pending error. Resident lookup/reference changes do not
+ * yield; on-demand constructor concurrency is deliberately compile-time gated. */
+static struct {unsigned owner;const char *message;} dl_errors[SS_THREAD_LIMIT];
+static const char **dl_error_slot(void){unsigned slot=ss_thread_slot(),id=pthread_self();
+ if(dl_errors[slot].owner!=id){dl_errors[slot].owner=id;dl_errors[slot].message=0;}return &dl_errors[slot].message;
+}
+#define dl_last_error (*dl_error_slot())
+#else
 static const char *dl_last_error;
+#endif
 static void *dl_failure(const char *message){dl_last_error=message;return 0;}
 #ifdef SS_COMPAT_DLOPEN_INIT
 /* All approved images have already been parsed/relocated. Preflight the entire

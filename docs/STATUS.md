@@ -100,11 +100,28 @@ Existing context/GNU TLS/C++/production GLES regressions pass; required check
 passes537Python/15native C suites. Excluded-feature source edits are accepted by
 the frozen TLS comparison only after a fresh whole-ELF rebuild matches exactly.
 
-NextR27 qualifies real C++ shared-static initialization across cooperative
-contexts; that combination remains disabled until its guard semantics pass.
-Genuine QNX/Qt/Ford/FMods execution and factory screens remain absent. Independent
-work remains; no emulator completion or fresh desktop visual acceptance is
-claimed. Manager/media remain preserved.
+R27 now executes the same ARM C++ caller with owner-aware shared-static guards:
+one real constructor/destructor; aborted initialization can retry, while recursive,
+abandoned, wrong-owner, capacity and readonly/MMIO cases refuse. R28 executes real
+condition waits:32 producer/consumer exchanges, one-waiter signal, broadcast,
+mutex reacquisition and architectural monotonic timeout. Missing realtime refuses;
+these explicitly initialized opaque objects are not QNX structure layouts.
+
+R29 executes one real nested once initializer across cooperative contexts. Its
+private zero-initialized word profile does not assert QNX PTHREAD_ONCE_INIT.
+R30 reproduces actual cross-context dlerror corruption, then passes the identical
+three-ELF caller with generation-tagged error slots and real resident DSO calls.
+Two early test handshakes deadlocked after observing failure; corrected callers
+retain the failure result while allowing their peer to finish. Original fixtures
+remain private; no timeout is misreported as a runtime defect fixed.
+
+Required check passes537Python/15native C suites. Existing compiler TLS,
+C++/mutex/context and actual production GLES/input regressions pass. Host C++ ASAN/UBSAN explicitly preprocesses the single-context branch before
+adapting its four ARM barriers; cooperative guards are qualified by ARM execution,
+not that host test. NextG07 is actual EGL thread-local state and ownership across
+ARM contexts, using real host rendering threads. Genuine QNX/Qt/Ford/FMods startup
+and factory screens remain absent. Independent work remains; no emulator completion
+or fresh desktop visual acceptance is claimed. Manager/media remain preserved.
 
 # Current EGL platform progress —0.8.0(27), continued engineering
 
