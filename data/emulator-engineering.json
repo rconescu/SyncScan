@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "F16",
+  "active": "F17",
   "tasks": [
     {
       "id": "F01",
@@ -1291,21 +1291,72 @@
     },
     {
       "id": "F16",
-      "state": "active",
+      "state": "done",
       "implementation": "Original retained Qt OpenGL context/window and actual software GL rendering",
       "dependencies": [
         "F15"
       ],
-      "failure_evidence": "Not yet attempted: original QNX EGLWindow requests actual RGBA buffers and native presentation; existing renderer has separate private presentation contract.",
-      "acceptance": "Actual original Qt creates context/window, renders verified pixels via real Mesa, presents actual scanout and releases resources. Not Ford screens/QNX boot.",
-      "next": "Create a separate owned qtgl_api.c caller for original QOpenGLContext/QWindow OpenGLSurface using reviewed Qt5.6.3 public sources. Execute actual original QNX EGL platform path; capture first real failure before implementing required behavior. Continue into original GL QPainter. No consumer test mode, Ford HMI execution or Owner action.",
+      "failure_evidence": "Original create() returned; makeCurrent rejected __dynamic_cast. Unchanged GNU RTTI resolves it. A correctly dispatched real expose reveals native EGL present count0 discard mismatch; explicit native full-window rectangle resolves it. Real alpha transport replaces RGB-only rows.",
+      "acceptance": "Three actual original Qt context/window/current/swap/complete lifecycle runs. All384000 scanout pixels including alpha verified. Original module finalization and zero host contexts/surfaces. Not factory HMI, QNX or consumer desktop acceptance.",
+      "next": "Add an isolated original QOpenGLPaintDevice/QPainter call profile in emulation/compat/qtgl_api.c. Use the same reviewed original Core/Gui/QNX plugin and real Mesa pipeline, draw/verify a real rectangle, capture the first unsupported shader/runtime interface, implement it and retry. No factory HMI rights, QNX boot or consumer fallback is inferred.",
       "source_files": [
         "emulation/compat/qtgl_api.c",
         "emulation/compat/egl.c",
         "emulation/compat/graphics.c",
         "tools/qualify_retained_qt_gl.py"
       ],
-      "regression": "Pending"
+      "regression": "Four affected ARM/native-input/raster/dirty/TLS profiles,546Python/15C, actual GNU RTTI cases and real host alpha/threaded-renderer checks pass."
+    },
+    {
+      "id": "R65",
+      "state": "done",
+      "implementation": "Reuse unchanged pinned GNU RTTI",
+      "dependencies": [
+        "F15"
+      ],
+      "failure_evidence": "docs/compatibility-execution.json original_Qt_GL_first_RTTI_failure and original_Qt_native_presentation_first_failure",
+      "acceptance": "Actual ARM DSO compiler-generated down/cross/null/virtual-diamond/repeated/ambiguous casts, three runs; original Qt actual dynamic_cast. GPL3/GCC Runtime Exception sources/headers checked against existing archive; no SDK or unwinder. Earlier executable COPY/PIE/nocopy fixtures remain failures; validation unchanged.",
+      "next": "Add an isolated original QOpenGLPaintDevice/QPainter call profile in emulation/compat/qtgl_api.c. Use the same reviewed original Core/Gui/QNX plugin and real Mesa pipeline, draw/verify a real rectangle, capture the first unsupported shader/runtime interface, implement it and retry. No factory HMI rights, QNX boot or consumer fallback is inferred.",
+      "source_files": [
+        "tools/build_gnu_rtti.py",
+        "tools/qualify_gnu_rtti.py",
+        "emulation/compat/gnu_rtti_binding.c"
+      ],
+      "regression": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R66",
+      "state": "done",
+      "implementation": "Native EGL full-window presentation and real RGBA row transfer",
+      "dependencies": [
+        "F15"
+      ],
+      "failure_evidence": "docs/compatibility-execution.json original_Qt_GL_first_RTTI_failure and original_Qt_native_presentation_first_failure",
+      "acceptance": "Actual original Qt window swaps384000 exact pixels; actual host opaque and half-alpha values, legacy RGB unchanged; four-context renderer/thread cleanup and malformed-route guards pass. Native discard count0 still refuses. Host alpha test is not physical display qualification.",
+      "next": "Add an isolated original QOpenGLPaintDevice/QPainter call profile in emulation/compat/qtgl_api.c. Use the same reviewed original Core/Gui/QNX plugin and real Mesa pipeline, draw/verify a real rectangle, capture the first unsupported shader/runtime interface, implement it and retry. No factory HMI rights, QNX boot or consumer fallback is inferred.",
+      "source_files": [
+        "emulation/compat/graphics.c",
+        "emulation/graphics/egl_bridge_host.c",
+        "emulation/graphics/egl_osmesa_driver.c"
+      ],
+      "regression": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "F17",
+      "state": "active",
+      "dependencies": [
+        "F16"
+      ],
+      "implementation": "Original Qt OpenGL painter and shader-rendered content",
+      "failure_evidence": "Next actual execution target, not yet attempted. Original context/window path is qualified independently.",
+      "acceptance": "Original QPainter over QOpenGLPaintDevice executes real shader rendering and verified pixels, then full cleanup. No substitute interface.",
+      "next": "Add an isolated original QOpenGLPaintDevice/QPainter call profile in emulation/compat/qtgl_api.c. Use the same reviewed original Core/Gui/QNX plugin and real Mesa pipeline, draw/verify a real rectangle, capture the first unsupported shader/runtime interface, implement it and retry. No factory HMI rights, QNX boot or consumer fallback is inferred.",
+      "source_files": [
+        "emulation/compat/qtgl_api.c",
+        "emulation/compat/gles.c",
+        "tools/qualify_retained_qt_gl.py"
+      ],
+      "regression": "Pending actual first attempt"
     }
   ],
   "history": [
@@ -1379,8 +1430,8 @@
     }
   ],
   "physical_operations_authorized": false,
-  "continuation_note": "Original retained Qt raster window and actual USB input now execute with native frame delivery. F16 original OpenGL integration remains actionable. Genuine QNX/Ford/FMods and complete Simulator remain unachieved.",
-  "tested_source_milestone": "701aa14",
+  "continuation_note": "Original Qt raster/input and OpenGL context/window now execute in the independent runtime. F17 original GL painter remains actionable. Genuine QNX, Ford HMI, factory screens and actual FMods remain unachieved.",
+  "tested_source_milestone": "73f8e43",
   "remote_CI": {
     "id": 47577667608,
     "head_sha": "8debaaed3b624d0de64504a86ae303d4010e6564",

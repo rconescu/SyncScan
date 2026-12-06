@@ -108,6 +108,36 @@
       "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/plugins/platforms/qnx/qqnxnavigatorpps.cpp",
       "sha256": "5dcc8162468b984bf1fd8813f2359a5e39623cd8579e0d32abba8f3e49c4fa1f",
       "bytes": 5367
+    },
+    "qqnxglcontext.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/plugins/platforms/qnx/qqnxglcontext.cpp",
+      "sha256": "052ddff610204a0738fd798f17c107b6b8cffcb1109a5be84dd94f375f9f5ee6",
+      "bytes": 9697
+    },
+    "qqnxeglwindow.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/plugins/platforms/qnx/qqnxeglwindow.cpp",
+      "sha256": "f24ee3497bcb6d977c8d3986253584bec74787cd4b07a71d17e81f5bc25554fb",
+      "bytes": 7229
+    },
+    "qopenglcontext.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/gui/kernel/qopenglcontext.cpp",
+      "sha256": "1116d50d91c47468e5475aabbdfcf3f8aa1b88e6ea4af45761ccba292a58d84d",
+      "bytes": 52199
+    },
+    "qopenglpaintdevice.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/gui/opengl/qopenglpaintdevice.cpp",
+      "sha256": "f7a01eb272e5b4b1c7fc5cb0e0d7635ea2efdaaaca03c45e3ac430c13b54f062",
+      "bytes": 9353
+    },
+    "qwindow.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/gui/kernel/qwindow.h",
+      "sha256": "697a716aedc89250edec6d13503eeb08b5575af716786c41e622307158ceed73",
+      "bytes": 11988
+    },
+    "qsurface.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/gui/kernel/qsurface.h",
+      "sha256": "25edc00a86ef25f5a982dc3fca2331ffaa100e504c1dd76152e4ff99597f6dfe",
+      "bytes": 2493
     }
   },
   "permitted_entrypoints": [

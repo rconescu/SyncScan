@@ -1,15 +1,16 @@
 # Current execution checkpoint —0.8.0(27)
 
-Original retained Qt now renders actual800x480 raster windows and receives real
-virtual USB touch input through its original QNX platform event handler. Three
-native RFB/CGImage runs verify press/release and complete worker/app/module cleanup.
-This is independent compatibility execution, not QNX boot or a Ford screen.
+Original retained Qt now creates a real OpenGL context/window and presents384000
+verified pixels through actual Mesa and the OMAP-addressed scanout, then fully
+shuts down in three runs. Existing original Qt raster and real USB input remain
+passing. This is independent compatibility execution, not QNX or a Ford screen.
 
-Nine focused profiles and545Python/15C suites pass; the actual production619176-byte
-application also passes virtual USB installation, interrupted updates and recovery.
-Manager, installed apps and returned physical USB remain unchanged.
-F16 original Qt OpenGL context/window integration is next and independently actionable.
-No Owner/vendor action is needed; product completion remains false.
+Unchanged GNU RTTI is reused from the existing verified compiler source archive;
+actual down/cross/virtual/ambiguous casts pass. Real RGBA row transfer preserves
+alpha; native presentation uses proper full-window rectangles.546Python/15C and
+affected input/raster/TLS/renderer regressions pass. Installed apps, Manager and
+returned physical USB remain unchanged. F17 original Qt GL painter is next.
+No Owner/vendor action is needed. Product completion remains false.
 
 # Current compiler runtime progress —0.8.0(27), continued engineering
 

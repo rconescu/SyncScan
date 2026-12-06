@@ -1,3 +1,11 @@
+# Original Qt OpenGL execution —0.8.0(27), continuing
+
+Three actual runs of original retained Core/Gui/QNX plugin now create a QOpenGLContext, make it current on a real QWindow, swap an actual Mesa-rendered image, verify384000 exact ARGB pixels in scanout, and shut down original workers/app/modules with zero renderer resources. This is original open-source Qt dependency execution in the independent runtime, not QNX boot, Ford HMI, a factory screen or consumer desktop acceptance.
+
+The real dynamic_cast failure is resolved by six unchanged GNU libsupc++ implementations from the existing pinned compiler archive (GPL3 with GCC Runtime Library Exception3.1); reused headers/configuration are hashed and checked, no SDK supplied. Actual PIC-DSO casts cover null/down/cross/virtual diamonds/repeated/ambiguous bases. Earlier executable COPY, PIE and nocopy fixtures remain failures; no relocation validation was weakened. The initial caller also needed normal original Qt expose-event dispatch. Native present now uses explicit endpoint rectangles instead of unsupported count0 discard. Real RGBA transfer preserves alpha; host opaque/half-alpha and unchanged RGB checks pass, as does threaded renderer cleanup. The standard fixed-count string-copy dependency has real bounded padding/copy behavior under host ASAN/UBSAN.
+
+546Python/15C suites, original Qt USB/raster, native dirty bounds, GNU TLS, original OpenGL and GNU RTTI pass. F17 is original QOpenGLPaintDevice/QPainter shader execution; independently actionable, no Owner/vendor action. Consumer apps and physical USB remain unchanged.
+
 # Original Qt window and raster execution —0.8.0(27), continuing
 
 Unmodified retained QtCore/QtGui/QNX QPA now create/show/destroy an actual window

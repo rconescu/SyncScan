@@ -91,7 +91,7 @@ static EGLBoolean wait_client(_EGLDisplay *display,_EGLContext *context){(void)d
 static EGLBoolean wait_native(EGLint engine){return engine==EGL_CORE_NATIVE_ENGINE?EGL_TRUE:_eglError(EGL_BAD_PARAMETER,"no native rendering engine");}
 const _EGLDriver _eglDriver={.Initialize=initialize,.Terminate=terminate,.CreateContext=create_context,.DestroyContext=destroy_context,.MakeCurrent=make_current,.CreatePbufferSurface=create_pbuffer,.DestroySurface=destroy_surface,.QuerySurface=_eglQuerySurface,.SwapBuffers=swap,.WaitClient=wait_client,.WaitNative=wait_native};
 /* Copy under Mesa's display lock. No host pointer escapes to guest data. */
-__attribute__((visibility("default"))) EGLBoolean ss_egl_copy_row(EGLDisplay handle,EGLSurface surface,unsigned y,uint32_t *pixels,unsigned capacity,unsigned *width){
+static EGLBoolean ss_egl_read_row(EGLDisplay handle,EGLSurface surface,unsigned y,uint32_t *pixels,unsigned capacity,unsigned *width,int alpha){
  _EGLDisplay *d;_EGLSurface *base;struct own_surface *s;unsigned x;
  if(!pixels||!width||capacity>800)return EGL_FALSE;
  d=_eglLockDisplay(handle);if(!d)return EGL_FALSE;base=_eglLookupSurface(surface,d);
@@ -99,9 +99,11 @@ __attribute__((visibility("default"))) EGLBoolean ss_egl_copy_row(EGLDisplay han
  s=(void *)base;
  /* EGL pbuffer swaps need not flush: this actual readback does. */
  if(base->CurrentContext==_eglGetCurrentContext())glFinish();
- for(x=0;x<(unsigned)base->Width;x++){const unsigned char *p=s->pixels+(y*(unsigned)base->Width+x)*4;pixels[x]=((uint32_t)p[0]<<16)|((uint32_t)p[1]<<8)|p[2];}
+ for(x=0;x<(unsigned)base->Width;x++){const unsigned char *p=s->pixels+(y*(unsigned)base->Width+x)*4;pixels[x]=((uint32_t)p[0]<<16)|((uint32_t)p[1]<<8)|p[2]|(alpha?((uint32_t)p[3]<<24):0);}
  *width=(unsigned)base->Width;_eglUnlockDisplay(d);return EGL_TRUE;
 }
+__attribute__((visibility("default"))) EGLBoolean ss_egl_copy_row(EGLDisplay d,EGLSurface s,unsigned y,uint32_t *p,unsigned capacity,unsigned *width){return ss_egl_read_row(d,s,y,p,capacity,width,0);}
+__attribute__((visibility("default"))) EGLBoolean ss_egl_copy_row_rgba(EGLDisplay d,EGLSurface s,unsigned y,uint32_t *p,unsigned capacity,unsigned *width){return ss_egl_read_row(d,s,y,p,capacity,width,1);}
 __attribute__((visibility("default"))) EGLBoolean ss_egl_resource_counts(EGLDisplay handle,unsigned *contexts,unsigned *surfaces){
  _EGLDisplay *d;struct own_display *data;if(!contexts||!surfaces)return EGL_FALSE;d=_eglLockDisplay(handle);if(!d)return EGL_FALSE;
  data=d->DriverData;*contexts=data?data->contexts:0;*surfaces=data?data->surfaces:0;_eglUnlockDisplay(d);return EGL_TRUE;

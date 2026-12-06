@@ -9,6 +9,31 @@ from syncscan.compatibility_analysis import dependency_graph
 from syncscan.knowledge import KnowledgeBase,normalize_apim_decoder,SharedKnowledgePolicy,validate_definition
 
 class NativeIntegrationTests(unittest.TestCase):
+    def test_actual_component_fixed_count_copy_under_sanitizers(self):
+        import shutil, subprocess, tempfile
+        compiler=shutil.which('cc')
+        if not compiler:self.skipTest('Native C compiler unavailable')
+        source=Path(__file__).resolve().parents[1]/'emulation/compat/component_string.c'
+        with tempfile.TemporaryDirectory() as directory:
+            folder=Path(directory);caller=folder/'copy.c';binary=folder/'copy'
+            caller.write_text('#include <stddef.h>\n#include <string.h>\n#include '+json.dumps(str(source))+r"""
+int main(void){unsigned count,i;unsigned char out[32];
+ char *(*volatile copy)(char *,const char *,size_t)=ss_component_strncpy;
+ for(count=0;count<=16;count++){
+  memset(out,0x5a,sizeof(out));
+  if(copy((char *)out+4,"abc",count)!=(char *)out+4)return 1;
+  for(i=0;i<32;i++){unsigned expected=0x5a;
+   if(i>=4&&i<4+count)expected=i<7?(unsigned char)"abc"[i-4]:0;
+   if(out[i]!=expected)return 2;
+  }
+ }
+ memset(out,0x5a,sizeof(out));copy((char *)out+4,"abcdefghijklmnop",16);
+ if(memcmp(out+4,"abcdefghijklmnop",16)||out[3]!=0x5a||out[20]!=0x5a)return 3;
+ return 0;
+}
+""")
+            subprocess.run([compiler,'-std=c99','-O1','-fno-builtin','-fsanitize=address,undefined','-fno-omit-frame-pointer',str(caller),'-o',str(binary)],check=True,capture_output=True,timeout=30)
+            subprocess.run([str(binary)],check=True,capture_output=True,timeout=10)
     @unittest.skipUnless(sys.platform=='darwin' and Path('/usr/bin/sandbox-exec').is_file(),'Actual macOS sandbox command required')
     def test_native_step_failure_reports_actual_exit_status_and_keeps_log(self):
         import tempfile

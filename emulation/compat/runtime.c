@@ -200,6 +200,9 @@ void abort(void){text("SS_COMPAT_ABORT_NO_SIGNAL_DELIVERY\n");finish(134);}
 #ifdef SS_COMPAT_CXX_ALLOC
 #include "cxx_allocate.c"
 #endif
+#ifdef SS_COMPAT_GNU_RTTI
+#include "gnu_rtti_binding.c"
+#endif
 #ifdef SS_COMPAT_MULTI
 static void module_initializers(void);
 static void module_finalizers(void);
@@ -415,6 +418,7 @@ static uintptr_t symbol(const char *s,int function,int weak){
 #ifdef SS_COMPAT_C_LOCALE
  if(!strcmp(s,"setlocale"))return (uintptr_t)ss_c_setlocale;
  if(!strcmp(s,"strrchr"))return (uintptr_t)ss_component_strrchr;
+ if(!strcmp(s,"strncpy"))return (uintptr_t)ss_component_strncpy;
  if(!strcmp(s,"strerror"))return (uintptr_t)ss_component_strerror;
 #endif
 #ifdef SS_COMPAT_PROCESS_ENV
@@ -550,6 +554,12 @@ static uintptr_t symbol(const char *s,int function,int weak){
  #endif
  #endif
  BIND(screen_create_event);BIND(screen_destroy_event);BIND(screen_get_event);BIND(screen_get_event_property_iv);BIND(ss_compat_milliseconds);
+#endif
+#ifdef SS_COMPAT_GNU_RTTI
+ if(!strcmp(s,"__dynamic_cast"))return (uintptr_t)ss_gnu_dynamic_cast;
+ if(!strcmp(s,"_ZTVN10__cxxabiv117__class_type_infoE"))return (uintptr_t)ss_gnu_class_vtable;
+ if(!strcmp(s,"_ZTVN10__cxxabiv120__si_class_type_infoE"))return (uintptr_t)ss_gnu_si_vtable;
+ if(!strcmp(s,"_ZTVN10__cxxabiv121__vmi_class_type_infoE"))return (uintptr_t)ss_gnu_vmi_vtable;
 #endif
  BIND(abort);BIND(_exit);BIND(_init_libc);BIND(atexit);BIND(calloc);BIND(exit);BIND(free);BIND(memcmp);BIND(memcpy);BIND(memset);BIND(snprintf);BIND(strcmp);BIND(strcpy);BIND(strlen);BIND(strncmp);BIND(vsnprintf);BIND(write);BIND(__divdi3);BIND(__udivdi3);
 #undef BIND

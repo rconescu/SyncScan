@@ -19,6 +19,10 @@ int main(void){
  REQUIRE(eglMakeCurrent(display,surface,surface,context)&&strstr((const char *)glGetString(GL_VERSION),"OpenGL ES"),15);
  glViewport(0,0,800,480);glClearColor(17.0f/255,34.0f/255,51.0f/255,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);REQUIRE(eglSwapBuffers(display,surface)&&glGetError()==GL_NO_ERROR,16);
  REQUIRE(ss_egl_copy_row(display,surface,240,row,800,&width)&&width==800&&row[0]==0x112233&&row[799]==0x112233,17);
+ REQUIRE(ss_egl_copy_row_rgba(display,surface,240,row,800,&width)&&row[0]==0xff112233&&row[799]==0xff112233,32);
+ glClearColor(51.0f/255,68.0f/255,85.0f/255,0.5f);glClear(GL_COLOR_BUFFER_BIT);
+ REQUIRE(ss_egl_copy_row_rgba(display,surface,240,row,800,&width)&&row[0]==0x80334455&&row[799]==0x80334455,33);
+ REQUIRE(ss_egl_copy_row(display,surface,240,row,800,&width)&&row[0]==0x334455,34);
  REQUIRE(!ss_egl_copy_row(display,surface,480,row,800,&width)&&!ss_egl_copy_row(display,(EGLSurface)0xdead,0,row,800,&width),18);
  REQUIRE(!eglSwapBuffers(display,(EGLSurface)0xdead)&&eglGetError()==EGL_BAD_SURFACE,19);
  extra=eglCreateContext(display,config,context,client);REQUIRE(extra!=EGL_NO_CONTEXT,20);refused=eglCreateContext(display,config,context,client);REQUIRE(refused==EGL_NO_CONTEXT&&eglGetError()==EGL_BAD_ALLOC&&eglDestroyContext(display,extra),21);
