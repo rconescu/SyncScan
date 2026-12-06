@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "F19",
+  "active": "F20",
   "tasks": [
     {
       "id": "F01",
@@ -1521,20 +1521,100 @@
     },
     {
       "id": "F19",
-      "state": "active",
+      "state": "done",
       "implementation": "Actual original QJSEngine JavaScript evaluation",
       "dependencies": [
         "F18"
       ],
-      "failure_evidence": "Engine now executes; actual evaluator next. Public5.6.3 QJSEngine/QJSValue sources acquired for review.",
+      "failure_evidence": "Observed strtod, existing GNU division helper, floor/fmod/fabs and Dinkum-family classification/sign gaps are resolved by actual services. Three runs execute all10 scripts and recover after syntax/runtime errors.",
       "acceptance": "Actual original evaluator executes owned expressions, returns verified values, reports syntax/runtime errors, reclaims values and engine mappings; then progress to original QtQuick.",
-      "next": "Review QJSValue four-byte nontrivial return ABI and exact original exports. Add owned sret/QString caller, run evaluate(1+2), capture first failure and implement real services.",
+      "next": "F20 original QtQuick RenderControl/window/scenegraph using the existing qualified original OpenGL context and actual Mesa backend.",
       "source_files": [
         "emulation/compat/qtqml_javascript.c",
         "emulation/compat/qtqml_api.c",
         "tools/qualify_retained_qml.py"
       ],
-      "regression": "Pending evaluator attempt"
+      "regression": "var/F19-final-original-JS.json:10vectors x3, mapped pages0->0,2210 peak. Actual classification invalid pointer refuses80; numeric4096-byte limit, errno/end-pointer and math special-value vectors pass."
+    },
+    {
+      "id": "R75",
+      "state": "done",
+      "implementation": "Actual native strtod bridge to free newlib",
+      "dependencies": [
+        "F19"
+      ],
+      "failure_evidence": "docs/compatibility-execution.json",
+      "acceptance": "Real decimal/hex/non-number/NaN/overflow/underflow/end-pointer/errno behavior and invalid source/output/4096-byte limit controls; actual original evaluator parses source.",
+      "next": "Continue original QtQuick integration.",
+      "source_files": [
+        "emulation/compat/number_provider.c",
+        "emulation/compat/gnu_stream_numbers.c"
+      ],
+      "regression": "Three actual original evaluator runs plus specific refusal/control evidence"
+    },
+    {
+      "id": "R76",
+      "state": "done",
+      "implementation": "Reuse existing qualified GNU unsigned division bridge for original JSON",
+      "dependencies": [
+        "F19"
+      ],
+      "failure_evidence": "docs/compatibility-execution.json",
+      "acceptance": "Original JSON expression now returns20 after enabling the already qualified BPABI helper; no new division implementation.",
+      "next": "Continue original QtQuick integration.",
+      "source_files": [
+        "tools/qualify_retained_qt.py"
+      ],
+      "regression": "Three actual original evaluator runs plus specific refusal/control evidence"
+    },
+    {
+      "id": "R77",
+      "state": "done",
+      "implementation": "Actual free scalar math for original date evaluation",
+      "dependencies": [
+        "F19"
+      ],
+      "failure_evidence": "docs/compatibility-execution.json",
+      "acceptance": "Real newlib floor/fmod/fabs values, NaN/infinity/negativezero/domain-error and errno preservation; original UTC date returns29.",
+      "next": "Continue original QtQuick integration.",
+      "source_files": [
+        "emulation/compat/math_provider.c",
+        "emulation/compat/gnu_stream_numbers.c"
+      ],
+      "regression": "Three actual original evaluator runs plus specific refusal/control evidence"
+    },
+    {
+      "id": "R78",
+      "state": "done",
+      "implementation": "Independent legacy binary64 classification/sign interfaces",
+      "dependencies": [
+        "F19"
+      ],
+      "failure_evidence": "docs/compatibility-execution.json",
+      "acceptance": "Public classification codes and signature;12class/sign vectors incl subnormals/SNaN/input preservation, invalid-pointer80 refusal, actual original dates/negativezero behavior. No vendor implementation copied or full FP exception compatibility claimed.",
+      "next": "Continue original QtQuick integration.",
+      "source_files": [
+        "emulation/compat/math_provider.c",
+        "emulation/compat/qtqml_javascript.c"
+      ],
+      "regression": "Three actual original evaluator runs plus specific refusal/control evidence"
+    },
+    {
+      "id": "F20",
+      "state": "active",
+      "implementation": "Original QtQuick module, native window and scenegraph rendering",
+      "dependencies": [
+        "F19"
+      ],
+      "failure_evidence": "Existing actual original OpenGL and QML execution; Quick source/exports inspected, target execution pending.",
+      "acceptance": "Load exact LGPL Quick component, original QGuiApplication/QNX plugin and existing real OpenGL context. Execute original RenderControl/window/item code, then render actual guest pixels and clean lifecycle. Owned scene only; no Ford screen claim.",
+      "next": "Prepare seven-module explicit table and original Quick RenderControl/window caller inside the qualified OpenGL harness; first execute module initialization and constructor, capture first actual failure, then actual scenegraph pixels.",
+      "source_files": [
+        "emulation/compat/qtquick_api.c",
+        "emulation/compat/qtgl_api.c",
+        "tools/qualify_retained_quick.py"
+      ],
+      "regression": "Pending Quick execution"
     }
   ],
   "history": [
@@ -1608,8 +1688,8 @@
     }
   ],
   "physical_operations_authorized": false,
-  "continuation_note": "Original retained QtQml engine construction/destruction is demonstrated three times with real resource reclamation. Continue F19 actual evaluator immediately. Latest CI annotations identify public prerequisite TLS handshake timeouts. Existing bounded retries/security checks retained; no source correctness failure established. Consumer Simulator completion remains false.",
-  "tested_source_milestone": "f07869906ffc61c5c3e1a59d605892b7c3ab1408",
+  "continuation_note": "Original retained QtQml evaluator executes10 scripts in each of3 actual guest runs. F20 original Quick scenegraph is immediately actionable. No Owner action needed. All CI jobs pass1e9fa6d; prior network failures retained. QNX/Ford/FMods/complete Simulator remain false.",
+  "tested_source_milestone": "1e9fa6d7aa3111769e205124a447be6327b9ec86",
   "remote_CI": {
     "id": 47586459317,
     "head_sha": "9462acc56e263b5aaa587e9e66ab434dc70aa96e",
@@ -1644,9 +1724,10 @@
     "continuation_automation_deleted": true
   },
   "remote_CI_latest": {
-    "commit": "931cacbbe8daa5c7b3a4dc5f56112fd828948268",
-    "run": 47597414173,
-    "state": "external-prerequisite-network-failure",
-    "observed": "Linux native source and ARM reference acquisition: URLError _ssl.c1018 handshake timeout. Bounded source acquisition already retries three times without weakening TLS. Local native source qualifier passes; deliberate real filesystem failure proves bounded annotations/nonzero status."
+    "id": 47597934243,
+    "head_sha": "1e9fa6d7aa3111769e205124a447be6327b9ec86",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/rconescu/SyncScan/actions/runs/47597934243"
   }
 }

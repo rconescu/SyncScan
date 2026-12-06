@@ -1,5 +1,8 @@
 /* Owned public-ABI caller of reviewed original QtQml, not a Ford program.
  * No vendor SDK headers or network request, file import or external script. */
+#ifdef SS_COMPAT_QML_JAVASCRIPT
+#include "qtqml_javascript.c"
+#endif
 static void ss_qtqml_apis(void){
 #ifdef SS_COMPAT_IEEE_NAN
  {volatile double value=ss_native_nan.binary64;uint64_t bits;memcpy(&bits,(const void *)&ss_native_nan.binary64,8);
@@ -44,6 +47,9 @@ static void ss_qtqml_apis(void){
  text("SS_ORIGINAL_QML_CORE_APPLICATION_ENTER\n");app_construct(app,&argc,argv,0x050603);
  text("SS_ORIGINAL_QQMLENGINE_CONSTRUCTOR_ENTER\n");engine_construct(engine,0);text("SS_ORIGINAL_QQMLENGINE_CONSTRUCTOR_RETURN\n");
  for(i=2048;i<4096;i++)if(((unsigned char *)engine)[i]!=0x6d)fail("Original QML engine opaque bound");
+#ifdef SS_COMPAT_QML_JAVASCRIPT
+ ss_qtqml_javascript(engine);
+#endif
  engine_destroy(engine);free(engine);app_destroy(app);free(app);
 #ifdef SS_COMPAT_ANON_MAPS
  if(ss_map_live!=maps_before)fail("Original QML mapping reclamation");

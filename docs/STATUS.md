@@ -1,22 +1,21 @@
 # Current execution checkpoint —0.8.0(27)
 
-Original retained QQmlEngine now constructs and destroys successfully in three
-actual ARM executions. Original module initialization/finalization completes.
-Anonymous mapped pages return from0 to0, with2209 pages peak (9048064 bytes).
-This is independent compatibility execution, not QNX or a Ford factory screen.
+Original retained QtQml now evaluates real JavaScript: ten cases pass in each of
+three actual ARM guest runs. These cover arithmetic, loops, closures, objects,
+JSON, UTC/negative dates, negative zero, syntax/runtime errors and recovery.
+Actual value destruction/GC, engine destruction and module finalizers complete.
+Mapped pages return0->0 with2210 peak (9052160 bytes).
 
-Real free newlib timezone/calendar behavior, the reference UTC clock, signed64
-remainder and an independently defined IEEE quiet-NaN object resolve the observed
-constructor failures. Native calendar ABI, guarded dates, normalization, range and
-pointer refusals execute. GMT/1970..2038 is a bounded reference policy; no actual
-APIM geographic timezone or full vendor libc/C++ runtime is claimed.
+Real free number parsing/math and independently implemented documented binary64
+classification/sign behavior resolve the observed dependencies. End pointers,
+errno, numeric size limits, special values and invalid-pointer refusal execute.
+546Python/15C pass. All remote CI jobs pass1e9fa6d; earlier public-prerequisite TLS
+timeouts remain preserved, with hashes/trust checks and bounded retries intact.
 
-F19 original JavaScript evaluation is next, followed by actual QtQuick integration.
-Independent work remains; no Owner action is needed. Manager, installed apps and
-returned USB remain unchanged. Linux CI880f failed native source qualification;
-macOS/ARM Linux passed. 931cacb exposes the exact subsequent cause: TLS handshake timeouts while
-acquiring public prerequisites (also affecting ARM reference CI). Existing bounded
-retries/trust checks remain intact. Local native checks pass.
+F20 original QtQuick RenderControl/window/scenegraph is next. Its source and exact
+exports are reviewed; no Quick pixels or Ford screen is claimed yet. This is an
+independent compatibility runtime, not QNX. Consumer apps, Manager and returned
+USB remain unchanged. Independent work remains; no Owner action is needed.
 
 # Current compiler runtime progress —0.8.0(27), continued engineering
 

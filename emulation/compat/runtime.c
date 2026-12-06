@@ -410,8 +410,28 @@ static int ss_native_munmap(void *,size_t);
 static void ss_maps_initialize(void);
 static int ss_maps_access(u32,u32,unsigned);
 #endif
+#ifdef SS_COMPAT_NATIVE_STRTOD
+static double ss_native_strtod(const char *,char **);
+#endif
+#ifdef SS_COMPAT_NATIVE_MATH
+static double ss_native_floor(double);
+static short ss_native_dtest(const double *);
+static int ss_native_dsign(double);
+static double ss_native_fabs(double);
+static double ss_native_fmod(double,double);
+#endif
 static uintptr_t symbol(const char *s,int function,int weak){
 #define BIND(x) if(!strcmp(s,#x))return (uintptr_t)x
+#ifdef SS_COMPAT_NATIVE_MATH
+ if(!strcmp(s,"_Dtest"))return (uintptr_t)ss_native_dtest;
+ if(!strcmp(s,"_Dsign"))return (uintptr_t)ss_native_dsign;
+ if(!strcmp(s,"floor"))return (uintptr_t)ss_native_floor;
+ if(!strcmp(s,"fabs"))return (uintptr_t)ss_native_fabs;
+ if(!strcmp(s,"fmod"))return (uintptr_t)ss_native_fmod;
+#endif
+#ifdef SS_COMPAT_NATIVE_STRTOD
+ if(!strcmp(s,"strtod"))return (uintptr_t)ss_native_strtod;
+#endif
 #ifdef SS_COMPAT_IEEE_NAN
  if(!strcmp(s,"_Nan"))return (uintptr_t)&ss_native_nan;
 #endif
@@ -916,6 +936,12 @@ static void parse_image(const unsigned char *image,u32 image_size,u32 requested_
 static void link_image(void){relocate(rel_address,rel_bytes);relocate(plt_address,plt_bytes);text("SS_COMPAT_ELF_LINKED\n");}
 #ifdef SS_COMPAT_MULTI
 #include "modules.c"
+#ifdef SS_COMPAT_NATIVE_MATH
+#include "math_provider.c"
+#endif
+#ifdef SS_COMPAT_NATIVE_STRTOD
+#include "number_provider.c"
+#endif
 #ifdef SS_COMPAT_NATIVE_TIMEZONE
 #include "timezone_provider.c"
 #endif

@@ -1049,3 +1049,23 @@ storage; the observed original VLDR reads its first8 binary64 bytes. An independ
 compiler quiet-NaN union provides that qualified value, never copied vendor data
 or a claim of other floating formats. Original constructor then completes.
 F19 continues the actual evaluator and subsequent graphics dependencies.
+
+
+Original JavaScript execution (F19/R75–R78): the exact retained evaluator now
+executes ten owned expressions in each of three actual ARM runs. These exercise
+arithmetic, a100-iteration loop, closures/objects, JSON, UTC/negative dates,
+negative zero, syntax errors, thrown errors and a good expression after errors.
+Real QJSValue destruction, QString reference release, GC and full module/engine
+shutdown pass.2210 mapped pages peak (9052160 bytes),0 before/after. No JIT,
+QtQuick scene, proprietary Ford UI or genuine QNX execution is inferred.
+
+The actual first failures were strtod, an existing GNU division helper and
+floor/fmod/fabs/classification/sign imports. Free newlib supplies real parsing
+and scalar math through bounded C ABI adapters with explicit errno/end-pointer
+handling. Classification/sign are independently implemented from published IEEE
+and Dinkum-family interface behavior, with12special-value vectors and actual
+original callers; no vendor implementation or full FP exception behavior claim.
+Invalid numeric storage/oversize input refuse, and invalid classification input
+terminates80 before evaluator entry. F20 next reuses original Quick RenderControl
+and the already-qualified original GL context/backend, keeping owned test scenes
+separate from genuine Ford screens and the installed consumer Simulator.

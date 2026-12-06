@@ -113,6 +113,43 @@
       "bytes": 41114,
       "sha256": "c998f2bd6ce99caea91b725e45137883407af4523575fbb0548e22d2b10f8e83",
       "license": "LGPL-2.1 or LGPL-3.0 with Qt exception1.1"
+    },
+    "qjsengine.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtdeclarative/v5.6.3/src/qml/jsapi/qjsengine.h",
+      "sha256": "e96d70c8ab172c0ee1c408090cc7b085c548c6c072e40e4668beaf1f098e9454",
+      "bytes": 4156,
+      "license": "LGPL-2.1 or LGPL-3.0 with Qt exception1.1"
+    },
+    "qjsvalue.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtdeclarative/v5.6.3/src/qml/jsapi/qjsvalue.h",
+      "sha256": "d76d6468ebe92813dff1b935418b43f080faf2859e3ad1b72398387e6da0d6b9",
+      "bytes": 4450,
+      "license": "LGPL-2.1 or LGPL-3.0 with Qt exception1.1"
+    },
+    "qqmlengine.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtdeclarative/v5.6.3/src/qml/qml/qqmlengine.h",
+      "sha256": "43ed7e38051c318f88b15b7570372a530cd0a3029defc3d53ccd6fbda884a40c",
+      "bytes": 4987,
+      "license": "LGPL-2.1 or LGPL-3.0 with Qt exception1.1"
+    },
+    "qjsengine.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtdeclarative/v5.6.3/src/qml/jsapi/qjsengine.cpp",
+      "sha256": "cfbfd1b6e80fd6aa05415032665c1520bb242ed4a1b2dd638c61403283d0b15e",
+      "bytes": 23286,
+      "license": "LGPL-2.1 or LGPL-3.0 with Qt exception1.1"
+    },
+    "qjsvalue.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtdeclarative/v5.6.3/src/qml/jsapi/qjsvalue.cpp",
+      "sha256": "f8ec714c3d7b1aa2fab4f0eb9001750eb0132ed1761f7101b48e2316dafe025c",
+      "bytes": 39301,
+      "license": "LGPL-2.1 or LGPL-3.0 with Qt exception1.1"
+    },
+    "MS-STL-classification.hpp": {
+      "url": "https://raw.githubusercontent.com/microsoft/STL/main/stl/inc/__msvc_math.hpp",
+      "bytes": 20604,
+      "sha256": "c2e172e6f2ca727f05728655fa7abf1d7acb188d244e2d9c9c36fbfa720ce0f1",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "scope": "Published classification constants only; implementation not incorporated."
     }
   },
   "permitted_first_entrypoints": [
@@ -123,5 +160,6 @@
   "QNX": false,
   "Ford_HMI": false,
   "networking_permitted": false,
-  "actual_execution": "Three actual original QQmlEngine constructor/destructor and full module lifecycle runs pass. Peak2209 small pages, before/after0. No JavaScript evaluation, QtQuick, Ford HMI or QNX execution yet."
+  "actual_execution": "Original engine plus evaluator execute10 owned JavaScript cases in each of3 actual ARM runs, including loops/closures/JSON/dates/negativezero/errors/recovery. Value destruction/GC and full engine/module shutdown pass; mapped pages0->0,2210 peak. QtQuick/Ford/QNX remain unexecuted.",
+  "javascript_public_ABI": "QJSEngine::evaluate returns nontrivial QJSValue via ARM result pointer; QJSValue has one mutable quintptr. Real QString clear releases shared source/filename references. Actual evaluate/destructor/type/value/GC exports verified by static symbol inspection."
 }

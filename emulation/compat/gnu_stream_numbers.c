@@ -23,3 +23,20 @@ int ss_stream_number_probe(void){
  for(i=0;i<sizeof(remainder)/sizeof(*remainder);i++){volatile int64_t a=remainder[i].a,b=remainder[i].b;if(__moddi3(a,b)!=remainder[i].r)return 3;}
  return 0;
 }
+#ifdef SS_FREE_NUMERIC_API
+#include <stdlib.h>
+#include <errno.h>
+/* Same documented C value/pointer ABI; private errno crosses explicitly. */
+double ss_free_strtod(const char *source,char **end,int *error){double result;errno=0;result=strtod(source,end);*error=errno;return result;}
+#endif
+#ifdef SS_FREE_MATH_API
+#include <math.h>
+#include <errno.h>
+double ss_free_floor(double value,int *error){double result;errno=0;result=floor(value);*error=errno;return result;}
+#endif
+#ifdef SS_FREE_MATH_API
+double ss_free_fmod(double left,double right,int *error){double result;errno=0;result=fmod(left,right);*error=errno;return result;}
+#endif
+#ifdef SS_FREE_MATH_API
+double ss_free_fabs(double value,int *error){double result;errno=0;result=fabs(value);*error=errno;return result;}
+#endif
