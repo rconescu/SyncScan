@@ -77,6 +77,9 @@
 #if defined(SS_COMPAT_CXX_ALLOC) && !defined(SS_COMPAT_CXX)
 #error C++ allocation requires actual C++ lifecycle subset
 #endif
+#if defined(SS_COMPAT_NATIVE_TIMEZONE) && (!defined(SS_COMPAT_GNU_STREAMS) || !defined(SS_COMPAT_MULTI) || !defined(SS_COMPAT_REFERENCE_RTC))
+#error Native timezone subset requires the reviewed free provider and reference clock profile
+#endif
 typedef __UINTPTR_TYPE__ uintptr_t;
 typedef __UINT64_TYPE__ uint64_t;
 typedef __INT64_TYPE__ int64_t;
@@ -263,6 +266,9 @@ uint64_t ss_udivrem(uint64_t a,uint64_t b,uint64_t *remainder){uint64_t q=0,r=0;
 static uint64_t ss_gnu_uldivmod(uint64_t a,uint64_t b,uint64_t *remainder){if(!remainder||((u32)remainder&7)||!ss_user_writable((u32)remainder,8))fail("GNU division helper remainder range");return ss_udivrem(a,b,remainder);}
 #endif
 int64_t ss_sdivrem(int64_t a,int64_t b,uint64_t *remainder){uint64_t r,q=ss_udivrem(a<0?0-(uint64_t)a:(uint64_t)a,b<0?0-(uint64_t)b:(uint64_t)b,&r);if(remainder)*remainder=a<0?0-r:r;return (int64_t)(((a<0)!=(b<0))?0-q:q);}
+#ifdef SS_COMPAT_GNU_STREAMS
+static int64_t ss_stream_moddi3(int64_t a,int64_t b){uint64_t remainder;ss_sdivrem(a,b,&remainder);return (int64_t)remainder;}
+#endif
 long long __divdi3(long long a,long long b){return ss_sdivrem(a,b,0);}
 unsigned long long __udivdi3(unsigned long long a,unsigned long long b){return ss_udivrem(a,b,0);}
 unsigned long long __umoddi3(unsigned long long a,unsigned long long b){uint64_t r;ss_udivrem(a,b,&r);return r;}
@@ -392,6 +398,12 @@ static int ss_qt_window_property_observe(void *window,int property,const int *va
 #endif
 static int ss_qt_native_detach_observe(void *attribute,int state){int result=pthread_attr_setdetachstate(attribute,state);printf("SS_ORIGINAL_QT_ATTR_DETACH_STATE:%d RESULT:%d\n",state,result);return result;}
 #endif
+#ifdef SS_COMPAT_IEEE_NAN
+#include "native_nan.c"
+#endif
+#ifdef SS_COMPAT_NATIVE_TIMEZONE
+#include "timezone.c"
+#endif
 #ifdef SS_COMPAT_ANON_MAPS
 static void *ss_native_mmap(void *,size_t,int,int,int,unsigned);
 static int ss_native_munmap(void *,size_t);
@@ -400,12 +412,25 @@ static int ss_maps_access(u32,u32,unsigned);
 #endif
 static uintptr_t symbol(const char *s,int function,int weak){
 #define BIND(x) if(!strcmp(s,#x))return (uintptr_t)x
+#ifdef SS_COMPAT_IEEE_NAN
+ if(!strcmp(s,"_Nan"))return (uintptr_t)&ss_native_nan;
+#endif
+#ifdef SS_COMPAT_NATIVE_TIMEZONE
+ if(!strcmp(s,"tzset"))return (uintptr_t)ss_native_tzset;
+ if(!strcmp(s,"mktime"))return (uintptr_t)ss_native_mktime;
+ if(!strcmp(s,"localtime_r"))return (uintptr_t)ss_native_localtime_r;
+ if(!strcmp(s,"gmtime_r"))return (uintptr_t)ss_native_gmtime_r;
+ if(!strcmp(s,"timezone"))return (uintptr_t)&ss_native_timezone;
+ if(!strcmp(s,"daylight"))return (uintptr_t)&ss_native_daylight;
+ if(!strcmp(s,"tzname"))return (uintptr_t)ss_native_tzname;
+#endif
 #ifdef SS_COMPAT_ANON_MAPS
  if(!strcmp(s,"mmap"))return (uintptr_t)ss_native_mmap;
  if(!strcmp(s,"munmap"))return (uintptr_t)ss_native_munmap;
 #endif
 #ifdef SS_COMPAT_GNU_STREAMS
  /* Private free-library syscall namespace, never a proprietary libc ABI. */
+ if(!strcmp(s,"__moddi3"))return (uintptr_t)ss_stream_moddi3;
  if(!strcmp(s,"ss_stream_heap_allocate"))return (uintptr_t)malloc;
  if(!strcmp(s,"ss_stream_heap_resize"))return (uintptr_t)realloc;
  if(!strcmp(s,"ss_stream_heap_release"))return (uintptr_t)free;
@@ -554,6 +579,9 @@ static uintptr_t symbol(const char *s,int function,int weak){
 #ifdef SS_COMPAT_SERVICES
  #ifdef SS_COMPAT_REFERENCE_RTC
  BIND(gettimeofday);
+#ifdef SS_COMPAT_QML_API
+ if(!strcmp(s,"time"))return (uintptr_t)ss_reference_time;
+#endif
  #endif
  BIND(clock_gettime);BIND(clock_getres);BIND(nanosleep);
  #ifdef SS_COMPAT_SCREEN_USER_EVENTS
@@ -888,6 +916,9 @@ static void parse_image(const unsigned char *image,u32 image_size,u32 requested_
 static void link_image(void){relocate(rel_address,rel_bytes);relocate(plt_address,plt_bytes);text("SS_COMPAT_ELF_LINKED\n");}
 #ifdef SS_COMPAT_MULTI
 #include "modules.c"
+#ifdef SS_COMPAT_NATIVE_TIMEZONE
+#include "timezone_provider.c"
+#endif
 #endif
 #ifdef SS_COMPAT_LIBXML_API
 #include "xml_api.c"

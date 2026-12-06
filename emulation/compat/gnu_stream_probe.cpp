@@ -5,7 +5,13 @@
 #include <string>
 extern "C" int ss_stream_number_probe(void);
 extern "C" int ss_stream_syscall_probe(void);
+#ifdef SS_FREE_TIME_API
+extern "C" int ss_free_timezone_probe(void);
+#endif
 extern "C" int ss_stream_probe(void){
+#ifdef SS_FREE_TIME_API
+ if(ss_free_timezone_probe())return 7;
+#endif
  if(ss_stream_number_probe())return 5;
  // Separate GNU byte/wide buffers: do not mix C FILE orientations.
  std::ios::sync_with_stdio(false);

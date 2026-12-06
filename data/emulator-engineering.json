@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "R72",
+  "active": "F19",
   "tasks": [
     {
       "id": "F01",
@@ -1402,16 +1402,16 @@
       "dependencies": [
         "F17"
       ],
-      "failure_evidence": "Original module initialization and actual QQmlEngine constructor entry pass the previous ios_base/realpath/gettimeofday/mmap failures. var/F18-after-real-guard-pages.json now refuses tzset.",
+      "failure_evidence": "All previous constructor failures resolved. Three actual constructors/destructors and full module finalizers pass; no current constructor failure.",
       "acceptance": "Actual original QQmlEngine initialization and destruction with real module lifecycle; then original JS/QML execution. Future QtQuick/factory graphics remain separate.",
-      "next": "R72: identify and implement real guest timezone behavior, validate actual data ABI without proprietary headers, then retry exact original QQmlEngine constructor.",
+      "next": "F19 actual JavaScript evaluation, followed by original QtQuick; F18 broader QML objective remains incomplete.",
       "source_files": [
         "emulation/compat/qtqml_api.c",
         "emulation/compat/modules.c",
         "tools/qualify_retained_qml.py",
         "data/qt-declarative-component-review.json"
       ],
-      "regression": "Actual original constructor performs8MiB stack mapping, valid4KiB guard remaps and further allocations. Constructor not returned; no QtQuick/Ford screen."
+      "regression": "Engine mapped pages0 before/after,2209 peak; native calendar/time/NaN controls pass. Genuine QNX/Ford/FMods remain false."
     },
     {
       "id": "R69",
@@ -1470,19 +1470,71 @@
     },
     {
       "id": "R72",
-      "state": "active",
+      "state": "done",
       "implementation": "Actual timezone initialization required by original QtQml",
       "dependencies": [
         "F18"
       ],
       "failure_evidence": "var/F18-after-real-guard-pages.json",
-      "acceptance": "Functional explicit guest timezone policy and correct observed public data/function ABI; retry actual original constructor. No host location/environment or fabricated native timezone structures.",
-      "next": "Inspect actual tzset imports/native data sizes and reuse qualified free time code or implement explicit UTC behavior; qualify before original retry.",
+      "acceptance": "Actual newlib timezone state reset; native4/4/8-byte public data,32-bit reference UTC time;44-byte documented native tm conversions/roundtrip/normalization and pointer/range guards pass. Original QQmlEngine constructor and destruction now return.",
+      "next": "F19 actual original QJSEngine evaluation and observed next runtime dependency.",
+      "source_files": [
+        "emulation/compat/gnu_stream_time.c",
+        "emulation/compat/timezone.c",
+        "emulation/compat/timezone_provider.c",
+        "emulation/compat/reference_rtc.c",
+        "emulation/compat/qtqml_api.c"
+      ],
+      "regression": "Three original engine lifecycles, mapped pages0->0; free stream and24 numeric vectors rerun. GMT guest policy only, epoch1970..2038 bounded subset."
+    },
+    {
+      "id": "R73",
+      "state": "done",
+      "implementation": "Signed64-bit remainder needed by real free calendar conversion",
+      "dependencies": [
+        "F18"
+      ],
+      "failure_evidence": "docs/compatibility-execution.json",
+      "acceptance": "Existing real division/remainder core supplies signed64 helper. Eight explicit sign/boundary vectors plus actual native calendar dates/normalization; no constant-result helper.",
+      "next": "Continue actual original JavaScript engine evaluation.",
       "source_files": [
         "emulation/compat/runtime.c",
+        "emulation/compat/gnu_stream_numbers.c"
+      ],
+      "regression": "Actual original QtQml engine three lifecycle runs"
+    },
+    {
+      "id": "R74",
+      "state": "done",
+      "implementation": "Observed original QtQml IEEE quiet NaN data dependency",
+      "dependencies": [
+        "F18"
+      ],
+      "failure_evidence": "docs/compatibility-execution.json",
+      "acceptance": "Preserved actual guard fault60000024 maps to _Nan. Native export16-byte storage and actual first8-byte VLDR observed. Independent compiler quiet binary64 union passes IEEE checks and actual original constructor; other floating formats remain unqualified.",
+      "next": "Continue actual original JavaScript engine evaluation.",
+      "source_files": [
+        "emulation/compat/native_nan.c",
+        "emulation/compat/runtime.c"
+      ],
+      "regression": "Actual original QtQml engine three lifecycle runs"
+    },
+    {
+      "id": "F19",
+      "state": "active",
+      "implementation": "Actual original QJSEngine JavaScript evaluation",
+      "dependencies": [
+        "F18"
+      ],
+      "failure_evidence": "Engine now executes; actual evaluator next. Public5.6.3 QJSEngine/QJSValue sources acquired for review.",
+      "acceptance": "Actual original evaluator executes owned expressions, returns verified values, reports syntax/runtime errors, reclaims values and engine mappings; then progress to original QtQuick.",
+      "next": "Review QJSValue four-byte nontrivial return ABI and exact original exports. Add owned sret/QString caller, run evaluate(1+2), capture first failure and implement real services.",
+      "source_files": [
+        "emulation/compat/qtqml_javascript.c",
+        "emulation/compat/qtqml_api.c",
         "tools/qualify_retained_qml.py"
       ],
-      "regression": "Pending timezone execution"
+      "regression": "Pending evaluator attempt"
     }
   ],
   "history": [
@@ -1556,7 +1608,7 @@
     }
   ],
   "physical_operations_authorized": false,
-  "continuation_note": "Original retained QtQml constructor is executing through independently implemented services. Actual next refusal is tzset. Continue R72 immediately; no Owner action needed. QNX/Ford/FMods and consumer Simulator completion remain false.",
+  "continuation_note": "Original retained QtQml engine construction/destruction is demonstrated three times with real resource reclamation. Continue F19 actual evaluator immediately. Latest CI annotations identify public prerequisite TLS handshake timeouts. Existing bounded retries/security checks retained; no source correctness failure established. Consumer Simulator completion remains false.",
   "tested_source_milestone": "f07869906ffc61c5c3e1a59d605892b7c3ab1408",
   "remote_CI": {
     "id": 47586459317,
@@ -1590,5 +1642,11 @@
     "permanent_restriction": false,
     "resumed_at_UTC": "2026-12-05T18:56:15Z",
     "continuation_automation_deleted": true
+  },
+  "remote_CI_latest": {
+    "commit": "931cacbbe8daa5c7b3a4dc5f56112fd828948268",
+    "run": 47597414173,
+    "state": "external-prerequisite-network-failure",
+    "observed": "Linux native source and ARM reference acquisition: URLError _ssl.c1018 handshake timeout. Bounded source acquisition already retries three times without weakening TLS. Local native source qualifier passes; deliberate real filesystem failure proves bounded annotations/nonzero status."
   }
 }

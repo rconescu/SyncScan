@@ -1029,3 +1029,23 @@ QtQuick, proprietary Ford application, factory screen, actual FMods or QNX boot
 is claimed. R72 continues actual timezone behavior and the exact constructor.
 Canonical execution records remain in compatibility-execution.json; private
 build products, archives, source caches and serial logs remain outside Git.
+
+
+Original QQmlEngine lifecycle (R72–R74): three actual retained constructors and
+destructors now return, followed by complete original module finalizers. The
+independent anonymous mapping arena reports0 pages before/after and2209 pages
+peak,9048064 bytes. No JavaScript evaluation or QtQuick scene is yet claimed.
+
+Actual free newlib tzset/calendar code is reused across a primitive-value adapter.
+The native public ABI is kept separate: timezone/daylight/tzname4/4/8 bytes;
+observed native time stores one word; the documented native tm includes nine
+integers plus offset/zone and occupies44 bytes. GMT is explicit empty-reference-
+environment policy; epoch1970..2038 and bounded normalization are the qualified
+subset. Guarded dates, roundtrips, normalization and range/pointer refusals pass.
+The observed signed64 remainder dependency uses the existing real division core.
+
+An actual fault at guard60000024 identified _Nan. Available metadata gives16-byte
+storage; the observed original VLDR reads its first8 binary64 bytes. An independent
+compiler quiet-NaN union provides that qualified value, never copied vendor data
+or a claim of other floating formats. Original constructor then completes.
+F19 continues the actual evaluator and subsequent graphics dependencies.

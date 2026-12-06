@@ -1,22 +1,22 @@
 # Current execution checkpoint —0.8.0(27)
 
-Original QtNetwork and QtQml module initialization now completes. The unchanged
-QQmlEngine constructor enters, uses actual anonymous RAM and guard pages, and
-stops at timezone initialization. It has not returned; no Ford screen or QNX boot.
+Original retained QQmlEngine now constructs and destroys successfully in three
+actual ARM executions. Original module initialization/finalization completes.
+Anonymous mapped pages return from0 to0, with2209 pages peak (9048064 bytes).
+This is independent compatibility execution, not QNX or a Ford factory screen.
 
-R69 reuses verified free GNU/newlib standard streams and three small LLVM
-conversion helpers. Real ARM formatting, parsing, byte/wide output, null-input
-EOF, lifecycle and error controls pass. No proprietary SDK or full libcpp ABI.
-R70/R71 implement bounded anonymous ARM small-page mappings, actual read-only and
-inaccessible pages, fixed owned guard remaps, zeroing/reuse and quota enforcement.
-Five actual MMU faults validate revoked/read-only/guard access. Qt's observed
-page-size query now returns the real4096-byte guest page size; the original
-invalid-size failure is preserved. No file/device/executable maps are claimed.
+Real free newlib timezone/calendar behavior, the reference UTC clock, signed64
+remainder and an independently defined IEEE quiet-NaN object resolve the observed
+constructor failures. Native calendar ABI, guarded dates, normalization, range and
+pointer refusals execute. GMT/1970..2038 is a bounded reference policy; no actual
+APIM geographic timezone or full vendor libc/C++ runtime is claimed.
 
-546Python/15C suites pass; current GNU TLS and original Qt GL painter pass.
-R72 timezone behavior is the next concrete dependency. Independent work remains.
-Manager, installed apps and returned physical USB remain unchanged. The temporary
-Aetherion resource window ended; its one-time continuation was removed.
+F19 original JavaScript evaluation is next, followed by actual QtQuick integration.
+Independent work remains; no Owner action is needed. Manager, installed apps and
+returned USB remain unchanged. Linux CI880f failed native source qualification;
+macOS/ARM Linux passed. 931cacb exposes the exact subsequent cause: TLS handshake timeouts while
+acquiring public prerequisites (also affecting ARM reference CI). Existing bounded
+retries/trust checks remain intact. Local native checks pass.
 
 # Current compiler runtime progress —0.8.0(27), continued engineering
 

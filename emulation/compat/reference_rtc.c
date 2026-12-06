@@ -18,3 +18,14 @@ int gettimeofday(void *value,void *timezone){uint64_t ns,sec;u32 *p=value;
  if(sec>2147483647u)return service_fail(79);
  p[0]=(u32)sec;p[1]=(u32)ss_udivrem(ns-sec*1000000000u,1000,0);return 0;
 }
+#ifdef SS_COMPAT_QML_API
+/* Native ARM32 time storage is checked independently of newlib's time_t.
+ * Same actual UTC seed/counter as gettimeofday, no monotonic-as-epoch shortcut. */
+static long ss_reference_time(void *value){uint64_t seconds;
+ if(!ss_rtc_available){service_fail(89);return -1;}
+ seconds=ss_udivrem(ss_rtc_epoch_ns+clock_nanoseconds()-ss_rtc_counter_ns,1000000000u,0);
+ if(seconds>2147483647u){service_fail(79);return -1;}
+ if(value){if(((u32)value&3)||!ss_user_writable((u32)value,4)){service_fail(14);return -1;}*(u32 *)value=(u32)seconds;}
+ return (long)seconds;
+}
+#endif

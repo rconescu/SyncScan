@@ -107,6 +107,12 @@
       "bytes": 2203,
       "sha256": "945e8552aaf9258bef58bb0aadc9b4ec8e6ffd9aa3fc47282491df81a3208fe6",
       "license": "BSD-2-Clause (Apple notices)"
+    },
+    "qv4dateobject.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtdeclarative/v5.6.3/src/qml/jsruntime/qv4dateobject.cpp",
+      "bytes": 41114,
+      "sha256": "c998f2bd6ce99caea91b725e45137883407af4523575fbb0548e22d2b10f8e83",
+      "license": "LGPL-2.1 or LGPL-3.0 with Qt exception1.1"
     }
   },
   "permitted_first_entrypoints": [
@@ -117,5 +123,5 @@
   "QNX": false,
   "Ford_HMI": false,
   "networking_permitted": false,
-  "actual_execution": "Original QtNetwork and QtQml module constructors return. Original QQmlEngine constructor enters, allocates real small-page RAM/guards and reaches tzset; constructor has not returned."
+  "actual_execution": "Three actual original QQmlEngine constructor/destructor and full module lifecycle runs pass. Peak2209 small pages, before/after0. No JavaScript evaluation, QtQuick, Ford HMI or QNX execution yet."
 }

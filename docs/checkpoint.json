@@ -81,12 +81,12 @@
     "previous_vendor_request": "retired; history preserved in Git"
   },
   "date": "2026-12-05",
-  "phase": "continuous-original-QtQml-engine-integration",
+  "phase": "continuous-original-QJSEngine-evaluation-integration",
   "production_ready": false,
   "hardware_validated": false,
   "full_forscan_parity": false,
   "base_commit": "96880d2cd77b6c17709e43ce5700cf01305539a7",
-  "implementation_commit": "9462acc56e263b5aaa587e9e66ab434dc70aa96e",
+  "implementation_commit": "880f45c9b01bd96c40e6729f4c8b19e9d3a7cb72",
   "installed_build": "27",
   "previous_checkpoint": {
     "git_commit": "96880d2cd77b6c17709e43ce5700cf01305539a7",
@@ -129,7 +129,8 @@
     "Qt_renderer_host": "545Python/15nativeC suites, var/F13-rendering-check.log",
     "GNU_TLS_pair": "Previous current-source mismatch correctly refused; original pair preserved and new paired current-runtime comparison passed.",
     "Qt_updates_host": "545Python/15nativeC suites, var/F14-updates-check.log",
-    "F18_host_check": "546Python/15C suites pass, var/F18-R71-check.log; actual GNU streams/maps/guard faults plus current GNU TLS and original GL painter pass."
+    "F18_host_check": "546Python/15C suites pass, var/F18-R71-check.log; actual GNU streams/maps/guard faults plus current GNU TLS and original GL painter pass.",
+    "R72_R74_required_check": "546Python/15C pass; var/F18-R74-check.log. Original engine3lifecycles, zero mapped-page leak and free stream/calendar/numeric controls pass."
   },
   "gates": {
     "A": {
@@ -331,12 +332,12 @@
     "Original QtQml/QtQuick runtime dependencies and real graphics integration",
     "Genuine Ford execution basis and missing normal-radio runtime alternatives remain separate"
   ],
-  "next_task": "R72 actual timezone initialization, then retry original QQmlEngine constructor",
+  "next_task": "F19 actual original QJSEngine JavaScript evaluator",
   "owner_actions": [
     "Keep returned USB unchanged. No repeat full Ford scan, vehicle modification, QNX registration, vendor correspondence, purchase or physical installation is requested."
   ],
   "next_owner_action": "No Owner action needed for current F12/R52 engineering. Preserve returned USB; no repeat full Ford scan or vendor acquisition requested.",
-  "resume_instructions": "R69 GNU/newlib streams and R70/R71 anonymous/fixed-guard mappings have actual guest evidence. Inspect var/F18-after-real-guard-pages.json: next call tzset. Validate actual native data sizes, implement/reuse free time support, retry tools/qualify_retained_qml.py --streams --maps --attempt. Serialize RuntimeExperiment runs; preserve USB and consumer apps.",
+  "resume_instructions": "F19: inspect cached public qjsengine.h/qjsvalue.h and exact original QtQml exports. QJSValue is one quintptr with nontrivial return/destructor; add owned sret/QString evaluator caller. Positive engine command: python3 tools/qualify_retained_qml.py --streams --maps --timezone --nan. Serialize RuntimeExperiment runs. Latest931cacb CI annotations identify public-prerequisite TLS handshake timeouts in Linux source/ARM reference acquisition. Existing bounded retries apply; never weaken TLS or hashes. Local native source pass and real error-path/nonzero annotation checks recorded. Physical USB and consumer apps unchanged.",
   "remote_sync": {
     "branch": "codex/discovery-foundation",
     "tested_source": "8debaaed3b624d0de64504a86ae303d4010e6564",
@@ -1024,8 +1025,8 @@
       "client_array_controls": "Four actual ARM/Qt-context84 refusals, three zero-count/no-read + actual painter successes.",
       "native_input_regression": "Initial intermittent observer failure retained. Deterministic old-caller failure on valid latched frame, corrected hardware invariants/native input three passes and fresh exact input pair all recorded."
     },
-    "regression_results": "546Python/15C pass; actual GNU streams three runs; anonymous mappings three runs/five MMU faults; current GNU TLS and original Qt GL painter three runs each.",
-    "current_source_commit": "f07869906ffc61c5c3e1a59d605892b7c3ab1408",
-    "current_failure": "Actual original QQmlEngine passes module init, path refusal, real clock and native anonymous/guard mappings; next unsupported call tzset. Constructor not returned."
+    "regression_results": "546Python/15C suites pass; three original engine lifecycles with0->0 mapped pages and2209 peak; current free GNU stream/time probe and24 numeric vectors three runs. Local native source pass and actual OS error-path/nonzero annotation pass.",
+    "current_source_commit": "880f45c9b01bd96c40e6729f4c8b19e9d3a7cb72",
+    "current_failure": "No current original QQmlEngine constructor failure. Three actual engine/module lifecycles pass with mapped pages0->0, peak2209. Next actual evaluator not attempted."
   }
 }

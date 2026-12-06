@@ -10,8 +10,8 @@ from syncscan.package import ROOT
 from syncscan.packages import digest_file
 from syncscan.integrity import atomic_json
 
-def qualify(build_only=False):
- ex=prepare();library=build_streams(ex)
+def qualify(build_only=False,time_support=False):
+ ex=prepare();library=build_streams(ex,time_support=time_support)
  if build_only:return {'kind':'linked-free-standard-stream-runtime','bytes':library.stat().st_size,'sha256':digest_file(library),'provenance':ex.stream_provenance,'executed':False}
  source=ex.folder/'streams-client.c';source.write_text('''extern int printf(const char *,...);extern int ss_stream_probe(void);
 extern void init(void *) __asm__("_ZNSt8ios_base4InitC1Ev");
@@ -31,4 +31,4 @@ int main(void){unsigned char object[64];unsigned i,j;for(i=0;i<64;i++)object[i]=
   if not all(s in out for s in ['SS_GNU_REAL_STREAM_OUTPUT:17\n','SS_GNU_REAL_STREAM_ERROR:19\n','SS_GNU_REAL_WIDE_OUTPUT:23\n','SS_REAL_GNU_STREAM_FORMAT_PARSE_INPUT_LIFECYCLE_PASS','SS_COMPAT_PROCESS_EXIT']):raise ValueError('Actual GNU stream behavior absent')
   outputs.append(out)
  report={'kind':'actual-ARM-free-GNU-newlib-stream-execution','outputs':outputs,'provenance':ex.stream_provenance,'program_sha256':digest_file(program),'runtime_sha256':digest_file(rt),'QNX':False,'full_vendor_CPP_ABI':False,'private_single_context_only':True,'original_QML_executed':False};atomic_json(ex.t.root/'gnu-streams-qualification.json',report);return report
-if __name__=='__main__':print(json.dumps(qualify('--build' in sys.argv),indent=2))
+if __name__=='__main__':print(json.dumps(qualify('--build' in sys.argv,'--timezone' in sys.argv),indent=2))
