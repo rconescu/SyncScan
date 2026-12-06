@@ -47,7 +47,7 @@ def build(ex):
  flags+=['-nostdinc++','-I',str(headers/ex.t.target),'-I',str(headers),'-I',str(src/'libsupc++'),'-fno-exceptions','-fno-sized-deallocation','-ffunction-sections','-fdata-sections']
  objects=[]
  for name in names:
-  obj=folder/(name+'.o');ex.t.command([*flags,'-MMD','-MF',folder/(name+'.d'),'-c',folder/name,'-o',obj],ex.folder,'GNU-RTTI-'+name,seconds=20);objects.append(obj)
+  obj=folder/(name+'.o');ex.t.command([*flags,'-MD','-MF',folder/(name+'.d'),'-c',folder/name,'-o',obj],ex.folder,'GNU-RTTI-'+name,seconds=20);objects.append(obj)
  dependency_hashes={};wanted={}
  for name in names:
   dependencies=(folder/(name+'.d')).read_text().replace('\\\n',' ').split(':',1)[1].split()
@@ -55,6 +55,8 @@ def build(ex):
    dep=Path(entry);dep=dep if dep.is_absolute() else ex.folder/dep;actual=dep.resolve(strict=True)
    if actual.is_relative_to(src):
     relative=str(actual.relative_to(base/'sources'/spec['prefix']));wanted[spec['prefix']+'/'+relative]=(relative,actual)
+   elif actual.is_relative_to(ex.prefix/'lib/gcc'/ex.t.target/'11.2.0/include'):
+    relative='gcc/ginclude/'+str(actual.relative_to(ex.prefix/'lib/gcc'/ex.t.target/'11.2.0/include'));wanted[spec['prefix']+'/'+relative]=(relative,actual)
    elif actual.is_relative_to(folder):
     if actual.name not in names:raise ValueError('Unexpected local GNU RTTI header')
    elif actual.is_relative_to(headers):

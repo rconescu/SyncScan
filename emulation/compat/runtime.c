@@ -131,7 +131,12 @@ static void finish(int code){
  if(!code&&ss_fs_shutdown())code=80;
 #endif
  text(code?"\nSS_COMPAT_FAILURE\n":"\nSS_COMPAT_PROCESS_EXIT\n");halt(code);}
-static void fail(const char *reason){text("SS_COMPAT_REJECT:");text(reason);finish(80);}
+static void hex32(u32);
+static void fail(const char *reason){
+#ifdef SS_COMPAT_QTGUI_API
+ if(!strcmp(reason,"Original Qt scanout not active")||!strcmp(reason,"Qt GL actual scanout disabled")){text("SS_QT_SCANOUT_FAILURE_REGISTERS control=");hex32(*(volatile u32 *)0x58001040);text(" base=");hex32(*(volatile u32 *)0x58001080);text(" attributes=");hex32(*(volatile u32 *)0x580010a0);text(" status=");hex32(*(volatile u32 *)0x58001018);text("\n");}
+#endif
+ text("SS_COMPAT_REJECT:");text(reason);finish(80);}
 /* Single-context bounded heap. Separate free nodes avoid scanning every live
  * SDL draw command on each allocation; physical neighbours permit O(1)
  * coalescing. Checked headers retain foreign/interior/double-free refusal.
@@ -419,6 +424,7 @@ static uintptr_t symbol(const char *s,int function,int weak){
  if(!strcmp(s,"setlocale"))return (uintptr_t)ss_c_setlocale;
  if(!strcmp(s,"strrchr"))return (uintptr_t)ss_component_strrchr;
  if(!strcmp(s,"strncpy"))return (uintptr_t)ss_component_strncpy;
+ if(!strcmp(s,"strstr"))return (uintptr_t)ss_component_strstr;
  if(!strcmp(s,"strerror"))return (uintptr_t)ss_component_strerror;
 #endif
 #ifdef SS_COMPAT_PROCESS_ENV

@@ -4,6 +4,9 @@
  * Genuine factory/Qt execution remains unqualified. */
 #include <EGL/egl.h>
 #include <GLES2/gl2.h>
+#ifdef SS_COMPAT_GLES_CLIENT_ARRAYS
+static void gles_client_forget_context(unsigned);
+#endif
 static struct {unsigned id,display;screen_window_t window;int interval;uint64_t last;} egl_surfaces[4];
 #ifdef SS_COMPAT_THREAD_GRAPHICS
 static struct {unsigned id,bound,draw;EGLint error;} egl_threads[SS_THREAD_LIMIT];
@@ -49,7 +52,11 @@ EGLBoolean eglSwapBuffers(EGLDisplay d,EGLSurface surface){unsigned in[2]={egl_i
   if(graphics_present(egl_surfaces[i].window,SS_EGL_ROW,in[0],in[1]))return egl_error(EGL_BAD_NATIVE_WINDOW);egl_surfaces[i].last=clock_nanoseconds();return EGL_TRUE;
  }return egl_error(EGL_BAD_SURFACE);}
 EGLint eglGetError(void){if(egl_connection_error){EGLint error=egl_connection_error;egl_connection_error=0;return error;}return (EGLint)egl_value(SS_EGL_ERROR,0,0);}
-EGLBoolean eglDestroyContext(EGLDisplay d,EGLContext context){unsigned in[2]={egl_id(d),egl_id(context)};return egl_value(SS_EGL_DESTROY_CONTEXT,in,2)?EGL_TRUE:EGL_FALSE;}
+EGLBoolean eglDestroyContext(EGLDisplay d,EGLContext context){unsigned in[2]={egl_id(d),egl_id(context)};unsigned result=egl_value(SS_EGL_DESTROY_CONTEXT,in,2);
+#ifdef SS_COMPAT_GLES_CLIENT_ARRAYS
+ if(result)gles_client_forget_context(in[1]);
+#endif
+ return result?EGL_TRUE:EGL_FALSE;}
 EGLBoolean eglDestroySurface(EGLDisplay d,EGLSurface surface){unsigned in[2]={egl_id(d),egl_id(surface)};unsigned result=egl_value(SS_EGL_DESTROY_SURFACE,in,2);if(result)for(unsigned i=0;i<4;i++)if(egl_surfaces[i].id==in[1])memset(&egl_surfaces[i],0,sizeof(egl_surfaces[i]));return result?EGL_TRUE:EGL_FALSE;}
 EGLBoolean eglTerminate(EGLDisplay d){unsigned in=egl_id(d),result=egl_value(SS_EGL_TERMINATE,&in,1);if(result)for(unsigned i=0;i<4;i++)if(egl_surfaces[i].display==in)memset(&egl_surfaces[i],0,sizeof(egl_surfaces[i]));return result?EGL_TRUE:EGL_FALSE;}
 void glClearColor(GLfloat r,GLfloat g,GLfloat b,GLfloat a){GLfloat in[4]={r,g,b,a};unsigned n=0;if(!egl_bound){egl_connection_error=EGL_BAD_CONTEXT;return;}if(ss_gl_call(SS_GL_CLEAR_COLOR,in,16,0,0,&n))egl_connection_error=EGL_CONTEXT_LOST;}

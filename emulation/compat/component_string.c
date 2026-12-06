@@ -6,3 +6,5 @@ static char *ss_component_strerror(int error){switch(error){case 0:return "No er
 /* ISO C fixed-count copy: copy through NUL then pad, without adding an extra
  * byte when the source consumes the entire count. Overlap is not supported. */
 static char *ss_component_strncpy(char *destination,const char *source,size_t count){char *result=destination;while(count&&*source){*destination++=*source++;count--;}while(count--)*destination++=0;return result;}
+/* ISO C byte substring search, including the required empty-needle result. */
+static char *ss_component_strstr(const char *haystack,const char *needle){const char *start=haystack;if(!*needle)return (char *)haystack;for(;*start;start++){const char *a=start,*b=needle;while(*a&&*b&&*a==*b){a++;b++;}if(!*b)return (char *)start;}return 0;}

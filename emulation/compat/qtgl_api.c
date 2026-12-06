@@ -36,9 +36,37 @@ static void ss_qtgl_apis(void){
  text("SS_ORIGINAL_QT_GL_CONTEXT_CREATE_ENTER\n");if(!create(context))fail("Original Qt GL context create");text("SS_ORIGINAL_QT_GL_CONTEXT_CREATE_RETURN\n");
  if(!make_current(context,surface))fail("Original Qt GL make current");text("SS_ORIGINAL_QT_GL_MAKE_CURRENT_RETURN\n");
  glClearColor(0.1254902f,0.2509804f,0.5019608f,1.0f);glClear(GL_COLOR_BUFFER_BIT);if(glGetError())fail("Qt GL actual Mesa clear");
+#ifdef SS_QTGL_CLIENT_EDGE
+#include "gles_client_edges.c"
+#endif
+#ifdef SS_COMPAT_QTGL_PAINTER
+ {void (*device_construct)(void *,int,int)=(void *)exported("_ZN18QOpenGLPaintDeviceC1Eii");
+ void (*device_destroy)(void *)=(void *)exported("_ZN18QOpenGLPaintDeviceD1Ev");
+ void (*painter_construct)(void *,void *)=(void *)exported("_ZN8QPainterC1EP12QPaintDevice");
+ int (*painter_end)(void *)=(void *)exported("_ZN8QPainter3endEv");
+ int (*painter_active)(const void *)=(void *)exported("_ZNK8QPainter8isActiveEv");
+ void (*painter_destroy)(void *)=(void *)exported("_ZN8QPainterD1Ev");
+ void (*fill)(void *,const void *,const void *)=(void *)exported("_ZN8QPainter8fillRectERK5QRectRK6QColor");
+ void (*color_construct)(void *,unsigned)=(void *)exported("_ZN6QColorC1Ej");
+ void *device=calloc(1,512),*painter=calloc(1,2048),*color=calloc(1,128);int rectangle[4]={160,96,479,287};
+ if(!device||!painter||!color)fail("Original Qt GL painter storage");
+ text("SS_ORIGINAL_QT_OPENGL_PAINT_DEVICE_ENTER\n");device_construct(device,800,480);
+ text("SS_ORIGINAL_QT_OPENGL_PAINTER_ENTER\n");painter_construct(painter,device);color_construct(color,0xff80a040u);
+ text("SS_ORIGINAL_QT_OPENGL_FILL_RECT_ENTER\n");fill(painter,rectangle,color);if(!painter_active(painter))fail("Original Qt GL painter never active");
+ /* Matching Qt5.6.3 QOpenGL2PaintEngineEx::end explicitly returns false.
+  * Require its observed result, actual inactive state and real GL error check,
+  * then verify every presented pixel; never infer failure/success from one flag. */
+ if(painter_end(painter)!=0||painter_active(painter)||glGetError()!=GL_NO_ERROR)fail("Original Qt GL actual cleanup/state/error");
+ painter_destroy(painter);device_destroy(device);free(color);free(painter);free(device);
+ text("SS_ORIGINAL_QT_OPENGL_PAINTER_FILL_RECT_RETURN\n");}
+#endif
  text("SS_ORIGINAL_QT_GL_SWAP_ENTER\n");swap(context,surface);text("SS_ORIGINAL_QT_GL_SWAP_RETURN\n");
- if((*(volatile u32 *)0x58001040&0x21)!=0x21||*(volatile u32 *)0x58001080!=0x83000000)fail("Qt GL actual scanout disabled");
- for(i=0;i<800u*480u;i++)if(((volatile u32 *)0x83000000)[i]!=0xff204080u){printf("SS_QT_GL_PIXEL_MISMATCH:%u VALUE:%08X\n",i,((volatile u32 *)0x83000000)[i]);fail("Original Qt GL actual scanout pixels");}
+ if(!(*(volatile u32 *)0x58001040&1)||*(volatile u32 *)0x58001080!=0x83000000||*(volatile u32 *)0x580010a0!=17||*(volatile u32 *)0x5800107c!=((479u<<16)|799u)||*(volatile u32 *)0x5800108c!=((479u<<16)|799u)||(*(volatile u32 *)0x58001018&64))fail("Qt GL actual scanout disabled");
+ for(i=0;i<800u*480u;i++){unsigned expected=0xff204080u;
+#ifdef SS_COMPAT_QTGL_PAINTER
+ if(i%800>=160&&i%800<480&&i/800>=96&&i/800<288)expected=0xff80a040u;
+#endif
+ if(((volatile u32 *)0x83000000)[i]!=expected){printf("SS_QT_GL_PIXEL_MISMATCH:%u VALUE:%08X EXPECTED:%08X\n",i,((volatile u32 *)0x83000000)[i],expected);fail("Original Qt GL actual scanout pixels");}}
  text("SS_ORIGINAL_QT_GL_CONTEXT_WINDOW_SWAP_800X480_PIXELS_PASS\n");
  done(context);window_destroy(window);context_destroy(context);app_destroy(app);free(context);free(window);free(app);
  text("SS_ORIGINAL_QT_GL_FULL_LIFECYCLE_PASS\n");

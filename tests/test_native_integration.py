@@ -17,7 +17,9 @@ class NativeIntegrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             folder=Path(directory);caller=folder/'copy.c';binary=folder/'copy'
             caller.write_text('#include <stddef.h>\n#include <string.h>\n#include '+json.dumps(str(source))+r"""
-int main(void){unsigned count,i;unsigned char out[32];
+int main(void){unsigned count,i;unsigned char out[32];char repeated[]="aaaab",bytes[]={1,(char)0xff,2,0};
+ char *(*volatile find)(const char *,const char *)=ss_component_strstr;
+ if(find(repeated,"aaab")!=repeated+1||find(repeated,"")!=repeated||find(repeated,"aabx")||find("","x")||find(repeated,"aaaabx")||find(bytes,bytes+1)!=bytes+1)return 4;
  char *(*volatile copy)(char *,const char *,size_t)=ss_component_strncpy;
  for(count=0;count<=16;count++){
   memset(out,0x5a,sizeof(out));

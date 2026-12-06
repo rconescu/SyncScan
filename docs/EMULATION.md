@@ -1,3 +1,13 @@
+# Original Qt OpenGL painter —0.8.0(27), continuing
+
+Three actual runs execute original QOpenGLPaintDevice/QPainter shader rendering through the unchanged retained Qt libraries, preserve the background outside a320x192 rectangle, verify all384000 scanout pixels including alpha, report original inactive painter/GL_NO_ERROR and complete app/module/worker cleanup. No Ford screen, QNX boot, actual FMods or fresh installed-app desktop acceptance is claimed.
+
+Actual failures drove byte substring search, real stencil/blend/depth state, copied uniform vectors, and guest CPU vertices. The latter are preflighted against enabled arrays and readable guest ranges, then copied into bounded temporary Mesa VBOs. Guest pointers never become host pointers. This opt-in client-array subset tracks one client context; full GLES query/conformance and destroyed-bound-client lifetime remain unsupported. Four actual negative controls refuse84; three zero-count invalid-pointer controls read no data and then complete actual original Qt painting.
+
+Two owned caller assumptions were corrected transparently. The matching original Qt GL paint-engine end explicitly returns false: actual false result, active-to-inactive transition, GL_NO_ERROR, exact pixels and cleanup replace the incorrect true-result assumption. An intermittent native-input observer required LCDENABLE plus transient GO. The unchanged old caller deterministically fails after a real frame latches at control1/base83000000/attributes17/status3. Corrected enable/plane/size/error invariants pass three real latched native-frame/input runs. The hardware model is unchanged; original callers, failures and input pair are preserved, and a new exact missing-getter before/after pair passes.
+
+GNU header provenance now includes compiler/system-marked headers. Actual GNU RTTI/TLS, original painter, current production GLES/DMA and threaded backend pass;546Python/15C pass, final R68 check passes. F18 is original QtQml engine startup using already retained QtNetwork/Qml components and existing free address gaps. No networking, Ford execution permission or physical qualification is inferred.
+
 # Original Qt OpenGL execution —0.8.0(27), continuing
 
 Three actual runs of original retained Core/Gui/QNX plugin now create a QOpenGLContext, make it current on a real QWindow, swap an actual Mesa-rendered image, verify384000 exact ARGB pixels in scanout, and shut down original workers/app/modules with zero renderer resources. This is original open-source Qt dependency execution in the independent runtime, not QNX boot, Ford HMI, a factory screen or consumer desktop acceptance.

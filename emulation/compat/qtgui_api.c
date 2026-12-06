@@ -66,7 +66,7 @@ static void ss_qtgui_apis(void){
  if(!painter_end(painter))fail("Qt actual painter end");painter_destroy(painter);end_paint(store);
  text("SS_ORIGINAL_QBACKINGSTORE_FLUSH_ENTER\n");flush(store,region,window,point);text("SS_ORIGINAL_QBACKINGSTORE_FLUSH_RETURN\n");
  {volatile u32 *scanout=(volatile u32 *)0x83000000;unsigned pixel;
- if((*(volatile u32 *)0x58001040&0x21)!=0x21||*(volatile u32 *)0x58001080!=0x83000000)fail("Original Qt scanout not active");
+ if(!(*(volatile u32 *)0x58001040&1)||*(volatile u32 *)0x58001080!=0x83000000||*(volatile u32 *)0x580010a0!=17||*(volatile u32 *)0x5800107c!=((479u<<16)|799u)||*(volatile u32 *)0x5800108c!=((479u<<16)|799u)||(*(volatile u32 *)0x58001018&64))fail("Original Qt scanout not active");
  for(pixel=0;pixel<800u*480u;pixel++)if(scanout[pixel]!=0xff204080u){printf("SS_ORIGINAL_QT_SCANOUT_PIXEL_MISMATCH:%u VALUE:%08X\n",pixel,scanout[pixel]);fail("Original Qt backing pixels mismatch");}
  text("SS_ORIGINAL_QT_QPAINTER_BACKING_STORE_800X480_ACTUAL_SCANOUT_PIXELS_PASS\n");}
 #ifdef SS_COMPAT_QTGUI_UPDATES

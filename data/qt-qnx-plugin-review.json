@@ -138,6 +138,16 @@
       "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/gui/kernel/qsurface.h",
       "sha256": "25edc00a86ef25f5a982dc3fca2331ffaa100e504c1dd76152e4ff99597f6dfe",
       "bytes": 2493
+    },
+    "qopenglpaintengine.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/gui/opengl/qopenglpaintengine.cpp",
+      "sha256": "876e19b5675b29307122b5409977829dea0c9eb939a703cb87c27d242465caa7",
+      "bytes": 97119
+    },
+    "qopenglengineshadermanager.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/gui/opengl/qopenglengineshadermanager.cpp",
+      "sha256": "2004ddad366ac8eaf06b05b7b4b9156baff17259db47fc08ffa26a4c7a4e8367",
+      "bytes": 38560
     }
   },
   "permitted_entrypoints": [

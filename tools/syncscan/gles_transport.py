@@ -16,9 +16,18 @@ SCALAR = [
  ('glViewport',['GLint']*4,'void'),('glBindFramebuffer',['GLenum','GLuint'],'void'),
  ('glFramebufferTexture2D',['GLenum','GLenum','GLenum','GLuint','GLint'],'void'),
  ('glCheckFramebufferStatus',['GLenum'],'GLenum'),('glBindBuffer',['GLenum','GLuint'],'void'),
+ ('glStencilFunc',['GLenum','GLint','GLuint'],'void'),
+ ('glStencilOp',['GLenum']*3,'void'),('glStencilMask',['GLuint'],'void'),
+ ('glClearStencil',['GLint'],'void'),
+ ('glVertexAttrib3f',['GLuint']+['GLfloat']*3,'void'),
+ ('glBlendFunc',['GLenum']*2,'void'),
+ ('glDepthMask',['GLboolean'],'void'),
+ ('glDepthFunc',['GLenum'],'void'),
+ ('glClearDepthf',['GLfloat'],'void'),
 ]
 
 def generate(folder):
+ if 512+len(SCALAR)>550:raise ValueError('Scalar GLES operation range overlaps pointer operations')
  guest=['/* Generated own scalar bindings. No pointer crosses the wire. */'];host=['/* Generated actual Mesa calls after exact request validation. */'];lookup=[]
  for index,(name,types,result) in enumerate(SCALAR,512):
   args=[f'{kind} a{i}' for i,kind in enumerate(types)];values=[f'gles_float(a{i})' if kind=='GLfloat' else f'(unsigned)a{i}' for i,kind in enumerate(types)]

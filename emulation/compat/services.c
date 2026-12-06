@@ -543,6 +543,12 @@ int screen_post_window(screen_window_t h,screen_buffer_t buffer,int count,const 
 #endif
  /* Every displayed window pixel comes from an actual client render buffer. */
  w->front=(int)index;compose_windows();
+#ifdef SS_COMPAT_SCANOUT_LATCH_TEST
+ {uint64_t deadline=ss_compat_milliseconds()+200;
+ while((*(volatile u32 *)0x58001040&0x20)&&ss_compat_milliseconds()<deadline)delay(1);
+ if((*(volatile u32 *)0x58001040&0x21)!=1||*(volatile u32 *)0x58001080!=0x83000000||!(*(volatile u32 *)0x58001018&3))fail("Real display latch deadline/state");
+ text("SS_SCREEN_ACTUAL_GO_LATCHED_LCD_ACTIVE\n");}
+#endif
 #ifdef SS_COMPAT_WINDOW_PRESENT
  w->last_post_ns=clock_nanoseconds(); /* Timestamp actual completed publication, not pre-compose work. */
 #endif

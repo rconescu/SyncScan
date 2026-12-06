@@ -1,15 +1,18 @@
 # Current execution checkpoint —0.8.0(27)
 
-Original retained Qt now creates a real OpenGL context/window and presents384000
-verified pixels through actual Mesa and the OMAP-addressed scanout, then fully
-shuts down in three runs. Existing original Qt raster and real USB input remain
-passing. This is independent compatibility execution, not QNX or a Ford screen.
+Original retained Qt now executes its OpenGL painter and real shaders. Three runs
+verify384000 exact pixels, rectangle/background preservation, real GL cleanup and
+complete original app/module/worker shutdown. No factory Ford screen or QNX boot
+is claimed. Existing installed apps, Manager and returned USB remain unchanged.
 
-Unchanged GNU RTTI is reused from the existing verified compiler source archive;
-actual down/cross/virtual/ambiguous casts pass. Real RGBA row transfer preserves
-alpha; native presentation uses proper full-window rectangles.546Python/15C and
-affected input/raster/TLS/renderer regressions pass. Installed apps, Manager and
-returned physical USB remain unchanged. F17 original Qt GL painter is next.
+Bounded client-memory vertices now feed real temporary Mesa buffers. Invalid
+ranges/overflow/stride/second-client-context refuse; zero-count reads no data.
+An intermittent input test incorrectly treated the transient DISPC GO bit as
+display enable. Deterministic real-frame before/after controls reproduce and
+correct that observer; the old source/pair is preserved. Native pixels/input pass.
+
+546Python/15C, GNU RTTI/TLS, production GLES/DMA and renderer regressions pass;
+final R68 check passes. F18 original QtQml startup is the next independent task.
 No Owner/vendor action is needed. Product completion remains false.
 
 # Current compiler runtime progress —0.8.0(27), continued engineering

@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "F17",
+  "active": "F18",
   "tasks": [
     {
       "id": "F01",
@@ -1343,20 +1343,75 @@
     },
     {
       "id": "F17",
-      "state": "active",
+      "state": "done",
       "dependencies": [
         "F16"
       ],
       "implementation": "Original Qt OpenGL painter and shader-rendered content",
-      "failure_evidence": "Next actual execution target, not yet attempted. Original context/window path is qualified independently.",
-      "acceptance": "Original QPainter over QOpenGLPaintDevice executes real shader rendering and verified pixels, then full cleanup. No substitute interface.",
-      "next": "Add an isolated original QOpenGLPaintDevice/QPainter call profile in emulation/compat/qtgl_api.c. Use the same reviewed original Core/Gui/QNX plugin and real Mesa pipeline, draw/verify a real rectangle, capture the first unsupported shader/runtime interface, implement it and retry. No factory HMI rights, QNX boot or consumer fallback is inferred.",
+      "failure_evidence": "Actual original painter exposed strstr, stencil, vertex constants, blending, uniform vectors, CPU vertex arrays, and depth cleanup. Actual host pointer refusal: index0,size2,type5126,token80337EB8,array_buffer0. Real bounded copying resolves it. Original source explains false end result; old caller preserved.",
+      "acceptance": "Three actual original QOpenGLPaintDevice/QPainter runs compile/use real shaders, draw the intended rectangle, verify384000 exact ARGB scanout pixels and preserve surrounding color. Original active->inactive state, GL_NO_ERROR, complete module/app/worker shutdown. Not Ford artwork/QNX/consumer acceptance.",
+      "next": "Review exact retained QtNetwork and QtQml objects against matching public Qt5.6.3 LGPL sources. Prepare a separate owned QQmlEngine constructor/destructor caller, four-object table (Core/Gui/Network/Qml), and narrowly gated omitted libsocket namespace with all networking calls still unsupported. Use verified spare biases Network0x800000 and Qml0x1200000 without enlarging process RAM. Attempt actual original module initialization and constructor; capture first concrete loader/runtime failure, implement the required lawful behavior and retry. No proprietary Ford HMI execution permission is inferred.",
       "source_files": [
         "emulation/compat/qtgl_api.c",
         "emulation/compat/gles.c",
         "tools/qualify_retained_qt_gl.py"
       ],
-      "regression": "Pending actual first attempt"
+      "regression": "Four client-array refusals; zero-count invalid-source no-read plus full original painter; original input observer corrected against real latched hardware; GNU RTTI/TLS, production GLES/DMA and renderer pass."
+    },
+    {
+      "id": "R67",
+      "state": "done",
+      "implementation": "Bounded single-context GLES client vertex arrays and actual required state/vector forwarding",
+      "dependencies": [
+        "F16"
+      ],
+      "failure_evidence": "docs/compatibility-execution.json",
+      "acceptance": "Actual original Qt CPU vertices copied into owned temporary VBOs with enabled-state/readable-range/size preflight; invalid source, overflow, stride257 and second-client-context refuse84; count0 does not read invalid memory and actual Qt paint still completes. No full GLES query/deferred-client-context claim.",
+      "next": "Review exact retained QtNetwork and QtQml objects against matching public Qt5.6.3 LGPL sources. Prepare a separate owned QQmlEngine constructor/destructor caller, four-object table (Core/Gui/Network/Qml), and narrowly gated omitted libsocket namespace with all networking calls still unsupported. Use verified spare biases Network0x800000 and Qml0x1200000 without enlarging process RAM. Attempt actual original module initialization and constructor; capture first concrete loader/runtime failure, implement the required lawful behavior and retry. No proprietary Ford HMI execution permission is inferred.",
+      "source_files": [
+        "emulation/compat/gles_client_arrays.c",
+        "emulation/compat/gles_client_edges.c",
+        "emulation/compat/gles.c",
+        "emulation/graphics/gles_bridge_host.c",
+        "tools/syncscan/gles_transport.py"
+      ],
+      "regression": "Source-bound actual guest/native execution reports in docs/compatibility-execution.json"
+    },
+    {
+      "id": "R68",
+      "state": "done",
+      "implementation": "Correct active-display observation across real GO latch completion",
+      "dependencies": [
+        "F16"
+      ],
+      "failure_evidence": "docs/compatibility-execution.json",
+      "acceptance": "Old unchanged observer fails three times on actual control1/base83000000/attributes17/status3. Corrected observer checks LCDENABLE, address, dimensions, attributes and error status; pixels remain exact. Three real latched native-frame/input/lifecycle runs pass. Hardware model unchanged; old source/pair preserved and fresh missing-getter comparison executed.",
+      "next": "Review exact retained QtNetwork and QtQml objects against matching public Qt5.6.3 LGPL sources. Prepare a separate owned QQmlEngine constructor/destructor caller, four-object table (Core/Gui/Network/Qml), and narrowly gated omitted libsocket namespace with all networking calls still unsupported. Use verified spare biases Network0x800000 and Qml0x1200000 without enlarging process RAM. Attempt actual original module initialization and constructor; capture first concrete loader/runtime failure, implement the required lawful behavior and retry. No proprietary Ford HMI execution permission is inferred.",
+      "source_files": [
+        "emulation/compat/qtgui_api.c",
+        "emulation/compat/qtgl_api.c",
+        "emulation/compat/services.c",
+        "tools/qualify_dispc_latch.py"
+      ],
+      "regression": "Source-bound actual guest/native execution reports in docs/compatibility-execution.json"
+    },
+    {
+      "id": "F18",
+      "state": "active",
+      "implementation": "Original retained QtQml engine startup and exact runtime dependencies",
+      "dependencies": [
+        "F17"
+      ],
+      "failure_evidence": "Static actual QtQml needs retained QtNetwork and omitted libsocket.so.3. LGPL sources downloaded/reviewed; target execution not yet attempted.",
+      "acceptance": "Actual original QQmlEngine initialization and destruction with real module lifecycle; then original JS/QML execution. Future QtQuick/factory graphics remain separate.",
+      "next": "Review exact retained QtNetwork and QtQml objects against matching public Qt5.6.3 LGPL sources. Prepare a separate owned QQmlEngine constructor/destructor caller, four-object table (Core/Gui/Network/Qml), and narrowly gated omitted libsocket namespace with all networking calls still unsupported. Use verified spare biases Network0x800000 and Qml0x1200000 without enlarging process RAM. Attempt actual original module initialization and constructor; capture first concrete loader/runtime failure, implement the required lawful behavior and retry. No proprietary Ford HMI execution permission is inferred.",
+      "source_files": [
+        "emulation/compat/qtqml_api.c",
+        "emulation/compat/modules.c",
+        "tools/qualify_retained_qml.py",
+        "data/qt-declarative-component-review.json"
+      ],
+      "regression": "Pending first execution"
     }
   ],
   "history": [
@@ -1430,14 +1485,15 @@
     }
   ],
   "physical_operations_authorized": false,
-  "continuation_note": "Original Qt raster/input and OpenGL context/window now execute in the independent runtime. F17 original GL painter remains actionable. Genuine QNX, Ford HMI, factory screens and actual FMods remain unachieved.",
-  "tested_source_milestone": "73f8e43",
+  "continuation_note": "Original Qt OpenGL painter now executes actual shader rendering and full lifecycle in the independent runtime. R67 bounded client vertices and R68 real display-latch observer controls pass. F18 original QML engine is actionable; genuine QNX/Ford/FMods and complete Simulator remain unachieved.",
+  "tested_source_milestone": "9462acc56e263b5aaa587e9e66ab434dc70aa96e",
   "remote_CI": {
-    "id": 47577667608,
-    "head_sha": "8debaaed3b624d0de64504a86ae303d4010e6564",
+    "id": 47586459317,
+    "head_sha": "9462acc56e263b5aaa587e9e66ab434dc70aa96e",
     "status": "completed",
     "conclusion": "success",
-    "url": "https://github.com/rconescu/SyncScan/actions/runs/47577667608"
+    "html_url": "https://github.com/rconescu/SyncScan/actions/runs/47586459317",
+    "url": "https://github.com/rconescu/SyncScan/actions/runs/47586459317"
   },
   "resource_coordination": {
     "status": "closed-owner-window-elapsed",
