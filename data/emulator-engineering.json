@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "F20",
+  "active": "F21",
   "tasks": [
     {
       "id": "F01",
@@ -1601,20 +1601,103 @@
     },
     {
       "id": "F20",
-      "state": "active",
+      "state": "done",
       "implementation": "Original QtQuick module, native window and scenegraph rendering",
       "dependencies": [
         "F19"
       ],
-      "failure_evidence": "Existing actual original OpenGL and QML execution; Quick source/exports inspected, target execution pending.",
+      "failure_evidence": "RGBA profile omission, missing fprintf/fflush, glColorMask, glUniform1fv and glDrawElements actual failures resolved. Uncached link timeouts preserved; bounded current-image symbol cache resolves repeated work.",
       "acceptance": "Load exact LGPL Quick component, original QGuiApplication/QNX plugin and existing real OpenGL context. Execute original RenderControl/window/item code, then render actual guest pixels and clean lifecycle. Owned scene only; no Ford screen claim.",
-      "next": "Prepare seven-module explicit table and original Quick RenderControl/window caller inside the qualified OpenGL harness; first execute module initialization and constructor, capture first actual failure, then actual scenegraph pixels.",
+      "next": "F21 actual QQmlComponent creation and original QtQuick QML type registration.",
       "source_files": [
         "emulation/compat/qtquick_api.c",
         "emulation/compat/qtgl_api.c",
         "tools/qualify_retained_quick.py"
       ],
-      "regression": "Pending Quick execution"
+      "regression": "Three actual original Quick scene runs:384000 verified pixels each, RenderControl/item/window/context/module shutdown; host GPU resources zero. Command wall13.018/12.687/12.341s (includes isolation/budget checks, not APIM timing)."
+    },
+    {
+      "id": "R79",
+      "state": "done",
+      "implementation": "Bounded native standard console via actual free newlib",
+      "dependencies": [
+        "F20"
+      ],
+      "failure_evidence": "docs/compatibility-execution.json",
+      "acceptance": "Actual original Qt warning prints. Unknown handles, invalid pointers, write-format refusal, unterminated/oversize output and real formatted values tested. Opaque unmapped standard handles; no native FILE layout, general files or internet.",
+      "next": "Continue F21 original QML component integration.",
+      "source_files": [
+        "emulation/compat/native_console.c",
+        "emulation/compat/gnu_stream_console.c"
+      ],
+      "regression": "var/F20-original-Quick-scene-qualified.json;var/F20-cached-module-table-qualified.json;var/F20-indexed-decoder-sanitizers.json"
+    },
+    {
+      "id": "R80",
+      "state": "done",
+      "implementation": "Actual Mesa color-channel masks and scalar uniform arrays",
+      "dependencies": [
+        "F20"
+      ],
+      "failure_evidence": "docs/compatibility-execution.json",
+      "acceptance": "Actual color preservation, original Quick shader opacity, bounded copied uniforms; oversized/truncated decoder messages refuse under host ASAN/UBSAN.",
+      "next": "Continue F21 original QML component integration.",
+      "source_files": [
+        "tools/syncscan/gles_transport.py",
+        "emulation/compat/gles.c",
+        "emulation/graphics/gles_bridge_host.c"
+      ],
+      "regression": "var/F20-original-Quick-scene-qualified.json;var/F20-cached-module-table-qualified.json;var/F20-indexed-decoder-sanitizers.json"
+    },
+    {
+      "id": "R81",
+      "state": "done",
+      "implementation": "Actual indexed GLES draws with real index/vertex bounds",
+      "dependencies": [
+        "F20"
+      ],
+      "failure_evidence": "docs/compatibility-execution.json",
+      "acceptance": "Mesa EXT map-buffer-range reads real EAB indices, unmaps before drawing, checks maximum vertex. Host real triangle pixels and misaligned/out-of-range/missing-buffer refusals; original Quick rectangle pixels. Desktop GetBufferSubData actually unavailable; no fake readback/shadow data.",
+      "next": "Continue F21 original QML component integration.",
+      "source_files": [
+        "emulation/compat/gles.c",
+        "emulation/graphics/gles_bridge_host.c",
+        "emulation/graphics/gles_backend_probe.c"
+      ],
+      "regression": "var/F20-original-Quick-scene-qualified.json;var/F20-cached-module-table-qualified.json;var/F20-indexed-decoder-sanitizers.json"
+    },
+    {
+      "id": "R82",
+      "state": "done",
+      "implementation": "Bounded current-image relocation symbol cache",
+      "dependencies": [
+        "F20"
+      ],
+      "failure_evidence": "docs/compatibility-execution.json",
+      "acceptance": "Cache only unchanged checked resolver results; invalidate every module selection;80KiB bound. Original Quick15949 hits/21495 misses. Same8-DSO chain3runs and9 malformed descriptors refuse before constructors. No validation removed.",
+      "next": "Continue F21 original QML component integration.",
+      "source_files": [
+        "emulation/compat/runtime.c",
+        "emulation/compat/modules.c",
+        "tools/qualify_module_table.py"
+      ],
+      "regression": "var/F20-original-Quick-scene-qualified.json;var/F20-cached-module-table-qualified.json;var/F20-indexed-decoder-sanitizers.json"
+    },
+    {
+      "id": "F21",
+      "state": "active",
+      "implementation": "Actual original QML component creation, Quick type registration and graphical bindings",
+      "dependencies": [
+        "F20"
+      ],
+      "failure_evidence": "F20 actual scenegraph pixels and existing original JavaScript evaluator; public component/Quick2 plugin sources reviewed, target component execution pending.",
+      "acceptance": "Original QML compiler creates real Quick objects/bindings and renders verified pixels through the existing original renderer. No Ford screen/QNX claim.",
+      "next": "Execute original QQmlComponent with owned in-memory QML source inside the qualified RenderControl/GL profile. Use original QQmlQtQuick2Module::defineModule, as the reviewed QtQuick2 plugin does; no fake plugin/filesystem discovery. Capture first actual parser/import/runtime failure, implement required lawful behavior, retry; then actual QML-generated scene pixels and input.",
+      "source_files": [
+        "emulation/compat/qtquick_api.c",
+        "tools/qualify_retained_quick.py"
+      ],
+      "regression": "Pending actual QQmlComponent execution"
     }
   ],
   "history": [
@@ -1688,8 +1771,8 @@
     }
   ],
   "physical_operations_authorized": false,
-  "continuation_note": "Original retained QtQml evaluator executes10 scripts in each of3 actual guest runs. F20 original Quick scenegraph is immediately actionable. No Owner action needed. All CI jobs pass1e9fa6d; prior network failures retained. QNX/Ford/FMods/complete Simulator remain false.",
-  "tested_source_milestone": "1e9fa6d7aa3111769e205124a447be6327b9ec86",
+  "continuation_note": "Execute original QQmlComponent with owned in-memory QML source inside the qualified RenderControl/GL profile. Use original QQmlQtQuick2Module::defineModule, as the reviewed QtQuick2 plugin does; no fake plugin/filesystem discovery. Capture first actual parser/import/runtime failure, implement required lawful behavior, retry; then actual QML-generated scene pixels and input. Independent work remains. Owner action not required.",
+  "tested_source_milestone": "37c60547f14fe6aab9cf7eecab5f65accedb09db",
   "remote_CI": {
     "id": 47586459317,
     "head_sha": "9462acc56e263b5aaa587e9e66ab434dc70aa96e",

@@ -35,6 +35,22 @@ static int process_gles(unsigned operation,const unsigned char *p,unsigned n,uns
  case 574:{GLuint shaders[64];unsigned count,length;if(n<12||(count=get(p,0))>64||(length=get(p,2))>8192||n!=12+count*4+length)return -1;memcpy(shaders,p+12,count*4);glShaderBinary((GLsizei)count,shaders,get(p,1),p+12+count*4,(GLsizei)length);return 0;}
  case 576:{GLint maximum=0,enabled=0;if(!words(p,n,2)||get(p,1)!=GL_VERTEX_ATTRIB_ARRAY_ENABLED)return -1;glGetIntegerv(GL_MAX_VERTEX_ATTRIBS,&maximum);if(maximum<1||maximum>32||get(p,0)>=(unsigned)maximum)return -1;glGetVertexAttribiv(get(p,0),GL_VERTEX_ATTRIB_ARRAY_ENABLED,&enabled);put(out,(unsigned)enabled);*size=4;return 0;}
  case 575:{float values[1024];unsigned count;if(n<8||(count=get(p,1))>256||n!=8+count*16)return -1;if(count)memcpy(values,p+8,count*16);glUniform4fv((GLint)get(p,0),(GLsizei)count,values);return 0;}
+ case 577:{float values[256];unsigned count;if(n<8||(count=get(p,1))>256||n!=8+count*4)return -1;if(count)memcpy(values,p+8,count*4);glUniform1fv((GLint)get(p,0),(GLsizei)count,values);return 0;}
+ case 578:{GLint buffer=0,bytes=0;unsigned count,type,offset,element,maximum=0;const unsigned char *mapped;
+  if(!words(p,n,4)||(count=get(p,1))>65536)return -1;type=get(p,2);offset=get(p,3);
+  if(type!=GL_UNSIGNED_BYTE&&type!=GL_UNSIGNED_SHORT)return -1;element=type==GL_UNSIGNED_SHORT?2:1;
+  if(offset>2097152||offset%element)return -1;
+  if(count){glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING,&buffer);if(!buffer)return -1;
+   glGetBufferParameteriv(GL_ELEMENT_ARRAY_BUFFER,GL_BUFFER_SIZE,&bytes);
+   if(bytes<0||(uint64_t)offset+(uint64_t)count*element>(unsigned)bytes)return -1;
+   /* Reuse actual Mesa's supported EXT map-buffer-range implementation. Only
+    * this owned host buffer is mapped; no guest address is dereferenced. */
+   mapped=glMapBufferRange(GL_ELEMENT_ARRAY_BUFFER,(GLintptr)offset,(GLsizeiptr)(count*element),GL_MAP_READ_BIT);
+   if(!mapped)return -1;
+   for(unsigned i=0;i<count;i++){unsigned value=mapped[i*element];if(element==2)value|=(unsigned)mapped[i*element+1]<<8;if(value>maximum)maximum=value;}
+   if(!glUnmapBuffer(GL_ELEMENT_ARRAY_BUFFER)||gl_draw_bounds((GLint)maximum,1))return -1;
+  }
+  glDrawElements(get(p,0),(GLsizei)count,type,(const void *)(uintptr_t)offset);return 0;}
  default:return -1;
  }
 }

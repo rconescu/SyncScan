@@ -1,21 +1,22 @@
 # Current execution checkpoint —0.8.0(27)
 
-Original retained QtQml now evaluates real JavaScript: ten cases pass in each of
-three actual ARM guest runs. These cover arithmetic, loops, closures, objects,
-JSON, UTC/negative dates, negative zero, syntax/runtime errors and recovery.
-Actual value destruction/GC, engine destruction and module finalizers complete.
-Mapped pages return0->0 with2210 peak (9052160 bytes).
+Original retained QtQuick now renders an owned rectangle through its actual
+scenegraph, original QNX Qt plugin and real Mesa. All384000 pixels match in each
+of3ARM runs; item/window/context/module shutdown completes and host graphics
+resources return to zero. Command wall13.018/12.687/12.341s includes isolation
+and budget checks; these are not physical APIM timings.
 
-Real free number parsing/math and independently implemented documented binary64
-classification/sign behavior resolve the observed dependencies. End pointers,
-errno, numeric size limits, special values and invalid-pointer refusal execute.
-546Python/15C pass. All remote CI jobs pass1e9fa6d; earlier public-prerequisite TLS
-timeouts remain preserved, with hashes/trust checks and bounded retries intact.
+Actual missing console, color-mask, scalar-uniform and indexed-draw calls are
+resolved using bounded adapters and existing free newlib/Mesa implementations.
+Indexed triangle pixels and malformed ranges pass host ASAN/UBSAN. An opt-in80KiB
+relocation cache removes repeated symbol lookup; original8DSO lifecycle3runs and
+9invalid descriptors pass. Required check:546Python/15C suites.
 
-F20 original QtQuick RenderControl/window/scenegraph is next. Its source and exact
-exports are reviewed; no Quick pixels or Ford screen is claimed yet. This is an
-independent compatibility runtime, not QNX. Consumer apps, Manager and returned
-USB remain unchanged. Independent work remains; no Owner action is needed.
+F21 original QQmlComponent creation/type registration and graphical bindings is
+immediately actionable. Owned scenes stay internal; no Ford screen, genuine QNX,
+actual FMods or fresh desktop GUI acceptance is claimed. Consumer apps and USB
+remain unchanged. The Aetherion3h window closed at18:56:02UTC December5; no
+continuing resource hold or Owner action is required.
 
 # Current compiler runtime progress —0.8.0(27), continued engineering
 

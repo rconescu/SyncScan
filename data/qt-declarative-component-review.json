@@ -47,7 +47,8 @@
         "libcpp.so.4",
         "libc.so.3"
       ],
-      "selected_for_first_execution": false
+      "selected_for_first_execution": false,
+      "selected_for_Quick_integration": true
     }
   },
   "paired_QtCore_sha256": "9f0befbf498524fd4e0963c6bfe5477da2841c7239e24986ee1ca7c05a64b791",
@@ -150,6 +151,43 @@
       "sha256": "c2e172e6f2ca727f05728655fa7abf1d7acb188d244e2d9c9c36fbfa720ce0f1",
       "license": "Apache-2.0 WITH LLVM-exception",
       "scope": "Published classification constants only; implementation not incorporated."
+    },
+    "qquickrendercontrol.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtdeclarative/v5.6.3/src/quick/items/qquickrendercontrol.h",
+      "bytes": 2528,
+      "sha256": "e022c5176dd9ec2363e5962683903329f9fee59c1618b12ae6ec61ac6910c78d",
+      "license": "LGPL-2.1 or LGPL-3.0 with Qt exception1.1"
+    },
+    "qquickrendercontrol.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtdeclarative/v5.6.3/src/quick/items/qquickrendercontrol.cpp",
+      "bytes": 13191,
+      "sha256": "92e82f15fb9a5540c1bdd03d2e406de5a07419de9353a372f989a537c645c228",
+      "license": "LGPL-2.1 or LGPL-3.0 with Qt exception1.1"
+    },
+    "qquickwindow.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtdeclarative/v5.6.3/src/quick/items/qquickwindow.h",
+      "bytes": 7150,
+      "sha256": "b2a1fdc465933d1b2dc6aa5ed1dbeda5741406b833263e10515691a5dbfaa37d",
+      "license": "LGPL-2.1 or LGPL-3.0 with Qt exception1.1"
+    },
+    "qquickrectangle_p.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtdeclarative/v5.6.3/src/quick/items/qquickrectangle_p.h",
+      "bytes": 4909,
+      "sha256": "e1f28aa1a9199aff83b4506a6198a5d5e0de59de5a5e279e34b305d6e92b02bc",
+      "license": "LGPL-2.1 or LGPL-3.0 with Qt exception1.1"
+    },
+    "qquickrectangle.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtdeclarative/v5.6.3/src/quick/items/qquickrectangle.cpp",
+      "bytes": 14347,
+      "sha256": "98ba07bc212ea2be3d79f0de9026469d06523f6b6777b3e70198993fe10b33d8",
+      "license": "LGPL-2.1 or LGPL-3.0 with Qt exception1.1"
+    },
+    "qlogging.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/global/qlogging.cpp",
+      "bytes": 61067,
+      "sha256": "5c302ab388fdbbcb3fdf74c05b75768731ddc3ec53b8d82e7f85ecc8ed0ace8e",
+      "license": "LGPL-2.1-or-LGPL-3.0 with Qt LGPL Exception1.1",
+      "purpose": "Inspect real stderr fprintf/fflush use; no source implementation copied"
     }
   },
   "permitted_first_entrypoints": [
@@ -161,5 +199,6 @@
   "Ford_HMI": false,
   "networking_permitted": false,
   "actual_execution": "Original engine plus evaluator execute10 owned JavaScript cases in each of3 actual ARM runs, including loops/closures/JSON/dates/negativezero/errors/recovery. Value destruction/GC and full engine/module shutdown pass; mapped pages0->0,2210 peak. QtQuick/Ford/QNX remain unexecuted.",
-  "javascript_public_ABI": "QJSEngine::evaluate returns nontrivial QJSValue via ARM result pointer; QJSValue has one mutable quintptr. Real QString clear releases shared source/filename references. Actual evaluate/destructor/type/value/GC exports verified by static symbol inspection."
+  "javascript_public_ABI": "QJSEngine::evaluate returns nontrivial QJSValue via ARM result pointer; QJSValue has one mutable quintptr. Real QString clear releases shared source/filename references. Actual evaluate/destructor/type/value/GC exports verified by static symbol inspection.",
+  "Quick_execution_scope": "Private original Quick RenderControl/window lifecycle in existing original Qt GUI/OpenGL/Mesa profile. Owned test scene later, not Ford HMI, genuine QNX or consumer mode."
 }

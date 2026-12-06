@@ -9,12 +9,12 @@ from syncscan.package import ROOT
 from syncscan.packages import digest_file
 from syncscan.integrity import atomic_json
 
-def components(ex):
+def components(ex,names=('QtNetwork','QtQml')):
  review=json.loads((ROOT/'data/qt-declarative-component-review.json').read_text());base=Path.home()/'Library/Caches/SyncScanEngineering/qt-cpu-review'
  for name,row in review['upstream_review'].items():
   if (base/name).is_symlink() or digest_file(base/name)!=row['sha256']:raise ValueError('Declarative source/license review changed')
  root=Path.home()/'Library/Caches/SyncScanEngineering/ifs-tools';im=json.loads((root/'nested-analysis.json').read_text())['images']['fordhmi/fordhmi.ifs'];result=[]
- for name in ['QtNetwork','QtQml']:
+ for name in names:
   spec=review['components'][name];row=next(r for r in im['entries'] if r.get('sha256')==spec['sha256']);original=root/'build/images'/('objects-'+im['source_sha256'][:16])/row['elf']
   if original.is_symlink() or original.stat().st_size!=spec['bytes'] or digest_file(original)!=spec['sha256']:raise ValueError('Reviewed retained declarative identity changed')
   path=ex.folder/('reviewed-'+name+'.elf');shutil.copyfile(original,path);path.chmod(0o600);ex.owned[path]=spec['sha256'];result.append(path)

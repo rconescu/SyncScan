@@ -39,12 +39,12 @@ def before():
  ex=prepare();objects=build(ex);out=execute(ex,objects,runtime(ex,True),'module-table-before',80)
  if 'SS_COMPAT_REJECT:dependency count' not in out:raise ValueError('Actual first dependency-count failure absent')
  record={'kind':'actual-own-eight-DSO-dependency-count-failure','objects':{p.name:{'bytes':p.stat().st_size,'sha256':digest_file(p)} for p in objects},'output':out,'QNX':False,'factory_SYNC':False};atomic_json(ex.t.root/'module-table-before.json',record);return record
-def after():
+def after(cached=False):
  ex=prepare();objects=paths(ex);record=json.loads((ex.t.root/'module-table-before.json').read_text())
  if any(digest_file(p)!=record['objects'][p.name]['sha256'] for p in objects):raise ValueError('Frozen owned module chain changed')
  intermediate=execute(ex,objects,runtime(ex,True),'module-table-count-resolved',80)
  if 'missing module dependency' not in intermediate or 'dependency count' in intermediate:raise ValueError('Actual dependency-count failure not resolved before table integration')
- rt=ex.folder/'module-table-runtime.elf';ex.t.command([*ex.flags,'-static','-Wl,--build-id=none','-Wl,-T,runtime.ld','start.S','runtime.c','-DSS_COMPAT_SERVICES','-DSS_COMPAT_MULTI','-DSS_COMPAT_LARGE_LOADER','-DSS_COMPAT_MODULE_TABLE','-o',rt],ex.folder,'table-runtime',seconds=30)
+ rt=ex.folder/'module-table-runtime.elf';ex.t.command([*ex.flags,'-static','-Wl,--build-id=none','-Wl,-T,runtime.ld','start.S','runtime.c','-DSS_COMPAT_SERVICES','-DSS_COMPAT_MULTI','-DSS_COMPAT_LARGE_LOADER','-DSS_COMPAT_MODULE_TABLE',*(['-DSS_COMPAT_RELOCATION_CACHE'] if cached else []),'-o',rt],ex.folder,'table-runtime',seconds=30)
  outputs=[];sequence=['CHAIN'+str(i)+'_INIT' for i in range(COUNT)]+['SS_EIGHT_DSO_REAL_CALL_CHAIN_PASS']+['CHAIN'+str(i)+'_FINI' for i in reversed(range(COUNT))]+['SS_COMPAT_PROCESS_EXIT']
  for i in range(3):
   out=execute(ex,objects,rt,'module-table-after-'+str(i));at=[out.index(s) for s in sequence]
@@ -62,5 +62,5 @@ def after():
   if reason not in out or 'CHAIN0_INIT' in out or 'SS_COMPAT_PROCESS_EXIT' in out:raise ValueError('Invalid descriptor reached execution: '+name)
   negatives[name]=out
  if any(digest_file(p)!=record['objects'][p.name]['sha256'] for p in objects):raise ValueError('Original images changed')
- report={'kind':'actual-own-eight-dependent-ARM-DSO-table-execution','same_original_failing_objects':True,'before':record,'dependency_count_resolved_next_actual_failure':intermediate,'outputs':outputs,'negative_controls':negatives,'runtime_sha256':digest_file(rt),'dependencies':8,'arbitrary_external_ELF_admitted':False,'QNX':False,'factory_SYNC':False,'source_sha256':{str(p.relative_to(ROOT)):digest_file(p) for p in [ROOT/'emulation/compat/runtime.c',ROOT/'emulation/compat/modules.c',Path(__file__),ROOT/'tools/qualify_large_modules.py']}};atomic_json(ex.t.root/'module-table-qualification.json',report);return report
-if __name__=='__main__':print(json.dumps(after() if '--after' in sys.argv else before(),indent=2))
+ report={'kind':'actual-own-eight-dependent-ARM-DSO-table-execution','same_original_failing_objects':True,'before':record,'dependency_count_resolved_next_actual_failure':intermediate,'outputs':outputs,'negative_controls':negatives,'runtime_sha256':digest_file(rt),'dependencies':8,'relocation_cache':cached,'arbitrary_external_ELF_admitted':False,'QNX':False,'factory_SYNC':False,'source_sha256':{str(p.relative_to(ROOT)):digest_file(p) for p in [ROOT/'emulation/compat/runtime.c',ROOT/'emulation/compat/modules.c',Path(__file__),ROOT/'tools/qualify_large_modules.py']}};atomic_json(ex.t.root/('module-table-cache-qualification.json' if cached else 'module-table-qualification.json'),report);return report
+if __name__=='__main__':print(json.dumps(after('--cached' in sys.argv) if '--after' in sys.argv else before(),indent=2))

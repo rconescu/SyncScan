@@ -18,7 +18,11 @@ struct module {
 static struct module modules[MODULE_LIMIT];static unsigned module_count,order[MODULE_LIMIT],order_count,completed[MODULE_LIMIT],completed_count,modules_ready,modules_stopping;
 static void module_save(unsigned i,const char *name){struct module *m=modules+i;memset(m,0,sizeof(*m));memcpy(m->segments,segments,sizeof(segments));m->count=segment_count;m->strings=strings;m->symbols=symbols;m->string_bytes=string_bytes;m->symbol_count=symbol_count;m->bias=load_bias;
  m->entry=image_entry;m->type=image_type;m->phoff=image_phoff;m->phnum=image_phnum;m->rel=rel_address;m->relsz=rel_bytes;m->plt=plt_address;m->pltsz=plt_bytes;m->init=dso_init;m->fini=dso_fini;m->init_array=dso_init_array;m->init_bytes=dso_init_bytes;m->fini_array=dso_fini_array;m->fini_bytes=dso_fini_bytes;m->needed_count=needed_count;memcpy(m->needed,needed,sizeof(needed));m->soname=soname;m->name=name;}
-static void module_select(unsigned i){struct module *m=modules+i;memcpy(segments,m->segments,sizeof(segments));segment_count=m->count;strings=m->strings;symbols=m->symbols;string_bytes=m->string_bytes;symbol_count=m->symbol_count;load_bias=m->bias;image_entry=m->entry;image_type=m->type;image_phoff=m->phoff;image_phnum=m->phnum;rel_address=m->rel;rel_bytes=m->relsz;plt_address=m->plt;plt_bytes=m->pltsz;}
+static void module_select(unsigned i){struct module *m=modules+i;
+#ifdef SS_COMPAT_RELOCATION_CACHE
+ relocation_cache_reset();
+#endif
+ memcpy(segments,m->segments,sizeof(segments));segment_count=m->count;strings=m->strings;symbols=m->symbols;string_bytes=m->string_bytes;symbol_count=m->symbol_count;load_bias=m->bias;image_entry=m->entry;image_type=m->type;image_phoff=m->phoff;image_phnum=m->phnum;rel_address=m->rel;rel_bytes=m->relsz;plt_address=m->plt;plt_bytes=m->pltsz;}
 static int module_loaded(const struct module *m,u32 address,u32 bytes,unsigned flags){unsigned i;if(!process_address(address,bytes))return 0;for(i=0;i<m->count;i++)if((m->segments[i].flags&flags)==flags&&address>=m->segments[i].address&&bytes<=m->segments[i].size&&address-m->segments[i].address<=m->segments[i].size-bytes)return 1;return 0;}
 #if defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES) || defined(SS_COMPAT_SCREEN_DISPLAY)
 static int module_access(u32 address,u32 bytes,unsigned flags){unsigned i;for(i=0;i<module_count;i++)if(module_loaded(modules+i,address,bytes,flags))return 1;return 0;}
@@ -134,8 +138,19 @@ static void modules_load(void){unsigned i,j,k,count=2;const char *names[MODULE_L
 #else
  module_visit(0);
 #endif
- for(i=0;i<module_count;i++){module_select(i);link_image();}
+ for(i=0;i<module_count;i++){module_select(i);
+#ifdef SS_COMPAT_QTQUICK_API
+ text("SS_QUICK_LINK_MODULE_ENTER:");text(modules[i].name);text("\n");
+#endif
+ link_image();
+#ifdef SS_COMPAT_QTQUICK_API
+ text("SS_QUICK_LINK_MODULE_RETURN:");text(modules[i].name);text("\n");
+#endif
+ }
  module_select(0);text("SS_COMPAT_MODULES_LINKED\n");
+#ifdef SS_COMPAT_RELOCATION_CACHE
+ text("SS_RELOCATION_CACHE_HITS:");hex32(relocation_cache_hits);text(" MISSES:");hex32(relocation_cache_misses);text("\n");
+#endif
 }
 static void module_call(unsigned index,u32 fn){if(!fn)return;if(!module_loaded(modules+index,fn&~1u,1,1))fail("module lifecycle address");((void(*)(void))fn)();}
 static void module_array(unsigned index,u32 address,u32 bytes,int reverse){struct module *m=modules+index;u32 i;if(!bytes)return;if(bytes%4||bytes>512||!module_loaded(m,address,bytes,4))fail("module lifecycle array");for(i=0;i<bytes/4;i++){u32 n=reverse?bytes/4-i-1:i;module_call(index,((u32 *)address)[n]);}}

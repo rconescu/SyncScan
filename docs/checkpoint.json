@@ -81,12 +81,12 @@
     "previous_vendor_request": "retired; history preserved in Git"
   },
   "date": "2026-12-05",
-  "phase": "continuous-original-QtQuick-scenegraph-integration",
+  "phase": "continuous-original-QML-component-integration",
   "production_ready": false,
   "hardware_validated": false,
   "full_forscan_parity": false,
   "base_commit": "96880d2cd77b6c17709e43ce5700cf01305539a7",
-  "implementation_commit": "1e9fa6d7aa3111769e205124a447be6327b9ec86",
+  "implementation_commit": "37c60547f14fe6aab9cf7eecab5f65accedb09db",
   "installed_build": "27",
   "previous_checkpoint": {
     "git_commit": "96880d2cd77b6c17709e43ce5700cf01305539a7",
@@ -103,11 +103,11 @@
     "docs/EMULATION.md",
     "docs/QNX-ACCESS.md"
   ],
-  "source_revision_method": "Containing commit includes actual free GNU/newlib stream execution and anonymous/fixed-guard RAM mappings. Predecessor commit fields identify the prior milestone; source-bound execution reports identify the new code/library bytes.",
+  "source_revision_method": "Containing commit holds qualified original Quick scenegraph, bounded free console, real indexed Mesa draws and relocation cache. Exact source/library hashes and outputs are in compatibility-execution.json; predecessor fields identify the prior milestone.",
   "qualification": {
     "host": "passed",
-    "sources_unchanged": true,
-    "python_tests": 545,
+    "sources_unchanged": "Source-bound executed reports; no edits during each qualifier.",
+    "python_tests": 546,
     "swift_tests": 32,
     "native_suites": 15,
     "sanitizer_suites": 15,
@@ -131,7 +131,8 @@
     "Qt_updates_host": "545Python/15nativeC suites, var/F14-updates-check.log",
     "F18_host_check": "546Python/15C suites pass, var/F18-R71-check.log; actual GNU streams/maps/guard faults plus current GNU TLS and original GL painter pass.",
     "R72_R74_required_check": "546Python/15C pass; var/F18-R74-check.log. Original engine3lifecycles, zero mapped-page leak and free stream/calendar/numeric controls pass.",
-    "F19_required_check": "546Python/15C pass, var/F19-check.log. Actual original evaluator ten vectors/three runs and negative pointer control pass."
+    "F19_required_check": "546Python/15C pass, var/F19-check.log. Actual original evaluator ten vectors/three runs and negative pointer control pass.",
+    "F20_required_check": "546Python/15C suites pass; actual original Quick3runs,8DSO3runs/9negatives, host decoder ASAN/UBSAN with actual indexed triangle pixels and range refusals. Mesa/QEMU not sanitizer-instrumented."
   },
   "gates": {
     "A": {
@@ -329,16 +330,16 @@
     }
   ],
   "remaining_independent_work": [
-    "R69 real stream build/execution and original QtQml retry",
-    "Original QtQml/QtQuick runtime dependencies and real graphics integration",
-    "Genuine Ford execution basis and missing normal-radio runtime alternatives remain separate"
+    "Original QML component creation/type imports and actual graphics/input integration",
+    "Required normal-radio service behavior and missing-file alternatives",
+    "Separate genuine Ford execution basis and genuine QNX boot dependencies"
   ],
-  "next_task": "F20 original QtQuick RenderControl/window/scenegraph",
+  "next_task": "F21 actual original QQmlComponent and graphical bindings",
   "owner_actions": [
     "Keep returned USB unchanged. No repeat full Ford scan, vehicle modification, QNX registration, vendor correspondence, purchase or physical installation is requested."
   ],
   "next_owner_action": "No Owner action needed for current F12/R52 engineering. Preserve returned USB; no repeat full Ford scan or vendor acquisition requested.",
-  "resume_instructions": "F20: public qquickrendercontrol.h/cpp, qquickwindow.h and qquickrectangle sources cached/reviewed in var/F20-Quick-control-source-review.json. Exact Quick exports in var/F20-Quick-exact-exports.json. Add original Quick+QNXplugin to current Core/Gui/Network/Qml/free provider table (biases Quick0x1a00000,plugin0x1800000). Use actual original GL context from qtgl_api.c; original RenderControl can render without the full window event loop. Keep owned scene/internal testing separate from Ford HMI/consumer Simulator. Last full positive command: python3 tools/qualify_retained_qml.py --streams --maps --timezone --nan --javascript --strtod --math. Serialize RuntimeExperiment qualifiers. Returned USB/apps unchanged.",
+  "resume_instructions": "Execute original QQmlComponent with owned in-memory QML source inside the qualified RenderControl/GL profile. Use original QQmlQtQuick2Module::defineModule, as the reviewed QtQuick2 plugin does; no fake plugin/filesystem discovery. Capture first actual parser/import/runtime failure, implement required lawful behavior, retry; then actual QML-generated scene pixels and input. Start with tools/qualify_retained_quick.py and emulation/compat/qtquick_api.c. Public source/header review is var/F21-source-review.json. Last positive: python3 tools/qualify_retained_quick.py --scene. Serialize RuntimeExperiment qualifiers; private staging is shared. Do not rerun R33 or expose owned scenes as factory output.",
   "remote_sync": {
     "branch": "codex/discovery-foundation",
     "tested_source": "8debaaed3b624d0de64504a86ae303d4010e6564",
@@ -350,7 +351,8 @@
       "conclusion": "success",
       "url": "https://github.com/rconescu/SyncScan/actions/runs/47577667608"
     },
-    "final_checkpoint": "See the containing Git commit; verify origin branch equality after push."
+    "final_checkpoint": "See the containing Git commit; verify origin branch equality after push.",
+    "current_milestone_CI": "Pending commit/push; last confirmed predecessor37c6054 all CI success."
   },
   "authorization_review": {
     "scope": "Existing retained nested IFS metadata inspected for license-like entries; none found there. This is not an exhaustive legal determination or proof that execution rights are absent.",
@@ -363,7 +365,7 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "F15",
+    "active_task": "F21",
     "status": "active-native-runtime-and-factory-component-engineering",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
@@ -402,7 +404,7 @@
       "Snapshot-resistant hardware anti-rollback",
       "Actual FMods installer execution"
     ],
-    "next_source_task": "Pin newly observed actual QtCore OpenSource license configuration and corresponding LGPL source; qualify selected original component APIs in isolated guest.",
+    "next_source_task": "Execute original QQmlComponent with owned in-memory QML source inside the qualified RenderControl/GL profile. Use original QQmlQtQuick2Module::defineModule, as the reviewed QtQuick2 plugin does; no fake plugin/filesystem discovery. Capture first actual parser/import/runtime failure, implement required lawful behavior, retry; then actual QML-generated scene pixels and input.",
     "independent_work_remaining": [
       "R38 actual vector IPC execution and current-source qualification",
       "R39 observed Qt pipe/select descriptor readiness",
@@ -906,7 +908,7 @@
     }
   },
   "active_engineering": {
-    "task": "F18",
+    "task": "F21",
     "completed_this_campaign": [
       "R33",
       "R35",
@@ -955,9 +957,25 @@
       "F16",
       "R67",
       "R68",
-      "F17"
+      "F17",
+      "F18",
+      "F19",
+      "R69",
+      "R70",
+      "R71",
+      "R72",
+      "R74",
+      "R75",
+      "R76",
+      "R77",
+      "R78",
+      "F20",
+      "R79",
+      "R80",
+      "R81",
+      "R82"
     ],
-    "next_action": "Review exact retained QtNetwork and QtQml objects against matching public Qt5.6.3 LGPL sources. Prepare a separate owned QQmlEngine constructor/destructor caller, four-object table (Core/Gui/Network/Qml), and narrowly gated omitted libsocket namespace with all networking calls still unsupported. Use verified spare biases Network0x800000 and Qml0x1200000 without enlarging process RAM. Attempt actual original module initialization and constructor; capture first concrete loader/runtime failure, implement the required lawful behavior and retry. No proprietary Ford HMI execution permission is inferred.",
+    "next_action": "Execute original QQmlComponent with owned in-memory QML source inside the qualified RenderControl/GL profile. Use original QQmlQtQuick2Module::defineModule, as the reviewed QtQuick2 plugin does; no fake plugin/filesystem discovery. Capture first actual parser/import/runtime failure, implement required lawful behavior, retry; then actual QML-generated scene pixels and input.",
     "evidence": "docs/compatibility-execution.json",
     "QNX": false,
     "factory_HMI": false,
@@ -988,9 +1006,8 @@
       "continuation_automation_deleted": true
     },
     "next_commands_after_window": [
-      "Create data/qt-declarative-component-review.json from var/F18-next-source-review.json and exact retained object hashes.",
-      "Implement tools/qualify_retained_qml.py plus owned emulation/compat/qtqml_api.c; use existing runtime/module lifecycle and sparse address gaps.",
-      "Attempt original QQmlEngine startup, preserve the first actual failure and continue implementing; no Owner/vendor action."
+      "python3 tools/qualify_retained_quick.py --scene",
+      "Execute original QQmlComponent with owned in-memory QML source inside the qualified RenderControl/GL profile. Use original QQmlQtQuick2Module::defineModule, as the reviewed QtQuick2 plugin does; no fake plugin/filesystem discovery. Capture first actual parser/import/runtime failure, implement required lawful behavior, retry; then actual QML-generated scene pixels and input."
     ],
     "next_regression_note": "If GNU runtime rebuild identity differs, preserve the old pair, run --refresh-runtime then --after --current-runtime; never weaken source guards. Requalify current graphics/production/install receipts after internal source changes before claiming current-source readiness.",
     "execution_results": {
@@ -1024,7 +1041,8 @@
       "original_Qt_OpenGL": "Three actual original context/window/current/swap/clean lifecycle runs,384000 exact pixels including alpha. Original Qt GL painter still next.",
       "original_Qt_GL_painter": "Three real shader-rendered rectangle frames,384000 exact pixels, actual inactive painter and GL_NO_ERROR, full original app/module/worker shutdown.",
       "client_array_controls": "Four actual ARM/Qt-context84 refusals, three zero-count/no-read + actual painter successes.",
-      "native_input_regression": "Initial intermittent observer failure retained. Deterministic old-caller failure on valid latched frame, corrected hardware invariants/native input three passes and fresh exact input pair all recorded."
+      "native_input_regression": "Initial intermittent observer failure retained. Deterministic old-caller failure on valid latched frame, corrected hardware invariants/native input three passes and fresh exact input pair all recorded.",
+      "original_Quick": "3 ARM runs, actual384000 scene pixels, clean lifecycle; command wall13.018/12.687/12.341s, not APIM performance"
     },
     "regression_results": "546Python/15C;10actualJSvectors x3, numeric/math/classification/sign controls, invalid-pointer80 refusal.2210peak pages,0before/after. Latest CI1e9fa6d all jobs pass; prior SSL acquisition failures preserved.",
     "current_source_commit": "1e9fa6d7aa3111769e205124a447be6327b9ec86",

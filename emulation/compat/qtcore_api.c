@@ -113,7 +113,9 @@ static void ss_qtcore_apis(void){const char *(*version)(void)=(void *)exported("
 #if defined(SS_COMPAT_QTCORE_APPLICATION) && !defined(SS_COMPAT_QTGUI_APPLICATION) && !defined(SS_COMPAT_QML_API)
  ss_qt_application();
 #endif
-#ifdef SS_COMPAT_QML_API
+#ifdef SS_COMPAT_QTQUICK_API
+ ss_qtgl_apis();
+#elif defined(SS_COMPAT_QML_API)
  ss_qtqml_apis();
 #elif defined(SS_COMPAT_QTGL_API)
  ss_qtgl_apis();

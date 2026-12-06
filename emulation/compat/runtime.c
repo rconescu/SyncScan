@@ -180,12 +180,12 @@ void *malloc(size_t n){return calloc(1,n);}
 void *realloc(void *p,size_t n){Block *b;void *q;if(!p)return malloc(n);if(!n){free(p);return 0;}b=allocation(p);q=malloc(n);if(!q)return 0;memcpy(q,p,n<b->size?n:b->size);free(p);return q;}
 void *memmove(void *out,const void *in,size_t n){unsigned char *d=out;const unsigned char *v=in;if((uintptr_t)d<(uintptr_t)v)return memcpy(out,in,n);while(n){n--;d[n]=v[n];}return out;}
 void abort(void) __attribute__((noreturn));
-#if defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES) || defined(SS_COMPAT_SCREEN_DISPLAY) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES) || defined(SS_COMPAT_REFERENCE_RTC) || defined(SS_COMPAT_WINDOW_GROUP) || defined(SS_COMPAT_WINDOW_PRESENT) || defined(SS_COMPAT_GNU_DIVMOD) || defined(SS_COMPAT_WINDOW_BUFFER_INFO) || defined(SS_COMPAT_SCREEN_FILL) || defined(SS_COMPAT_PPS_CLIENT_LIFETIME) || defined(SS_COMPAT_SCREEN_EVENT_WINDOW)
+#if defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES) || defined(SS_COMPAT_SCREEN_DISPLAY) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES) || defined(SS_COMPAT_REFERENCE_RTC) || defined(SS_COMPAT_WINDOW_GROUP) || defined(SS_COMPAT_WINDOW_PRESENT) || defined(SS_COMPAT_GNU_DIVMOD) || defined(SS_COMPAT_WINDOW_BUFFER_INFO) || defined(SS_COMPAT_SCREEN_FILL) || defined(SS_COMPAT_PPS_CLIENT_LIFETIME) || defined(SS_COMPAT_SCREEN_EVENT_WINDOW) || defined(SS_COMPAT_GLES)
 static int ss_user_writable(u32,u32);
 #if defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES)
 static int ss_user_access(u32,u32,unsigned);
 #endif
-#if defined(SS_COMPAT_THREAD_COND) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES) || defined(SS_COMPAT_REFERENCE_RTC) || defined(SS_COMPAT_WINDOW_GROUP) || defined(SS_COMPAT_WINDOW_PRESENT) || defined(SS_COMPAT_GNU_DIVMOD) || defined(SS_COMPAT_WINDOW_BUFFER_INFO) || defined(SS_COMPAT_SCREEN_FILL) || defined(SS_COMPAT_PPS_CLIENT_LIFETIME) || defined(SS_COMPAT_SCREEN_EVENT_WINDOW)
+#if defined(SS_COMPAT_THREAD_COND) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES) || defined(SS_COMPAT_REFERENCE_RTC) || defined(SS_COMPAT_WINDOW_GROUP) || defined(SS_COMPAT_WINDOW_PRESENT) || defined(SS_COMPAT_GNU_DIVMOD) || defined(SS_COMPAT_WINDOW_BUFFER_INFO) || defined(SS_COMPAT_SCREEN_FILL) || defined(SS_COMPAT_PPS_CLIENT_LIFETIME) || defined(SS_COMPAT_SCREEN_EVENT_WINDOW) || defined(SS_COMPAT_GLES)
 static int ss_user_readable(u32,u32);
 #endif
 #endif
@@ -420,8 +420,17 @@ static int ss_native_dsign(double);
 static double ss_native_fabs(double);
 static double ss_native_fmod(double,double);
 #endif
+#ifdef SS_COMPAT_NATIVE_CONSOLE
+#include "native_console.c"
+#endif
 static uintptr_t symbol(const char *s,int function,int weak){
 #define BIND(x) if(!strcmp(s,#x))return (uintptr_t)x
+#ifdef SS_COMPAT_NATIVE_CONSOLE
+ if(!strcmp(s,"_Stderr"))return (uintptr_t)SS_NATIVE_STDERR;
+ if(!strcmp(s,"_Stdout"))return (uintptr_t)SS_NATIVE_STDOUT;
+ if(!strcmp(s,"fprintf"))return (uintptr_t)ss_native_fprintf;
+ if(!strcmp(s,"fflush"))return (uintptr_t)ss_native_fflush;
+#endif
 #ifdef SS_COMPAT_NATIVE_MATH
  if(!strcmp(s,"_Dtest"))return (uintptr_t)ss_native_dtest;
  if(!strcmp(s,"_Dsign"))return (uintptr_t)ss_native_dsign;
@@ -720,7 +729,7 @@ static int process_address(u32 p,u32 n){return p>=0x100000 && n<=SS_PROCESS_END-
 struct segment {u32 address,size,flags;};
 static struct segment segments[8];static unsigned segment_count;
 static int loaded(u32 p,u32 n,unsigned flags){unsigned i;if(!process_address(p,n))return 0;for(i=0;i<segment_count;i++)if((segments[i].flags&flags)==flags && p>=segments[i].address && n<=segments[i].size && p-segments[i].address<=segments[i].size-n)return 1;return 0;}
-#if defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES) || defined(SS_COMPAT_SCREEN_DISPLAY) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES) || defined(SS_COMPAT_REFERENCE_RTC) || defined(SS_COMPAT_WINDOW_GROUP) || defined(SS_COMPAT_WINDOW_PRESENT) || defined(SS_COMPAT_GNU_DIVMOD) || defined(SS_COMPAT_WINDOW_BUFFER_INFO) || defined(SS_COMPAT_SCREEN_FILL) || defined(SS_COMPAT_PPS_CLIENT_LIFETIME) || defined(SS_COMPAT_SCREEN_EVENT_WINDOW)
+#if defined(SS_COMPAT_THREAD_MUTEX) || defined(SS_COMPAT_THREAD_CXX) || defined(SS_COMPAT_THREAD_ONCE) || defined(SS_COMPAT_THREAD_ATTR) || defined(SS_COMPAT_LIBXML_LIBC) || defined(SS_COMPAT_IPC) || defined(SS_COMPAT_PIPES) || defined(SS_COMPAT_SCREEN_DISPLAY) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES) || defined(SS_COMPAT_REFERENCE_RTC) || defined(SS_COMPAT_WINDOW_GROUP) || defined(SS_COMPAT_WINDOW_PRESENT) || defined(SS_COMPAT_GNU_DIVMOD) || defined(SS_COMPAT_WINDOW_BUFFER_INFO) || defined(SS_COMPAT_SCREEN_FILL) || defined(SS_COMPAT_PPS_CLIENT_LIFETIME) || defined(SS_COMPAT_SCREEN_EVENT_WINDOW) || defined(SS_COMPAT_GLES)
 #ifdef SS_COMPAT_MULTI
 static int module_access(u32,u32,unsigned);
 #endif
@@ -739,7 +748,7 @@ static int ss_user_access(u32 p,u32 n,unsigned flags){Block *b;unsigned steps=0;
  }return 0;
 }
 static int ss_user_writable(u32 p,u32 n){return ss_user_access(p,n,2);}
-#if defined(SS_COMPAT_THREAD_COND) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES) || defined(SS_COMPAT_REFERENCE_RTC) || defined(SS_COMPAT_WINDOW_GROUP) || defined(SS_COMPAT_WINDOW_PRESENT) || defined(SS_COMPAT_GNU_DIVMOD) || defined(SS_COMPAT_WINDOW_BUFFER_INFO) || defined(SS_COMPAT_SCREEN_FILL) || defined(SS_COMPAT_PPS_CLIENT_LIFETIME) || defined(SS_COMPAT_SCREEN_EVENT_WINDOW)
+#if defined(SS_COMPAT_THREAD_COND) || defined(SS_COMPAT_SCREEN_USER_EVENTS) || defined(SS_COMPAT_CANCEL_STATE) || defined(SS_COMPAT_THREAD_NAMES) || defined(SS_COMPAT_REFERENCE_RTC) || defined(SS_COMPAT_WINDOW_GROUP) || defined(SS_COMPAT_WINDOW_PRESENT) || defined(SS_COMPAT_GNU_DIVMOD) || defined(SS_COMPAT_WINDOW_BUFFER_INFO) || defined(SS_COMPAT_SCREEN_FILL) || defined(SS_COMPAT_PPS_CLIENT_LIFETIME) || defined(SS_COMPAT_SCREEN_EVENT_WINDOW) || defined(SS_COMPAT_GLES)
 static int ss_user_readable(u32 p,u32 n){return ss_user_access(p,n,4);}
 #endif
 #endif
@@ -795,7 +804,20 @@ static const char *symbol_name(const u32 *symbol_entry){
     if(n==string_bytes-offset)fail("symbol string");
     return (const char *)(strings+offset);
 }
+#ifdef SS_COMPAT_RELOCATION_CACHE
+/* One current-image cache, invalidated on every module selection. All modules
+ * are parsed before linking; no constructor runs during this pass. Cache only
+ * values produced by the unchanged checked resolver, including weak zero. */
+static u32 relocation_values[SS_SYMBOL_LIMIT];
+static unsigned char relocation_valid[SS_SYMBOL_LIMIT];
+static unsigned relocation_cache_hits,relocation_cache_misses;
+static void relocation_cache_reset(void){memset(relocation_valid,0,sizeof(relocation_valid));}
+#endif
+#ifdef SS_COMPAT_RELOCATION_CACHE
+static u32 uncached_symbol_value(u32 index){
+#else
 static u32 symbol_value(u32 index){
+#endif
     const u32 *s;
     if(index>=symbol_count)fail("symbol index");
     s=(const u32 *)(symbols+index*16);
@@ -809,11 +831,21 @@ static u32 symbol_value(u32 index){
 #endif
     return symbol(symbol_name(s),(s[3]&15)==2,(s[3]&0xf0)==0x20);
 }
+#ifdef SS_COMPAT_RELOCATION_CACHE
+static u32 symbol_value(u32 index){
+ if(index>=symbol_count||index>=SS_SYMBOL_LIMIT)fail("cached symbol index");
+ if(relocation_valid[index]){relocation_cache_hits++;return relocation_values[index];}
+ relocation_cache_misses++;relocation_values[index]=uncached_symbol_value(index);relocation_valid[index]=1;return relocation_values[index];
+}
+#endif
 static void relocate(u32 address,u32 bytes){
     u32 i;
     if(!bytes)return;
     if(bytes%8||bytes>SS_RELOCATION_LIMIT||!loaded(address,bytes,4))fail("relocation table");
     for(i=0;i<bytes/8;i++){
+#ifdef SS_COMPAT_QTQUICK_API
+        if(!(i&4095)){text("SS_QUICK_RELOCATION_PROGRESS:");hex32(i);text("/");hex32(bytes/8);text("\n");}
+#endif
         const u32 *rel=(const u32 *)address+i*2;
         u32 target=rel[0]+load_bias,type=rel[1]&255,index=rel[1]>>8;
         if((target&3)||target<rel[0]||!loaded(target,4,2))fail("relocation target");

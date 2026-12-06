@@ -24,6 +24,7 @@ SCALAR = [
  ('glDepthMask',['GLboolean'],'void'),
  ('glDepthFunc',['GLenum'],'void'),
  ('glClearDepthf',['GLfloat'],'void'),
+ ('glColorMask',['GLboolean']*4,'void'),
 ]
 
 def generate(folder):

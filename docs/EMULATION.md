@@ -1069,3 +1069,21 @@ Invalid numeric storage/oversize input refuse, and invalid classification input
 terminates80 before evaluator entry. F20 next reuses original Quick RenderControl
 and the already-qualified original GL context/backend, keeping owned test scenes
 separate from genuine Ford screens and the installed consumer Simulator.
+
+
+F20 original Quick scenegraph now renders real rectangle/background pixels,
+verified across the complete800x480 scanout in3ARM runs. Exact original
+RenderControl/window/item methods, shaders, current context, invalidate and
+reverse module cleanup execute. This is an owned test scene, not Ford UI.
+The first RGBA failure was an omitted existing profile flag; the real console
+warning then identified missing stencil support. The current un-clipped scene
+passes without stencil; clipping remains unqualified. Missing color-mask,
+scalar-uniform and indexed draws now invoke real Mesa. Actual buffer mapping
+provides index bounds without fabricated shadow contents. Host ASAN/UBSAN tests
+include real indexed triangle pixels and range refusals; QEMU/Mesa themselves
+are not sanitizer-instrumented. A bounded per-image80KiB cache reuses only
+checked symbol values and resets on module selection; unchanged8DSO objects and
+9invalid descriptors pass. Uncached25/60s timeouts remain preserved privately.
+F21 proceeds directly into original QML component/type registration and bindings.
+Consumer apps, returned USB, release version and physical qualification stay
+unchanged. Source-bound receipts are in compatibility-execution.json.

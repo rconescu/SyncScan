@@ -27,6 +27,26 @@ int main(void){unsigned char out[SS_GL_MAX_PAYLOAD];unsigned size,args[16]={0};G
  args[0]=0xdead;REQUIRE(!call(522,args,1,out,&size),20); /* Actual glDisable invalid enum. */
  REQUIRE(!call(SS_GL_ERROR,NULL,0,out,&size)&&get(out,0)==GL_INVALID_ENUM,21);
  REQUIRE(!call(SS_GL_ERROR,NULL,0,out,&size)&&get(out,0)==GL_NO_ERROR,22);
+ args[0]=0;args[1]=257;REQUIRE(call(577,args,2,out,&size)==-1,35);
+ args[1]=2;REQUIRE(call(577,args,3,out,&size)==-1,36);
+ REQUIRE(call(548,args,3,out,&size)==-1,37);
+ {const char *vertex="attribute vec2 position;void main(){gl_Position=vec4(position,0.,1.);}";
+ const char *fragment="precision mediump float;void main(){gl_FragColor=vec4(1.,0.,0.,1.);}";
+ GLuint vs=glCreateShader(GL_VERTEX_SHADER),fs=glCreateShader(GL_FRAGMENT_SHADER),program=glCreateProgram(),indices;GLint linked=0;
+ GLfloat vertices[]={-1,-1,1,-1,0,1};GLushort triangle[]={0,1,2};unsigned char pixel[4];
+ glShaderSource(vs,1,&vertex,NULL);glCompileShader(vs);glShaderSource(fs,1,&fragment,NULL);glCompileShader(fs);
+ glAttachShader(program,vs);glAttachShader(program,fs);glBindAttribLocation(program,0,"position");glLinkProgram(program);glGetProgramiv(program,GL_LINK_STATUS,&linked);REQUIRE(linked,38);glUseProgram(program);
+ glBufferSubData(GL_ARRAY_BUFFER,0,sizeof(vertices),vertices);glGenBuffers(1,&indices);glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,indices);glBufferData(GL_ELEMENT_ARRAY_BUFFER,sizeof(triangle),triangle,GL_STATIC_DRAW);
+ glViewport(0,0,16,16);glClearColor(0,0,0,1);glClear(GL_COLOR_BUFFER_BIT);
+ args[0]=GL_TRIANGLES;args[1]=3;args[2]=GL_UNSIGNED_SHORT;args[3]=0;REQUIRE(!call(578,args,4,out,&size),39);
+ glFinish();glReadPixels(8,8,1,1,GL_RGBA,GL_UNSIGNED_BYTE,pixel);REQUIRE(glGetError()==GL_NO_ERROR&&pixel[0]==255&&!pixel[1]&&!pixel[2],40);
+ args[3]=1;REQUIRE(call(578,args,4,out,&size)==-1,41);args[3]=4;REQUIRE(call(578,args,4,out,&size)==-1,42);
+ args[3]=0;args[2]=GL_FLOAT;REQUIRE(call(578,args,4,out,&size)==-1,43);args[2]=GL_UNSIGNED_SHORT;
+ triangle[2]=3;glBufferSubData(GL_ELEMENT_ARRAY_BUFFER,0,sizeof(triangle),triangle);REQUIRE(call(578,args,4,out,&size)==-1,44);
+ args[1]=0;REQUIRE(!call(578,args,4,out,&size)&&glGetError()==GL_NO_ERROR,45);
+ glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,0);args[1]=3;REQUIRE(call(578,args,4,out,&size)==-1,46);
+ glDeleteBuffers(1,&indices);glUseProgram(0);glDeleteProgram(program);glDeleteShader(vs);glDeleteShader(fs);
+ puts("SS_HOST_GLES_INDEXED_TRIANGLE_REAL_PIXELS_AND_RANGE_REFUSALS_PASS");}
  /* Wrong-type/stale guest ID reaches stock Mesa handle validation, not a cast
   * into arbitrary host memory. */
  args[0]=1;args[1]=0xdead;REQUIRE(!call(SS_EGL_SWAP,args,2,out,&size)&&get(out,0)==EGL_FALSE,23);REQUIRE(eglGetError()==EGL_BAD_SURFACE,24);

@@ -47,8 +47,10 @@ void glDrawArrays(GLenum mode,GLint first,GLsizei count){
  unsigned in[3]={mode,(unsigned)first,(unsigned)count};gles_rpc(569,in,12,0,0);
 #endif
 }
+void glDrawElements(GLenum mode,GLsizei count,GLenum type,const void *offset){unsigned in[4]={mode,(unsigned)count,type,(unsigned)(uintptr_t)offset};if(count<0||count>65536)gles_refuse();gles_rpc(578,in,16,0,0);}
 /* Bounded copied uniform vectors; count0 performs the real no-data Mesa call. */
 void glUniform4fv(GLint location,GLsizei count,const GLfloat *values){unsigned in[2]={(unsigned)location,(unsigned)count};if(count<0||count>256||(count&&!values))gles_refuse();memcpy(gles_message,in,8);if(count)memcpy(gles_message+8,values,(unsigned)count*16);gles_rpc(575,gles_message,8+(unsigned)count*16,0,0);}
+void glUniform1fv(GLint location,GLsizei count,const GLfloat *values){unsigned in[2]={(unsigned)location,(unsigned)count};if(count<0||count>256||(count&&(!values||!ss_user_readable((u32)values,(unsigned)count*4))))gles_refuse();memcpy(gles_message,in,8);if(count)memcpy(gles_message+8,values,(unsigned)count*4);gles_rpc(577,gles_message,8+(unsigned)count*4,0,0);}
 void glUniformMatrix4fv(GLint location,GLsizei count,GLboolean transpose,const GLfloat *values){unsigned in[3]={(unsigned)location,(unsigned)count,transpose};if(count<0||count>16||(count&&!values))gles_refuse();memcpy(gles_message,in,12);if(count)memcpy(gles_message+12,values,(unsigned)count*64);gles_rpc(570,gles_message,12+(unsigned)count*64,0,0);}
 /* Transfers deliberately bounded to one message. Large/unknown pixel layouts
  * stop explicitly instead of truncating, returning success or dereferencing a
@@ -64,7 +66,7 @@ void glShaderBinary(GLsizei count,const GLuint *shaders,GLenum format,const void
 static __eglMustCastToProperFunctionPointerType gles_lookup(const char *name){
 #include "gles_scalar_lookup.h"
 #define LOOKUP(n) if(!strcmp(name,#n))return (__eglMustCastToProperFunctionPointerType)n
- LOOKUP(glVertexAttrib3fv);LOOKUP(glBindAttribLocation);LOOKUP(glGetUniformLocation);LOOKUP(glGetAttribLocation);LOOKUP(glGetIntegerv);LOOKUP(glGetString);LOOKUP(glGetProgramiv);LOOKUP(glGetShaderiv);LOOKUP(glGetShaderInfoLog);LOOKUP(glGetProgramInfoLog);LOOKUP(glShaderSource);LOOKUP(glGenBuffers);LOOKUP(glGenTextures);LOOKUP(glGenFramebuffers);LOOKUP(glDeleteBuffers);LOOKUP(glDeleteTextures);LOOKUP(glDeleteFramebuffers);LOOKUP(glBufferData);LOOKUP(glBufferSubData);LOOKUP(glVertexAttribPointer);LOOKUP(glDrawArrays);LOOKUP(glUniform4fv);LOOKUP(glUniformMatrix4fv);LOOKUP(glTexImage2D);LOOKUP(glTexSubImage2D);LOOKUP(glReadPixels);LOOKUP(glShaderBinary);
+ LOOKUP(glVertexAttrib3fv);LOOKUP(glBindAttribLocation);LOOKUP(glGetUniformLocation);LOOKUP(glGetAttribLocation);LOOKUP(glGetIntegerv);LOOKUP(glGetString);LOOKUP(glGetProgramiv);LOOKUP(glGetShaderiv);LOOKUP(glGetShaderInfoLog);LOOKUP(glGetProgramInfoLog);LOOKUP(glShaderSource);LOOKUP(glGenBuffers);LOOKUP(glGenTextures);LOOKUP(glGenFramebuffers);LOOKUP(glDeleteBuffers);LOOKUP(glDeleteTextures);LOOKUP(glDeleteFramebuffers);LOOKUP(glBufferData);LOOKUP(glBufferSubData);LOOKUP(glVertexAttribPointer);LOOKUP(glDrawArrays);LOOKUP(glDrawElements);LOOKUP(glUniform1fv);LOOKUP(glUniform4fv);LOOKUP(glUniformMatrix4fv);LOOKUP(glTexImage2D);LOOKUP(glTexSubImage2D);LOOKUP(glReadPixels);LOOKUP(glShaderBinary);
 #undef LOOKUP
  return 0;
 }

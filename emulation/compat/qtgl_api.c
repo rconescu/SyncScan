@@ -2,6 +2,9 @@
  * No vendor headers, proprietary runtime or factory UI. Original QWindow's
  * exported _ZThn8_N7QWindowD1Ev identifies the QSurface subobject offset8.
  */
+#ifdef SS_COMPAT_QTQUICK_API
+#include "qtquick_api.c"
+#endif
 static void ss_qtgl_apis(void){
  struct ss_static_plugin {void *(*instance)(void);const char *(*metadata)(void);};
  void (*register_plugin)(struct ss_static_plugin)=(void *)exported("_Z29qRegisterStaticPluginFunction13QStaticPlugin");
@@ -36,6 +39,9 @@ static void ss_qtgl_apis(void){
  text("SS_ORIGINAL_QT_GL_CONTEXT_CREATE_ENTER\n");if(!create(context))fail("Original Qt GL context create");text("SS_ORIGINAL_QT_GL_CONTEXT_CREATE_RETURN\n");
  if(!make_current(context,surface))fail("Original Qt GL make current");text("SS_ORIGINAL_QT_GL_MAKE_CURRENT_RETURN\n");
  glClearColor(0.1254902f,0.2509804f,0.5019608f,1.0f);glClear(GL_COLOR_BUFFER_BIT);if(glGetError())fail("Qt GL actual Mesa clear");
+#ifdef SS_COMPAT_QTQUICK_API
+ ss_qtquick_apis(context);
+#endif
 #ifdef SS_QTGL_CLIENT_EDGE
 #include "gles_client_edges.c"
 #endif
@@ -63,7 +69,7 @@ static void ss_qtgl_apis(void){
  text("SS_ORIGINAL_QT_GL_SWAP_ENTER\n");swap(context,surface);text("SS_ORIGINAL_QT_GL_SWAP_RETURN\n");
  if(!(*(volatile u32 *)0x58001040&1)||*(volatile u32 *)0x58001080!=0x83000000||*(volatile u32 *)0x580010a0!=17||*(volatile u32 *)0x5800107c!=((479u<<16)|799u)||*(volatile u32 *)0x5800108c!=((479u<<16)|799u)||(*(volatile u32 *)0x58001018&64))fail("Qt GL actual scanout disabled");
  for(i=0;i<800u*480u;i++){unsigned expected=0xff204080u;
-#ifdef SS_COMPAT_QTGL_PAINTER
+#if defined(SS_COMPAT_QTGL_PAINTER) || defined(SS_COMPAT_QUICK_SCENE)
  if(i%800>=160&&i%800<480&&i/800>=96&&i/800<288)expected=0xff80a040u;
 #endif
  if(((volatile u32 *)0x83000000)[i]!=expected){printf("SS_QT_GL_PIXEL_MISMATCH:%u VALUE:%08X EXPECTED:%08X\n",i,((volatile u32 *)0x83000000)[i],expected);fail("Original Qt GL actual scanout pixels");}}
