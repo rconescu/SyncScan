@@ -1,6 +1,10 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+if [ -f docs/suspension.json ] && ! python3 -c 'import json; raise SystemExit(0 if json.load(open("docs/suspension.json")).get("state") == "ACTIVE" else 1)'; then
+  echo "SyncScan is suspended. Explicit Owner resumption is required." >&2
+  exit 75
+fi
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ctest --test-dir build --output-on-failure

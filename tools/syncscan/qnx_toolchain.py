@@ -34,6 +34,8 @@ def sandbox_profile(root):
 
 class Toolchain:
     def __init__(self,root=None):
+        if (ROOT/'docs/suspension.json').exists() and json.loads((ROOT/'docs/suspension.json').read_text()).get('state') != 'ACTIVE':
+            raise RuntimeError('SyncScan is suspended; explicit Owner resumption is required.')
         self.root=private_root(root or Path.home()/'Library/Caches/SyncScanEngineering/qnx-toolchain')
         if ' ' in str(self.root):raise ValueError('GNU build directory must not contain spaces')
         self.spec=recipe();self.target=self.spec['target']
@@ -59,6 +61,8 @@ class Toolchain:
         return total
 
     def command(self,args,folder,name,*,seconds=3600,expected=0):
+        if (ROOT/'docs/suspension.json').exists() and json.loads((ROOT/'docs/suspension.json').read_text()).get('state') != 'ACTIVE':
+            raise RuntimeError('SyncScan is suspended; no development command was started.')
         self.storage_budget()
         if not Path('/usr/bin/sandbox-exec').is_file():raise ValueError('Native compiler isolation unavailable')
         process=subprocess.Popen(['/usr/bin/sandbox-exec','-f',str(self.profile),*[str(a) for a in args]],cwd=folder,env=self.env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,start_new_session=True)

@@ -1,3 +1,34 @@
+# SUSPENDED — explicit Owner resumption required
+
+SyncScan is suspended for Aetherion Foundry resource prioritization. This is not
+project completion or cancellation. Do not develop, build, test, emulate, download
+or automatically continue. Aetherion completion and elapsed time do not lift the hold.
+Read `docs/suspension.json` and `docs/checkpoint.json` before any future action.
+
+Preserved source baseline:30552ef. F23 single-file ARM loader container executed
+original reviewed QML/Quick components in3runs,384000pixels each;22,006,644bytes.
+Three focused container tests passed before suspension. Native QML USB/input remains
+unfinished. Wide-quad16pixel discrepancy remains G11. No genuine QNX/Ford HMI,
+factory screens or actual FMods execution is claimed. No operation was interrupted:
+the preceding run had finished; no new test or build was started after the hold.
+F23 full regression and graphical acceptance remain pending.
+
+Five owned application/backend executables are reversibly launch-blocked; their
+original modes and content hashes are recorded. The optional login helper is
+persistently disabled. CI and command entry guards prevent automatic execution.
+Previously started hosted CI for30552ef completed successfully; no CI remains
+running. No new qualification was started for the preservation commit.
+Apps remain installed0.8.0(27). All caches, images, private F-150 evidence and the
+returned USB are retained. The USB was not written, prepared, erased or ejected.
+
+Exact authorized-next action: none until explicit Owner resumption. Thereafter
+resume F23 Quick USB profile and uninstalled native bridge, using the existing
+one-file container and unchanged frozen caller guards. Detailed recovery and
+restoration instructions are in the structured checkpoint. Historical results below
+remain evidence only and do not grant continuation authority.
+
+---
+
 # Current execution checkpoint —0.8.0(27)
 
 Original QML now renders a non-axis-aligned clip with content beyond all four

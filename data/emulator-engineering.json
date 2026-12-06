@@ -1908,7 +1908,7 @@
     }
   ],
   "physical_operations_authorized": false,
-  "continuation_note": "F23: deliver actual original QML pixels and real virtual-USB input through existing RadioEmulation native backend, internal only. First implement a bounded ELF32 PT_LOAD packager wrapping the already linked own runtime plus exact reviewed components at existing staging addresses; preserve kernel entry/loads and original raw bytes, reject overlaps/ranges, stay <=32MiB. This avoids duplicating components in kernel BSS/boot-stack space. Then reuse TinyUSB with additive RTTI objects, DISPLAY_HALT and native event-window services in a new isolated Quick profile. Preserve qtgui_api.c and RadioBridgeProbe/main.swift frozen input callers. Prefer actual free Qt5.6.3 public headers for a QObject event-filter subclass; investigate source/config provenance first, no proprietary SDK. Reuse RadioEmulation in a separate uninstalled QuickBridgeProbe; verify actual original QML MouseArea response, native pixels, cleanup. No consumer test mode or genuine QNX/Ford claim. Independent work remains; no Owner action needed.",
+  "continuation_note": "OWNER HOLD: no automatic continuation. Explicit Owner authorization required. Preserve pending F23 and G11.",
   "tested_source_milestone": "5dfeff5",
   "remote_CI": {
     "id": 47586459317,
@@ -1949,5 +1949,14 @@
     "status": "completed",
     "conclusion": "success",
     "html_url": "https://github.com/rconescu/SyncScan/actions/runs/47606078830"
+  },
+  "state": "SUSPENDED",
+  "suspension_record": "docs/suspension.json",
+  "execution_authorized": false,
+  "suspension": {
+    "timestamp": "2026-12-06T04:46:25.881188+00:00",
+    "reason": "Aetherion Foundry resource prioritization",
+    "previous_active": "F23",
+    "queued_work_preserved": true
   }
 }

@@ -2,6 +2,7 @@ name: host-checks
 on: [push, pull_request]
 jobs:
   host:
+    if: ${{ false }} # Owner suspension; restore only after explicit resumption.
     strategy:
       fail-fast: false
       matrix:
@@ -26,6 +27,7 @@ jobs:
           var/ui-test-tools/node_modules/.bin/playwright install --with-deps chromium
           node tests/ui.cjs
   native-arm-reference:
+    if: ${{ false }} # Owner suspension; restore only after explicit resumption.
     name: Actual ARM Linux reference execution
     # Explicit image avoids an unreviewed ubuntu-latest migration. QEMU must
     # expose the exact virt-7.2 reference model; absence is a failed prerequisite.

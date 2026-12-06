@@ -1,5 +1,11 @@
 # SyncScan engineering continuation
 
+**OWNER SUSPENSION:** Read `docs/suspension.json` first. While its state is
+`SUSPENDED`, do not develop, build, test, emulate, download, research or start
+background work. Do not automatically resume after Aetherion completes or a
+timer expires. Only explicit new Owner authorization can lift this hold.
+Preserve all work and follow the recovery instructions in `docs/checkpoint.json`.
+
 Read `docs/STATUS.md`, `docs/MASTER-DIRECTIVE.md`, `docs/MANAGER.md` and `docs/SAFETY.md` before changes.
 SyncScan Manager is the primary Owner workflow. Do not direct the Owner to ZIPs,
 Terminal, Disk Utility or individual scripts. Inspect ignored var/manager handoffs

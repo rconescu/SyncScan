@@ -336,12 +336,12 @@
     "G11 retained wide-quad16pixel discrepancy",
     "Original resource/runtime interfaces, separate genuine Ford execution basis and genuine QNX boot"
   ],
-  "next_task": "F23 native original QML frame and USB input",
+  "next_task": "F23: add isolated Quick USB profile and uninstalled QuickBridgeProbe; original QML MouseArea receives real native framebuffer/USB input. Do not expose internal scene as Ford HMI.",
   "owner_actions": [
     "Keep returned USB unchanged. No repeat full Ford scan, vehicle modification, QNX registration, vendor correspondence, purchase or physical installation is requested."
   ],
   "next_owner_action": "No Owner action needed for current F12/R52 engineering. Preserve returned USB; no repeat full Ford scan or vendor acquisition requested.",
-  "resume_instructions": "F23: deliver actual original QML pixels and real virtual-USB input through existing RadioEmulation native backend, internal only. First implement a bounded ELF32 PT_LOAD packager wrapping the already linked own runtime plus exact reviewed components at existing staging addresses; preserve kernel entry/loads and original raw bytes, reject overlaps/ranges, stay <=32MiB. This avoids duplicating components in kernel BSS/boot-stack space. Then reuse TinyUSB with additive RTTI objects, DISPLAY_HALT and native event-window services in a new isolated Quick profile. Preserve qtgui_api.c and RadioBridgeProbe/main.swift frozen input callers. Prefer actual free Qt5.6.3 public headers for a QObject event-filter subclass; investigate source/config provenance first, no proprietary SDK. Reuse RadioEmulation in a separate uninstalled QuickBridgeProbe; verify actual original QML MouseArea response, native pixels, cleanup. No consumer test mode or genuine QNX/Ford claim. Serialize RuntimeExperiment qualifiers; do not edit sources during a run. Normal clipping command: python3 tools/qualify_retained_quick.py --clip. Retained failing control: --wide-clip --attempt. No new physical or desktop UI acceptance claimed.",
+  "resume_instructions": "OWNER HOLD overrides all autonomous continuation. Read docs/suspension.json first. After explicit Owner resumption, verify recorded executable hashes, restore their original modes, restore launchctl and CI configuration, then lift the record and guards. Resume F23 from the preserved PT_LOAD container; do not restart project architecture or repeat the physical Ford scan.",
   "remote_sync": {
     "branch": "codex/discovery-foundation",
     "tested_source": "5dfeff5579814399b207317d0acfa1f75e814243",
@@ -983,7 +983,7 @@
       "R86",
       "R87"
     ],
-    "next_action": "F23: deliver actual original QML pixels and real virtual-USB input through existing RadioEmulation native backend, internal only. First implement a bounded ELF32 PT_LOAD packager wrapping the already linked own runtime plus exact reviewed components at existing staging addresses; preserve kernel entry/loads and original raw bytes, reject overlaps/ranges, stay <=32MiB. This avoids duplicating components in kernel BSS/boot-stack space. Then reuse TinyUSB with additive RTTI objects, DISPLAY_HALT and native event-window services in a new isolated Quick profile. Preserve qtgui_api.c and RadioBridgeProbe/main.swift frozen input callers. Prefer actual free Qt5.6.3 public headers for a QObject event-filter subclass; investigate source/config provenance first, no proprietary SDK. Reuse RadioEmulation in a separate uninstalled QuickBridgeProbe; verify actual original QML MouseArea response, native pixels, cleanup. No consumer test mode or genuine QNX/Ford claim.",
+    "next_action": "WAIT for explicit Owner resumption. F23: add isolated Quick USB profile and uninstalled QuickBridgeProbe; original QML MouseArea receives real native framebuffer/USB input. Do not expose internal scene as Ford HMI.",
     "evidence": "docs/compatibility-execution.json",
     "QNX": false,
     "factory_HMI": false,
@@ -1056,6 +1056,175 @@
     },
     "regression_results": "546Python/15C;10actualJSvectors x3, numeric/math/classification/sign controls, invalid-pointer80 refusal.2210peak pages,0before/after. Latest CI1e9fa6d all jobs pass; prior SSL acquisition failures preserved.",
     "current_source_commit": "1e9fa6d7aa3111769e205124a447be6327b9ec86",
-    "current_failure": "No unresolved F19 failure. Three runs execute10 actual original JavaScript vectors each, values/GC/engine/module shutdown and0->0 mapped pages. Next Quick module/window not yet attempted."
+    "current_failure": "No unresolved F19 failure. Three runs execute10 actual original JavaScript vectors each, values/GC/engine/module shutdown and0->0 mapped pages. Next Quick module/window not yet attempted.",
+    "state": "SUSPENDED"
+  },
+  "project_state": "SUSPENDED",
+  "suspension_record": "docs/suspension.json",
+  "explicit_owner_resumption_required": true,
+  "next_command": "WAIT: explicit Owner authorization required; no development command is currently authorized.",
+  "controlled_suspension": {
+    "schema_version": 1,
+    "state": "SUSPENDED",
+    "reason": "Aetherion Foundry resource prioritization",
+    "timestamp": "2026-12-06T04:44:34.880096+00:00",
+    "explicit_owner_authorization_required_to_resume": true,
+    "automatic_resume": false,
+    "branch": "codex/discovery-foundation",
+    "source_base_commit": "30552ef6b6c2c2f8594e2eb5aeb0ce33e9140d54",
+    "recovery_checkpoint": "docs/checkpoint.json",
+    "unfinished_task": "F23 native original QML framebuffer and real USB input integration",
+    "last_completed": "F22 bounded rotated clipping; F23 single-ELF loader packaging substep completed before suspension",
+    "preserved_work_in_progress": [
+      "tools/syncscan/guest_bundle.py",
+      "tests/test_guest_bundle.py",
+      "tools/qualify_retained_quick.py"
+    ],
+    "interrupted_operations": [],
+    "operations_not_started": [
+      "Native QuickBridgeProbe and original QML event forwarding",
+      "Repository regression check after F23 work",
+      "New installed application build or graphical acceptance"
+    ],
+    "processes_intentionally_stopped": [],
+    "initial_owned_process_cpu_percent": 0.0,
+    "initial_owned_process_rss_bytes": 0,
+    "owned_processes_already_idle": true,
+    "launch_blocks": [
+      {
+        "path": "/Applications/SyncScan Manager.app/Contents/MacOS/SyncScanManager",
+        "sha256": "e420c91ae11434c1987569a4454859b09be0cbc876787c85dcb00fd5cfc3758d",
+        "original_mode": "0o755",
+        "suspended_mode": "0o644",
+        "restore_only_after_explicit_owner_resumption": true
+      },
+      {
+        "path": "/Applications/SYNC 3 Simulator.app/Contents/MacOS/SyncScanSimulator",
+        "sha256": "16631fd02b18d0797ac784d0ebcc25213724f3c84da67b84f892211fcd1cb967",
+        "original_mode": "0o755",
+        "suspended_mode": "0o644",
+        "restore_only_after_explicit_owner_resumption": true
+      },
+      {
+        "path": "/Applications/SyncScan Manager.app/Contents/Library/LoginItems/SyncScan Import Agent.app/Contents/MacOS/SyncScanAgent",
+        "sha256": "f1d90eacc6d7831eafee89408588312b21670e7253707452777e8cf8d8453986",
+        "original_mode": "0o755",
+        "suspended_mode": "0o644",
+        "restore_only_after_explicit_owner_resumption": true
+      },
+      {
+        "path": "/Users/richardconescu/Library/Caches/SyncScanEngineering/omap5-lab/build/qemu/qemu-system-arm",
+        "sha256": "264561281bce4929c4af79962712c167ce069810d4a3bdb33df80d4bf0ef0f85",
+        "original_mode": "0o755",
+        "suspended_mode": "0o644",
+        "restore_only_after_explicit_owner_resumption": true
+      },
+      {
+        "path": "/Users/richardconescu/Library/Caches/SyncScanEngineering/software-graphics/build/bridge/syncscan-graphics-bridge",
+        "sha256": "9a8ea3f62e6135606d2b106ddd92a8dcb335db154ebe9894e48223bd35703337",
+        "original_mode": "0o755",
+        "suspended_mode": "0o644",
+        "restore_only_after_explicit_owner_resumption": true
+      }
+    ],
+    "launch_agent_original_state": "No loaded SyncScan job or matching LaunchAgent; optional bundled login agent present. No existing print-disabled entry.",
+    "codex_automations": "No SyncScan automation found; only unrelated project automations remain unchanged.",
+    "docker": "No SyncScan container; Aetherion containers unchanged.",
+    "cron": "No user crontab.",
+    "ci_original_state": "host and native-arm-reference jobs unconditionally enabled on push/pull_request; no schedule. Temporarily disabled by job-level if:false. Preservation commit uses skip ci.",
+    "preserved_resources": "All reference packages, toolchains, images, artifacts, apps and private records retained. Returned USB untouched.",
+    "resumption_requirements": [
+      "Explicit Owner authorization in a new message; Aetherion completion alone grants no authority.",
+      "Read AGENTS.md, this record, docs/checkpoint.json and docs/STATUS.md before any work.",
+      "Verify preserved hashes and restore recorded owned execute modes only after authorization.",
+      "Remove temporary CI job conditions and lift SUSPENDED state only as part of authorized resume.",
+      "Continue F23 from exact pending action; do not repeat completed qualification or restart architecture."
+    ],
+    "login_agent_disabled_persistently": "launchctl disable gui/502/com.syncscan.manager.agent; verified disabled. Restore only after explicit Owner authorization.",
+    "execution_guards": [
+      "AGENTS.md mandatory Owner hold",
+      "tools/check.sh refuses while suspension record exists",
+      "Toolchain.__init__ and command refuse before work while suspension record exists",
+      "Five owned app/backend executables have execute bits removed; original modes and exact contents hashes retained",
+      "Both hosted CI jobs have job-level if:false; no scheduled workflow",
+      "Preservation commit uses [skip ci]"
+    ],
+    "remote_CI": {
+      "run_id": 47609371000,
+      "commit": "30552ef6b6c2c2f8594e2eb5aeb0ce33e9140d54",
+      "last_observed": "completed",
+      "cancellation": "Unavailable: no existing noninteractive API credential; Mac locked prevents signed-in browser access. Hosted run is bounded; no local worker. Recheck at final synchronization.",
+      "private_receipt": "var/suspension-CI-cancel.json",
+      "conclusion": "success",
+      "final_disposition": "Already-started hosted run completed successfully before suspension finalization; no hosted execution remains. No further qualification started."
+    },
+    "next_task": "F23: add isolated Quick USB profile and uninstalled QuickBridgeProbe; original QML MouseArea receives real native framebuffer/USB input. Do not expose internal scene as Ford HMI.",
+    "completed_before_hold": {
+      "three_guest_runs": {
+        "exit": 0,
+        "pixels_verified_per_run": 384000,
+        "seconds": [
+          11.969,
+          12.776,
+          12.802
+        ],
+        "container_bytes": 22006644,
+        "container_sha256": "98e9b971c7d1d5466b2dfb218059934ffc868a08422fab0f5c19deb8c470b1ca"
+      },
+      "focused_tests": "Three guest_bundle tests passed before hold; no new tests run after hold.",
+      "repository_check": "F22:546 Python/15 C passed before hold. F23 full check not started; explicitly deferred by Owner suspension.",
+      "report": "var/F23-single-ELF-QML.json",
+      "report_sha256": "8ea95991c998fcf59018d853b21231f5d3e43a73bcdae2035b43361df15a3987"
+    },
+    "outstanding_defects": [
+      "G11 exact wide transformed quad loses16samples; preserved byte-identical failing runtime afdd718546d55cbe2d47e929c207db902bc2214aa26afb2337538f39ea6b4417; not qualified.",
+      "Native QML input/visible lifecycle not integrated; current isolated QML scene renders and exits."
+    ],
+    "genuine_execution_blockers": [
+      "No genuine QNX boot; independent ARM runtime is not QNX.",
+      "No Ford HMI/factory screen or actual FMods execution; normal-radio components and off-device execution basis remain separately tracked in existing dependency graph.",
+      "Original reviewed LGPL Qt runtime components execute; owned QML scenes do not establish factory application execution."
+    ],
+    "preservation_validation": "Record JSON parsed, executable content hashes unchanged, modes blocked; no new build/test campaign authorized.",
+    "verification_timestamp": "2026-12-06T04:46:25.881188+00:00",
+    "worktree_before_suspension": [
+      " M .github/workflows/check.yml",
+      " M AGENTS.md",
+      " M tools/check.sh",
+      " M tools/qualify_retained_quick.py",
+      " M tools/syncscan/qnx_toolchain.py",
+      "?? docs/suspension.json",
+      "?? tests/test_guest_bundle.py",
+      "?? tools/syncscan/guest_bundle.py"
+    ],
+    "recovery_commit": "Commit containing this checkpoint; verify Git HEAD and origin/codex/discovery-foundation.",
+    "source_files": [
+      "tools/syncscan/guest_bundle.py",
+      "tests/test_guest_bundle.py",
+      "tools/qualify_retained_quick.py",
+      "tools/qualify_retained_qt.py",
+      "emulation/compat/qtquick_api.c",
+      "emulation/compat/qtquick_qml.c",
+      "emulation/compat/qtgl_api.c",
+      "manager/Package.swift"
+    ],
+    "after_authorization_next_implementation": "Add quick_native profile to runtime(...): append reviewed TinyUSB objects to GNU RTTI objects; SS_COMPAT_USB/THREAD_SLEEP/DISPLAY_HALT/SCREEN_EVENT_WINDOW, no old embedded-component mode. Keep frozen qtgui_api.c and RadioBridgeProbe/main.swift unchanged. New uninstalled QuickBridgeProbe should reuse RadioEmulation and pass actual USB events to original QuickWindow/QML MouseArea; then verify original pixel changes and full cleanup.",
+    "after_authorization_commands": [
+      "python3 tools/qualify_retained_quick.py --qml --bundle > var/F23-single-ELF-QML.json",
+      "python3 -m unittest discover -s tests -p test_guest_bundle.py -v",
+      "./tools/check.sh"
+    ],
+    "pending_qualification": [
+      "F23 full repository check",
+      "New native QML USB/framebuffer integration",
+      "Installed app visual acceptance (Mac locked; no fresh acceptance claimed)"
+    ],
+    "final_local_process_verification": {
+      "owned_active_processes": 0,
+      "cpu_percent": 0,
+      "rss_bytes": 0,
+      "measured_resource_release": "0 incremental; already idle at suspension request. No system cache/swap manipulation."
+    },
+    "local_runtime_process_disposition": "No owned app, worker, emulator, compiler or test process was active when suspension began; none required a termination signal. Manager and Simulator were already closed."
   }
 }
