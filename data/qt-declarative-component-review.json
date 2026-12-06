@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "component": "Retained Qt5.6.3 declarative dependency review",
+  "source_package": "NU5T-14G381-AD_1689364279000.TAR.GZ",
+  "components": {
+    "QtNetwork": {
+      "sha256": "6fc2136e19bf23993a4c839c8e59af422d90fa3735885ee59347ee0596206991",
+      "bytes": 1554208,
+      "path": "qt5/lib/libQt5Network.so.5",
+      "needed": [
+        "libsocket.so.3",
+        "libQt5Core.so.5",
+        "libm.so.2",
+        "libz.so.2",
+        "libcpp.so.4",
+        "libc.so.3"
+      ],
+      "selected_for_first_execution": true
+    },
+    "QtQml": {
+      "sha256": "c9117f4b3482c1c6fa8653535f341dcd2f7c32aba3de45c67b43ef4de222e876",
+      "bytes": 4359668,
+      "path": "qt5/lib/libQt5Qml.so.5",
+      "needed": [
+        "libQt5Network.so.5",
+        "libsocket.so.3",
+        "libQt5Core.so.5",
+        "libm.so.2",
+        "libcpp.so.4",
+        "libc.so.3"
+      ],
+      "selected_for_first_execution": true
+    },
+    "QtQuick": {
+      "sha256": "6aebd846af16384449311369e89629df315b129f625e0cca9d4ca021ebd3ecbe",
+      "bytes": 3865460,
+      "path": "qt5/lib/libQt5Quick.so.5",
+      "needed": [
+        "libQt5Gui.so.5",
+        "libQt5Qml.so.5",
+        "libQt5Network.so.5",
+        "libsocket.so.3",
+        "libQt5Core.so.5",
+        "libm.so.2",
+        "libGLESv2.so.1",
+        "libEGL.so.1",
+        "libcpp.so.4",
+        "libc.so.3"
+      ],
+      "selected_for_first_execution": false
+    }
+  },
+  "paired_QtCore_sha256": "9f0befbf498524fd4e0963c6bfe5477da2841c7239e24986ee1ca7c05a64b791",
+  "basis": "Same retained Qt5.6.3 component family paired with actually observed OpenSource-build QtCore. Matching public QtQml/Quick/Network sources explicitly offer LGPL2.1 or LGPL3 with Qt exception1.1. Private unmodified component experiment only, no binary redistribution. No Ford HMI or proprietary QNX/socket/runtime execution permission inferred.",
+  "license": "Selected matching public sources: LGPL-2.1 or LGPL-3.0 with Qt LGPL Exception1.1",
+  "upstream_review": {
+    "qqmlengine.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtdeclarative/v5.6.3/src/qml/qml/qqmlengine.cpp",
+      "sha256": "8768fa25557a8650cbe12bd5ce18b01472267162dc9b9add4d59e2d0a1964e97",
+      "bytes": 81139,
+      "LGPL_header_present": true
+    },
+    "qnetworkaccessmanager.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/network/access/qnetworkaccessmanager.cpp",
+      "sha256": "c30fc6ce1c8f7f5a4f32d3010d039e3b9349002f6e26fbc709e20530526b5d6f",
+      "bytes": 66195,
+      "LGPL_header_present": true
+    },
+    "qquickwindow.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtdeclarative/v5.6.3/src/quick/items/qquickwindow.cpp",
+      "sha256": "389776a8dd32ce79ba6cd102c081bc7824668b2f8e84700db80dd3435a2906c9",
+      "bytes": 151534,
+      "LGPL_header_present": true
+    },
+    "qv4mm.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtdeclarative/v5.6.3/src/qml/memory/qv4mm.cpp",
+      "sha256": "158428b109b38a6641529438dc88324f99e39eab39f9c23fc46dbd1ed3aa5d0a",
+      "bytes": 23329,
+      "license": "LGPL-2.1 or LGPL-3.0 with Qt LGPL Exception1.1"
+    },
+    "qv4engine.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtdeclarative/v5.6.3/src/qml/jsruntime/qv4engine.cpp",
+      "sha256": "90d9fa07fd83054c9e397a68694b924da42a3c8617e1841fd6686bc9b7ab5f03",
+      "bytes": 70803,
+      "license": "LGPL-2.1 or LGPL-3.0 with Qt LGPL Exception1.1"
+    },
+    "PageAllocation.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtdeclarative/v5.6.3/src/3rdparty/masm/wtf/PageAllocation.h",
+      "sha256": "d6d2b19123b6cbb139db6819d201741d42a8bccac7880f17ebed12ece026a218",
+      "bytes": 4354,
+      "license": "BSD-2-Clause (Apple notices)"
+    },
+    "OSAllocatorPosix.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtdeclarative/v5.6.3/src/3rdparty/masm/wtf/OSAllocatorPosix.cpp",
+      "sha256": "68ac126c6c5977ad3b576bc2a16047690dae6e910d1e0669b829b35dbcac0de3",
+      "bytes": 6618,
+      "license": "BSD-2-Clause (Apple notices)"
+    },
+    "PageBlock.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtdeclarative/v5.6.3/src/3rdparty/masm/wtf/PageBlock.h",
+      "bytes": 3075,
+      "sha256": "d840e9fffe993847d7fa87063e2321ae1960869d82a937d6583243cd82001482",
+      "license": "BSD-2-Clause (Apple notices)"
+    },
+    "PageBlock.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtdeclarative/v5.6.3/src/3rdparty/masm/wtf/PageBlock.cpp",
+      "bytes": 2203,
+      "sha256": "945e8552aaf9258bef58bb0aadc9b4ec8e6ffd9aa3fc47282491df81a3208fe6",
+      "license": "BSD-2-Clause (Apple notices)"
+    }
+  },
+  "permitted_first_entrypoints": [
+    "_ZN10QQmlEngineC1EP7QObject",
+    "_ZN10QQmlEngineD1Ev"
+  ],
+  "module_lifecycle": "Selected original Qt components only; original constructors/finalizers may execute in the isolated experiment. Unimplemented OS/networking imports trap/guard, never synthetic success.",
+  "QNX": false,
+  "Ford_HMI": false,
+  "networking_permitted": false,
+  "actual_execution": "Original QtNetwork and QtQml module constructors return. Original QQmlEngine constructor enters, allocates real small-page RAM/guards and reaches tzset; constructor has not returned."
+}

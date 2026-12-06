@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "kind": "free-CXX-stream-runtime-investigation",
+  "budget_usd": 0,
+  "sources": [
+    {
+      "id": "newlib-4.4.0.20231231",
+      "url": "https://sourceware.org/pub/newlib/newlib-4.4.0.20231231.tar.gz",
+      "prefix": "newlib-4.4.0.20231231",
+      "archive": "newlib-4.4.0.20231231.tar.gz",
+      "bytes": 9022406,
+      "sha256": "0c166a39e1bf0951dfafcd68949fe0e4b6d3658081d6282f39aeefc6310f2f13",
+      "checksum_source": "https://raw.githubusercontent.com/crosstool-ng/crosstool-ng/master/packages/newlib/4.4.0.20231231/chksum",
+      "source_review_only": false,
+      "executed": true,
+      "license": "Newlib per-file permissive licenses; retain COPYING.NEWLIB. GNU auxiliary build files retain their own notices.",
+      "provenance": "Official Sourceware release listing and independent crosstool-ng package checksum; source inspected before isolated build.",
+      "newlib_license_sha256": "9a59b4ee3af067045fe0ea78786201c42d54756fe48cbccf44f3dfc398474717",
+      "execution_scope": "Build free source in existing isolated compiler cache; target libraries only, no host installation, physical devices, networking or QNX SDK.",
+      "executed_scope": "Free source built in isolation; private target archive reused by actual owned ARM stream probe. No SDK, host install or proprietary runtime."
+    }
+  ],
+  "GCC_source": "data/native-toolchain.json gcc-qnx-11.2.0",
+  "QNX_SDK": false,
+  "QNX_execution": false,
+  "standard_stream_execution": true,
+  "compiler_rt": {
+    "version": "llvmorg-19.1.7",
+    "license": "Apache-2.0 WITH LLVM-exception",
+    "reviewed_purpose": "Unchanged fixdfdi/floatdidf/fixunsdfdi and their actual headers; resolve five observed link helpers alongside existing checked division. No SDK, exception unwinder or host install.",
+    "files": {
+      "fixdfdi.c": {
+        "url": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-19.1.7/compiler-rt/lib/builtins/fixdfdi.c",
+        "bytes": 1343,
+        "sha256": "5542e35a576e96c17e5c9731ffa24f72cedc7369d18079d8c29c5df6702feb94"
+      },
+      "floatdidf.c": {
+        "url": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-19.1.7/compiler-rt/lib/builtins/floatdidf.c",
+        "bytes": 1962,
+        "sha256": "aa8abfb4f802a359b220b4a5edcd494aa484e7ece129c9e8036143f5913e8783"
+      },
+      "fixunsdfdi.c": {
+        "url": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-19.1.7/compiler-rt/lib/builtins/fixunsdfdi.c",
+        "bytes": 1410,
+        "sha256": "edfc5d1bc551a6acb8d3cb4e6e5073125e8a3ef93ff539002db381fce4c6236a"
+      },
+      "fp_lib.h": {
+        "url": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-19.1.7/compiler-rt/lib/builtins/fp_lib.h",
+        "bytes": 13933,
+        "sha256": "f16da551301b3fe3d21987ee967686f6b9e4b233eecd0ae7b5a0ab461350b55c"
+      },
+      "fp_fixint_impl.inc": {
+        "url": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-19.1.7/compiler-rt/lib/builtins/fp_fixint_impl.inc",
+        "bytes": 1582,
+        "sha256": "9f783582b31c028721a14561f2c5741b5bb19befa557a4575e1436381f966f4e"
+      },
+      "int_lib.h": {
+        "url": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-19.1.7/compiler-rt/lib/builtins/int_lib.h",
+        "bytes": 5106,
+        "sha256": "b31130f10484636895daa13b91b63d47ea82b45547f29e4dd136b48a67854d30"
+      },
+      "int_to_fp_impl.inc": {
+        "url": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-19.1.7/compiler-rt/lib/builtins/int_to_fp_impl.inc",
+        "bytes": 2746,
+        "sha256": "5bb2fa67db4fc0c35038240189c23ef94f005d14676f2a5e4deab4085ad05a55"
+      },
+      "fp_fixuint_impl.inc": {
+        "url": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-19.1.7/compiler-rt/lib/builtins/fp_fixuint_impl.inc",
+        "bytes": 1453,
+        "sha256": "fc0d0b1b6fd1b3ec61ed3cd96e634de9f380eb76b7161fea91ddbddece71ac09"
+      },
+      "int_math.h": {
+        "url": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-19.1.7/compiler-rt/lib/builtins/int_math.h",
+        "bytes": 4085,
+        "sha256": "42d83ee41543909de016379a8251e211a6890cbc7945c433bb30f4ba29d7b10c"
+      },
+      "int_types.h": {
+        "url": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-19.1.7/compiler-rt/lib/builtins/int_types.h",
+        "bytes": 7077,
+        "sha256": "b4b768e1b2251df4c0161b4c1f120417500ff4883b7008120104d042eeb2151f"
+      },
+      "int_util.h": {
+        "url": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-19.1.7/compiler-rt/lib/builtins/int_util.h",
+        "bytes": 2221,
+        "sha256": "63d06198ab720a75c20bfd84be895c2746581b129168bae6201e7384bbb0473b"
+      },
+      "int_to_fp.h": {
+        "url": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-19.1.7/compiler-rt/lib/builtins/int_to_fp.h",
+        "bytes": 1884,
+        "sha256": "9ac8fd0650f1560e6c910979e0004c5956ae7da6e3bded7eab0b0270c51bf400"
+      },
+      "int_endianness.h": {
+        "url": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-19.1.7/compiler-rt/lib/builtins/int_endianness.h",
+        "bytes": 2804,
+        "sha256": "ec5175561075845b7b16a92ad5ecdfd42a284de2736dd07e4ca7011b75c37709"
+      },
+      "LICENSE.TXT": {
+        "url": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-19.1.7/compiler-rt/LICENSE.TXT",
+        "bytes": 16708,
+        "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+      }
+    }
+  }
+}

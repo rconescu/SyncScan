@@ -1,19 +1,22 @@
 # Current execution checkpoint —0.8.0(27)
 
-Original retained Qt now executes its OpenGL painter and real shaders. Three runs
-verify384000 exact pixels, rectangle/background preservation, real GL cleanup and
-complete original app/module/worker shutdown. No factory Ford screen or QNX boot
-is claimed. Existing installed apps, Manager and returned USB remain unchanged.
+Original QtNetwork and QtQml module initialization now completes. The unchanged
+QQmlEngine constructor enters, uses actual anonymous RAM and guard pages, and
+stops at timezone initialization. It has not returned; no Ford screen or QNX boot.
 
-Bounded client-memory vertices now feed real temporary Mesa buffers. Invalid
-ranges/overflow/stride/second-client-context refuse; zero-count reads no data.
-An intermittent input test incorrectly treated the transient DISPC GO bit as
-display enable. Deterministic real-frame before/after controls reproduce and
-correct that observer; the old source/pair is preserved. Native pixels/input pass.
+R69 reuses verified free GNU/newlib standard streams and three small LLVM
+conversion helpers. Real ARM formatting, parsing, byte/wide output, null-input
+EOF, lifecycle and error controls pass. No proprietary SDK or full libcpp ABI.
+R70/R71 implement bounded anonymous ARM small-page mappings, actual read-only and
+inaccessible pages, fixed owned guard remaps, zeroing/reuse and quota enforcement.
+Five actual MMU faults validate revoked/read-only/guard access. Qt's observed
+page-size query now returns the real4096-byte guest page size; the original
+invalid-size failure is preserved. No file/device/executable maps are claimed.
 
-546Python/15C, GNU RTTI/TLS, production GLES/DMA and renderer regressions pass;
-final R68 check passes. F18 original QtQml startup is the next independent task.
-No Owner/vendor action is needed. Product completion remains false.
+546Python/15C suites pass; current GNU TLS and original Qt GL painter pass.
+R72 timezone behavior is the next concrete dependency. Independent work remains.
+Manager, installed apps and returned physical USB remain unchanged. The temporary
+Aetherion resource window ended; its one-time continuation was removed.
 
 # Current compiler runtime progress —0.8.0(27), continued engineering
 

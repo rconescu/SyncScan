@@ -1,0 +1,20 @@
+/* Owned boundary vectors for unchanged free compiler-rt numeric helpers. */
+#include <stdint.h>
+extern double __floatdidf(int64_t);
+extern int64_t __fixdfdi(double);
+int ss_stream_number_probe(void){
+ static const struct {int64_t value;uint64_t bits;} to_double[]={
+ {0,0},{1,UINT64_C(0x3ff0000000000000)},{-1,UINT64_C(0xbff0000000000000)},
+ {INT64_MAX,UINT64_C(0x43e0000000000000)},{INT64_MIN,UINT64_C(0xc3e0000000000000)},
+ {INT64_C(9007199254740993),UINT64_C(0x4340000000000000)},
+ {INT64_C(9007199254740995),UINT64_C(0x4340000000000002)},
+ {INT64_C(4294967297),UINT64_C(0x41f0000000100000)}};
+ static const struct {double value;int64_t expected;} to_integer[]={
+ {0.0,0},{1.9,1},{-1.9,-1},{2147483648.25,INT64_C(2147483648)},
+ {-1099511627775.25,-INT64_C(1099511627775)},
+ {0x1p-1074,0},{-0x1p-1074,0},{-0x1p63,INT64_MIN}};
+ unsigned i;
+ for(i=0;i<sizeof(to_double)/sizeof(*to_double);i++){volatile int64_t x=to_double[i].value;union{double value;uint64_t bits;} result;result.value=__floatdidf(x);if(result.bits!=to_double[i].bits)return 1;}
+ for(i=0;i<sizeof(to_integer)/sizeof(*to_integer);i++){volatile double x=to_integer[i].value;if(__fixdfdi(x)!=to_integer[i].expected)return 2;}
+ return 0;
+}

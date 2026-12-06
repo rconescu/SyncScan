@@ -392,8 +392,26 @@ static int ss_qt_window_property_observe(void *window,int property,const int *va
 #endif
 static int ss_qt_native_detach_observe(void *attribute,int state){int result=pthread_attr_setdetachstate(attribute,state);printf("SS_ORIGINAL_QT_ATTR_DETACH_STATE:%d RESULT:%d\n",state,result);return result;}
 #endif
+#ifdef SS_COMPAT_ANON_MAPS
+static void *ss_native_mmap(void *,size_t,int,int,int,unsigned);
+static int ss_native_munmap(void *,size_t);
+static void ss_maps_initialize(void);
+static int ss_maps_access(u32,u32,unsigned);
+#endif
 static uintptr_t symbol(const char *s,int function,int weak){
 #define BIND(x) if(!strcmp(s,#x))return (uintptr_t)x
+#ifdef SS_COMPAT_ANON_MAPS
+ if(!strcmp(s,"mmap"))return (uintptr_t)ss_native_mmap;
+ if(!strcmp(s,"munmap"))return (uintptr_t)ss_native_munmap;
+#endif
+#ifdef SS_COMPAT_GNU_STREAMS
+ /* Private free-library syscall namespace, never a proprietary libc ABI. */
+ if(!strcmp(s,"ss_stream_heap_allocate"))return (uintptr_t)malloc;
+ if(!strcmp(s,"ss_stream_heap_resize"))return (uintptr_t)realloc;
+ if(!strcmp(s,"ss_stream_heap_release"))return (uintptr_t)free;
+ if(!strcmp(s,"ss_stream_console_write"))return (uintptr_t)write;
+ if(!strcmp(s,"ss_stream_abnormal_exit"))return (uintptr_t)_exit;
+#endif
 #if defined(SS_COMPAT_QT_QNX_PLUGIN) && defined(SS_COMPAT_THREAD_ATTR)
 #ifdef SS_COMPAT_QTGUI_WINDOW
  if(!strcmp(s,"screen_get_window_property_iv"))return (uintptr_t)ss_qt_window_get_observe;
@@ -411,7 +429,7 @@ static uintptr_t symbol(const char *s,int function,int weak){
  if(!strcmp(s,"ucnv_getStandardName"))return (uintptr_t)ss_charset_standard_name;
  if(!strcmp(s,"stat64"))return (uintptr_t)ss_process_stat64;
  if(!strcmp(s,"open64"))return (uintptr_t)ss_process_open64;
-#ifdef SS_COMPAT_QTGUI_APPLICATION
+#if defined(SS_COMPAT_QTGUI_APPLICATION) || defined(SS_COMPAT_QML_API)
  if(!strcmp(s,"open"))return (uintptr_t)ss_process_open;
  if(!strcmp(s,"realpath"))return (uintptr_t)ss_process_realpath;
 #endif
@@ -579,6 +597,9 @@ static uintptr_t symbol(const char *s,int function,int weak){
  if(!function){static const char *allowed[]={"tzname","_ZTISt9exception","_Stdout","_ZSt7nothrow","_Flt","_Ctype","_Stderr","_ZTVN10__cxxabiv121__vmi_class_type_infoE","_ZTVN10__cxxabiv117__class_type_infoE","environ","timezone","_ZTVN10__cxxabiv120__si_class_type_infoE"
 #ifdef SS_COMPAT_QTGUI_API
 ,"_Dbl","_Inf","_Touptab"
+#ifdef SS_COMPAT_QML_API
+,"_Tolotab","_Nan" /* Observed unresolved data only; inaccessible on use. */
+#endif
 #endif
 };unsigned i;
   for(i=0;i<qt_data_guard_count;i++)if(!strcmp(qt_data_guards[i],s))return 0x60000000u+i*4;
@@ -640,8 +661,14 @@ static void mmu(void){u32 i,base=(u32)table,domain=1;
 #ifdef SS_COMPAT_LARGE_LOADER
  for(i=4;i<32;i++)table[i]=((0x840+i-4)<<20)|ram;
 #endif
+#ifdef SS_COMPAT_ANON_MAPS
+ ss_maps_initialize();
+#endif
  __asm__ volatile("dsb sy;mcr p15,0,%0,c2,c0,0;mcr p15,0,%1,c3,c0,0;mov r0,#0;mcr p15,0,r0,c8,c7,0;mrc p15,0,r2,c1,c0,0;orr r2,r2,#1;mcr p15,0,r2,c1,c0,0;isb"::"r"(base),"r"(domain):"r0","r2","memory");}
 static int process_address(u32 p,u32 n){return p>=0x100000 && n<=SS_PROCESS_END-0x100000 && p<=SS_PROCESS_END-n;}
+#ifdef SS_COMPAT_ANON_MAPS
+#include "memory_maps.c"
+#endif
 struct segment {u32 address,size,flags;};
 static struct segment segments[8];static unsigned segment_count;
 static int loaded(u32 p,u32 n,unsigned flags){unsigned i;if(!process_address(p,n))return 0;for(i=0;i<segment_count;i++)if((segments[i].flags&flags)==flags && p>=segments[i].address && n<=segments[i].size && p-segments[i].address<=segments[i].size-n)return 1;return 0;}
@@ -653,6 +680,9 @@ static int ss_user_access(u32 p,u32 n,unsigned flags){Block *b;unsigned steps=0;
  if(!n)return 0;if(loaded(p,n,flags))return 1;
 #ifdef SS_COMPAT_MULTI
  if(module_access(p,n,flags))return 1;
+#endif
+#ifdef SS_COMPAT_ANON_MAPS
+ if(ss_maps_access(p,n,flags))return 1;
 #endif
  if(p>=SS_STACK_BASE-131072&&n<=131072&&p<=SS_STACK_BASE-n)return 1;
  for(b=blocks;b;b=b->next){uintptr_t base=(uintptr_t)(b+1);

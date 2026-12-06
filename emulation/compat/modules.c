@@ -47,9 +47,18 @@ static void module_visit(unsigned i){struct module *m=modules+i;unsigned j;if(m-
 #ifdef SS_COMPAT_QT_QNX_PLUGIN
 ,"libscreen.so.1","libQt5DBus.so.5"
 #endif
+#ifdef SS_COMPAT_QML_API
+,"libsocket.so.3" /* Observed dependency name only; no socket service is supplied. */
+#ifdef SS_COMPAT_GNU_STREAMS
+,"libsyncscan-stream-api.so.1"
+#endif
+#endif
 };unsigned k;
    for(k=0;k<sizeof(omitted)/sizeof(omitted[0]);k++)if(!strcmp(name,omitted[k]))break;
    if(k==sizeof(omitted)/sizeof(omitted[0])){text(name);fail("unreviewed component dependency");}
+#ifdef SS_COMPAT_GNU_STREAMS
+   if(!strcmp(name,"libcpp.so.4")){int provider=module_index("libsyncscan-cxx-streams.so.1");if(provider<0)fail("reviewed free stream provider absent");module_visit((unsigned)provider);}
+#endif
    text("SS_COMPONENT_DEPENDENCY_NOT_LOADED:");text(name);text("\n");
 #else
    /* These names describe independently implemented export bindings,
@@ -59,6 +68,9 @@ static void module_visit(unsigned i){struct module *m=modules+i;unsigned j;if(m-
       /* Exact independently implemented binding namespace. Not libcpp.so.4,
        * an exception unwinder or a claim of a loaded proprietary C++ library. */
       &&strcmp(name,"libsyncscan-cxx.so.1")
+#ifdef SS_COMPAT_GNU_STREAMS
+      &&strcmp(name,"libsyncscan-stream-api.so.1")
+#endif
 #endif
 #ifdef SS_COMPAT_THREADS
       &&strcmp(name,"libsyncscan-lab.so.1")

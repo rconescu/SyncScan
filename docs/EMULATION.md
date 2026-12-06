@@ -1005,3 +1005,27 @@ profile is retained; the mixed profile is explicitly separate from deployment
 and graphics until those combinations are qualified.
 
 Original Qt USB input (F15): three actual native RFB/CGImage runs enumerate the virtual tablet, deliver press/release through TinyUSB and original QQnxScreenEventHandler, observe original QGuiApplication mouse state, and shut down workers/app/modules cleanly. Actual failures were native open, optional PPS initialization and missing event WINDOW getter. Native filesystem requests remain ENOSYS; empty PPS client objects only support bounded lifetime, not services/parsing/encoding. Real event window/source coordinates/wheel and generation checks preserve existing input contracts. Nine focused profiles and545Python/15C pass. Actual619176-byte production target USB install/cold boot/update/interruption/recovery and existing EGL regressions pass. F16 now targets original Qt EGL/OpenGL, not factory HMI or consumer Simulator completion.
+
+
+Original QtQml integration (F18, R69–R71): exact retained QtNetwork and QtQml
+now complete module initialization. Real GNU/newlib stream initialization replaces
+the observed unsupported initializer call; it is a private narrow provider, not
+libcpp.so.4 or a proprietary SDK. Unchanged free GNU sources and three LLVM
+numeric helpers are pinned/reviewed; actual ARM streams format/parse, output byte
+and wide lines, observe explicit null-input EOF, finalize and refuse unsupported
+syscalls. No GNU stream-object layout is exposed as a Dinkum object.
+
+The original QQmlEngine constructor now performs actual anonymous mappings.
+Independent ARMv7 small-page tables provide a bounded32MiB arena, zeroing/reuse,
+read/write protection, inaccessible pages, unmapping and fixed owned guard remaps.
+Five actual MMU fault controls and quota/error vectors pass. An original guard
+request initially used lengthFFFFFFFF: captured sysconf11 plus matching public
+WTF PageBlock.cpp identified the missing page-size query. Returning the real4096
+small-page size resolves it. Native fixed requests use observed80012 flags; no
+file/device/executable maps or replacing unrelated memory are supported.
+
+Current original constructor refusal is tzset. It has not returned, and no
+QtQuick, proprietary Ford application, factory screen, actual FMods or QNX boot
+is claimed. R72 continues actual timezone behavior and the exact constructor.
+Canonical execution records remain in compatibility-execution.json; private
+build products, archives, source caches and serial logs remain outside Git.

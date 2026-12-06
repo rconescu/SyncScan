@@ -32,8 +32,18 @@ static int ss_process_open64(const char *path,int flags,...){(void)path;(void)fl
 /* Actual retained QThread::idealThreadCount calls sysconf(91). Matching
  * public Qt source identifies _SC_NPROCESSORS_ONLN. This machine launches with
  * exactly one virtual CPU; never the physical Mac/APIM processor count. */
-static long ss_process_sysconf(int name){if(name==91)return 1;*__get_errno_ptr()=22;return -1;}
-#ifdef SS_COMPAT_QTGUI_APPLICATION
+static long ss_process_sysconf(int name){if(name==91)return 1;
+#ifdef SS_COMPAT_ANON_MAPS
+ /* Actual original WTF::pageSize requests native query11. Matching public
+  * PageBlock.cpp identifies _SC_PAGESIZE. Our real small pages are4096 bytes. */
+ if(name==11)return 4096;
+#endif
+#ifdef SS_COMPAT_QML_API
+ printf("SS_UNSUPPORTED_NATIVE_SYSCONF:%d\n",name);fail("native sysconf query unsupported");
+#endif
+ *__get_errno_ptr()=22;return -1;}
+
+#if defined(SS_COMPAT_QTGUI_APPLICATION) || defined(SS_COMPAT_QML_API)
 /* Native open has the same explicitly unavailable filesystem as open64. No
  * guessed flags, fake descriptor, host file access or fabricated ENOENT. */
 static int ss_process_open(const char *path,int flags,...){(void)path;(void)flags;static unsigned refusals;if(refusals++<8)text("SS_NATIVE_OPEN_UNAVAILABLE_ENOSYS\n");*__get_errno_ptr()=89;return -1;}

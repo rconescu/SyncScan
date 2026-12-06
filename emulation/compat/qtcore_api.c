@@ -90,6 +90,9 @@ static void ss_qt_application(void){
 #ifdef SS_COMPAT_QTGL_API
 #include "qtgl_api.c"
 #endif
+#ifdef SS_COMPAT_QML_API
+#include "qtqml_api.c"
+#endif
 static void ss_qtcore_apis(void){const char *(*version)(void)=(void *)exported("qVersion");
  unsigned short (*checksum)(const char *,unsigned)=(void *)exported("_Z9qChecksumPKcj");
  void (*start_timer)(void *)=(void *)exported("_ZN13QElapsedTimer5startEv");
@@ -107,10 +110,12 @@ static void ss_qtcore_apis(void){const char *(*version)(void)=(void *)exported("
 #ifdef SS_COMPAT_QTCORE_STRINGS
  ss_qt_strings();
 #endif
-#if defined(SS_COMPAT_QTCORE_APPLICATION) && !defined(SS_COMPAT_QTGUI_APPLICATION)
+#if defined(SS_COMPAT_QTCORE_APPLICATION) && !defined(SS_COMPAT_QTGUI_APPLICATION) && !defined(SS_COMPAT_QML_API)
  ss_qt_application();
 #endif
-#ifdef SS_COMPAT_QTGL_API
+#ifdef SS_COMPAT_QML_API
+ ss_qtqml_apis();
+#elif defined(SS_COMPAT_QTGL_API)
  ss_qtgl_apis();
 #elif defined(SS_COMPAT_QTGUI_API)
  ss_qtgui_apis();

@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "F18",
+  "active": "R72",
   "tasks": [
     {
       "id": "F01",
@@ -1402,16 +1402,87 @@
       "dependencies": [
         "F17"
       ],
-      "failure_evidence": "Static actual QtQml needs retained QtNetwork and omitted libsocket.so.3. LGPL sources downloaded/reviewed; target execution not yet attempted.",
+      "failure_evidence": "Original module initialization and actual QQmlEngine constructor entry pass the previous ios_base/realpath/gettimeofday/mmap failures. var/F18-after-real-guard-pages.json now refuses tzset.",
       "acceptance": "Actual original QQmlEngine initialization and destruction with real module lifecycle; then original JS/QML execution. Future QtQuick/factory graphics remain separate.",
-      "next": "Review exact retained QtNetwork and QtQml objects against matching public Qt5.6.3 LGPL sources. Prepare a separate owned QQmlEngine constructor/destructor caller, four-object table (Core/Gui/Network/Qml), and narrowly gated omitted libsocket namespace with all networking calls still unsupported. Use verified spare biases Network0x800000 and Qml0x1200000 without enlarging process RAM. Attempt actual original module initialization and constructor; capture first concrete loader/runtime failure, implement the required lawful behavior and retry. No proprietary Ford HMI execution permission is inferred.",
+      "next": "R72: identify and implement real guest timezone behavior, validate actual data ABI without proprietary headers, then retry exact original QQmlEngine constructor.",
       "source_files": [
         "emulation/compat/qtqml_api.c",
         "emulation/compat/modules.c",
         "tools/qualify_retained_qml.py",
         "data/qt-declarative-component-review.json"
       ],
-      "regression": "Pending first execution"
+      "regression": "Actual original constructor performs8MiB stack mapping, valid4KiB guard remaps and further allocations. Constructor not returned; no QtQuick/Ford screen."
+    },
+    {
+      "id": "R69",
+      "state": "done",
+      "implementation": "Real free-source standard streams for the observed original QtQml initializer dependency",
+      "dependencies": [
+        "F18"
+      ],
+      "failure_evidence": "var/F18-after-Nan-guard.json: actual original module entry rejects ios_base::Init constructor. Initial builds expose POSIX thread-header selection, absent GNU unwind declarations and a QNX-specific math-overload configuration assumption.",
+      "acceptance": "Three actual ARM executions pass GNU numeric formatting/parsing,16 numeric boundary vectors, complete byte/wide lines, explicit null-input EOF, ten initializer lifecycles and ten syscall/allocation behavior controls. Original QtQml module init now returns.",
+      "next": "Continue original QtQml runtime dependencies; no full vendor C++ stream-object ABI or exception support.",
+      "source_files": [
+        "tools/build_gnu_streams.py",
+        "tools/qualify_gnu_streams.py",
+        "emulation/compat/gnu_stream_entry.c",
+        "emulation/compat/gnu_stream_syscalls.c",
+        "emulation/compat/gnu_stream_probe.cpp",
+        "emulation/compat/modules.c",
+        "emulation/compat/runtime.c",
+        "data/native-cxx-runtime.json"
+      ],
+      "regression": "var/R69-streams-final-execution.json; public sources rechecked against pinned archives."
+    },
+    {
+      "id": "R70",
+      "state": "done",
+      "implementation": "Functional anonymous ARM small-page RAM mappings",
+      "dependencies": [
+        "F18"
+      ],
+      "failure_evidence": "docs/compatibility-execution.json",
+      "acceptance": "Actual page rounding, zeroing, reuse,32MiB quota, C++ guard access, unmapping; three successes and real revoked/RO/NONE data faults.",
+      "next": "Continue exact original QML attempt.",
+      "source_files": [
+        "emulation/compat/memory_maps.c",
+        "tools/qualify_anonymous_maps.py"
+      ],
+      "regression": "Actual guest execution/fault reports"
+    },
+    {
+      "id": "R71",
+      "state": "done",
+      "implementation": "Actual native page-size and fixed owned guard remaps",
+      "dependencies": [
+        "F18"
+      ],
+      "failure_evidence": "docs/compatibility-execution.json",
+      "acceptance": "Preserved originalFFFFFFFF size/fault. Captured native sysconf11; matching public WTF source identifies page size. Real4096-byte pages and fixed80012 guards pass actual first/last guard faults; original constructor advances to tzset.",
+      "next": "Continue exact original QML attempt.",
+      "source_files": [
+        "emulation/compat/process_identity.c",
+        "emulation/compat/memory_maps.c",
+        "tools/qualify_anonymous_maps.py"
+      ],
+      "regression": "Actual guest execution/fault reports"
+    },
+    {
+      "id": "R72",
+      "state": "active",
+      "implementation": "Actual timezone initialization required by original QtQml",
+      "dependencies": [
+        "F18"
+      ],
+      "failure_evidence": "var/F18-after-real-guard-pages.json",
+      "acceptance": "Functional explicit guest timezone policy and correct observed public data/function ABI; retry actual original constructor. No host location/environment or fabricated native timezone structures.",
+      "next": "Inspect actual tzset imports/native data sizes and reuse qualified free time code or implement explicit UTC behavior; qualify before original retry.",
+      "source_files": [
+        "emulation/compat/runtime.c",
+        "tools/qualify_retained_qml.py"
+      ],
+      "regression": "Pending timezone execution"
     }
   ],
   "history": [
@@ -1485,8 +1556,8 @@
     }
   ],
   "physical_operations_authorized": false,
-  "continuation_note": "Original Qt OpenGL painter now executes actual shader rendering and full lifecycle in the independent runtime. R67 bounded client vertices and R68 real display-latch observer controls pass. F18 original QML engine is actionable; genuine QNX/Ford/FMods and complete Simulator remain unachieved.",
-  "tested_source_milestone": "9462acc56e263b5aaa587e9e66ab434dc70aa96e",
+  "continuation_note": "Original retained QtQml constructor is executing through independently implemented services. Actual next refusal is tzset. Continue R72 immediately; no Owner action needed. QNX/Ford/FMods and consumer Simulator completion remain false.",
+  "tested_source_milestone": "f07869906ffc61c5c3e1a59d605892b7c3ab1408",
   "remote_CI": {
     "id": 47586459317,
     "head_sha": "9462acc56e263b5aaa587e9e66ab434dc70aa96e",
