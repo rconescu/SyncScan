@@ -419,12 +419,19 @@ static short ss_native_dtest(const double *);
 static int ss_native_dsign(double);
 static double ss_native_fabs(double);
 static double ss_native_fmod(double,double);
+static int ss_native_fltrounds(void);
 #endif
 #ifdef SS_COMPAT_NATIVE_CONSOLE
 #include "native_console.c"
 #endif
+#ifdef SS_COMPAT_NATIVE_CASE_TABLE
+#include "native_case.c"
+#endif
 static uintptr_t symbol(const char *s,int function,int weak){
 #define BIND(x) if(!strcmp(s,#x))return (uintptr_t)x
+#ifdef SS_COMPAT_NATIVE_CASE_TABLE
+ if(!strcmp(s,"_Touptab"))return ss_native_upper_table();
+#endif
 #ifdef SS_COMPAT_NATIVE_CONSOLE
  if(!strcmp(s,"_Stderr"))return (uintptr_t)SS_NATIVE_STDERR;
  if(!strcmp(s,"_Stdout"))return (uintptr_t)SS_NATIVE_STDOUT;
@@ -432,6 +439,7 @@ static uintptr_t symbol(const char *s,int function,int weak){
  if(!strcmp(s,"fflush"))return (uintptr_t)ss_native_fflush;
 #endif
 #ifdef SS_COMPAT_NATIVE_MATH
+ if(!strcmp(s,"_Fltrounds"))return (uintptr_t)ss_native_fltrounds;
  if(!strcmp(s,"_Dtest"))return (uintptr_t)ss_native_dtest;
  if(!strcmp(s,"_Dsign"))return (uintptr_t)ss_native_dsign;
  if(!strcmp(s,"floor"))return (uintptr_t)ss_native_floor;

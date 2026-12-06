@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "F21",
+  "active": "F22",
   "tasks": [
     {
       "id": "F01",
@@ -1685,19 +1685,69 @@
     },
     {
       "id": "F21",
-      "state": "active",
+      "state": "done",
       "implementation": "Actual original QML component creation, Quick type registration and graphical bindings",
       "dependencies": [
         "F20"
       ],
-      "failure_evidence": "F20 actual scenegraph pixels and existing original JavaScript evaluator; public component/Quick2 plugin sources reviewed, target component execution pending.",
+      "failure_evidence": "Actual missing _Fltrounds and guarded _Touptab pointer/16-bit loads resolved. Original malformed-source error preserved; documented clearComponentCache after failed-component destruction permits same-URL reload. No error suppression.",
       "acceptance": "Original QML compiler creates real Quick objects/bindings and renders verified pixels through the existing original renderer. No Ford screen/QNX claim.",
-      "next": "Execute original QQmlComponent with owned in-memory QML source inside the qualified RenderControl/GL profile. Use original QQmlQtQuick2Module::defineModule, as the reviewed QtQuick2 plugin does; no fake plugin/filesystem discovery. Capture first actual parser/import/runtime failure, implement required lawful behavior, retry; then actual QML-generated scene pixels and input.",
+      "next": "F22 original QML rotated clipping through real scenegraph; verify stencil behavior and pixels.",
       "source_files": [
         "emulation/compat/qtquick_api.c",
         "tools/qualify_retained_quick.py"
       ],
-      "regression": "Pending actual QQmlComponent execution"
+      "regression": "Three original QML compile/error/reload/create/render/destroy runs;384000 pixels each; mapped pages0->0 with2210 peak. Actual directed VFP8vectors, C-locale16boundaries,546Python/15C required check pass."
+    },
+    {
+      "id": "R83",
+      "state": "done",
+      "implementation": "Native floating rounding query from actual ARM FPSCR",
+      "dependencies": [
+        "F21"
+      ],
+      "failure_evidence": "Actual original compiler stopped at _Fltrounds. Public FLT_ROUNDS and FPSCR mapping;4modes/8actual signed tie-addition cases and exact control-state restoration pass. Actual original compiler then advances.",
+      "acceptance": "Actual original QML component compiles and renders; independent ABI controls pass.",
+      "next": "F22 original clipping integration.",
+      "source_files": [
+        "emulation/compat/math_provider.c",
+        "emulation/compat/runtime.c"
+      ],
+      "regression": "var/F21-original-QML-reload-qualified.json"
+    },
+    {
+      "id": "R84",
+      "state": "done",
+      "implementation": "Observed native C-locale upper-case table ABI",
+      "dependencies": [
+        "F21"
+      ],
+      "failure_evidence": "Original property compiler faulted6000000c at native pointer load followed by signed16-bit indexed read. Independent EOF/unsigned-byte C-locale table;16boundaries and real original property/compiler execution pass. No extended locale, negative-char extension or Ctype mask ABI claimed.",
+      "acceptance": "Actual original QML component compiles and renders; independent ABI controls pass.",
+      "next": "F22 original clipping integration.",
+      "source_files": [
+        "emulation/compat/native_case.c",
+        "emulation/compat/runtime.c"
+      ],
+      "regression": "var/F21-original-QML-reload-qualified.json"
+    },
+    {
+      "id": "F22",
+      "state": "active",
+      "implementation": "Original QtQuick clipping, stencil and actual graphical updates",
+      "dependencies": [
+        "F21"
+      ],
+      "failure_evidence": "Original QSGContext warns actual stencil support missing; un-clipped original QML scene already executes.",
+      "acceptance": "Actual original rotated clipping and graphical updates produce verified guest pixels with real software stencil when required; unsupported behavior remains observable.",
+      "next": "F22: run a QML Item containing a rotated clip:true child and oversized colored rectangle through the existing original engine/RenderControl. Keep all displayed pixels guest-generated. Compare actual scanout with an independent convex-polygon pixel oracle. Capture the first actual GL/stencil/math failure before implementing behavior; current real Mesa config honestly reports stencil0. Then qualify original clipping, dynamic bindings and actual input. No consumer fallback, Ford HMI or genuine QNX claim.",
+      "source_files": [
+        "emulation/compat/qtquick_qml.c",
+        "emulation/compat/qtgl_api.c",
+        "emulation/graphics/egl_osmesa_driver.c",
+        "tools/qualify_retained_quick.py"
+      ],
+      "regression": "Pending actual clip-scene attempt"
     }
   ],
   "history": [
@@ -1771,8 +1821,8 @@
     }
   ],
   "physical_operations_authorized": false,
-  "continuation_note": "Execute original QQmlComponent with owned in-memory QML source inside the qualified RenderControl/GL profile. Use original QQmlQtQuick2Module::defineModule, as the reviewed QtQuick2 plugin does; no fake plugin/filesystem discovery. Capture first actual parser/import/runtime failure, implement required lawful behavior, retry; then actual QML-generated scene pixels and input. Independent work remains. Owner action not required.",
-  "tested_source_milestone": "37c60547f14fe6aab9cf7eecab5f65accedb09db",
+  "continuation_note": "F22: run a QML Item containing a rotated clip:true child and oversized colored rectangle through the existing original engine/RenderControl. Keep all displayed pixels guest-generated. Compare actual scanout with an independent convex-polygon pixel oracle. Capture the first actual GL/stencil/math failure before implementing behavior; current real Mesa config honestly reports stencil0. Then qualify original clipping, dynamic bindings and actual input. No consumer fallback, Ford HMI or genuine QNX claim. Independent work remains; no Owner action required.",
+  "tested_source_milestone": "4b92c70a40c82da869b3b22a0be663bec4aa82ed",
   "remote_CI": {
     "id": 47586459317,
     "head_sha": "9462acc56e263b5aaa587e9e66ab434dc70aa96e",
@@ -1807,10 +1857,10 @@
     "continuation_automation_deleted": true
   },
   "remote_CI_latest": {
-    "id": 47597934243,
-    "head_sha": "1e9fa6d7aa3111769e205124a447be6327b9ec86",
+    "id": 47604536101,
+    "head_sha": "4b92c70a40c82da869b3b22a0be663bec4aa82ed",
     "status": "completed",
     "conclusion": "success",
-    "html_url": "https://github.com/rconescu/SyncScan/actions/runs/47597934243"
+    "html_url": "https://github.com/rconescu/SyncScan/actions/runs/47604536101"
   }
 }

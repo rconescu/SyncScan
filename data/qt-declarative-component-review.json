@@ -188,6 +188,34 @@
       "sha256": "5c302ab388fdbbcb3fdf74c05b75768731ddc3ec53b8d82e7f85ecc8ed0ace8e",
       "license": "LGPL-2.1-or-LGPL-3.0 with Qt LGPL Exception1.1",
       "purpose": "Inspect real stderr fprintf/fflush use; no source implementation copied"
+    },
+    "qqmlcomponent.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtdeclarative/v5.6.3/src/qml/qml/qqmlcomponent.h",
+      "bytes": 4358,
+      "sha256": "f5cc2867f60446fbd8dbf6aa46b0a9c274fb22f62db2130a813107453f284f13",
+      "license": "LGPL-2.1-or-LGPL-3.0 with Qt LGPL Exception1.1",
+      "purpose": "Review public original QML creation and plugin type-registration APIs; no implementation copied"
+    },
+    "qtquick2plugin.cpp": {
+      "url": "https://raw.githubusercontent.com/qt/qtdeclarative/v5.6.3/src/imports/qtquick2/plugin.cpp",
+      "bytes": 2278,
+      "sha256": "175197bd5325b143e61323d408069d64756b705f2f48dd3d5c951609f5b13ffd",
+      "license": "LGPL-2.1-or-LGPL-3.0 with Qt LGPL Exception1.1",
+      "purpose": "Review public original QML creation and plugin type-registration APIs; no implementation copied"
+    },
+    "qurl.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/io/qurl.h",
+      "bytes": 17619,
+      "sha256": "aaaebe77bbbd276448245ed586fc17f0b3664e19336f1997a9d55e4c928c3332",
+      "license": "LGPL-2.1-or-LGPL-3.0 with Qt LGPL Exception1.1",
+      "purpose": "Review public original QML creation and plugin type-registration APIs; no implementation copied"
+    },
+    "qbytearray.h": {
+      "url": "https://raw.githubusercontent.com/qt/qtbase/v5.6.3/src/corelib/tools/qbytearray.h",
+      "bytes": 26966,
+      "sha256": "ab59c69aaba7eadb993b92f25ccc8c94ce5a6f3f9b8a6549274bf20419ffce27",
+      "license": "LGPL-2.1-or-LGPL-3.0 with Qt LGPL Exception1.1",
+      "purpose": "Review public original QML creation and plugin type-registration APIs; no implementation copied"
     }
   },
   "permitted_first_entrypoints": [
@@ -198,7 +226,13 @@
   "QNX": false,
   "Ford_HMI": false,
   "networking_permitted": false,
-  "actual_execution": "Original engine plus evaluator execute10 owned JavaScript cases in each of3 actual ARM runs, including loops/closures/JSON/dates/negativezero/errors/recovery. Value destruction/GC and full engine/module shutdown pass; mapped pages0->0,2210 peak. QtQuick/Ford/QNX remain unexecuted.",
+  "actual_execution": "Original engine and evaluator10JSvectors x3; original QML component compiles owned source, detects actual malformed input and reloads through documented cache reset, creates real Quick objects and renders384000pixels x3. Mappings0->0/2210peak. No Ford/QNX/FMods.",
   "javascript_public_ABI": "QJSEngine::evaluate returns nontrivial QJSValue via ARM result pointer; QJSValue has one mutable quintptr. Real QString clear releases shared source/filename references. Actual evaluate/destructor/type/value/GC exports verified by static symbol inspection.",
-  "Quick_execution_scope": "Private original Quick RenderControl/window lifecycle in existing original Qt GUI/OpenGL/Mesa profile. Owned test scene later, not Ford HMI, genuine QNX or consumer mode."
+  "Quick_execution_scope": "Private exact original Quick RenderControl/window/scenegraph; owned rectangle only, not Ford HMI or consumer mode. Next original in-memory QQmlComponent/type registration, matching reviewed QtQuick2 plugin registration function.",
+  "independent_interface_references": {
+    "FLT_ROUNDS": "https://qnx.com/developers/docs/6.4.1/dinkum_en/c99/float.html",
+    "ARM_FPSCR": "https://support.arm.com/documentation/ddi0601/2021-06/AArch32-Registers/FPSCR--Floating-Point-Status-and-Control-Register?lang=en",
+    "C_case_conversion": "https://qnx.com/developers/docs/6.4.1/dinkum_en/c99/ctype.html",
+    "basis": "Public behavior plus observed original ARM import/data-access ABI. Independently implemented; no vendor implementation/table copied."
+  }
 }

@@ -1,22 +1,22 @@
 # Current execution checkpoint —0.8.0(27)
 
-Original retained QtQuick now renders an owned rectangle through its actual
-scenegraph, original QNX Qt plugin and real Mesa. All384000 pixels match in each
-of3ARM runs; item/window/context/module shutdown completes and host graphics
-resources return to zero. Command wall13.018/12.687/12.341s includes isolation
-and budget checks; these are not physical APIM timings.
+Original retained QML now compiles owned source into real Quick objects and
+renders all384000 expected pixels in3ARM runs. Actual malformed-source errors,
+documented same-URL cache reload, expression evaluation, deferred virtual
+destruction and engine/module shutdown pass. Mapped pages return0->0,2210peak
+(9052160bytes). Command wall12.188/12.561/12.100s includes isolation and budget
+checks, not physical APIM timing.
 
-Actual missing console, color-mask, scalar-uniform and indexed-draw calls are
-resolved using bounded adapters and existing free newlib/Mesa implementations.
-Indexed triangle pixels and malformed ranges pass host ASAN/UBSAN. An opt-in80KiB
-relocation cache removes repeated symbol lookup; original8DSO lifecycle3runs and
-9invalid descriptors pass. Required check:546Python/15C suites.
+Actual _Fltrounds and guarded upper-case table failures are resolved by independent
+public-interface implementations:4ARM rounding modes with8real arithmetic cases;
+16C-locale/EOF/high-byte boundaries and the original property compiler. No vendor
+code/tables are copied. Required check:546Python/15C suites. All remote CI jobs
+pass4b92c70. F22 actual original clipping/stencil and graphical updates begins next.
 
-F21 original QQmlComponent creation/type registration and graphical bindings is
-immediately actionable. Owned scenes stay internal; no Ford screen, genuine QNX,
-actual FMods or fresh desktop GUI acceptance is claimed. Consumer apps and USB
-remain unchanged. The Aetherion3h window closed at18:56:02UTC December5; no
-continuing resource hold or Owner action is required.
+This is compatibility execution of selected open-source Qt components, not genuine
+QNX, Ford HMI, factory screens or FMods. Consumer apps and returned USB remain
+unchanged. The Aetherion3h window closed18:56:02UTC December5. Independent work
+remains; no Owner action or continuing resource hold is required.
 
 # Current compiler runtime progress —0.8.0(27), continued engineering
 

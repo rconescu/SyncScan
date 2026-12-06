@@ -1087,3 +1087,19 @@ checked symbol values and resets on module selection; unchanged8DSO objects and
 F21 proceeds directly into original QML component/type registration and bindings.
 Consumer apps, returned USB, release version and physical qualification stay
 unchanged. Source-bound receipts are in compatibility-execution.json.
+
+
+F21 now uses the actual original QML compiler to create an owned Quick scene,
+including an evaluated width expression, rather than setting item properties
+from the caller. It follows the reviewed LGPL Quick2 plugin's original module
+registration function, with no fake filesystem/plugin discovery. All384000
+pixels match in3ARM runs. A malformed source genuinely fails; reusing its empty
+URL retains the original cache error. The corrected caller destroys that failed
+component and uses documented clearComponentCache before reload. Deferred-delete
+processing invokes the true QQmlElement virtual destructor; engine/module cleanup
+returns mapped pages0->0 with2210peak. Public C floating-rounding semantics backed
+by actual FPSCR and an independent C-locale case table resolve the observed
+original compiler gaps. Four rounding modes/eight signed arithmetic cases and
+16case boundaries execute. No extended locale or proprietary libc is claimed.
+F22 proceeds into actual original clipping/stencil and graphical updates, then
+input; these remain unqualified. Source-bound receipts retain all boundaries.
