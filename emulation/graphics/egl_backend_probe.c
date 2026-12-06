@@ -17,6 +17,8 @@ int main(void){
  REQUIRE(eglGetConfigAttrib(display,config,EGL_NATIVE_RENDERABLE,&value)&&value==EGL_FALSE,13);
  context=eglCreateContext(display,config,EGL_NO_CONTEXT,client);surface=eglCreatePbufferSurface(display,config,size);REQUIRE(context!=EGL_NO_CONTEXT&&surface!=EGL_NO_SURFACE,14);
  REQUIRE(eglMakeCurrent(display,surface,surface,context)&&strstr((const char *)glGetString(GL_VERSION),"OpenGL ES"),15);
+ REQUIRE(eglGetConfigAttrib(display,config,EGL_DEPTH_SIZE,&value)&&value==24,35);glGetIntegerv(GL_DEPTH_BITS,&value);REQUIRE(value==24,36);
+ REQUIRE(eglGetConfigAttrib(display,config,EGL_STENCIL_SIZE,&value)&&value==8,37);glGetIntegerv(GL_STENCIL_BITS,&value);REQUIRE(value==8&&glGetError()==GL_NO_ERROR,38);
  glViewport(0,0,800,480);glClearColor(17.0f/255,34.0f/255,51.0f/255,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);REQUIRE(eglSwapBuffers(display,surface)&&glGetError()==GL_NO_ERROR,16);
  REQUIRE(ss_egl_copy_row(display,surface,240,row,800,&width)&&width==800&&row[0]==0x112233&&row[799]==0x112233,17);
  REQUIRE(ss_egl_copy_row_rgba(display,surface,240,row,800,&width)&&row[0]==0xff112233&&row[799]==0xff112233,32);

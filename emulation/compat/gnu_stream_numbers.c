@@ -39,4 +39,6 @@ double ss_free_fmod(double left,double right,int *error){double result;errno=0;r
 #endif
 #ifdef SS_FREE_MATH_API
 double ss_free_fabs(double value,int *error){double result;errno=0;result=fabs(value);*error=errno;return result;}
+float ss_free_sinf(float value,int *error){float result;errno=0;result=sinf(value);*error=errno;return result;}
+float ss_free_cosf(float value,int *error){float result;errno=0;result=cosf(value);*error=errno;return result;}
 #endif

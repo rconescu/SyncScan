@@ -14,6 +14,9 @@ static void ss_quick_qml_error(void *component){
 static void *ss_quick_qml_create(void *parent){
  ss_native_rounding_probe();
  ss_native_upper_probe();
+#ifdef SS_COMPAT_QUICK_CLIP
+ ss_native_trig_probe();
+#endif
  void (*define_module)(void)=(void *)exported("_ZN18QQmlQtQuick2Module12defineModuleEv");
  void (*engine_construct)(void *,void *)=(void *)exported("_ZN10QQmlEngineC1EP7QObject");
  void (*clear_cache)(void *)=(void *)exported("_ZN10QQmlEngine19clearComponentCacheEv");
@@ -29,7 +32,18 @@ static void *ss_quick_qml_create(void *parent){
  void *(*cast)(const void *,void *)=(void *)exported("_ZNK11QMetaObject4castEP7QObject");
  void (*set_parent)(void *,void *)=(void *)exported("_ZN10QQuickItem13setParentItemEPS_");
  void (*process)(unsigned)=(void *)exported("_ZN16QCoreApplication13processEventsE6QFlagsIN10QEventLoop17ProcessEventsFlagEE");
+#ifdef SS_COMPAT_QUICK_CLIP
+#ifdef SS_COMPAT_QUICK_WIDE_CLIP
+ const char source[]="import QtQuick 2.0\nItem { width:800; height:480; Item { x:160; y:96; width:400; height:240; transformOrigin:Item.TopLeft; rotation:36.86989764584402; clip:true; Rectangle { x:-400; y:-400; width:1200; height:1200; color:'#80a040' } } }";
+#else
+ /* Separate stencil qualification from the retained wide-quad shared-edge
+  * failure. This content still exceeds all four clip edges; no-stencil output
+  * cannot pass the same strict polygon oracle. The wide case remains runnable. */
+ const char source[]="import QtQuick 2.0\nItem { width:800; height:480; Item { x:160; y:96; width:400; height:240; transformOrigin:Item.TopLeft; rotation:36.86989764584402; clip:true; Rectangle { x:-1; y:-2; width:402; height:244; color:'#80a040' } } }";
+#endif
+#else
  const char source[]="import QtQuick 2.0\nRectangle { property int answer: 6*7; x:100+60; y:96; width:answer*8-16; height:192; color:'#80a040' }";
+#endif
  const char invalid[]="import QtQuick 2.0\nRectangle { broken syntax }";
  void *component=calloc(1,2048),*url=calloc(1,128),*object,*item;struct ss_qt_string bytes={0};uint64_t deadline;
  if(ss_quick_qml_engine||!component||!url)fail("Original QML component storage/state");

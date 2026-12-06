@@ -40,6 +40,16 @@ int main(void){unsigned char out[SS_GL_MAX_PAYLOAD];unsigned size,args[16]={0};G
  glViewport(0,0,16,16);glClearColor(0,0,0,1);glClear(GL_COLOR_BUFFER_BIT);
  args[0]=GL_TRIANGLES;args[1]=3;args[2]=GL_UNSIGNED_SHORT;args[3]=0;REQUIRE(!call(578,args,4,out,&size),39);
  glFinish();glReadPixels(8,8,1,1,GL_RGBA,GL_UNSIGNED_BYTE,pixel);REQUIRE(glGetError()==GL_NO_ERROR&&pixel[0]==255&&!pixel[1]&&!pixel[2],40);
+ /* Actual stencil fragment rejection/write/acceptance. A context with no
+  * stencil buffer incorrectly draws red at the first check and must fail. */
+ glGetIntegerv(GL_STENCIL_BITS,&linked);REQUIRE(linked==8,47);
+ glClearColor(0,0,1,1);glClearStencil(0);glStencilMask(0xff);glClear(GL_COLOR_BUFFER_BIT|GL_STENCIL_BUFFER_BIT);glEnable(GL_STENCIL_TEST);
+ glStencilFunc(GL_EQUAL,1,0xff);glStencilOp(GL_KEEP,GL_KEEP,GL_KEEP);REQUIRE(!call(578,args,4,out,&size),48);
+ glFinish();glReadPixels(8,8,1,1,GL_RGBA,GL_UNSIGNED_BYTE,pixel);REQUIRE(!pixel[0]&&!pixel[1]&&pixel[2]==255,49);
+ glStencilFunc(GL_ALWAYS,1,0xff);glStencilOp(GL_KEEP,GL_KEEP,GL_REPLACE);glColorMask(GL_FALSE,GL_FALSE,GL_FALSE,GL_FALSE);REQUIRE(!call(578,args,4,out,&size),50);
+ glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);glStencilFunc(GL_EQUAL,1,0xff);glStencilOp(GL_KEEP,GL_KEEP,GL_KEEP);REQUIRE(!call(578,args,4,out,&size),51);
+ glFinish();glReadPixels(8,8,1,1,GL_RGBA,GL_UNSIGNED_BYTE,pixel);REQUIRE(pixel[0]==255&&!pixel[1]&&!pixel[2],52);glReadPixels(0,15,1,1,GL_RGBA,GL_UNSIGNED_BYTE,pixel);REQUIRE(!pixel[0]&&!pixel[1]&&pixel[2]==255&&glGetError()==GL_NO_ERROR,53);
+ glDisable(GL_STENCIL_TEST);puts("SS_HOST_REAL_STENCIL_FRAGMENT_REJECT_WRITE_ACCEPT_PIXELS_PASS");
  args[3]=1;REQUIRE(call(578,args,4,out,&size)==-1,41);args[3]=4;REQUIRE(call(578,args,4,out,&size)==-1,42);
  args[3]=0;args[2]=GL_FLOAT;REQUIRE(call(578,args,4,out,&size)==-1,43);args[2]=GL_UNSIGNED_SHORT;
  triangle[2]=3;glBufferSubData(GL_ELEMENT_ARRAY_BUFFER,0,sizeof(triangle),triangle);REQUIRE(call(578,args,4,out,&size)==-1,44);

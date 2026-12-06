@@ -10,6 +10,7 @@ from syncscan.integrity import atomic_json
 def qualify():
  t=Toolchain(Path.home()/'Library/Caches/SyncScanEngineering/software-graphics');folder=t.root/'build/egl-core';record=json.loads((t.root/'EGL-build.json').read_text());library=folder/'libSyncScanEGL.dylib'
  if digest_file(library)!=record['library_sha256']:raise ValueError('EGL library identity changed')
+ if digest_file(ROOT/'emulation/graphics/egl_osmesa_driver.c')!=record['driver_source_sha256'] or digest_file(ROOT/'tools/build_egl_backend.py')!=record['build_recipe_sha256']:raise ValueError('EGL source changed; rebuild the backend before qualification')
  source=ROOT/'emulation/graphics/egl_backend_probe.c';shutil.copyfile(source,folder/source.name);renderer=json.loads((t.root/'build-receipt.json').read_text());mesa=t.root/next(x for x in renderer['libraries'] if 'OSMesa' in x);glapi=t.root/next(x for x in renderer['libraries'] if 'glapi' in x);program=folder/'egl-backend-probe'
  t.command([t.env['CC'],'-O2','-std=c11',*(['-fsanitize=address,undefined','-fno-omit-frame-pointer'] if record.get('ASAN_UBSAN_core_and_driver') else []),'-I',t.root/'sources/mesa-24.3.4/include',folder/source.name,library,mesa,glapi,'-Wl,-rpath,'+str(folder),'-Wl,-rpath,'+str(mesa.parent),'-Wl,-rpath,'+str(glapi.parent),'-o',program],folder,'EGL-backend-probe-build',seconds=30)
  t.env.update(EGL_PLATFORM='surfaceless',GALLIUM_DRIVER='softpipe',MESA_SHADER_CACHE_DISABLE='true',MESA_GLTHREAD='false',ASAN_OPTIONS='detect_leaks=0:abort_on_error=1:halt_on_error=1',UBSAN_OPTIONS='halt_on_error=1:print_stacktrace=0')

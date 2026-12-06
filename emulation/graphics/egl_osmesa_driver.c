@@ -30,14 +30,14 @@ static EGLBoolean destroy_context(_EGLDisplay *display,_EGLContext *base){if(bas
 static EGLBoolean destroy_surface(_EGLDisplay *display,_EGLSurface *base){if(base&&_eglPutSurface(base)){struct own_surface *s=(void *)base;free(s->pixels);free(s);((struct own_display *)display->DriverData)->surfaces--;display_release(display);}return EGL_TRUE;}
 static EGLBoolean initialize(_EGLDisplay *display){
  struct own_display *d=display->DriverData;_EGLConfig *config;OSMesaContext probe;
- const int attributes[]={OSMESA_FORMAT,OSMESA_RGBA,OSMESA_PROFILE,0x5353,OSMESA_CONTEXT_MAJOR_VERSION,2,OSMESA_CONTEXT_MINOR_VERSION,0,OSMESA_DEPTH_BITS,16,0};
+ const int attributes[]={OSMESA_FORMAT,OSMESA_RGBA,OSMESA_PROFILE,0x5353,OSMESA_CONTEXT_MAJOR_VERSION,2,OSMESA_CONTEXT_MINOR_VERSION,0,OSMESA_DEPTH_BITS,24,OSMESA_STENCIL_BITS,8,0};
  if(display->Platform!=_EGL_PLATFORM_SURFACELESS||display->PlatformDisplay)return _eglError(EGL_NOT_INITIALIZED,"own offscreen platform");
  if(d){d->references++;return EGL_TRUE;}
  probe=OSMesaCreateContextAttribs(attributes,NULL);if(!probe)return _eglError(EGL_NOT_INITIALIZED,"actual Mesa GLES profile unavailable");OSMesaDestroyContext(probe);
  d=calloc(1,sizeof(*d));config=calloc(1,sizeof(*config));if(!d||!config){free(d);free(config);return _eglError(EGL_BAD_ALLOC,"offscreen display allocation");}
  _eglInitConfig(config,display,1);
  config->RedSize=config->GreenSize=config->BlueSize=config->AlphaSize=8;config->BufferSize=32;
- config->ColorBufferType=EGL_RGB_BUFFER;config->ConfigCaveat=EGL_NONE;config->DepthSize=16;config->StencilSize=0;config->NativeRenderable=EGL_FALSE;config->NativeVisualID=0;config->NativeVisualType=EGL_NONE;
+ config->ColorBufferType=EGL_RGB_BUFFER;config->ConfigCaveat=EGL_NONE;config->DepthSize=24;config->StencilSize=8;config->NativeRenderable=EGL_FALSE;config->NativeVisualID=0;config->NativeVisualType=EGL_NONE;
  config->RenderableType=EGL_OPENGL_ES2_BIT;config->Conformant=0;config->SurfaceType=EGL_PBUFFER_BIT;config->TransparentType=EGL_NONE;config->MaxPbufferWidth=800;config->MaxPbufferHeight=480;config->MaxPbufferPixels=800*480;config->MinSwapInterval=config->MaxSwapInterval=0;
  if(!_eglValidateConfig(config,EGL_FALSE)){free(config);free(d);return _eglError(EGL_BAD_CONFIG,"offscreen configuration");}
  d->references=1;display->DriverData=d;display->ClientAPIs=EGL_OPENGL_ES2_BIT;display->Device=&_eglSoftwareDevice;
@@ -46,7 +46,7 @@ static EGLBoolean initialize(_EGLDisplay *display){
 static EGLBoolean terminate(_EGLDisplay *display){_eglReleaseDisplayResources(display);display_release(display);return EGL_TRUE;}
 static _EGLContext *create_context(_EGLDisplay *display,_EGLConfig *config,_EGLContext *share,const EGLint *attributes){
  struct own_display *d=display->DriverData;struct own_context *c;
- const int mesa_attributes[]={OSMESA_FORMAT,OSMESA_RGBA,OSMESA_PROFILE,0x5353,OSMESA_CONTEXT_MAJOR_VERSION,2,OSMESA_CONTEXT_MINOR_VERSION,0,OSMESA_DEPTH_BITS,16,0};
+ const int mesa_attributes[]={OSMESA_FORMAT,OSMESA_RGBA,OSMESA_PROFILE,0x5353,OSMESA_CONTEXT_MAJOR_VERSION,2,OSMESA_CONTEXT_MINOR_VERSION,0,OSMESA_DEPTH_BITS,24,OSMESA_STENCIL_BITS,8,0};
  if(d->contexts>=SS_EGL_CONTEXT_LIMIT){_eglError(EGL_BAD_ALLOC,"offscreen context budget");return NULL;}
  c=calloc(1,sizeof(*c));if(!c){_eglError(EGL_BAD_ALLOC,"offscreen context allocation");return NULL;}
  if(!_eglInitContext(&c->base,display,config,share,attributes)){free(c);return NULL;}

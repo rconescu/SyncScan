@@ -5,6 +5,18 @@
 #ifdef SS_COMPAT_QTQUICK_API
 #include "qtquick_api.c"
 #endif
+#ifdef SS_COMPAT_QUICK_CLIP
+/* Independent pixel-centre half-plane oracle. Rotation has cos=4/5,sin=3/5;
+ * no pixel centre lies on an edge. This computes expectations only, never
+ * draws or modifies guest/framebuffer pixels. */
+static int ss_quick_clip_contains(unsigned pixel){
+ static const int p[4][2]={{160,96},{480,336},{336,528},{16,288}};unsigned edge;
+ int x=(int)(pixel%800)*2+1,y=(int)(pixel/800)*2+1;
+ for(edge=0;edge<4;edge++){unsigned next=(edge+1)%4;int dx=p[next][0]-p[edge][0],dy=p[next][1]-p[edge][1];
+  if((int64_t)dx*(y-2*p[edge][1])-(int64_t)dy*(x-2*p[edge][0])<0)return 0;}
+ return 1;
+}
+#endif
 static void ss_qtgl_apis(void){
  struct ss_static_plugin {void *(*instance)(void);const char *(*metadata)(void);};
  void (*register_plugin)(struct ss_static_plugin)=(void *)exported("_Z29qRegisterStaticPluginFunction13QStaticPlugin");
@@ -68,12 +80,32 @@ static void ss_qtgl_apis(void){
 #endif
  text("SS_ORIGINAL_QT_GL_SWAP_ENTER\n");swap(context,surface);text("SS_ORIGINAL_QT_GL_SWAP_RETURN\n");
  if(!(*(volatile u32 *)0x58001040&1)||*(volatile u32 *)0x58001080!=0x83000000||*(volatile u32 *)0x580010a0!=17||*(volatile u32 *)0x5800107c!=((479u<<16)|799u)||*(volatile u32 *)0x5800108c!=((479u<<16)|799u)||(*(volatile u32 *)0x58001018&64))fail("Qt GL actual scanout disabled");
+#ifdef SS_COMPAT_QUICK_CLIP
+ {unsigned mismatches=0,actual_count=0,expected_count=0,first[480],last[480];
+ for(i=0;i<480;i++){first[i]=800;last[i]=0;}
+#endif
  for(i=0;i<800u*480u;i++){unsigned expected=0xff204080u;
-#if defined(SS_COMPAT_QTGL_PAINTER) || defined(SS_COMPAT_QUICK_SCENE)
+#ifdef SS_COMPAT_QUICK_CLIP
+ if(ss_quick_clip_contains(i))expected=0xff80a040u;
+#elif defined(SS_COMPAT_QTGL_PAINTER) || defined(SS_COMPAT_QUICK_SCENE)
  if(i%800>=160&&i%800<480&&i/800>=96&&i/800<288)expected=0xff80a040u;
 #endif
- if(((volatile u32 *)0x83000000)[i]!=expected){printf("SS_QT_GL_PIXEL_MISMATCH:%u VALUE:%08X EXPECTED:%08X\n",i,((volatile u32 *)0x83000000)[i],expected);fail("Original Qt GL actual scanout pixels");}}
+#ifdef SS_COMPAT_QUICK_CLIP
+ if(expected==0xff80a040u)expected_count++;
+ if(((volatile u32 *)0x83000000)[i]==0xff80a040u){actual_count++;if(first[i/800]>i%800)first[i/800]=i%800;last[i/800]=i%800;}
+ if(((volatile u32 *)0x83000000)[i]!=expected){if(mismatches<8)printf("SS_QT_GL_PIXEL_MISMATCH:%u VALUE:%08X EXPECTED:%08X\n",i,((volatile u32 *)0x83000000)[i],expected);mismatches++;}
+#else
+ if(((volatile u32 *)0x83000000)[i]!=expected){printf("SS_QT_GL_PIXEL_MISMATCH:%u VALUE:%08X EXPECTED:%08X\n",i,((volatile u32 *)0x83000000)[i],expected);fail("Original Qt GL actual scanout pixels");}
+#endif
+ }
+#ifdef SS_COMPAT_QUICK_CLIP
+ if(mismatches){printf("SS_QUICK_CLIP_DIFFERENCES:%u ACTUAL:%u EXPECTED:%u\n",mismatches,actual_count,expected_count);
+ for(i=0;i<480;i++)if(i%24==0||(i>=94&&i<=104))printf("SS_QUICK_CLIP_ACTUAL_ROW:%u FIRST:%u LAST:%u\n",i,first[i],last[i]);fail("Original Qt GL actual scanout pixels");}}
+#endif
  text("SS_ORIGINAL_QT_GL_CONTEXT_WINDOW_SWAP_800X480_PIXELS_PASS\n");
+#ifdef SS_COMPAT_QUICK_CLIP
+ text("SS_ORIGINAL_QUICK_ROTATED_CLIP_384000_PIXELS_PASS\n");
+#endif
  done(context);window_destroy(window);context_destroy(context);app_destroy(app);free(context);free(window);free(app);
  text("SS_ORIGINAL_QT_GL_FULL_LIFECYCLE_PASS\n");
 }

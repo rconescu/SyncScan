@@ -1103,3 +1103,21 @@ original compiler gaps. Four rounding modes/eight signed arithmetic cases and
 16case boundaries execute. No extended locale or proprietary libc is claimed.
 F22 proceeds into actual original clipping/stencil and graphical updates, then
 input; these remain unqualified. Source-bound receipts retain all boundaries.
+
+
+F22 bounded rotated clipping now passes a strict384000pixel convex-polygon
+oracle in3ARM runs, using actual depth24/stencil8 Mesa backing. Original float
+trig calls delegate narrowly to real free sinf/cosf; signed zero, known angle,
+unit-circle pairs, NaN/domain/errno controls pass. Existing qualified copied
+client arrays were enabled for the actual original clip geometry. Host sanitizer
+probes measure24/8 and prove real stencil fragment rejection/write/acceptance.
+The backend qualifier now refuses stale driver/recipe sources before execution.
+
+The original1200x1200quad remains a known failure:16missing samples,93584actual
+versus93600expected. The exact afdd718546d55cbe2d47e929c207db902bc2214aa26afb2337538f39ea6b4417
+runtime is retained/replayed; --wide-clip --attempt reproduces it. Samples align
+with its interior diagonal; the cause is not established. The separate bounded
+source still exceeds all four clip edges and would fail without stencil. No
+oracle tolerance, pixel rewriting or claim of full graphics fidelity is added.
+Native original Qt RFB/USB and original JavaScript regressions pass; F23 proceeds
+into actual native QML/input, while G11 retains the wide-geometry investigation.

@@ -420,6 +420,7 @@ static int ss_native_dsign(double);
 static double ss_native_fabs(double);
 static double ss_native_fmod(double,double);
 static int ss_native_fltrounds(void);
+static float ss_native_fsin(float,unsigned);
 #endif
 #ifdef SS_COMPAT_NATIVE_CONSOLE
 #include "native_console.c"
@@ -440,6 +441,7 @@ static uintptr_t symbol(const char *s,int function,int weak){
 #endif
 #ifdef SS_COMPAT_NATIVE_MATH
  if(!strcmp(s,"_Fltrounds"))return (uintptr_t)ss_native_fltrounds;
+ if(!strcmp(s,"_FSin"))return (uintptr_t)ss_native_fsin;
  if(!strcmp(s,"_Dtest"))return (uintptr_t)ss_native_dtest;
  if(!strcmp(s,"_Dsign"))return (uintptr_t)ss_native_dsign;
  if(!strcmp(s,"floor"))return (uintptr_t)ss_native_floor;

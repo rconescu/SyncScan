@@ -3,7 +3,7 @@
   "kind": "internal-execution-driven-engineering-queue",
   "consumer_UI": false,
   "factory_execution_demonstrated": false,
-  "active": "F22",
+  "active": "F23",
   "tasks": [
     {
       "id": "F01",
@@ -1738,16 +1738,103 @@
       "dependencies": [
         "F21"
       ],
-      "failure_evidence": "Original QSGContext warns actual stencil support missing; un-clipped original QML scene already executes.",
+      "failure_evidence": "Actual _FSin refusal, unenabled existing client-array path, and no-stencil rendering at pixel0 resolved. Bounded rotated clip3runs verifies all384000pixels. Original wide1200x1200 quad still loses16pixels; exact frozen runtime replay retained. No full graphics completion claim.",
       "acceptance": "Actual original rotated clipping and graphical updates produce verified guest pixels with real software stencil when required; unsupported behavior remains observable.",
-      "next": "F22: run a QML Item containing a rotated clip:true child and oversized colored rectangle through the existing original engine/RenderControl. Keep all displayed pixels guest-generated. Compare actual scanout with an independent convex-polygon pixel oracle. Capture the first actual GL/stencil/math failure before implementing behavior; current real Mesa config honestly reports stencil0. Then qualify original clipping, dynamic bindings and actual input. No consumer fallback, Ford HMI or genuine QNX claim.",
+      "next": "F23 native QML frame/input first, then G11 wide-quad rasterization isolation.",
       "source_files": [
         "emulation/compat/qtquick_qml.c",
         "emulation/compat/qtgl_api.c",
         "emulation/graphics/egl_osmesa_driver.c",
         "tools/qualify_retained_quick.py"
       ],
-      "regression": "Pending actual clip-scene attempt"
+      "regression": "var/F22-bounded-clip-qualified.json3runs; existing native RFB/USB input3runs; original JavaScript10vectors x3; host EGL/GLES ASAN/UBSAN;546Python/15C check.",
+      "qualified_scope": "Original QML non-axis-aligned clip with content exceeding all four clip edges, actual D24/S8 buffers, real stencil/vertex/index draw behavior.",
+      "remaining": [
+        "Wide-quad16pixel discrepancy G11",
+        "Actual interactive graphical updates F23"
+      ]
+    },
+    {
+      "id": "R85",
+      "state": "done",
+      "implementation": "Observed float trigonometric interface via real free newlib",
+      "dependencies": [
+        "F21"
+      ],
+      "failure_evidence": "Original _FSin refusal resolves through actual float/selector0or1 sinf/cosf. Signed-zero, known angle, six unit-circle pairs, NaN/infinity/domain/errno pass and original rotated QML renders. Other selectors explicitly refuse; no complete xmath ABI claim.",
+      "acceptance": "Observed original execution failure resolved with real behavior; source-bound actual controls pass.",
+      "next": "F23 native frame/input integration.",
+      "source_files": [
+        "emulation/compat/math_provider.c",
+        "emulation/compat/gnu_stream_numbers.c"
+      ],
+      "regression": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R86",
+      "state": "done",
+      "implementation": "Real Mesa depth24/stencil8 backing and original clipping",
+      "dependencies": [
+        "F21"
+      ],
+      "failure_evidence": "Actual EGL and GL report24/8. Fragment rejection, stencil writing, acceptance and actual pixels pass host ASAN/UBSAN. Original bounded rotated QML clip all384000pixels x3; wide case remains G11.",
+      "acceptance": "Observed original execution failure resolved with real behavior; source-bound actual controls pass.",
+      "next": "F23 native frame/input integration.",
+      "source_files": [
+        "emulation/graphics/egl_osmesa_driver.c",
+        "emulation/graphics/egl_backend_probe.c",
+        "emulation/graphics/gles_backend_probe.c"
+      ],
+      "regression": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "R87",
+      "state": "done",
+      "implementation": "Source-bound EGL backend qualification",
+      "dependencies": [
+        "F21"
+      ],
+      "failure_evidence": "Initial probe saw actual old16/0 library because rebuild was not invoked. Qualifier now refuses stale driver/recipe before execution; actual stale refusal and explicit rebuild/24/8 acceptance preserved. No unsupported behavior accepted.",
+      "acceptance": "Observed original execution failure resolved with real behavior; source-bound actual controls pass.",
+      "next": "F23 native frame/input integration.",
+      "source_files": [
+        "tools/qualify_egl_backend.py"
+      ],
+      "regression": "docs/compatibility-execution.json"
+    },
+    {
+      "id": "G11",
+      "state": "queued",
+      "implementation": "Wide transformed quad shared-diagonal discrepancy",
+      "dependencies": [
+        "R86"
+      ],
+      "failure_evidence": "Exact original afdd718546d55cbe2d47e929c207db902bc2214aa26afb2337538f39ea6b4417 runtime replays16missing pixels,93584actual vs93600expected. All observed missing samples lie on/near the oversized source quad interior diagonal; cause not established.",
+      "acceptance": "Isolate original Qt transform, native float math, viewport clipping and Mesa rasterizer behavior. Resolve or accurately scope the16pixel discrepancy without weakening the strict oracle or rewriting guest pixels.",
+      "next": "Preserve wide --wide-clip --attempt control; inspect actual shader vertices/matrices and reproduce via public Mesa. LLVM23.1.5 is locally available for evaluating a lawful alternate software renderer if needed; no alternative renderer built or claimed.",
+      "source_files": [
+        "emulation/compat/qtgl_api.c",
+        "emulation/compat/qtquick_qml.c",
+        "emulation/graphics/egl_osmesa_driver.c"
+      ],
+      "regression": "var/F22-retained-wide-control.json; frozen runtime private build/services/F22-wide-clip-before-runtime.elf. Explicitly failing80, not passed."
+    },
+    {
+      "id": "F23",
+      "state": "active",
+      "implementation": "Actual original QML native framebuffer and USB interaction",
+      "dependencies": [
+        "F21"
+      ],
+      "failure_evidence": "Original QML rendering already works; existing native RFB/Qt USB pipeline passes3runs. Current native harness accepts one <=32MiB ELF; old embedded two-component bootstrap is not the seven-module environment.",
+      "acceptance": "Native RFB/CGImage receives actual QML pixels; original QNX Qt handler consumes real virtual USB reports and original QML handlers visibly update actual pixels, with clean startup/shutdown. Not desktop GUI acceptance or factory HMI.",
+      "next": "F23: deliver actual original QML pixels and real virtual-USB input through existing RadioEmulation native backend, internal only. First implement a bounded ELF32 PT_LOAD packager wrapping the already linked own runtime plus exact reviewed components at existing staging addresses; preserve kernel entry/loads and original raw bytes, reject overlaps/ranges, stay <=32MiB. This avoids duplicating components in kernel BSS/boot-stack space. Then reuse TinyUSB with additive RTTI objects, DISPLAY_HALT and native event-window services in a new isolated Quick profile. Preserve qtgui_api.c and RadioBridgeProbe/main.swift frozen input callers. Prefer actual free Qt5.6.3 public headers for a QObject event-filter subclass; investigate source/config provenance first, no proprietary SDK. Reuse RadioEmulation in a separate uninstalled QuickBridgeProbe; verify actual original QML MouseArea response, native pixels, cleanup. No consumer test mode or genuine QNX/Ford claim.",
+      "source_files": [
+        "tools/qualify_retained_quick.py",
+        "emulation/compat/qtquick_qml.c",
+        "manager/Sources/RadioEmulation/EmulatorProcess.swift"
+      ],
+      "regression": "Next actual native integration pending; preserve existing exact caller guards."
     }
   ],
   "history": [
@@ -1821,8 +1908,8 @@
     }
   ],
   "physical_operations_authorized": false,
-  "continuation_note": "F22: run a QML Item containing a rotated clip:true child and oversized colored rectangle through the existing original engine/RenderControl. Keep all displayed pixels guest-generated. Compare actual scanout with an independent convex-polygon pixel oracle. Capture the first actual GL/stencil/math failure before implementing behavior; current real Mesa config honestly reports stencil0. Then qualify original clipping, dynamic bindings and actual input. No consumer fallback, Ford HMI or genuine QNX claim. Independent work remains; no Owner action required.",
-  "tested_source_milestone": "4b92c70a40c82da869b3b22a0be663bec4aa82ed",
+  "continuation_note": "F23: deliver actual original QML pixels and real virtual-USB input through existing RadioEmulation native backend, internal only. First implement a bounded ELF32 PT_LOAD packager wrapping the already linked own runtime plus exact reviewed components at existing staging addresses; preserve kernel entry/loads and original raw bytes, reject overlaps/ranges, stay <=32MiB. This avoids duplicating components in kernel BSS/boot-stack space. Then reuse TinyUSB with additive RTTI objects, DISPLAY_HALT and native event-window services in a new isolated Quick profile. Preserve qtgui_api.c and RadioBridgeProbe/main.swift frozen input callers. Prefer actual free Qt5.6.3 public headers for a QObject event-filter subclass; investigate source/config provenance first, no proprietary SDK. Reuse RadioEmulation in a separate uninstalled QuickBridgeProbe; verify actual original QML MouseArea response, native pixels, cleanup. No consumer test mode or genuine QNX/Ford claim. Independent work remains; no Owner action needed.",
+  "tested_source_milestone": "5dfeff5",
   "remote_CI": {
     "id": 47586459317,
     "head_sha": "9462acc56e263b5aaa587e9e66ab434dc70aa96e",
@@ -1857,10 +1944,10 @@
     "continuation_automation_deleted": true
   },
   "remote_CI_latest": {
-    "id": 47604536101,
-    "head_sha": "4b92c70a40c82da869b3b22a0be663bec4aa82ed",
+    "id": 47606078830,
+    "head_sha": "5dfeff5579814399b207317d0acfa1f75e814243",
     "status": "completed",
     "conclusion": "success",
-    "html_url": "https://github.com/rconescu/SyncScan/actions/runs/47604536101"
+    "html_url": "https://github.com/rconescu/SyncScan/actions/runs/47606078830"
   }
 }

@@ -81,12 +81,12 @@
     "previous_vendor_request": "retired; history preserved in Git"
   },
   "date": "2026-12-05",
-  "phase": "continuous-original-QML-clipping-and-input-integration",
+  "phase": "continuous-native-QML-frame-input-integration",
   "production_ready": false,
   "hardware_validated": false,
   "full_forscan_parity": false,
   "base_commit": "96880d2cd77b6c17709e43ce5700cf01305539a7",
-  "implementation_commit": "4b92c70a40c82da869b3b22a0be663bec4aa82ed",
+  "implementation_commit": "5dfeff5579814399b207317d0acfa1f75e814243",
   "installed_build": "27",
   "previous_checkpoint": {
     "git_commit": "96880d2cd77b6c17709e43ce5700cf01305539a7",
@@ -103,7 +103,7 @@
     "docs/EMULATION.md",
     "docs/QNX-ACCESS.md"
   ],
-  "source_revision_method": "Containing commit holds source-bound original QML component compilation/error/reload/rendering and independently implemented rounding/case-table contracts. Predecessor4b92c70 has passing all-job CI. Exact source hashes and actual guest outputs are recorded.",
+  "source_revision_method": "Containing commit holds real D24/S8 backend and bounded original QML clipping qualification. Exact source/component hashes and actual controls are recorded. Wide quad discrepancy remains explicitly unqualified; frozen runtime retained. Predecessor5dfeff5 all CI passed.",
   "qualification": {
     "host": "passed",
     "sources_unchanged": "Source-bound executed reports; no edits during each qualifier.",
@@ -133,7 +133,8 @@
     "R72_R74_required_check": "546Python/15C pass; var/F18-R74-check.log. Original engine3lifecycles, zero mapped-page leak and free stream/calendar/numeric controls pass.",
     "F19_required_check": "546Python/15C pass, var/F19-check.log. Actual original evaluator ten vectors/three runs and negative pointer control pass.",
     "F20_required_check": "546Python/15C suites pass; actual original Quick3runs,8DSO3runs/9negatives, host decoder ASAN/UBSAN with actual indexed triangle pixels and range refusals. Mesa/QEMU not sanitizer-instrumented.",
-    "F21_required_check": "3actual runs; actual source compilation, syntax-error/refreshed-cache reload, Quick objects and384000pixels; pages0->0/2210peak; real virtual destructors/deferred delete and clean shutdown. 546Python/15C suites pass; no fresh desktop/physical acceptance."
+    "F21_required_check": "3actual runs; actual source compilation, syntax-error/refreshed-cache reload, Quick objects and384000pixels; pages0->0/2210peak; real virtual destructors/deferred delete and clean shutdown. 546Python/15C suites pass; no fresh desktop/physical acceptance.",
+    "F22_required_check": "Next actual native integration pending; preserve existing exact caller guards. Actual bounded clip3runs, old native input3runs and JS3runs pass;546Python/15C suites. Host EGL/decoder ASAN/UBSAN, Mesa/QEMU not instrumented."
   },
   "gates": {
     "A": {
@@ -331,26 +332,26 @@
     }
   ],
   "remaining_independent_work": [
-    "F22 actual original clipping/stencil and dynamic graphical bindings",
-    "Original native window/input integration and QML resource requirements",
-    "Separate genuine Ford execution permission, missing normal-radio runtime alternatives and genuine QNX boot"
+    "F23 native original QML framebuffer/input and lifecycle integration",
+    "G11 retained wide-quad16pixel discrepancy",
+    "Original resource/runtime interfaces, separate genuine Ford execution basis and genuine QNX boot"
   ],
-  "next_task": "F22 original QtQuick rotated clipping and graphical updates",
+  "next_task": "F23 native original QML frame and USB input",
   "owner_actions": [
     "Keep returned USB unchanged. No repeat full Ford scan, vehicle modification, QNX registration, vendor correspondence, purchase or physical installation is requested."
   ],
   "next_owner_action": "No Owner action needed for current F12/R52 engineering. Preserve returned USB; no repeat full Ford scan or vendor acquisition requested.",
-  "resume_instructions": "F22: run a QML Item containing a rotated clip:true child and oversized colored rectangle through the existing original engine/RenderControl. Keep all displayed pixels guest-generated. Compare actual scanout with an independent convex-polygon pixel oracle. Capture the first actual GL/stencil/math failure before implementing behavior; current real Mesa config honestly reports stencil0. Then qualify original clipping, dynamic bindings and actual input. No consumer fallback, Ford HMI or genuine QNX claim. Start tools/qualify_retained_quick.py --qml; serialize qualifiers. Existing F21 command passes3runs. Preserve original source and raw failures in private var. Manager, installed Simulator and returned USB unchanged.",
+  "resume_instructions": "F23: deliver actual original QML pixels and real virtual-USB input through existing RadioEmulation native backend, internal only. First implement a bounded ELF32 PT_LOAD packager wrapping the already linked own runtime plus exact reviewed components at existing staging addresses; preserve kernel entry/loads and original raw bytes, reject overlaps/ranges, stay <=32MiB. This avoids duplicating components in kernel BSS/boot-stack space. Then reuse TinyUSB with additive RTTI objects, DISPLAY_HALT and native event-window services in a new isolated Quick profile. Preserve qtgui_api.c and RadioBridgeProbe/main.swift frozen input callers. Prefer actual free Qt5.6.3 public headers for a QObject event-filter subclass; investigate source/config provenance first, no proprietary SDK. Reuse RadioEmulation in a separate uninstalled QuickBridgeProbe; verify actual original QML MouseArea response, native pixels, cleanup. No consumer test mode or genuine QNX/Ford claim. Serialize RuntimeExperiment qualifiers; do not edit sources during a run. Normal clipping command: python3 tools/qualify_retained_quick.py --clip. Retained failing control: --wide-clip --attempt. No new physical or desktop UI acceptance claimed.",
   "remote_sync": {
     "branch": "codex/discovery-foundation",
-    "tested_source": "4b92c70a40c82da869b3b22a0be663bec4aa82ed",
+    "tested_source": "5dfeff5579814399b207317d0acfa1f75e814243",
     "source_pushed_and_verified": true,
     "CI": {
-      "id": 47604536101,
-      "head_sha": "4b92c70a40c82da869b3b22a0be663bec4aa82ed",
+      "id": 47606078830,
+      "head_sha": "5dfeff5579814399b207317d0acfa1f75e814243",
       "status": "completed",
       "conclusion": "success",
-      "html_url": "https://github.com/rconescu/SyncScan/actions/runs/47604536101"
+      "html_url": "https://github.com/rconescu/SyncScan/actions/runs/47606078830"
     },
     "current_milestone_CI": "Pending containing commit/push.",
     "final_checkpoint": "See containing commit; verify origin equality after push."
@@ -366,7 +367,7 @@
     "baseline": "c475344049d45da9055a340ed43feba7d845681e",
     "release_increment": false,
     "queue": "data/emulator-engineering.json",
-    "active_task": "F22",
+    "active_task": "F23",
     "status": "active-native-runtime-and-factory-component-engineering",
     "actual_receipts": "docs/compatibility-execution.json",
     "factory_graph": "docs/factory-execution-graph.json",
@@ -405,7 +406,7 @@
       "Snapshot-resistant hardware anti-rollback",
       "Actual FMods installer execution"
     ],
-    "next_source_task": "F22: run a QML Item containing a rotated clip:true child and oversized colored rectangle through the existing original engine/RenderControl. Keep all displayed pixels guest-generated. Compare actual scanout with an independent convex-polygon pixel oracle. Capture the first actual GL/stencil/math failure before implementing behavior; current real Mesa config honestly reports stencil0. Then qualify original clipping, dynamic bindings and actual input. No consumer fallback, Ford HMI or genuine QNX claim.",
+    "next_source_task": "F23: deliver actual original QML pixels and real virtual-USB input through existing RadioEmulation native backend, internal only. First implement a bounded ELF32 PT_LOAD packager wrapping the already linked own runtime plus exact reviewed components at existing staging addresses; preserve kernel entry/loads and original raw bytes, reject overlaps/ranges, stay <=32MiB. This avoids duplicating components in kernel BSS/boot-stack space. Then reuse TinyUSB with additive RTTI objects, DISPLAY_HALT and native event-window services in a new isolated Quick profile. Preserve qtgui_api.c and RadioBridgeProbe/main.swift frozen input callers. Prefer actual free Qt5.6.3 public headers for a QObject event-filter subclass; investigate source/config provenance first, no proprietary SDK. Reuse RadioEmulation in a separate uninstalled QuickBridgeProbe; verify actual original QML MouseArea response, native pixels, cleanup. No consumer test mode or genuine QNX/Ford claim.",
     "independent_work_remaining": [
       "R38 actual vector IPC execution and current-source qualification",
       "R39 observed Qt pipe/select descriptor readiness",
@@ -909,7 +910,7 @@
     }
   },
   "active_engineering": {
-    "task": "F22",
+    "task": "F23",
     "completed_this_campaign": [
       "R33",
       "R35",
@@ -977,9 +978,12 @@
       "R82",
       "F21",
       "R83",
-      "R84"
+      "R84",
+      "R85",
+      "R86",
+      "R87"
     ],
-    "next_action": "F22: run a QML Item containing a rotated clip:true child and oversized colored rectangle through the existing original engine/RenderControl. Keep all displayed pixels guest-generated. Compare actual scanout with an independent convex-polygon pixel oracle. Capture the first actual GL/stencil/math failure before implementing behavior; current real Mesa config honestly reports stencil0. Then qualify original clipping, dynamic bindings and actual input. No consumer fallback, Ford HMI or genuine QNX claim.",
+    "next_action": "F23: deliver actual original QML pixels and real virtual-USB input through existing RadioEmulation native backend, internal only. First implement a bounded ELF32 PT_LOAD packager wrapping the already linked own runtime plus exact reviewed components at existing staging addresses; preserve kernel entry/loads and original raw bytes, reject overlaps/ranges, stay <=32MiB. This avoids duplicating components in kernel BSS/boot-stack space. Then reuse TinyUSB with additive RTTI objects, DISPLAY_HALT and native event-window services in a new isolated Quick profile. Preserve qtgui_api.c and RadioBridgeProbe/main.swift frozen input callers. Prefer actual free Qt5.6.3 public headers for a QObject event-filter subclass; investigate source/config provenance first, no proprietary SDK. Reuse RadioEmulation in a separate uninstalled QuickBridgeProbe; verify actual original QML MouseArea response, native pixels, cleanup. No consumer test mode or genuine QNX/Ford claim.",
     "evidence": "docs/compatibility-execution.json",
     "QNX": false,
     "factory_HMI": false,
@@ -1047,7 +1051,8 @@
       "client_array_controls": "Four actual ARM/Qt-context84 refusals, three zero-count/no-read + actual painter successes.",
       "native_input_regression": "Initial intermittent observer failure retained. Deterministic old-caller failure on valid latched frame, corrected hardware invariants/native input three passes and fresh exact input pair all recorded.",
       "original_Quick": "3 ARM runs, actual384000 scene pixels, clean lifecycle; command wall13.018/12.687/12.341s, not APIM performance",
-      "original_QML_component": "3actual runs; actual source compilation, syntax-error/refreshed-cache reload, Quick objects and384000pixels; pages0->0/2210peak; real virtual destructors/deferred delete and clean shutdown."
+      "original_QML_component": "3actual runs; actual source compilation, syntax-error/refreshed-cache reload, Quick objects and384000pixels; pages0->0/2210peak; real virtual destructors/deferred delete and clean shutdown.",
+      "original_rotated_clipping": "Bounded content over all four clip edges:384000expected pixels x3 with actual24/8 buffers; wide1200quad still16missing samples, frozen exact control retained. Original native input3runs and JS10vectors x3 regressions pass."
     },
     "regression_results": "546Python/15C;10actualJSvectors x3, numeric/math/classification/sign controls, invalid-pointer80 refusal.2210peak pages,0before/after. Latest CI1e9fa6d all jobs pass; prior SSL acquisition failures preserved.",
     "current_source_commit": "1e9fa6d7aa3111769e205124a447be6327b9ec86",

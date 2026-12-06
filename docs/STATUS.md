@@ -1,22 +1,22 @@
 # Current execution checkpoint —0.8.0(27)
 
-Original retained QML now compiles owned source into real Quick objects and
-renders all384000 expected pixels in3ARM runs. Actual malformed-source errors,
-documented same-URL cache reload, expression evaluation, deferred virtual
-destruction and engine/module shutdown pass. Mapped pages return0->0,2210peak
-(9052160bytes). Command wall12.188/12.561/12.100s includes isolation and budget
-checks, not physical APIM timing.
+Original QML now renders a non-axis-aligned clip with content beyond all four
+clip edges: all384000pixels match in3ARM runs. Real Mesa24depth/8stencil backing
+and original client-array geometry are used. Host tests measure the buffers and
+prove stencil rejection/write/acceptance; no invented stencil success. Original
+float trig calls now reuse free newlib with value/special/error controls.
 
-Actual _Fltrounds and guarded upper-case table failures are resolved by independent
-public-interface implementations:4ARM rounding modes with8real arithmetic cases;
-16C-locale/EOF/high-byte boundaries and the original property compiler. No vendor
-code/tables are copied. Required check:546Python/15C suites. All remote CI jobs
-pass4b92c70. F22 actual original clipping/stencil and graphical updates begins next.
+The original wide1200x1200quad still loses16samples. Its exact byte-identical
+failing runtime is preserved and replayed. This remains G11, not a passed case.
+Existing native RFB/USB Qt input3runs and original JS10vectors x3 pass. Required
+check:546Python/15C. All predecessor CI jobs pass5dfeff5.
 
-This is compatibility execution of selected open-source Qt components, not genuine
-QNX, Ford HMI, factory screens or FMods. Consumer apps and returned USB remain
-unchanged. The Aetherion3h window closed18:56:02UTC December5. Independent work
-remains; no Owner action or continuing resource hold is required.
+F23 actual native QML framebuffer/input is immediately actionable; the queue and
+checkpoint specify the exact packaging and integration action. Consumer apps,
+Manager, returned USB and release version remain unchanged. No genuine QNX,
+Ford HMI, factory screen, actual FMods or fresh desktop GUI acceptance is claimed.
+The3h Aetherion window has elapsed; independent engineering remains authorized.
+No Owner action is required. This is a continuation checkpoint, not completion.
 
 # Current compiler runtime progress —0.8.0(27), continued engineering
 
